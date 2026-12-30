@@ -325,7 +325,14 @@ namespace First180.Practice.Editor
                     PracticeSpatialQa.Approach(lead.transform);
                     room.Inspect(0);
                     Check(room.inspected == 0 && room.observation == room.Definition.symptoms, "On-site observation identifies the patient's signs");
+                    eye.transform.Rotate(0,180f,0);
+                    room.Inspect(0);
+                    Check(room.CanPrioritize(0) && !room.CanPrioritize(1) &&
+                        room.observation=="Last check · "+room.Definition.symptoms,
+                        "A learner facing the panel can review only their own earlier findings");
                     room.ChoosePatient(0);
+                    Check(room.encounter.SelectedPatient==0,"A saved record can be prioritized after turning away");
+                    PracticeSpatialQa.Approach(lead.transform);
                     room.Diagnose(id);
                     var care = room.GetComponent<TreatmentManager>();
                     foreach (var action in room.Definition.actions)

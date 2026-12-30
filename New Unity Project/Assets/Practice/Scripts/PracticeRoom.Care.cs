@@ -59,10 +59,15 @@ namespace First180.Practice
             }
         }
 
+        public bool CanPrioritize(int id) =>
+            CanRevise && SelectingPatient && lastFindings.Matches(id,inspected);
+
+        internal bool CanReview(int id) => EmergencyActive && lastFindings.Has(id);
+
         public void ChoosePatient(int id)
         {
-            if (!CanRevise || !SelectingPatient || inspected != id || id < 0 || id >= patients.Length ||
-                !CanObserve(patients[id].transform)) return;
+            // Selecting a saved observation is a decision, never a fresh examination.
+            if (!CanPrioritize(id)) return;
             if (id == encounter.SelectedPatient) { ReturnToCare(); return; }
             if (encounter.SelectedPatient >= 0 && (Assessment || id == 0) &&
                 TryGetComponent<TreatmentManager>(out var care)) care.EndContact();

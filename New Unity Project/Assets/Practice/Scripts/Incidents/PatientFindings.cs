@@ -5,15 +5,19 @@ namespace First180.Practice
     internal sealed class PatientFindings
     {
         readonly string[] records=new string[3];
+        readonly string[] savedLabels = new string[3];
+        internal bool Has(int id) => (uint)id < records.Length && !string.IsNullOrEmpty(records[id]);
+        internal bool Matches(int id, int inspected) => id == inspected && Has(id);
         internal string Recall(int id)
         {
-            if ((uint)id>=records.Length || string.IsNullOrEmpty(records[id]))
+            if (!Has(id))
                 return "Move closer and check the person.";
-            return "Last check · "+records[id];
+            return savedLabels[id] ??= "Last check · "+records[id];
         }
         internal string Save(int id,string observation)
         {
             if ((uint)id>=records.Length || string.IsNullOrWhiteSpace(observation)) return Recall(id);
+            if (records[id] != observation) savedLabels[id]=null;
             records[id]=observation;
             return observation;
         }

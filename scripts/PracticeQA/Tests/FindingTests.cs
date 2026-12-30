@@ -21,7 +21,11 @@ static partial class PulseTests
             Check(missed.ending=="Patient became unresponsive" && missed.nextPractice.Contains("No call connected") &&
                 missed.callSeconds<0 && Array.IndexOf(missed.missingSteps,"call")>=0,
                 "Escalation fabricated an emergency service handoff");
+            Check(!observations.Matches(0,0) && !observations.Matches(-1,-1) && !observations.Matches(3,3),
+                "No priority credit without a first observation");
             var first=observations.Save(0,Read());
+            Check(observations.Matches(0,0) && !observations.Matches(1,0) && !observations.Matches(1,1),
+                "Only the selected, inspected person's own record may be used");
             observations.Save(1,"Small scrape");
             observations.Save(2,"Calm");
             course.Harm();

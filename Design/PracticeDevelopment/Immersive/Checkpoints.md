@@ -369,3 +369,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** The [delivery fixture](../../../scripts/PracticeQA/Fixtures/delivery/Runner.cs) exercised the real routing and assignment code with substitute walkers on a controlled floor. 4,480 checks covered five rosters, four selection states, eight frame rates, occupied equipment, cancellation before and after pickup, an obstructed drop and a subsequent delivery. 2,160 approach calculations, 810,868 rules assertions, all six managed compiles and the other integration fixtures passed. Physical hand clearance and the final floor contacts remain Editor checks.
 
 **Capture next.** In an assessment, request the kit before selecting anyone. Capture the runner placing it near the original request. Then choose a different person during a second delivery and show the unchanged destination. In a separate trial open the lid before the runner arrives. Capture the failed request, the same person returning to duty and a fresh request in the event log.
+
+## 45 • 2026-12-30 | Prioritization while facing the panel
+
+**Change.** Turning to a board after checking someone could leave an enabled button that did nothing. Both displays now offer a review of that person's saved record, and the priority decision accepts that same record. The panels distinguish an earlier check from a fresh inspection. A new panel phase also recenters on the learner. Reading a saved finding never refreshes the person's condition, asks permission or completes monitoring.
+
+**Evidence.** All six managed compiles passed. 400 new checks covered unsampled patients, unrelated records and invalid slots. The full rules run reached 811,268 assertions. The opt-in Editor routine also turns around and tries to select someone before and after actually inspecting them. It remains queued for Unity.
+
+**Capture next.** In Play mode, face a patient and inspect them, then turn away. Show **Review patient** and **Last check** in the decision panel. Choose that person and capture their letter next to the recorded finding. Verify an unseen patient still cannot be prioritized.

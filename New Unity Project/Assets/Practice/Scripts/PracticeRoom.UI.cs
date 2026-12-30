@@ -189,14 +189,16 @@ namespace First180.Practice
                 {
                     int patient=PatientInSlot(slot);
                     float y=259+slot*49;
-                    GUI.enabled=CanObserve(patients[patient].transform);
-                    if(Button(1173,y,382,42,"Inspect patient "+patientLabels[patient])) Inspect(patient);
+                    bool present=CanObserve(patients[patient].transform);
+                    bool saved=!present && CanReview(patient);
+                    GUI.enabled=present || saved;
+                    if(Button(1173,y,382,42,(saved?"Review patient ":"Inspect patient ")+patientLabels[patient])) Inspect(patient);
                     GUI.enabled=true;
                     if(inspected==patient) Fill(new Rect(1173,y,4,42),accent);
                 }
                 Label(1173,419,375,30,"FINDINGS",panelCaption);
                 Label(1173,457,380,126,SearchFindings);
-                GUI.enabled=inspected>=0;
+                GUI.enabled=CanPrioritize(inspected);
                 if(Button(1173,604,382,54,inspected<0?"Choose a patient first":"Prioritize patient "+patientLabels[inspected])) ChoosePatient(inspected);
                 GUI.enabled=true;
                 if (RevisingPriority && Button(1173,664,382,44,"Keep current selection")) ReturnToCare();

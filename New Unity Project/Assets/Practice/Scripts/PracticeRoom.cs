@@ -211,8 +211,10 @@ namespace First180.Practice
             if(!SelectingPatient && encounter.SelectedPatient!=id) return;
             if (!CanObserve(patients[id].transform))
             {
-                if (SelectingPatient) inspected = -1;
-                observation = SelectingPatient ? SearchPrompt : lastFindings.Recall(id);
+                if (SelectingPatient) inspected = CanReview(id) ? id : -1;
+                observation = inspected < 0 ? SearchPrompt : lastFindings.Recall(id);
+                if (CanReview(id))
+                    encounter.Note("review:" + id, elapsed, "Reviewed earlier findings for patient " + patientLabels[id]);
                 return;
             }
             if (!EmergencyActive)

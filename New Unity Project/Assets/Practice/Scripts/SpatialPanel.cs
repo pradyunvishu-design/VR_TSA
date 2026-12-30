@@ -19,6 +19,8 @@ namespace First180.Practice
         Text body, patientIdentity;
         SpatialButton prioritize;
         readonly SpatialButton[] inspectButtons = new SpatialButton[3];
+        readonly Text[] recordNames = new Text[3];
+        readonly bool[] reviewing = new bool[3];
         string stage = "";
         float nextRefresh;
         int page;
@@ -87,12 +89,20 @@ namespace First180.Practice
                 stage=next;
                 page=0;
                 showingObservation=false;
+                Recenter();
                 Build();
             }
-            if (prioritize) prioritize.SetAvailable(room.inspected>=0);
+            if (prioritize) prioritize.SetAvailable(room.CanPrioritize(room.inspected));
             if (stage=="triage")
                 for (int id=0; id<inspectButtons.Length; id++)
-                    inspectButtons[id].SetAvailable(room.CanObserve(room.patients[id].transform));
+                {
+                    bool present=room.CanObserve(room.patients[id].transform);
+                    bool saved=!present && room.CanReview(id);
+                    inspectButtons[id].SetAvailable(present || saved);
+                    if (saved==reviewing[id]) continue;
+                    reviewing[id]=saved;
+                    recordNames[id].text=(saved?"Review patient ":"Inspect patient ")+room.patientLabels[id];
+                }
             if (patientIdentity) patientIdentity.text=room.PatientPanelIdentity;
             body.text=Body();
         }
@@ -118,7 +128,7 @@ namespace First180.Practice
             return text;
         }
 
-        SpatialButton Button(string label,int row,Action action,bool available=true)
+        SpatialButton Button(string label,int row,Action action,bool available=true,int record=-1)
         {
             float y=.055f-row*.117f;
             var go=GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -128,7 +138,9 @@ namespace First180.Practice
             go.GetComponent<Collider>().isTrigger=true;
             go.GetComponent<Renderer>().sharedMaterial=buttonFace;
             var button=go.AddComponent<SpatialButton>(); button.action=action;button.SetAvailable(available);
-            Label(label,-575,y*1000+48,1150,96,36).alignment=TextAnchor.MiddleLeft;
+            var title=Label(label,-575,y*1000+48,1150,96,36);
+            title.alignment=TextAnchor.MiddleLeft;
+            if(record>=0) { recordNames[record]=title; reviewing[record]=false; }
             return button;
         }
 
@@ -189,9 +201,9 @@ namespace First180.Practice
                 for(int slot=0;slot<3;slot++)
                 {
                     int id=room.PatientInSlot(slot);
-                    inspectButtons[id]=Button("Inspect patient "+room.patientLabels[id],slot,()=>{room.Inspect(id);RefreshPanel(true);});
+                    inspectButtons[id]=Button("Inspect patient "+room.patientLabels[id],slot,()=>{room.Inspect(id);RefreshPanel(true);},record:id);
                 }
-                prioritize=Button("Prioritize inspected patient",3,()=>room.ChoosePatient(room.inspected),room.inspected>=0);
+                prioritize=Button("Prioritize inspected patient",3,()=>room.ChoosePatient(room.inspected),room.CanPrioritize(room.inspected));
                 if(room.RevisingPriority) Button("Keep current selection",4,room.ReturnToCare);
                 Button("Talk and training phone",5,()=>room.Talk?.ToggleControls());
             }
