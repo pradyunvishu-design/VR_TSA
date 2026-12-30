@@ -1083,3 +1083,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** [Template check](../../../scripts/AudioList/check_workbook.py). The tracker matches the 96 sound rows and 665 actor rows. Reopening the workbook in a spreadsheet engine, changing statuses, clearing a filename and restoring all edits produced the expected subtotals. Visual checks of three tabs, formula checks, style and worksheet structure checks passed. Native Excel and Numbers remain untested.
 
 **Capture next.** In a personal copy, accept one P0 recording and confirm the remaining count changes. In Unity show its importer and its actual trigger in context. Listen again with the visuals hidden and record the muted caption alternative. No audio is embedded in this file.
+
+## 134 • 2026-12-30 | Capture the opening hinge and field instruments
+
+**Change.** Eleven new full Blender windows show the opening case, trainer, pressure equipment, sealed transport container, trail pack and hands. The [capture register](InteractionScreens/README.md) includes the initial shot with a clipped lid and the corrected views. The [archive builder](../../../scripts/BlenderScreens/packet.py) packages all 22 verified Blender windows without editing their pixels.
+
+**Evidence.** The production lid mechanism generated 33 positions at 60 Hz. Pickup remained blocked until the final pose. All 33 hinge positions remained within 0.01 mm of the attachment point. The wider camera left at least 6.97% of the image clear to the nearest edge. The 11 application captures matched their original PNG hashes and dimensions. A clean regeneration verified the eight final inspection files. These are Blender inspections and managed rule checks.
+
+**Capture next.** Open a response case in Unity. Capture the grip, a blocked second-hand pickup during motion, the seated lid and the first permitted pickup. Each individual prop has a matching Game or Inspector view listed in the register.

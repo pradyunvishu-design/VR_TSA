@@ -18,6 +18,7 @@ FILE = HERE / (LABEL + ".png")
 TICKET = HERE / (LABEL + ".txt")
 RIG = PROJECT.stem in {"amara", "rook"}
 FACE = PROJECT.stem == "face"
+EQUIPMENT = PROJECT.stem.startswith(("case-", "tools-"))
 WINDOW = bpy.context.window_manager.windows[0]
 
 
@@ -85,7 +86,7 @@ def setup():
             space.overlay.show_cursor = False
             space.overlay.show_object_origins = False
             space.region_3d.view_perspective = "CAMERA"
-            space.region_3d.view_camera_zoom = 20 if RIG or FACE else 12
+            space.region_3d.view_camera_zoom = 20 if RIG or FACE or EQUIPMENT else 12
             space.shading.type = "RENDERED"
             space.shading.use_scene_world_render = True
             space.shading.use_scene_lights_render = True
@@ -101,11 +102,15 @@ def setup():
                 with context(editor):
                     editor.spaces.active.context = "DATA"
                     editor.tag_redraw()
-            if editor.type == "DOPESHEET_EDITOR" and PROJECT.stem == "amara":
+            if editor.type == "DOPESHEET_EDITOR" and (
+                PROJECT.stem == "amara" or PROJECT.stem.startswith("case-")
+            ):
                 with context(editor):
                     if bpy.ops.action.view_all.poll():
                         bpy.ops.action.view_all()
-        bpy.app.timers.register(capture, first_interval=21 if RIG or FACE else 32)
+        bpy.app.timers.register(
+            capture, first_interval=21 if RIG or FACE or EQUIPMENT else 32
+        )
     except (
         RuntimeError,
         ValueError,
