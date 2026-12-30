@@ -12,7 +12,7 @@ namespace First180.Practice
     // Editor-only integration harness. Never writes the learner's scores.
     public class PracticeSmokeTests : MonoBehaviour
     {
-        public bool documentCorrection;
+        bool ownsHost, documentCorrection;
         readonly List<string> checks=new List<string>();bool failed;
         readonly Stack<IEnumerator> pending=new Stack<IEnumerator>();
         PracticeSession.VerificationScope isolation;
@@ -71,16 +71,91 @@ namespace First180.Practice
             if (UnityEditor.EditorApplication.isPlaying) UnityEditor.EditorApplication.isPlaying=false;
         }
 
+        static bool Reject(string reason)
+        {
+            Debug.LogError("PRACTICE_RUNTIME_SMOKE=FAIL ("+reason+")");
+            return false;
+        }
+
+        static bool IdleHub(out PracticeSession session)
+        {
+            session=PracticeSession.Instance;
+            if (!UnityEditor.EditorApplication.isPlaying || !UnityEditor.EditorApplication.isPlayingOrWillChangePlaymode)
+                return Reject("Start Play Mode in TrainingHub before running the test.");
+            if (UnityEditor.EditorApplication.isPaused || Time.timeScale!=1f)
+                return Reject("Resume Play Mode at normal speed before running the test.");
+            if (!session || !session.isActiveAndEnabled)
+                return Reject("TrainingHub has no active practice session.");
+            if (session.testMode || session.Presenting || session.certification || session.dashboard)
+                return Reject("Requires one idle session outside verification, recording, certification and results.");
+            if (session.loading || session.pendingId!=-1)
+                return Reject("Return to TrainingHub and wait for the gallery to finish loading.");
+            var scene=SceneManager.GetActiveScene();
+            var rooms=FindObjectsByType<PracticeRoom>();
+            if (!scene.isLoaded || scene.name!=ScenarioCatalog.Hub || rooms.Length!=1 ||
+                !rooms[0].isActiveAndEnabled || rooms[0].gameObject.scene!=scene || rooms[0].scenarioId!=-1)
+                return Reject("Run only from TrainingHub with no other practice room open.");
+            if (rooms[0].Paused) return Reject("Resume the paused TrainingHub before running the test.");
+            var lobby=session.loadingHub;
+            if (!lobby || !lobby.isActiveAndEnabled || lobby.gameObject!=rooms[0].gameObject ||
+                !lobby.Ready || !SceneManager.GetSceneByName("FIRST180_Lobby").isLoaded)
+                return Reject("The TrainingHub gallery is unavailable or not ready.");
+            return true;
+        }
+
+        public static bool TryQueue(bool capture)
+        {
+            if (!IdleHub(out _)) return false;
+            if (FindAnyObjectByType<PracticeSmokeTests>()) return Reject("A smoke test is already queued.");
+            var runner=new GameObject("Editor-only integration tests").AddComponent<PracticeSmokeTests>();
+            runner.ownsHost=true;
+            runner.documentCorrection=capture;
+            return true;
+        }
+
+        void WriteChecks()
+        {
+            // Keep historical documentation and previous attempts immutable.
+            var output=Path.GetFullPath(Path.Combine(Application.dataPath,"../../output"));
+            var directory=Path.Combine(output,"practice-verification");
+            foreach (var folder in new[]{output,directory})
+            {
+                Directory.CreateDirectory(folder);
+                if ((File.GetAttributes(folder)&FileAttributes.ReparsePoint)!=0)
+                    throw new IOException("Refusing to write smoke results through a linked folder.");
+            }
+            var now=DateTime.UtcNow;
+            string name="runtime-verification-"+now.ToString("yyyyMMdd-HHmmssfff",System.Globalization.CultureInfo.InvariantCulture)
+                +"Z-"+Guid.NewGuid().ToString("N")+".txt";
+            string path=Path.Combine(directory,name);
+            string writing=path+".pending";
+            using (var stream=new FileStream(writing,FileMode.CreateNew,FileAccess.Write,FileShare.None))
+            using (var writer=new StreamWriter(stream))
+            {
+                writer.WriteLine("UTC: "+now.ToString("o"));
+                foreach (var line in checks) writer.WriteLine(line);
+                writer.WriteLine("Hardware VR and manual controller gestures not tested.");
+                writer.WriteLine("Editor automation: "+(failed?"FAIL":"PASS"));
+            }
+            File.Move(writing,path);
+            Debug.Log("PRACTICE_RUNTIME_REPORT="+path);
+        }
+
         IEnumerator Start()
         {
-            DontDestroyOnLoad(gameObject);
-            var session=PracticeSession.Get();
-            if (!session || session.testMode || session.Presenting || session.certification || session.dashboard)
+            if (!ownsHost)
             {
-                Debug.LogError("PRACTICE_RUNTIME_SMOKE=FAIL (requires one idle session)");
+                Reject("Launch through the smoke checkpoint on a dedicated test object.");
+                Destroy(this);
+                yield break;
+            }
+            // The learner may have entered a case since the Editor command.
+            if (!IdleHub(out var session))
+            {
                 Destroy(gameObject);
                 yield break;
             }
+            DontDestroyOnLoad(gameObject);
             var priorBest=session.best;
             isolation=new PracticeSession.VerificationScope(session);
             bool finished=false;
@@ -108,10 +183,7 @@ namespace First180.Practice
                 if (finished) Restore();
                 else Interrupt();
             }
-            try
-            {
-                File.WriteAllText(Path.GetFullPath(Path.Combine(Application.dataPath,"../../Design/PracticeDevelopment/runtime-verification.txt")),"UTC: "+DateTime.UtcNow.ToString("o")+"\n"+string.Join("\n",checks)+"\nHardware VR and manual controller gestures not tested.\n");
-            }
+            try { WriteChecks(); }
             catch (Exception error) { Check(false,"Could not write smoke results: "+error.Message); }
             Debug.Log("PRACTICE_RUNTIME_SMOKE="+(failed?"FAIL":"PASS"));Destroy(gameObject);UnityEditor.EditorApplication.isPlaying=false;
         }

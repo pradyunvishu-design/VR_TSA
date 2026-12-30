@@ -13,6 +13,7 @@ namespace UnityEngine
     {
         public static bool runInBackground;
         public static string dataPath => Path.Combine(Environment.CurrentDirectory,"Project","Assets");
+        public static string persistentDataPath => Path.GetFullPath("learner");
     }
     static class Time { public static float timeScale=1, realtimeSinceStartup; }
     static class Random { public static int state=11; }
@@ -21,23 +22,31 @@ namespace UnityEngine
         public static readonly List<string> messages=new List<string>();
         public static void Log(string text)=>messages.Add(text);
         public static void LogError(string text)=>messages.Add(text);
+        public static void LogWarning(string text)=>messages.Add(text);
         public static void LogException(Exception error)=>messages.Add(error.Message);
     }
 }
-namespace UnityEditor { static class EditorApplication { public static bool isPlaying=true; } }
+namespace UnityEditor
+{
+    static class EditorApplication
+    {
+        public static bool isPlaying=true, isPlayingOrWillChangePlaymode=true, isPaused;
+    }
+}
 
 public class Handle { public static implicit operator bool(Handle value)=>value!=null; }
 public class EmergencyDirector { }
 public partial class PracticeSession : Handle
 {
+    public static readonly CaseResult Prior=new CaseResult{scenario=2};
     public static readonly PracticeSession Live=new PracticeSession();
-    public static PracticeSession Get()=>Live;
+    public static PracticeSession Instance=Live;
     public bool testMode, certification, dashboard, muted, loading;
     public bool Presenting { get; set; }
     public int pendingId=-1, round;
     public string exportStatus="prior";
     public int[] best={96,99,0,100,55}, order={1,2,3,4,0};
-    public readonly List<int> results=new List<int>{5};
+    public readonly List<CaseResult> results=new List<CaseResult>{Prior};
     public EmergencyDirector director {get; private set;}=new EmergencyDirector();
 }
 public class Transform : Handle
@@ -63,7 +72,7 @@ public class TreatmentManager
     public TreatmentTool RecoveryHandle;
     public bool AvailableTool(TreatmentTool item)=>item.Accessible && !item.Held;
 }
-public class PracticeRoom
+public partial class PracticeRoom : Handle
 {
     public PracticeRoom encounter=>this;
     public bool secured, RecoveryRequired;
@@ -175,20 +184,12 @@ partial class SmokeChecks
         Console.WriteLine("PASS exact hand ownership and required recovery delivery checks");
     }
 
-    readonly object gameObject=new object(), waitMarker=new object();
-    void DontDestroyOnLoad(object item) { }
-    void Destroy(object item) { }
+    readonly object waitMarker=new object();
     int disposed;
     string outcome;
     void StartAndLoad()
     {
         var s=PracticeSession.Live;
-        var best=s.best;
-        s.certification=true;
-        Need(!Start().MoveNext() && s.best==best && s.certification && !s.testMode &&
-            UnityEditor.EditorApplication.isPlaying && Debug.messages.Any(m=>m.Contains("requires one idle session")),
-            "Attempted to replace an active run");
-        s.certification=false;
         s.loading=true;
         var loading=WaitForLoad(s);
         Need(loading.MoveNext(),"Should wait for a pending scene");
@@ -202,7 +203,12 @@ partial class SmokeChecks
         try
         {
             Need(s.testMode && s.best.All(x=>x==0) && s.results.Count==0 && s.order==null,"Isolation");
-            s.best[0]=100;
+            Need(persistent && priorBest.SequenceEqual(new[]{96,99,0,100,55}),"Wrong baseline or test ownership");
+            s.Record(Perfect());
+            Need(s.best[0]==100 && s.results.Count==1,"Real mastery path");
+            s.Export();
+            s.ResetTraining();
+            Need(s.best.All(x=>x==0) && Storage.Writes==0,"Real profile write during the test");
             s.results.Clear();
             s.order=null;
             s.certification=s.dashboard=s.muted=true;
@@ -232,7 +238,6 @@ partial class SmokeChecks
         var prior=s.best;
         var order=s.order;
         var director=s.director;
-        UnityEditor.EditorApplication.isPlaying=true;
         Debug.messages.Clear();
         this.outcome=outcome;
         var run=Start();
@@ -244,7 +249,7 @@ partial class SmokeChecks
         else while (run.MoveNext()) { }
         OnDisable();
         Need(!s.testMode && s.best==prior && s.best[0]==96 && s.order==order && s.director==director &&
-            s.results.SequenceEqual(new[]{5}) && s.pendingId==-1 && s.round==0 && !s.muted &&
+            s.results.SequenceEqual(new[]{PracticeSession.Prior}) && s.pendingId==-1 && s.round==0 && !s.muted &&
             !s.dashboard && !s.certification && s.exportStatus=="prior","Session not restored");
         Need(disposed==2 && Time.timeScale==1 && !Application.runInBackground && UnityEngine.Random.state==11 &&
             !UnityEditor.EditorApplication.isPlaying,
@@ -253,10 +258,11 @@ partial class SmokeChecks
         Need(Debug.messages.Count(m=>m.StartsWith("PRACTICE_RUNTIME_SMOKE=FAIL"))==(outcome=="pass"?0:1),
             "Missing or repeated failure");
         if (outcome=="prerequisite") Need(Debug.messages.Any(m=>m.Contains("missing tool")),"Missing reason");
+        CheckEvidence(outcome);
     }
     static void Main()
     {
-        Need(File.Exists("SmokeChecks.dll") && File.Exists("Guards.cs") && !Directory.Exists("Design") &&
+        Need(File.Exists("SmokeChecks.dll") && File.Exists("Guards.cs") && !Directory.Exists("Design") && !Directory.Exists("output") &&
             !Directory.Exists("cache") && !Directory.Exists("other"),"Use the isolated test launcher");
         Directory.CreateDirectory("Design/PracticeDevelopment");
         DesktopChecks.Verify();
@@ -264,7 +270,7 @@ partial class SmokeChecks
         ReportPaths();
         AnchorsAndRecovery();
         new SmokeChecks().StartAndLoad();
-        foreach (var path in new[]{"pass","failure","prerequisite","cancel","dispose"}) new SmokeChecks().Run(path);
+        LaunchChecks();
         Console.WriteLine("PASS nested waits, cancellation, disposal, exceptions, prerequisites and restored session");
     }
 }

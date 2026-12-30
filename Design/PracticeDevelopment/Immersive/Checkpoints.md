@@ -1091,3 +1091,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** The production lid mechanism generated 33 positions at 60 Hz. Pickup remained blocked until the final pose. All 33 hinge positions remained within 0.01 mm of the attachment point. The wider camera left at least 6.97% of the image clear to the nearest edge. The 11 application captures matched their original PNG hashes and dimensions. A clean regeneration verified the eight final inspection files. These are Blender inspections and managed rule checks.
 
 **Capture next.** Open a response case in Unity. Capture the grip, a blocked second-hand pickup during motion, the seated lid and the first permitted pickup. Each individual prop has a matching Game or Inspector view listed in the register.
+
+## 135 • 2026-12-30 | Protect a learner’s run when starting an Editor test
+
+**Change.** The Editor checkpoint and PracticeSmokeTests now require a ready, idle TrainingHub both at queue time and at startup. A rejected request leaves the learner in Play Mode. Running a dedicated test keeps the temporary profile isolated and produces a uniquely named report in output/practice-verification. An accidental component attachment leaves its host object intact.
+
+**Evidence.** [Editor test notes](../../../scripts/EditorChecks/README.md). The managed harness rejected 96 invalid combinations, exercised duplicate requests and failed output, and checked saved scores, old files and interrupted runs. The scene guard passed 570 checks. The staged project compiled across six configurations without warnings. Eleven serialized scene tests, 72,946 care checks and 3,018,675 rule assertions passed offline. The Editor itself has not run this version.
+
+**Capture next.** In a disposable Mac copy show the Console refusing a test while a Training case remains in Play Mode. Then return to the ready gallery, run the accepted test and capture its final result and report name. Confirm ordinary saved scores remain intact.

@@ -32,8 +32,8 @@ namespace First180.Practice.Editor
                 if ((c.action is "bay" or "applyart" or "sharedart" or "window") && EditorSceneManager.sceneCount != 1)
                     throw new InvalidOperationException("Open just the intended scene before editing or photographing its contents.");
                 if(c.action=="play" && EditorUtility.scriptCompilationFailed) throw new InvalidOperationException("Resolve compilation errors before starting Play Mode.");
-                if((c.action=="smoke" || c.action=="smokecaptures") && !EditorApplication.isPlaying) throw new InvalidOperationException("Start Play Mode before running the test.");
-                if(c.action!="inspect") DocumentationCamera.Clear();
+                bool smoke=c.action is "smoke" or "smokecaptures";
+                if(!smoke && c.action!="inspect") DocumentationCamera.Clear();
                 if(c.action=="applyart" && !EditorApplication.isPlaying)
                 {
                     if(EditorSceneManager.GetActiveScene().isDirty) throw new InvalidOperationException("Save your scene before applying a documented revision.");
@@ -65,14 +65,17 @@ namespace First180.Practice.Editor
                     PracticeEnvironmentArt.ApplyShared(room,art,scene);
                     if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Scene save failed.");
                 }
-                else if(c.action=="smokecaptures" && EditorApplication.isPlaying) new GameObject("Editor-only documented integration tests").AddComponent<PracticeSmokeTests>().documentCorrection = true;
+                else if(smoke)
+                {
+                    // An accepted command queues work. The runner logs its own final PASS or FAIL.
+                    if (!PracticeSmokeTests.TryQueue(c.action=="smokecaptures")) return;
+                }
                 else if(c.action=="release" && !EditorApplication.isPlaying) PracticeBenchmarkBuild.BuildRelease();
                 else if(c.action=="benchmark" && !EditorApplication.isPlaying) PracticeBenchmarkBuild.Build();
                 else if(c.action=="refresh") AssetDatabase.Refresh();
                 else if(c.action=="stop")EditorApplication.isPlaying=false;
                 else if(c.action=="upgrade" && !EditorApplication.isPlaying)PracticeSystemsBuilder.Upgrade();
                 else if(c.action=="verify" && !EditorApplication.isPlaying)PracticeVerification.Run();
-                else if(c.action=="smoke" && EditorApplication.isPlaying)new GameObject("Editor-only integration tests").AddComponent<PracticeSmokeTests>();
                 else if(c.action=="play")EditorApplication.isPlaying=true;
                 else if(c.action=="scene" && !EditorApplication.isPlaying)
                 {
