@@ -88,6 +88,11 @@ namespace First180.Practice
         {
             float width=Screen.width/HudScale;
             float left=(1600-width)*.5f;
+            if (scenarioId<0 && GalleryVisible && !session.loading && !Paused && !session.dashboard)
+            {
+                DrawOpenGallery(left,width);
+                return;
+            }
             Panel(new Rect(left,0,width,74));
             GUI.DrawTexture(new Rect(28,12,180,50),pulseWordmark,ScaleMode.ScaleToFit);
             string mode=session.dashboard?"CERTIFICATION RESULTS":scenarioId<0?"TRAINING HUB":
@@ -147,6 +152,11 @@ namespace First180.Practice
             int mastered = Array.FindAll(session.best, mark => mark == 100).Length;
             Label(48,111,280,31,"Training record",textStyle);
             Label(48,145,275,26,mastered+" of 5 scenarios mastered",smallStyle);
+            if (Stations && Stations.ProgressReady)
+            {
+                Panel(new Rect(28,188,315,63));
+                if (Button(37,196,297,47,"H    Back to gallery")) ToggleGallery();
+            }
         }
         void DrawCase()
         {

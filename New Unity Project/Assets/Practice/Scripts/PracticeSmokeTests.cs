@@ -49,6 +49,7 @@ namespace First180.Practice
                 Check(gallery && gallery.transform.parent.childCount == 1 &&
                     gallery.transform.parent.parent.Cast<Transform>().Count(t => t.name == GalleryDesign.Group) == 1,
                     "The gallery mount is idempotent");
+                yield return GalleryChecks.Run(hub, Check);
                 foreach(var portal in FindObjectsByType<PracticePortal>().Where(p=>!p.certification && !p.returnToHub))
                 {
                     var exhibitFace=portal.transform.Find("Glass Face");

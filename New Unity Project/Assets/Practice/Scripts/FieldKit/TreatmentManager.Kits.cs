@@ -23,6 +23,14 @@ namespace First180.Practice
             signs.Refresh();
         }
 
+        internal ResponseKit InstallDemonstrator(PracticeRoom hub,Transform counter)
+        {
+            if (!hub || hub.scenarioId>=0 || !counter || kits[0]) return kits[0];
+            room=hub;
+            kits[0]=ResponseKit.Install(hub,counter,new Vector3(-.165f,.882f,-.138f),0);
+            return kits[0];
+        }
+
         public void PutOnTray(PracticeRoom room, int index, Transform cart)
         {
             if (!cart || (uint)index >= (uint)kits.Length || kits[index]) return;

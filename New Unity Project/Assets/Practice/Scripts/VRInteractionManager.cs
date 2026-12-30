@@ -76,7 +76,7 @@ namespace First180.Practice
             Pose(XRNode.Head, head.transform);
             var left=InputDevices.GetDeviceAtXRNode(XRNode.LeftHand);var right=InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
             right.TryGetFeatureValue(CommonUsages.secondaryButton,out bool panel);
-            if (panel && !oldPanel && (heldHand != 1 || PanelOnly)) panelUI?.Recenter();
+            if (panel && !oldPanel && (heldHand != 1 || PanelOnly)) panelUI?.Recall();
             oldPanel = panel;
             left.TryGetFeatureValue(CommonUsages.menuButton,out bool menu);
             if(menu && !oldMenu){room.TogglePause();panelUI?.RefreshPanel(true);panelUI?.Recenter();}oldMenu=menu;

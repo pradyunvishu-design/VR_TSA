@@ -108,6 +108,11 @@ namespace First180.Practice
             controller = -1;
             bool second = nextAux || PracticeInput.Held(KeyCode.R);
             nextAux = false;
+            if (room && room.encounter==null && held.Desktop)
+            {
+                held.PresentAt(null,Vector3.forward,dt,pressed);
+                return;
+            }
             var target = Aim(ray, hit ? hit.GetComponentInParent<TreatmentTarget>() : null, 2.6f);
             Operate(new ToolFrame(target, pressed, second, dt, true, pointer:ray));
         }

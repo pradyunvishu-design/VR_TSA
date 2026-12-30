@@ -9,6 +9,15 @@ namespace First180.Practice
         int hoveringHands;
         MaterialPropertyBlock properties;
         Renderer face;
+        UnityEngine.UI.Graphic graphic;
+        Color rest;
+
+        internal void BindFace(UnityEngine.UI.Graphic surface, Color normal)
+        {
+            graphic=surface;
+            rest=normal;
+            Paint();
+        }
         static readonly int Tint = Shader.PropertyToID("_Color");
 
         public void SetAvailable(bool available)
@@ -29,7 +38,14 @@ namespace First180.Practice
 
         void Paint()
         {
+            if (graphic)
+            {
+                graphic.color=!Available ? PulseSurface.Sea : hoveringHands==0 ? rest :
+                    Color.Lerp(rest, PulseSurface.Mint, .27f);
+                return;
+            }
             if (!face) face = GetComponent<Renderer>();
+            if (!face || !face.sharedMaterial) return;
             properties ??= new MaterialPropertyBlock();
             face.GetPropertyBlock(properties);
             Color color = !Available ? new Color(.10f,.12f,.14f)

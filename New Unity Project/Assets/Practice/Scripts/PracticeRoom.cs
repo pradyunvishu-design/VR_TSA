@@ -102,6 +102,8 @@ namespace First180.Practice
         }
         void Update()
         {
+            if (scenarioId<0 && !Paused && !session.dashboard && !session.loading &&
+                PracticeInput.Down(KeyCode.H)) ToggleGallery();
             if(PracticeInput.Down(KeyCode.Escape)) TogglePause();
             if(scenarioId<0 || Paused || result!=null || session.loading) return;
             if (Layer) Layer.Step(Time.deltaTime);

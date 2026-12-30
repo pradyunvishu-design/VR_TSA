@@ -7,6 +7,24 @@ static partial class PulseTests
 {
     static void Gallery()
     {
+        var record=new GalleryRecord();
+        Check(record.Read(null) && !record.Available && record.Count==0, "No record");
+        Check(!record.Read(new[] {100,100,100,100}) && !record.Available, "Partial array");
+        Check(!record.Read(new[] {100,100,100,100,100,100}) && !record.Available, "Oversized array");
+        for (int mask=0;mask<32;mask++)
+        {
+            var scores=Enumerable.Range(0,5).Select(i=>(mask&(1<<i))==0?99:100).ToArray();
+            Check(record.Read(scores), "Training panel failed to refresh");
+            Check(record.Available==(mask==31) && record.Count==scores.Count(v=>v==100), "Wrong unlock");
+            Check(record.Next==Array.FindIndex(scores,v=>v<100), "Wrong display priority");
+            Check(!record.Read((int[])scores.Clone()), "Unchanged panel rebuilt");
+            scores[0]=0;
+            Check(record.At(0)>0,"Reads score by value");
+        }
+        Check(record.Read(new[] {100,100,101,-1,33}) && record.Count==2 &&
+            record.At(2)==0 && record.At(3)==0 && record.Next==2, "Invalid score accepted");
+        Check(Enumerable.Range(0,6).Select(GalleryRecord.Equipment).Distinct().Count()==6 &&
+            Enumerable.Range(0,6).Select(GalleryRecord.Explain).Distinct().Count()==6, "Missing tool labels");
         var casts = new HashSet<string>();
         for (int seed = -90; seed < 90; ++seed)
         {

@@ -39,6 +39,16 @@ namespace First180.Practice
             content.gameObject.SetActive(false);
         }
 
+        public void Recall()
+        {
+            if (room && room.scenarioId<0 && !session.dashboard && !room.Paused)
+            {
+                room.ToggleGallery();
+                RefreshPanel(true);
+            }
+            Recenter();
+        }
+
         public void Recenter()
         {
             if (!content || !Camera.main) return;
@@ -59,6 +69,8 @@ namespace First180.Practice
         internal void RefreshPanel(bool visible)
         {
             if (!content) return;
+            if (room.scenarioId<0 && room.GalleryVisible && !session.dashboard && !room.Paused)
+                visible=false;
             if (content.gameObject.activeSelf!=visible)
             {
                 content.gameObject.SetActive(visible);
