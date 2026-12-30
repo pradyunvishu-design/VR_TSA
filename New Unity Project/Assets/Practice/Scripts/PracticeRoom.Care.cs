@@ -19,6 +19,10 @@ namespace First180.Practice
             {
                 if (Primary.Course.BleedingControlled && !Primary.Course.Treated)
                     return "No fresh blood is appearing. The worker is still pale.";
+                if (scenarioId == 3 && encounter.Has("tourniquet") && !encounter.Has("preserve"))
+                    return encounter.RecoveryRequired ?
+                        "No fresh bleeding. A coworker has set down a case and a covered package nearby." :
+                        "No fresh bleeding. Staff report there is no safely recovered package.";
                 if (!string.IsNullOrEmpty(Primary.Course.Change)) return Primary.Course.Change;
             }
             return updatedObservation ?? Definition.symptoms;
@@ -129,8 +133,16 @@ namespace First180.Practice
             ActionCommitted?.Invoke(action, correct);
             if (result != null) return correct;
             if (correct && action == "shelter") LeaveExposure();
+            if (correct && action == "tourniquet" && scenarioId == 3)
+            {
+                if (encounter.RecoveryRequired && TryGetComponent<TreatmentManager>(out var kit))
+                    kit.DeliverRecovery();
+                if (!encounter.RecoveryRequired)
+                    encounter.Note("visitor_report",elapsed,"Staff cannot safely retrieve a part from the guarded area.");
+            }
             if (correct && action != "call" && encounter.SelectedPatient == 0)
-                observation = updatedObservation = ActionObservation(action);
+                observation = updatedObservation = scenarioId == 3 && action == "tourniquet" ?
+                    Findings(0) : ActionObservation(action);
             if (Assessment)
             {
                 // Neutral acknowledgement only. A manual handoff ends a certification
@@ -171,6 +183,8 @@ namespace First180.Practice
             "call" => "The emergency call is confirmed.",
             "safety" => "Scene and patient checked.",
             "pressure" => earlyResponse ? "Bleeding stopped. Maintain control." : "Pressure is being maintained.",
+            "tourniquet" when scenarioId==3 && encounter.RecoveryRequired =>
+                "Secured. Time recorded. A coworker brought a case. Take its handle with E or grip.",
             "tourniquet" => "Secured. Time recorded.",
             "epinephrine" => "The trainer activated.",
             "backblows" when !earlyResponse => "The diner is still choking.",

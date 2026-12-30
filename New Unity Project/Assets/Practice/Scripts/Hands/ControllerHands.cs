@@ -53,7 +53,7 @@ namespace First180.Practice
             if (!hand || !hand.Valid) return;
             if (!device.TryGetFeatureValue(CommonUsages.grip, out float gripAmount)) gripAmount = grip ? 1 : 0;
             if (!device.TryGetFeatureValue(CommonUsages.trigger, out float triggerAmount)) triggerAmount = trigger ? 1 : 0;
-            string form = held ? held.actionId : gesture;
+            string form = held ? held.StationGrip ? "pinch" : held.actionId : gesture;
             hand.Pose(gripAmount, triggerAmount, form, string.IsNullOrEmpty(form) && pointing, Time.deltaTime);
         }
     }

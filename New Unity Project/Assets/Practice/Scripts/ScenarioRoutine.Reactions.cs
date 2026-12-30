@@ -6,6 +6,7 @@ namespace First180.Practice
     public sealed partial class ScenarioRoutine
     {
         VenueNavigation navigation;
+        internal WalkSurface Walkable => navigation?.Surface;
         PulseCastActor patientFace, peerFace;
         Transform focalPoint;
         WitnessResponse secondResponse;

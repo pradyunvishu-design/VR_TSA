@@ -9,6 +9,7 @@ namespace First180.Practice
         public float holdSeconds = 2;
         public bool Held { get; private set; }
         public bool Desktop { get; private set; }
+        internal bool StationGrip { get; set; }
         public bool Gesture => actionId is "backblows" or "thrusts" or "rub" or "loosen";
         public FieldInstrument Art { get; private set; }
         public ResponderHand Glove { get; private set; }
@@ -36,7 +37,7 @@ namespace First180.Practice
 
         public void Prepare()
         {
-            if (attempted || string.IsNullOrEmpty(actionId)) return;
+            if (StationGrip || attempted || string.IsNullOrEmpty(actionId)) return;
             attempted = true;
             if (actionId == "epinephrine") holdSeconds = 3f;
             if (actionId == "monitor") name = "Observation card";

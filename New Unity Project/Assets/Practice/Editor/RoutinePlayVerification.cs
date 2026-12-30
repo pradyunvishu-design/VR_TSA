@@ -341,6 +341,13 @@ namespace First180.Practice.Editor
                             float settle = Time.realtimeSinceStartup + 5f;
                             while (!room.Primary.stabilized && Time.realtimeSinceStartup < settle) yield return null;
                         }
+                        if (action == "preserve")
+                        {
+                            Check(care.RecoveryStation && care.RecoveryStation.Valid && care.RecoveryHandle,
+                                "Folding station beside controlled worker");
+                            tool = care.RecoveryHandle;
+                            PracticeSpatialQa.AtRecoveryTable(care);
+                        }
                         care.Grab(tool, eye.transform);
                         if (id == 4 && action == "protect" && cast.Cast)
                         {
@@ -357,6 +364,11 @@ namespace First180.Practice.Editor
                         }
                         else PracticeProcedureQa.Exercise(care, target);
                         care.Release();
+                        if (action == "preserve")
+                        {
+                            Check(care.RecoverySealed && care.RecoveryPacked && care.RecoveryReady, "Packed for handoff");
+                            PracticeSpatialQa.Approach(lead.transform);
+                        }
                         float next = Time.unscaledTime + .36f;
                         while (Time.unscaledTime < next) yield return null;
                         if (action == "protect" && id == 4)

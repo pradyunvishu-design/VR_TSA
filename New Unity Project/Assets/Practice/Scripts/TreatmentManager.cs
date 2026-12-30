@@ -32,6 +32,7 @@ namespace First180.Practice
             if (IsAirway(held.actionId)) AirwayPrep();
             if (held.actionId == "tourniquet") HandleBandGrip();
             if (HoldingTrail) StartLayer();
+            if (HeldRecovery) StartRecovery();
             if (held.actionId == "pressure" && !room.Assessment && room.EmergencyActive &&
                 room.encounter.Evaluate("pressure") == CareDecision.Recorded)
                 Report("Keep steady pressure at the source. Continue until the patient is supported or bleeding is controlled.");
@@ -48,6 +49,7 @@ namespace First180.Practice
             if (held.actionId == "pressure") EndPressure(false);
             if (held.actionId == "tourniquet") band.Stop(true);
             if (HoldingTrail) EndLayer(true);
+            if (HeldRecovery) ReturnParcel(true);
             current = null;
             progress = 0;
             latched = true;
@@ -71,6 +73,7 @@ namespace First180.Practice
                     if (held.actionId == "pressure") EndPressure(interrupted || room.Suspended);
                     if (held.actionId == "tourniquet") StopBand(interrupted || room.Suspended);
                     if (HoldingTrail) EndLayer(interrupted || room.Suspended);
+                    if (HeldRecovery) ReturnParcel(interrupted || room.Suspended);
                     if (!interrupted) Emit("tool.return");
                 }
                 held.Release();
@@ -161,6 +164,11 @@ namespace First180.Practice
             if (HoldingTrail)
             {
                 UseLayer(frame);
+                return;
+            }
+            if (HeldRecovery)
+            {
+                UseRecovery(frame);
                 return;
             }
             TimedContact(frame, action);

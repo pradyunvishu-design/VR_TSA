@@ -68,7 +68,7 @@ namespace First180.Practice
             float error = float.PositiveInfinity;
             foreach (var site in sites)
             {
-                if (!site || !site.isActiveAndEnabled || site.patientId != patient) continue;
+                if (!site || !site.isActiveAndEnabled || site.patientId != patient || site.Accepts("preserve")) continue;
                 Vector3 delta = site.transform.position - ray.origin;
                 float depth = Vector3.Dot(delta, ray.direction);
                 if (depth < .04f || depth > maximum || delta.sqrMagnitude > maximum * maximum) continue;
@@ -92,7 +92,7 @@ namespace First180.Practice
             TreatmentTarget nearest = null;
             foreach (var site in sites)
             {
-                if (!site || !site.isActiveAndEnabled || site.patientId != room.encounter.SelectedPatient) continue;
+                if (!site || !site.isActiveAndEnabled || site.patientId != room.encounter.SelectedPatient || site.Accepts("preserve")) continue;
                 float d = (point - site.transform.position).sqrMagnitude;
                 if (d >= best || !Visible(point, site)) continue;
                 best = d;
@@ -109,7 +109,7 @@ namespace First180.Practice
             bool second = nextAux || PracticeInput.Held(KeyCode.R);
             nextAux = false;
             var target = Aim(ray, hit ? hit.GetComponentInParent<TreatmentTarget>() : null, 2.6f);
-            Operate(new ToolFrame(target, pressed, second, dt, true));
+            Operate(new ToolFrame(target, pressed, second, dt, true, pointer:ray));
         }
 
         public void Tracked(int index, Transform hand, Transform other, bool trigger, bool assistButton, float dt)
@@ -131,7 +131,7 @@ namespace First180.Practice
             Vector3 support = helperGlove ? helperGlove.Palm.position : pinch;
             bool operate = nextAux || assistButton || (assist && trigger && !contact);
             Operate(new ToolFrame(contact, trigger, operate, dt, assist, index,
-                tip, axis, hand.rotation, other, pinch, support));
+                tip, axis, hand.rotation, other, pinch, support, new Ray(hand.position,hand.forward)));
             nextAux = false;
         }
 
@@ -151,6 +151,7 @@ namespace First180.Practice
             if (held && held.actionId == "pressure") EndPressure(true);
             if (held && held.actionId == "tourniquet") band.Stop(true);
             if (HoldingTrail) EndLayer(true);
+            if (HeldRecovery) ReturnParcel(true);
             if (held && held.actionId == "epinephrine")
             {
                 guardView = 0;

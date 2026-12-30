@@ -7,6 +7,7 @@ namespace First180.Practice
     internal sealed class VenueNavigation
     {
         readonly WalkSurface surface = new WalkSurface();
+        internal WalkSurface Surface => surface;
         readonly List<GroundPoint> path = new List<GroundPoint>(32);
 
         internal VenueNavigation(PracticeRoom room)

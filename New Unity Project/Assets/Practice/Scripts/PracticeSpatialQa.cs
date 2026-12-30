@@ -23,6 +23,16 @@ namespace First180.Practice
             eye.LookAt(subject);
             Physics.SyncTransforms();
         }
+        public static void AtRecoveryTable(TreatmentManager care)
+        {
+            if (!care || !care.RecoveryStation) return;
+            Transform seat=care.RecoveryStation.transform;
+            Transform eye=Camera.main.transform;
+            eye.position=seat.TransformPoint(new Vector3(-.187f,.645f,-.68f));
+            eye.LookAt(seat.TransformPoint(new Vector3(-.187f,.075f,0)));
+            Physics.SyncTransforms();
+        }
+
         public static void CheckCase(PracticeRoom room,Action<bool,string> check)
         {
             var rig=Object.FindAnyObjectByType<VRInteractionManager>();

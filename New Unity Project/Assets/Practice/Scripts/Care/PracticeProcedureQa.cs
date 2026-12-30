@@ -27,6 +27,9 @@ namespace First180.Practice
                     Sample();
                     Sample(false, true);
                     break;
+                case "preserve":
+                    care.RehearseRecovery();
+                    break;
                 case "shelter":
                     for (int i=0; i<hz/2; ++i) Sample(false,true);
                     Sample();

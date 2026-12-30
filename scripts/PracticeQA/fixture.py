@@ -16,7 +16,8 @@ FIXTURES = {
              "Care/AirwayPractice", "Care/TreatmentManager.Airway", "Incidents/PatientCourse",
              "Care/PressurePractice", "Care/TreatmentManager.Pressure",
              "Care/BandPractice", "Care/TreatmentManager.Band",
-             "Care/TrailPractice", "Care/TreatmentManager.Trail"],
+             "Care/TrailPractice", "Care/TreatmentManager.Trail",
+             "Care/RecoveryPractice", "Care/TreatmentManager.Recovery"],
 }
 
 

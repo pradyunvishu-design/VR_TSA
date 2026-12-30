@@ -159,6 +159,13 @@ namespace First180.Practice
             return true;
         }
 
+        Transform recoveryTable;
+        internal void ReserveRecovery(RecoveryBerth berth, Transform stand)
+        {
+            if (navigation != null) berth.Reserve(navigation.Surface);
+            recoveryTable = stand;
+        }
+
         bool Blocker(Witness actor, Vector3 goal, out Vector3 blocker)
         {
             Vector3 here = actor.walker.Position;
@@ -173,6 +180,7 @@ namespace First180.Practice
                 if (projection <= .012f || projection > 1.2f) return false;
                 return (offset - direction * Mathf.Min(length, projection)).sqrMagnitude < width * width;
             }
+            if (recoveryTable && InWay(recoveryTable.position)) { blocker=recoveryTable.position; return true; }
             if (viewer && InWay(viewer.position)) { blocker = viewer.position; return true; }
             foreach (var patient in room.patients)
                 if (InWay(patient.transform.position)) { blocker = patient.transform.position; return true; }

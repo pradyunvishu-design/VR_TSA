@@ -297,7 +297,18 @@ namespace First180.Practice
                     float deadline=Time.time+5f;
                     while (!room.Primary.stabilized && Time.time<deadline) yield return null;
                 }
+                if(action=="preserve")
+                {
+                    PracticeSpatialQa.AtRecoveryTable(care);
+                    Check(care.RecoveryStation && care.RecoveryHandle,"Recovery table delivered next to worker");
+                    if(care.RecoveryHandle) tool=care.RecoveryHandle;
+                }
                 care.Grab(tool,hand);PracticeProcedureQa.Exercise(care,target);care.Release();
+                if(action=="preserve")
+                {
+                    Check(care.RecoveryReady && care.RecoveryPacked,"Separate sealed compartment and closed lid");
+                    PracticeSpatialQa.Approach(room.patients[0].transform);
+                }
                 yield return new WaitForSeconds(.4f);
             }
             if(room.Assessment) room.Complete();
