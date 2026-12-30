@@ -73,6 +73,23 @@ namespace First180.Practice
             eye.LookAt(subject);
             Physics.SyncTransforms();
         }
+        public static System.Collections.IEnumerator ExerciseAirway(PracticeRoom room,TreatmentManager care,
+            TreatmentTarget target,Action<bool,string> check)
+        {
+            bool abdominal=care.held.actionId=="thrusts";
+            AirwayPosition(room,abdominal);
+            var actor=room.CastStage?room.CastStage.ActorFor(room.patients[0].transform):null;
+            care.Use(target,false,1f/90f,true);
+            care.Use(target,false,1f/90f);
+            check(care.SupportEngaged,"Deliberate support from the correct side");
+            float deadline=Time.realtimeSinceStartup+3f;
+            while (actor && (abdominal ? actor.DinerBend>=.10f : actor.DinerBend<=.90f)
+                && Time.realtimeSinceStartup<deadline) yield return null;
+            check(!actor || (abdominal ? actor.DinerBend<.10f : actor.DinerBend>.90f),"Diner posture settled");
+            PracticeProcedureQa.Exercise(care,target);
+            Approach(room.patients[0].transform);
+        }
+
         internal static void AirwayPosition(PracticeRoom room,bool abdominal)
         {
             var person=room.patients[0].transform;

@@ -376,6 +376,8 @@ namespace First180.Practice.Editor
                         }
                         else if (action is "safety" or "monitor")
                             yield return PracticeSpatialQa.Survey(room,care,Check);
+                        else if (action is "backblows" or "thrusts")
+                            yield return PracticeSpatialQa.ExerciseAirway(room,care,target,Check);
                         else PracticeProcedureQa.Exercise(care, target);
                         care.Release();
                         if (action=="call") yield return PracticeSpatialQa.ConfirmHandset(room,Check);

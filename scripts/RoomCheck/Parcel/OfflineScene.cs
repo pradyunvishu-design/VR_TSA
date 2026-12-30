@@ -199,7 +199,7 @@ namespace UnityEngine
     public static class Application { public static bool isFocused = true; }
     public enum CursorLockMode { Locked, None }
     public static class Cursor { public static CursorLockMode lockState; public static bool visible; }
-    public enum KeyCode { R,C,T,Escape, A,D,W,S,UpArrow,DownArrow,LeftArrow,RightArrow,Tab,E,F,Q }
+    public enum KeyCode { I,K,R,C,T,Escape, A,D,W,S,UpArrow,DownArrow,LeftArrow,RightArrow,Tab,E,F,Q }
     public static class SubsystemManager { public static void GetSubsystems<T>(List<T> systems) { } }
 }
 

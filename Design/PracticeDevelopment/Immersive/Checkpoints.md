@@ -449,3 +449,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** The [input review](InputReview/notes.md) maps the original defects, landing policy and [Unity origin reference](https://docs.unity.com/en-us/engine/6000.0/script-reference/unityengine/xr/trackingoriginmodeflags). The device doubles exercise accepted and refused requests, delayed provider changes, recenter, both hands, invalid samples, five heights and desktop recovery. All 16,736 controller/placement assertions, six compile configurations, 34 package bindings and room fixtures passed. The 2,093 static landing checks cover only the first pass of destination validation. The headset was not run.
 
 **Capture next.** In a linked headset, inspect the player, stereo camera and two controller children seated, standing and after a recenter. Record origin type and selected device height separately. Remove a controller, check for a vanished glove, return with the trigger held and verify neutral recovery. Disconnect Link and inspect the original desktop camera and capsule values.
+
+## 55 • 2026-12-30 | Re-aim when the diner changes position
+
+**Change.** The diner's back can move over 40 cm while leaning. Both input paths now wait for that motion to settle and require a fresh press if the user started during the transition. Training explains how to reposition. Assisted aim displays neutral body-region names, including incorrect selections, so a hidden contact can be identified from behind. Desktop users can tilt with I and K and look down to 82 degrees. Headset rotation remains entirely user controlled.
+
+**Evidence.** The Editor test route now yields during the live pose change. Managed traces used held presses through that transition, both modes, a too-distant reach, eye and hand inputs, room visibility and nine rates. The 46,914 procedure checks, 1,645,193 rules assertions, six compile configurations, all five room checks and ten scene tests passed. Live sightlines, feel and body reach still need testing. No participant data was used.
+
+**Capture next.** Record Relay Hall from the side with ROOK's wait prompt and the count unchanged. Repeat after releasing and re-aiming. Compare the unassisted region display from behind the diner. At a low dressing, capture a close laptop view tilted with K and compare to the previous camera limit.

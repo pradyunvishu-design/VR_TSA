@@ -40,6 +40,7 @@ namespace First180.Practice
             PracticeInput.MouseDown(0) || PracticeInput.Down(KeyCode.E) || PracticeInput.Down(KeyCode.Q) ||
             PracticeInput.Down(KeyCode.Tab) || PracticeInput.Held(KeyCode.Tab) ||
             PracticeInput.Held(KeyCode.E) || PracticeInput.Held(KeyCode.R) || PracticeInput.Held(KeyCode.Q) ||
+            PracticeInput.Held(KeyCode.I) || PracticeInput.Held(KeyCode.K) ||
             PracticeInput.Held(KeyCode.W) || PracticeInput.Held(KeyCode.A) ||
             PracticeInput.Held(KeyCode.S) || PracticeInput.Held(KeyCode.D) ||
             PracticeInput.Held(KeyCode.UpArrow) || PracticeInput.Held(KeyCode.DownArrow) ||
@@ -81,10 +82,13 @@ namespace First180.Practice
             float mouseX = look.x;
             float turn=(PracticeInput.Held(KeyCode.RightArrow)?1:0)-(PracticeInput.Held(KeyCode.LeftArrow)?1:0);
             transform.Rotate(0,turn*90f*Time.deltaTime,0);
-            if(!toggle && !strafeDrag && (MouseLookActive || PracticeInput.MouseHeld(1)))
+            bool mouseAim=!toggle && !strafeDrag && (MouseLookActive || PracticeInput.MouseHeld(1));
+            float tilt=(PracticeInput.Held(KeyCode.K)?1:0)-(PracticeInput.Held(KeyCode.I)?1:0);
+            if (mouseAim || tilt!=0)
             {
-                transform.Rotate(0,mouseX*2.1f*session.options.LookScale,0);
-                pitch=Mathf.Clamp(pitch-look.y*2.1f*session.options.LookScale,-65,70);
+                float sensitivity=2.1f*session.options.LookScale;
+                if (mouseAim) transform.Rotate(0,mouseX*sensitivity,0);
+                pitch=Mathf.Clamp(pitch+tilt*62f*Time.deltaTime-(mouseAim?look.y*sensitivity:0),-65,82);
                 view.transform.localRotation=Quaternion.Euler(pitch,0,0);
             }
             Vector3 move=new Vector3((PracticeInput.Held(KeyCode.D)?1:0)-(PracticeInput.Held(KeyCode.A)?1:0),0,

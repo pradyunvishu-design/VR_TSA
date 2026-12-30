@@ -14,8 +14,12 @@ static partial class CareChecks
         var back=diner.scapula.transform.position=new Vector3(0,1.2788f,.1517f);
         var ray=new Ray(start,(abdomen-start).normalized);
         Expect(diner.care.Aim(ray,diner.scapula,2.6f)==diner.belly,"First-hit shoulder stole the abdomen");
+        Expect(diner.care.AimedArea=="Abdomen","Aimed region was hidden");
         Expect(diner.care.Aim(new Ray(start,back-start),diner.belly,2.6f)==diner.scapula,
             "Tool name stole the shoulder");
+        Expect(diner.care.AimedArea=="Upper back","The displayed region must include wrong placements");
+        diner.care.Release();
+        Expect(diner.care.AimedArea=="","No stale area after release");
 
         foreach(bool reversed in new[]{false,true})
         foreach(int buttons in new[]{1,2,3})

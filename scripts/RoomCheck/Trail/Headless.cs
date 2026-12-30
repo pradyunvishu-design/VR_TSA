@@ -200,7 +200,7 @@ namespace UnityEngine
     public static class Debug { public static void LogWarning(string s, Object obj) { } }
     public static class Time { public static float deltaTime => 1f/60; }
     public static class Application { public static bool isFocused => true; }
-    public enum KeyCode { R,C,T,Escape, Tab, LeftArrow, RightArrow, A, D, W, UpArrow, S, DownArrow, Q, E, F }
+    public enum KeyCode { I,K,R,C,T,Escape, Tab, LeftArrow, RightArrow, A, D, W, UpArrow, S, DownArrow, Q, E, F }
     public enum CursorLockMode { None, Locked }
     public static class Cursor { public static CursorLockMode lockState; public static bool visible; }
     public static class SubsystemManager { public static void GetSubsystems<T>(List<T> items) { } }

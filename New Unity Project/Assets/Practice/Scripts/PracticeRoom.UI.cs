@@ -105,7 +105,7 @@ namespace First180.Practice
             Panel(new Rect(left,footer,width,60));
             string look=desktopPlayer && desktopPlayer.MouseLookActive?"Mouse   Look    Tab   Menu cursor":"Click floor or Tab   Mouse look";
             string controls=modal?"Personal practice simulation. Times and scores are for this exercise.":
-                look+"     Middle-drag   Sidestep     WASD   Move     Left / Right   Turn     "+
+                look+"     WASD   Move     ← →   Turn     I / K   Look up / down     "+
                 (scenarioId<0?"Walk up or E / click   Enter":"E   Inspect / pick up    F   Check / use    Q   Return")+"     Esc   Pause";
             Label(28,footer+15,1540,32,controls,smallStyle);
             if(session.loading)
@@ -140,8 +140,9 @@ namespace First180.Practice
                 Fill(new Rect(750,y+14,100*care.progress,4),accent);
             }
             if (!desktopPlayer) desktopPlayer=FindAnyObjectByType<PracticePlayer>();
-            if(!desktopPlayer || string.IsNullOrEmpty(desktopPlayer.targetLabel)) return;
-            string hint=desktopPlayer.targetLabel;
+            string area=scenarioId>=0 && TryGetComponent<TreatmentManager>(out var aiming)?aiming.AimedArea:"";
+            if (area.Length==0 && (!desktopPlayer || string.IsNullOrEmpty(desktopPlayer.targetLabel))) return;
+            string hint=area.Length>0 ? "Pointing at    /    "+area : desktopPlayer.targetLabel;
             float w=Mathf.Min(560,hintStyle.CalcSize(new GUIContent(hint)).x+38);
             var rect=new Rect(800-w*.5f,y+24,w,38);
             Panel(rect);

@@ -17,6 +17,7 @@ static partial class CareChecks
             var plan = d.room.Visit;
             variants.Add($"{plan.backBlows}/{plan.thrusts}");
             d.eye.transform.position = new(.62f,1.55f,1.32f);
+            d.room.CastStage.actor.DinerBend=1;
             PracticeProcedureQa.Exercise(d.care,d.scapula);
             Expect(d.care.SimulatedBackBlows == plan.backBlows && d.attempt.Has("backblows") &&
                 !d.room.SupportDiner, "Back blow set count or release");
@@ -25,6 +26,7 @@ static partial class CareChecks
                 Expect(!d.room.sounds.Contains("patient.relief"), "First set false relief");
                 d.Switch("thrusts");
                 d.eye.transform.position = new(.01f,1.23f,1.78f);
+                d.room.CastStage.actor.DinerBend=0;
                 PracticeProcedureQa.Exercise(d.care,d.belly);
                 Expect(d.care.SimulatedThrusts == plan.thrusts && d.attempt.Has("thrusts"),"Thrust count");
             }
@@ -62,8 +64,22 @@ static partial class CareChecks
             Motion();
             Expect(d.care.SimulatedBackBlows==0 && d.care.SimulatedThrusts==0 &&
                 !d.care.SupportEngaged && d.attempt.Mistakes==1,"Front stance cannot brace or score");
+            // A valid standing direction by itself cannot operate a distant tool.
+            d.eye.transform.position = new(1.20f,3.30f,3.21f);
+            Sample(false,true);
+            Sample(false,false);
+            Expect(!d.care.SupportEngaged,"Cannot brace beyond pointer reach");
             d.eye.transform.position = new(.71f,1.20f,1.83f);
-            Motion();
+            d.room.CastStage.actor.DinerBend=abdominal?1:0;
+            Sample(false,true);
+            Sample(true,false,rate/2);
+            d.room.CastStage.actor.DinerBend=abdominal?0:1;
+            Sample(true,false,rate);
+            Expect(d.care.SimulatedBackBlows+d.care.SimulatedThrusts==0 && d.attempt.Mistakes==1,
+                "A held gesture across the posture transition cannot count or incur a penalty");
+            Sample(false,false);
+            Sample(true,false,rate/2);
+            Sample(false,false,rate/3);
             Expect(d.care.SimulatedBackBlows+d.care.SimulatedThrusts==1 && d.attempt.Mistakes==1,
                 "One supported action seated behind the patient");
             d.eye.transform.position = new(.55f,1.23f,.24f);

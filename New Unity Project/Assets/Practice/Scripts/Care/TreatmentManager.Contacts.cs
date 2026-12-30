@@ -57,12 +57,34 @@ namespace First180.Practice
             return patient && patient.patientId == t.patientId;
         }
 
-        TreatmentTarget pointed;
+        TreatmentTarget pointed, preview;
         int previousUse;
+
+        // Name the part under the pointer, including incorrect placements. These
+        // are the same words for every tool, scenario and mode. This is useful
+        // when a hand reaches around the patient and hides its own contact.
+        internal string AimedArea
+        {
+            get
+            {
+                if (!held || !preview || !Assisted || !room || room.Suspended ||
+                    !room.EmergencyActive || room.encounter?.SelectedPatient!=preview.patientId ||
+                    held.actionId is "call" or "safety" or "monitor" or "preserve") return "";
+                if (preview.Accepts("thrusts")) return "Abdomen";
+                if (preview.Accepts("backblows")) return "Upper back";
+                if (preview.Accepts("safety")) return "Face";
+                if (preview.Accepts("tourniquet")) return "Upper arm";
+                if (preview.Accepts("pressure")) return "Arm";
+                if (preview.Accepts("shelter")) return "Chest";
+                if (preview.Accepts("protect")) return "Hand";
+                if (preview.Accepts("epinephrine")) return "Outer thigh";
+                return "";
+            }
+        }
         void ForgetPoint()
         {
             previousUse=0;
-            pointed=null;
+            pointed=preview=null;
         }
 
         // Rank by the cursor's physical miss. A closer collider can overlap a
@@ -101,6 +123,7 @@ namespace First180.Practice
             if (continuing && best && continuing!=best && Mathf.Sqrt(lastError)<=Mathf.Sqrt(error)+.0125f)
                 best=continuing;
             previousUse=buttons;
+            preview=best;
             pointed=buttons!=0 ? best : null;
             return best;
         }

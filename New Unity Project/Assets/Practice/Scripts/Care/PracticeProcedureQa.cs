@@ -58,7 +58,7 @@ namespace First180.Practice
                     break;
                 case "backblows":
                 case "thrusts":
-                    Sample(false, true);
+                    if (!care.SupportEngaged) Sample(false, true);
                     Sample();
                     for (int i = 0; i < 5 && !care.GetComponent<PracticeRoom>().encounter.Has(item.actionId); ++i)
                     {

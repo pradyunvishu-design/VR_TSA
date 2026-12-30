@@ -258,7 +258,8 @@ namespace First180.Practice
                     string detail=showingObservation?"Patient record\n"+room.RecordedFinding:session.certification
                         ?"Elapsed "+room.elapsed.ToString("0")+" s  /  Limit "+room.Definition.timeLimit+" s"
                         :room.TrainingStepLabel+"\n"+room.CurrentTrainingInstruction;
-                    string status=treatment.held?treatment.held.name+"\n"+treatment.status:"Grip to pick up equipment. Hold the trigger at the body target. Release grip to return it.";
+                    string area=treatment.AimedArea;
+                    string status=treatment.held?treatment.held.name+(area.Length>0?"    /    "+area:"")+"\n"+treatment.status:"Grip to pick up equipment. Hold the trigger at the body target. Release grip to return it.";
                     return detail+"\n\n"+status;
                 case "result": return session.certification?"Case "+(session.round+1)+" of 5 recorded.":"Score  "+room.result.score+"%\nErrors  "+room.result.mistakes+"\nActions  "+room.result.stepsCompleted+" / "+room.result.stepsRequired+"\n\n"+(room.result.score==100?"Scenario mastered.":"Earn 100% to master this scenario.");
                 case "dashboard":

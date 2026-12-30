@@ -12,6 +12,7 @@ namespace First180.Practice
         public bool SupportEngaged { get; private set; }
         Vector3 supportPivot;
         float attemptAway;
+        bool waitingForPosture, reachReminder;
 
         static bool IsAirway(string action) => action is "backblows" or "thrusts";
 
@@ -20,6 +21,7 @@ namespace First180.Practice
             blows.Cancel(neutral);
             thrusts.Cancel(neutral);
             attemptAway = 0;
+            waitingForPosture=reachReminder=false;
             SupportEngaged = false;
             if (room) room.SupportDiner = false;
             current = null;
@@ -102,6 +104,21 @@ namespace First180.Practice
 
             if (frame.assisted)
             {
+                var from=frame.pointer.direction.sqrMagnitude>.5f ? frame.pointer.origin :
+                    eye ? eye.transform.position : patient.position;
+                // Starting a brace also checks that the hand can aim at the site.
+                // The diner then moves independently, so allow small adjustments.
+                bool outOfRange=(from-here).sqrMagnitude>2.6f*2.6f;
+                if (stance && outOfRange && (auxiliaryDown || SupportEngaged))
+                {
+                    if (!reachReminder && !room.Assessment)
+                        Report("The contact point is out of range. Move a little closer and aim again.");
+                    reachReminder=true;
+                    drill.Cancel(frame.pressed);
+                    progress=0;
+                    return;
+                }
+                reachReminder=false;
                 if (!stance)
                 {
                     SupportEngaged=false;
@@ -140,12 +157,17 @@ namespace First180.Practice
                 }
             }
             room.SupportDiner = SupportEngaged && !abdominal;
-            bool stable = frame.assisted || !actor || (abdominal ? actor.DinerBend < .14f : actor.DinerBend > .78f);
+            bool stable = !actor || (abdominal ? actor.DinerBend < .10f : actor.DinerBend > .90f);
             if (!stable && SupportEngaged)
             {
-                drill.Cancel(false);
+                if (frame.pressed && !waitingForPosture && !room.Assessment)
+                    Report("Keep supporting them. Release the control, wait for them to settle, then aim again.");
+                waitingForPosture=frame.pressed;
+                progress=0;
+                drill.Cancel(frame.pressed);
                 return;
             }
+            waitingForPosture=false;
 
             var offsetTip = frame.tip - here;
             float depth = Vector3.Dot(offsetTip,inward);

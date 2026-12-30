@@ -363,10 +363,11 @@ namespace First180.Practice
                 }
                 else
                 {
+                    care.Grab(tool,hand);
                     if (action is "backblows" or "thrusts")
-                        PracticeSpatialQa.AirwayPosition(room,action=="thrusts");
-                    care.Grab(tool,hand);PracticeProcedureQa.Exercise(care,target);care.Release();
-                    if (action is "backblows" or "thrusts") PracticeSpatialQa.Approach(room.patients[0].transform);
+                        yield return PracticeSpatialQa.ExerciseAirway(room,care,target,Check);
+                    else PracticeProcedureQa.Exercise(care,target);
+                    care.Release();
                 }
                 if(action=="call") yield return PracticeSpatialQa.ConfirmHandset(room,Check);
                 if(action=="preserve")
