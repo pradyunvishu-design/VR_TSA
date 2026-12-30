@@ -1,6 +1,6 @@
 # PULSE character handoff
 
-**25 Blender review frames** show the actual exported practice FBXs after reimport, lit in a Cycles studio. Screen Time prevented a Unity Editor run on this Mac. These frames document geometry, binding and pose checks only. The exact Editor captures still needed are listed below.
+**60 Blender review frames** show the actual exported practice FBXs after reimport, lit in a Cycles studio. This page contains 25 body views. The [wardrobe gallery](Wardrobe.md) contains 35 additional views. Screen Time prevented a Unity Editor run on this Mac. These frames document geometry, binding and pose checks only. The exact Editor captures still needed are listed below.
 
 [Joint and socket map](BoneMap.md) · [Reimport results](Verification.md) · [Checked file hashes](SHA256SUMS) · [Rebuild instructions](../../../../scripts/CastPipeline/README.md)
 

@@ -119,3 +119,11 @@ This log records Codex-assisted work for the team's practice copy. The team's in
 **Evidence.** The portable suite checked 800 adult case courses, safe concurrency, early relief, late or mistaken care, all five clinical pathways and rejection of repeated case results. The staged project passed six compiler configurations and seven scene checks. The [adult first-aid reference review](ClinicalReview.md) covers the baseline, individual sources and outstanding clinician review. No clinical validity or device performance is inferred from these tests.
 
 **Capture next.** Select the affected adult's `PatientManager` in Play Mode. Frame breathing, airway and stability first at onset and then after care. Record the same condition in the VR case panel and a correction in the desktop assessment. Repeat with delayed action. In the final review, compare recognition, diagnosis and first intervention times. A qualified instructor should verify every branch before educational use.
+
+## 14 • 2026-12-30 | Role-specific clothing
+
+**Change.** The shared cast now wears fitted café aprons for adult standing staff, work gear for industrial roles and winter layers on the trail. Infant bodies keep their own outfit. A separate UV channel preserves the clinical cues. Body and shadow masking require both clothing levels to be mounted, so a missing garment leaves the actor intact.
+
+**Evidence.** [35 Blender renders and outfit matrix](Cast/Wardrobe.md) and [fit and export checks](Cast/WardrobeChecks.md) cover 25 combinations in 11 FBX files with a shared atlas. The offline checks scanned 17,349 clothing poses and 16,741 body poses. All 36 exported asset hashes match the staged build. Six compiler configurations, 48 shader stages and 611,141 offline assertions passed. A follow-up motion review flagged wrist intersections in older neutral animation clips. None of these checks establishes Unity playback.
+
+**Capture next.** In Unity Play mode, expand PulseCastStage, select a worker's CloseClothing and capture the Scene view and SkinnedMeshRenderer. Then select the actor's LODGroup and capture the transition in the Game view. Repeat for café staff and a hiker as described in the outfit matrix. Editor captures are pending.

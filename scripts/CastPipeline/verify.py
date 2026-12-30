@@ -51,6 +51,8 @@ def assert_meta(path, wanted):
 
 def check_assets(root, name):
     fbx, atlas = root / (name+'.fbx'), root / (name+'_Atlas.png')
+    payload = fbx.read_bytes()
+    assert str(Path.home()).encode() not in payload, "Local path in FBX metadata."
     assert_meta(fbx, {"importBlendShapes": 1, "generateSecondaryUV": 0, "preserveHierarchy": 1, "importUVs": -1,
                           "optimizeGameObjects": 0, "optimizeBones": 0, "importAnimation": 0, "maxBonesPerVertex": 4})
     assert_meta(atlas, {"enableMipMap": 1, "alphaUsage": 1, "textureCompression": 1})
@@ -79,9 +81,17 @@ def check_body(lod, body, rig, adult):
     assert body.parent == rig and len(body.data.materials) == 1
     assert any(m.type == 'ARMATURE' and m.object == rig for m in body.modifiers)
     mesh = body.data
-    assert list(mesh.uv_layers.keys()) == ['Atlas', 'ClinicalMask'], list(mesh.uv_layers.keys())
+    assert list(mesh.uv_layers.keys()) == ['Atlas', 'ClinicalMask', 'WardrobeMask'], list(mesh.uv_layers.keys())
     uv = texcoords(mesh.uv_layers[0])
     mask = texcoords(mesh.uv_layers[1])
+    apparel = texcoords(mesh.uv_layers[2])
+    assert np.isfinite(apparel).all() and apparel.min() >= -.001 and apparel.max() <= 1.001
+    if rig.name == "Infant Rig":
+        assert apparel.max() == 0
+    else:
+        assert apparel[:, 1].max() == 1
+        if not adult:
+            assert apparel[:, 0].max() == 0
     assert np.isfinite(uv).all() and uv.min() >= -.001 and uv.max() <= 1.001
     assert np.isfinite(mask).all() and mask.min() >= -.001 and mask.max() <= 1.001
     if adult:

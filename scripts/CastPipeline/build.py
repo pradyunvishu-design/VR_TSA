@@ -9,7 +9,6 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 
-import bmesh
 import bpy
 import numpy as np
 from detail import add_expressions, curl_shells, expression_names, groom, short_shell
@@ -22,12 +21,15 @@ from rig import (
     Skeleton,
     assign_weights,
     coords,
+    drape_hair,
     edges,
     loop_indices,
     smooth,
+    tuck_underlayers,
 )
 from scipy.spatial import cKDTree
 from surface import Atlas
+from tailoring import wardrobe_mask
 
 DEFAULT_OUTPUT = PRACTICE / "Resources" / "PulseCast"
 DEFAULT_MASTERS = Path.home() / "Downloads" / "Resting_Cast_12" / "Models"
@@ -100,6 +102,8 @@ def simplify(obj, target):
 
 def retain_bends(obj):
     """Restore a joint ring where decimation left a long, sharply changing weighted edge."""
+    import bmesh  # Registered by bpy on import.
+
     mesh = obj.data
     p = coords(mesh)
     e = edges(mesh)
@@ -196,12 +200,15 @@ def make_body(base, locks, rig, lod, shader):
         simplify(obj, target)
         if role in ('outfit', 'skin'):
             retain_bends(obj)
+        if role == 'hair':
+            drape_hair(obj, rig)
         if not lod:
             add_expressions(obj, role, rig)
         parts.append(obj)
     for obj in locks:
         if obj is None:
             continue
+        drape_hair(obj, rig)
         assign_weights(obj, rig.weights(obj, "hair"))
         if obj.name.startswith("Beard") and not lod:
             add_expressions(obj, "beard", rig)
@@ -257,6 +264,31 @@ def metas(dest, fbx, png):
     meta_for(png, tex)
 
 
+def portable_source_name(fbx):
+    """Remove the absolute source path embedded by Blender's binary FBX writer.
+
+    This FBX string is display metadata. Keep its byte count and all following
+    node offsets identical. Refuse to guess if the pinned exporter format changes.
+    """
+    data = fbx.read_bytes()
+    marker = b'Original|ApplicationNativeFileS\x07\0\0\0KStringS\0\0\0\0S\0\0\0\0S'
+    if data.count(marker) != 1:
+        raise ValueError("Check the Blender FBX native file field before exporting.")
+    index = data.index(marker) + len(marker)
+    size = int.from_bytes(data[index:index+4], 'little')
+    start = index+4
+    old = data[start:start+size]
+    source = fbx.stem.encode('utf-8') + b'.blend'
+    if not old.rstrip().endswith(source):
+        raise ValueError("Unexpected Blender source name in the FBX header.")
+    label = b'Resting_Cast_12/Models/' + source
+    if len(label) > size:
+        label = source
+    portable = label.ljust(size, b' ')
+    if old != portable:
+        fbx.write_bytes(data[:start] + portable + data[start+size:])
+
+
 def build(name, args):
     src = args.masters / (name + ".blend")
     dest = args.output.resolve()
@@ -283,6 +315,8 @@ def build(name, args):
         bpy.data.objects.remove(o, do_unlink=True)
     if not args.reuse_texture or not atlas_path.exists():
         atlas.bake(textured, atlas_path, args.size)
+    for part in parts:
+        tuck_underlayers(part, role_of(part.name), rig)
     weights = fit_accessories(parts, rig)
     for part in parts:
         assign_weights(part, weights[part])
@@ -292,6 +326,7 @@ def build(name, args):
     bodies = [make_body(parts, locks[level], rig, level, shader) for level in (0, 1)]
     arm = rig.armature()
     for body in bodies:
+        wardrobe_mask(body, arm, name)
         body.parent = arm
         body.modifiers.new('Practice skin', 'ARMATURE').object = arm
     select([arm, *bodies])
@@ -301,6 +336,7 @@ def build(name, args):
         use_mesh_modifiers=False, add_leaf_bones=False, bake_anim=False,
         use_tspace=False, use_custom_props=False, embed_textures=False,
         path_mode='STRIP', use_armature_deform_only=False)
+    portable_source_name(fbx)
     if dest == DEFAULT_OUTPUT:
         metas(dest, fbx, atlas_path)
     report = {

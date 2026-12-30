@@ -12,6 +12,7 @@ import numpy as np
 from build import DEFAULT_OUTPUT
 from mathutils import Matrix, Vector
 from rig import CAST, REFERENCE, coords
+from tailoring import kinds_for
 
 DINING = {"AirwayRelief", "CareReaction", "DistressLoop", "MealIdle", "MonitoringHold", "ThroatGrasp"}
 
@@ -23,6 +24,13 @@ DOCUMENTATION = {
     "Sofia": ["TrailDistress=31"],
     "Maya": ["back", "sit"],
     "Noah": ["walk"],
+}
+
+GEAR_DOCUMENTATION = {
+    "Cold": {"Amara": ["TrailDistress=31"], "Maya": ["back"], "Olivia": ["side"], "Ava": ["sit"]},
+    "Work": {"Amara": ["face"], "Evelyn": ["WorkshopDistress=48"],
+             "Ethan": ["RoadPressure=24"], "Sofia": ["back"]},
+    "Cafe": {"Amara": ["back"], "Marcus": ["walk"]},
 }
 
 # The geometry profile in PulseDressing.MakeSleeve and the span in
@@ -82,6 +90,41 @@ def material(body, path):
     links.new(calc('ADD', calc('ADD', .18, calc('MULTIPLY', hair, -.17)),
                    calc('MULTIPLY', eyes, .12)), bsdf.inputs["Specular IOR Level"])
     return mat
+
+
+def wear(rig, path, name):
+    """Rebind the optional FBX renderers and remove the temporary duplicate rig."""
+    other, pieces = load(path / (name + '_Gear.fbx'))
+    assert set(other.data.bones.keys()) == set(rig.data.bones.keys())
+    for bone in other.data.bones:
+        base = rig.data.bones[bone.name].matrix_local
+        assert np.max(abs(np.array(base) - np.array(bone.matrix_local))) < 1.e-5, bone.name
+    for part in pieces.values():
+        part.parent = rig
+        next(m for m in part.modifiers if m.type == 'ARMATURE').object = rig
+        part.hide_render = True
+    bpy.data.objects.remove(other, do_unlink=True)
+    return pieces
+
+
+def outfit_visibility(material, kind):
+    if kind not in ('Work', 'Cold'):
+        return
+    nodes, links = material.node_tree.nodes, material.node_tree.links
+    uv = nodes.new('ShaderNodeUVMap')
+    uv.uv_map = "WardrobeMask"
+    split = nodes.new("ShaderNodeSeparateXYZ")
+    links.new(uv.outputs[0], split.inputs[0])
+    hide = nodes.new("ShaderNodeMath")
+    hide.operation = 'LESS_THAN'
+    hide.inputs[1].default_value = .5
+    links.new(split.outputs['X' if kind == 'Work' else 'Y'], hide.inputs[0])
+    alpha = next(n for n in nodes if n.type == 'BSDF_PRINCIPLED').inputs["Alpha"]
+    combine = nodes.new('ShaderNodeMath')
+    combine.operation = 'MULTIPLY'
+    links.new(alpha.links[0].from_socket, combine.inputs[0])
+    links.new(hide.outputs[0], combine.inputs[1])
+    links.new(combine.outputs[0], alpha)
 
 
 def studio(samples):
@@ -276,6 +319,12 @@ def render_person(args, name):
     primary, far = meshes["Body_LOD0"], meshes["Body_LOD1"]
     mat = material(primary, args.assets / f"{name}_Atlas.png")
     far.data.materials[0] = mat
+    if args.outfit:
+        pieces = wear(rig, args.gear, name)
+        main_layer, distant_layer = (pieces[f"{args.outfit}_LOD{i}"] for i in (0, 1))
+        gear = material(main_layer, args.gear / "Gear_Atlas.png")
+        distant_layer.data.materials[0] = gear
+        outfit_visibility(mat, args.outfit)
     infant = name == 'Isla'
     workshop = any(key.startswith('Workshop') for key in args.views)
     dining = any(key.split("=")[0] in DINING for key in args.views)
@@ -303,6 +352,9 @@ def render_person(args, name):
             shape.value = 0.0
         primary.hide_render = key == "far"
         far.hide_render = not primary.hide_render
+        if args.outfit:
+            main_layer.hide_render = primary.hide_render
+            distant_layer.hide_render = far.hide_render
         body = far if primary.hide_render else primary
         angle = {"three": -30, "side": 88, "back": 180, "face": -17, "swelling": -17, "talk": 12, "blink": 10,
                  "sit": 53, "walk": -42}.get(key, 0)
@@ -342,6 +394,9 @@ def render_person(args, name):
             eye = rig.pose.bones['Head'].head.copy()
             target = eye + (Vector((0, 0, .056)) if not infant else Vector((0, .04, 0)))
             scale = .383 if not infant else .277
+            if args.outfit in ('Cold', 'Work'):
+                target += Vector((0., 0., .025))
+                scale = .43
             size = (args.resolution, args.resolution)
         else:
             p = coords(body.evaluated_get(bpy.context.evaluated_depsgraph_get()).data)
@@ -350,7 +405,8 @@ def render_person(args, name):
             size = (int(args.resolution*.62), args.resolution)
         label = key.replace('=', '-')
         ext = 'jpg' if args.jpeg else 'png'
-        shot(scene, rig, body, target, angle, scale, args.output / f"{name}-{label}.{ext}", size, infant)
+        subject = f"{name}-{args.outfit}" if args.outfit else name
+        shot(scene, rig, body, target, angle, scale, args.output / f"{subject}-{label}.{ext}", size, infant)
         if is_workshop:
             primary.data.materials[0] = mat
             bpy.data.objects.remove(wrap, do_unlink=True)
@@ -360,6 +416,8 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('names', nargs='+', choices=list(CAST) + ['all'])
     p.add_argument('--assets', type=Path, default=DEFAULT_OUTPUT)
+    p.add_argument('--gear', type=Path, default=DEFAULT_OUTPUT.parent/'PulseWardrobe')
+    p.add_argument('--outfit', choices=['Cold', 'Work', 'Cafe'])
     p.add_argument('--output', type=Path, required=True)
     p.add_argument('--samples', type=int, default=12)
     p.add_argument('--jpeg', action='store_true', help='Write compact JPEG documentation frames directly from Cycles.')
@@ -368,6 +426,11 @@ if __name__ == "__main__":
     p.add_argument('--documentation', action='store_true', help='Choose the documented views for each FBX.')
     options = p.parse_args()
     for person in (CAST if options.names == ['all'] else options.names):
+        if options.outfit and options.outfit not in kinds_for(person):
+            if options.names == ['all']:
+                continue
+            p.error(f"No {options.outfit} outfit for {person}.")
         if options.documentation:
-            options.views = ['front', *DOCUMENTATION.get(person, [])]
+            views = GEAR_DOCUMENTATION[options.outfit] if options.outfit else DOCUMENTATION
+            options.views = ['front', *views.get(person, [])]
         render_person(options, person)

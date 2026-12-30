@@ -68,6 +68,7 @@ namespace First180.Practice
             }
             SeatVisitors(plan);
             ApplyClothingVariations();
+            FitWardrobe();
         }
 
         PulseCastActor MountDriver(Transform actor, Animator source, GameObject prefab, Material mat,

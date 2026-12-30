@@ -18,6 +18,8 @@ CAST = {
     "Ava": (8, 1.270), "Lucas": (6, 1.168), "Isla": (0.75, 0.711),
 }
 SIDES = (("_L", -1), ("_R", 1))  # Existing practice animation convention, in Blender axes.
+# Shoulder seam positions on the four short-sleeve garments, as a fraction of height.
+SHORT_SLEEVES = {"Olivia": .718, "Ethan": .741, "Marcus": .721, "Ava": .690}
 BONES = ["Hips", "Spine", "Chest", "Neck", "Head"] + [
     part + side for side, _ in SIDES
     for part in ("Thigh", "Shin", "Foot", "UpperArm", "Forearm", "Hand")
@@ -62,7 +64,7 @@ def skin_parts(mesh):
     return labels != np.bincount(labels).argmax()
 
 
-def sleeve_influence(mesh, v, outer):
+def sleeve_influence(mesh, v, outer, short=False):
     """Distances along the fabric avoid capturing a nearby trouser leg in an arm weight."""
     e = edges(mesh)
     g = csr_matrix((np.linalg.norm(v[e[:, 0]] - v[e[:, 1]], axis=1), e.T), shape=(len(v), len(v)))
@@ -80,7 +82,66 @@ def sleeve_influence(mesh, v, outer):
     # Seed sleeves above the waist. A flared jacket hem can be wider than its
     # sleeves and must never acquire hand weights, especially under the cuff mask.
     arm = distance((x > outer - .008) & (z > .628) & (z < .798) & top)
-    return smooth(-.042, .10, torso - arm) * smooth(.043, .088, x) * top
+    influence = smooth(-.042, .10, torso - arm) * smooth(.043, .088, x) * top
+    if short:
+        # A short sleeve's open boundary follows the moving bicep. Seeding from
+        # the exterior alone lets the inside edge drift into the arm on a reach.
+        edge_indices = np.empty(len(mesh.loops), np.int32)
+        mesh.loops.foreach_get("edge_index", edge_indices)
+        boundary = np.zeros(len(v), bool)
+        boundary[e[np.bincount(edge_indices, minlength=len(e)) == 1]] = True
+        cuff = boundary & top & (x > .079) & (z > .66) & (z < .778)
+        if cuff.any():
+            influence = np.maximum(influence, (1 - smooth(.014, .059, distance(cuff))) * top)
+    return influence
+
+
+def tuck_underlayers(obj, role, rig):
+    """Keep the cut edges of the supplied static meshes beneath moving fabric."""
+    if role == 'feet' and rig.infant:
+        # The supplied bootie almost touches the leg. Extend its hidden opening
+        # into the trouser cuff while preserving the heel and toe silhouette.
+        p = coords(obj.data)
+        forward = p[:, 1] + np.where(p[:, 0] < 0, -.0104, 0)
+        p[:, 1] += .009 * smooth(-.302, -.280, forward)
+    elif role == 'skin' and not rig.infant:
+        p = coords(obj.data) / rig.height
+        arm = skin_parts(obj.data)
+        x, _, z = p.copy().T
+        lateral = smooth(.042, .084, abs(x)) * (1 - smooth(.839, .862, z)) * ~arm
+        p[:, 0] -= np.sign(x) * lateral * .017
+        p[:, 2] -= lateral * .021
+        if rig.name in SHORT_SLEEVES:
+            # Only the open portion tucked under the shirt is narrowed.
+            edge = SHORT_SLEEVES[rig.name]
+            taper = smooth(edge - .002, edge + .029, z)
+            for sign in (-1, 1):
+                inside = arm & (x * sign > 0) & (taper > 0)
+                if inside.any():
+                    core = center(p[inside, :2])
+                    p[inside, :2] += .31 * taper[inside, None] * (core - p[inside, :2])
+        p *= rig.height
+    else:
+        return
+    obj.data.vertices.foreach_set("co", p.ravel())
+    obj.data.update()
+
+
+def drape_hair(obj, rig):
+    """Follow the rear shoulder line with enough room for a fitted outer layer."""
+    profiles = {
+        'Sofia': [.020, .022, .028, .030, .022, .003, 0.],
+        'Maya': [.014, .024, .031, .033, .020, .004, 0.],
+        'Olivia': [.0, .0, .0, .011, .007, .002, 0.],
+    }
+    if rig.name not in profiles:
+        return
+    p = coords(obj.data) / rig.height
+    y, z = p[:, 1], p[:, 2]
+    clearance = np.interp(z, [.62, .685, .745, .805, .845, .888, .905], profiles[rig.name])
+    p[:, 1] += clearance * smooth(-.010, .015, y)
+    obj.data.vertices.foreach_set('co', (p * rig.height).ravel())
+    obj.data.update()
 
 
 class Skeleton:
@@ -241,7 +302,7 @@ class Skeleton:
             elif role == 'sleeve':
                 arms[:] = 1.
             elif role == 'outfit':
-                arms = sleeve_influence(obj.data, v/h, self.outer)
+                arms = sleeve_influence(obj.data, v/h, self.outer, self.name in SHORT_SLEEVES)
             if self.infant and role == 'outfit':
                 # Arms curl across the abdomen and do not share the adult side seams.
                 arms = np.maximum(arms, smooth(.067, .099, abs(x)) * smooth(.285, .35, z))

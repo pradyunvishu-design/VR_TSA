@@ -6,6 +6,7 @@ Shader "PULSE/Cast/Cloth and skin"
         _Cutoff ("Hair and lash threshold", Range(0,1)) = 0.34
         _ArmLimit ("Sleeve limit", Float) = 2
         _Cold ("Hand pallor", Range(0,1)) = 0
+        _OuterLayer ("Work and winter cover", Vector) = (0,0,0,0)
         _Reaction ("Facial reaction", Range(0,1)) = 0
         _Tint ("Material color", Color) = (1,1,1,1)
         _Jacket ("Upper fabric variation", Color) = (1,1,1,0)
@@ -25,14 +26,14 @@ Shader "PULSE/Cast/Cloth and skin"
         sampler2D _MainTex;
         half _Cutoff, _ArmLimit, _Cold;
         half _Reaction, _Woven, _Stain;
-        half4 _Bounce, _Tint, _Jacket;
+        half4 _Bounce, _Tint, _Jacket, _OuterLayer;
 
         // Both mesh levels use the same UV layout. UV1 is authored with the original
         // clothing weights so the treatment masks move with the actual arm and fingers.
-        inline half4 ReadAtlas(float4 uv)
+        inline half4 ReadAtlas(float4 uv, half conceal)
         {
             half4 surface = tex2D(_MainTex, uv.xy);
-            clip(min(surface.a - _Cutoff, _ArmLimit - (half)uv.z));
+            clip(min(.5h - conceal, min(surface.a - _Cutoff, _ArmLimit - (half)uv.z)));
             return surface;
         }
         ENDCG
@@ -56,6 +57,7 @@ Shader "PULSE/Cast/Cloth and skin"
                 float3 normal : NORMAL;
                 float2 atlas : TEXCOORD0;
                 float2 region : TEXCOORD1;
+                float2 layer : TEXCOORD2;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
             struct Varying
@@ -66,6 +68,7 @@ Shader "PULSE/Cast/Cloth and skin"
                 float3 world : TEXCOORD2;
                 SHADOW_COORDS(3)
                 UNITY_FOG_COORDS(4)
+                half conceal : TEXCOORD5;
                 UNITY_VERTEX_OUTPUT_STEREO
             };
             Varying vert(Input v)
@@ -78,6 +81,7 @@ Shader "PULSE/Cast/Cloth and skin"
                 o.world = mul(unity_ObjectToWorld, v.vertex).xyz;
                 o.normal = UnityObjectToWorldNormal(v.normal);
                 o.uv = float4(v.atlas, v.region);
+                o.conceal = dot(v.layer, _OuterLayer.xy);
                 TRANSFER_SHADOW(o)
                 UNITY_TRANSFER_FOG(o, o.pos);
                 return o;
@@ -85,7 +89,7 @@ Shader "PULSE/Cast/Cloth and skin"
             half4 frag(Varying i, half front : VFACE) : SV_Target
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
-                half3 color = ReadAtlas(i.uv).rgb * _Tint.rgb;
+                half3 color = ReadAtlas(i.uv, i.conceal).rgb * _Tint.rgb;
                 // Only the upper-garment quadrant is eligible for a colourway change.
                 // Never recolour skin, shoes, eyes or treatment cues.
                 half garment = step(.5h, i.uv.x) * step(.5h, i.uv.y) * _Jacket.a;
@@ -143,6 +147,7 @@ Shader "PULSE/Cast/Cloth and skin"
             {
                 V2F_SHADOW_CASTER;
                 float4 uv : TEXCOORD2;
+                half conceal : TEXCOORD3;
                 UNITY_VERTEX_OUTPUT_STEREO
             };
             ShadowOut vertShadow(appdata_full v)
@@ -152,13 +157,14 @@ Shader "PULSE/Cast/Cloth and skin"
                 UNITY_INITIALIZE_OUTPUT(ShadowOut, o);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
                 o.uv = float4(v.texcoord.xy, v.texcoord1.xy);
+                o.conceal = dot(v.texcoord2.xy, _OuterLayer.xy);
                 TRANSFER_SHADOW_CASTER_NORMALOFFSET(o)
                 return o;
             }
             float4 fragShadow(ShadowOut i) : SV_Target
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
-                ReadAtlas(i.uv);
+                ReadAtlas(i.uv, i.conceal);
                 SHADOW_CASTER_FRAGMENT(i)
             }
             ENDCG

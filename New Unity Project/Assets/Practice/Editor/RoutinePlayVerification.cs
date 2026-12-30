@@ -189,6 +189,23 @@ namespace First180.Practice.Editor
                             Check(actor.CloseView.sharedMesh.blendShapeCount >= 5 &&
                                 actor.FarView.sharedMesh.vertexCount < actor.CloseView.sharedMesh.vertexCount &&
                                 actor.GetComponent<LODGroup>().lodCount == 2, "LOD and face channels for " + actor.Member.name);
+                            var expected = WardrobePlan.For(id, actor.Slot, actor.Member, actor.Seated);
+                            Check(actor.Clothing == expected, "Weather and role layer fits " + actor.Member.name);
+                            if (expected != Uniform.Everyday)
+                            {
+                                var lods = actor.GetComponent<LODGroup>().GetLODs();
+                                Check(actor.CloseClothing && actor.FarClothing &&
+                                    lods[0].renderers.Contains(actor.CloseClothing) && lods[1].renderers.Contains(actor.FarClothing),
+                                    "Outfit changes with the body at both distances");
+                                Check(actor.CloseClothing.bones.All(b => b && actor.Bone(b.name) == b) &&
+                                    actor.FarClothing.bones.All(b => b && actor.Bone(b.name) == b),
+                                    "Every clothing bone is bound to the current actor");
+                                var mask = new MaterialPropertyBlock();
+                                actor.CloseView.GetPropertyBlock(mask);
+                                var switches = mask.GetVector("_OuterLayer");
+                                Check(switches.x == (expected == Uniform.Work ? 1 : 0) &&
+                                    switches.y == (expected == Uniform.Cold ? 1 : 0), "Mask matches mounted outfit");
+                            }
                             Check(actor.Anchor == lead.transform || actor.Member != cast.Cast.Member,
                                 "The subject is recognizable without duplicate appearances");
                             if (id == 2 || id == 3) Check(actor.Member.Adult, "No minors on working floors");

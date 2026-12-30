@@ -56,4 +56,6 @@ The parent offset is in the parent bone’s coordinate frame. Each local axis co
 
 Unity UV0 contains the atlas. UV2 uses TEXCOORD1.x for right forearm distance, starting at the elbow and reaching one at the wrist. Clinical masking clips values greater than 0.24 inside a capped dressing. UV2.y is a feathered left fingertip tint. Both channels are zero for the five minors. No open wound geometry is present.
 
+Body UV3 uses TEXCOORD2.x to hide sections under Work and TEXCOORD2.y for Cold. Values above 0.5 are covered. Activate only the channel belonging to a successfully mounted outfit. Leave both switches off for Cafe, everyday clothes, missing assets and the infant. The separate outfit mesh needs only UV0 and UV2.
+
 The visible head and hands follow the retargeted rig. Raw legacy distress clips can move wrists through the larger torsos. The arm pass in review.py tests proportion-adjusted reach after the source clip. Recheck the blend-in and blend-out in Unity, including finger contact, clothing and the treatment sockets.

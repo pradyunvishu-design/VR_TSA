@@ -54,6 +54,23 @@ static partial class PulseTests
                 Check(seats.All(g => g.Adult && g != list[0] && g != list[CastRoster.FamilyHost] && g != list[11]),
                     "Seated roles cannot duplicate the patient or nearest family");
                 Check(seats.SequenceEqual(CastRoster.Seated(scene, seed, list, 4)), "Reproducible seating");
+                int uniforms = 0;
+                for (int i = 0; i < list.Length; i++)
+                {
+                    var style = WardrobePlan.For(scene, i, list[i], false);
+                    if (style != Uniform.Everyday) ++uniforms;
+                    if (style == Uniform.Work || style == Uniform.Cafe)
+                        Check(list[i].Adult, "Adult staff only");
+                    if (list[i].Infant) Check(style == Uniform.Everyday, "No infant equipment");
+                    if (scene == 4) Check(style == Uniform.Cold, "All hikers dressed for snow");
+                }
+                Check(uniforms == (scene < 2 ? 2 : 12), "Required staff, workwear or outdoor layers");
+                foreach (var seated in seats)
+                {
+                    var style = WardrobePlan.For(scene, 14, seated, true);
+                    Check(style == (scene == 4 ? Uniform.Cold : scene == 2 || scene == 3 ? Uniform.Work :
+                        Uniform.Everyday), "Seated guest gets a fitted outfit, never the standing apron");
+                }
                 previous = list[0].name;
                 pool.Add(previous);
             }
