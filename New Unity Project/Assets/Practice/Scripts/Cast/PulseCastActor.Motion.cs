@@ -10,6 +10,7 @@ namespace First180.Practice
         float activityWeight, activityEnd, activityStart, supportWeight;
         Transform interest;
         bool seated, tuckFeet;
+        bool companionArms;
         Vector3 seat;
         public bool Seated => seated;
         public VenueActivity Activity => activity;
@@ -122,8 +123,12 @@ namespace First180.Practice
                     head.rotation = Quaternion.AngleAxis(3.3f * w * Mathf.Sin(t * 5.6f), lean) * head.rotation;
                     break;
                 case VenueActivity.Talking:
-                    goal = chest.position + front * .32f + right * .25f + up * (.09f * beat);
-                    Reach(rightUpperArm, rightForearm, rightHand, goal, outward, w * .7f);
+                    // A paired speaker already lifted one hand during the arm pass.
+                    if (!companionArms)
+                    {
+                        goal = chest.position + front * .32f + right * .25f + up * (.09f * beat);
+                        Reach(rightUpperArm, rightForearm, rightHand, goal, outward, w * .7f);
+                    }
                     head.rotation = Quaternion.AngleAxis(2.1f * w * beat, lean) * head.rotation;
                     break;
             }

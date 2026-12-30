@@ -30,7 +30,7 @@ def neighbors(v):
         keep.append(near)
         if part.label == "Parked bassinet and brake":
             pram.append(near)
-    if v != 4:
+    if v in (0, 1):
         assert len(pram) == 1, "Missing bassinet"
         cot = sleeper().data[:, :, :3]
         pram.append(cot)

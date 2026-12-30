@@ -153,11 +153,16 @@ namespace First180.Practice
             PracticeSession.Instance.reducedMotion = false;
         }
 
+        static partial void StudyArms(string folder, string mode, ref bool handled);
+
         static void Main(string[] args)
         {
             CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
             string folder = args[0];
             Import(folder, args);
+            bool handled = false;
+            StudyArms(folder, args[1], ref handled);
+            if (handled) return;
             foreach (int scene in new[] { 0, 1, 4 })
             {
                 var seen = new HashSet<string>();

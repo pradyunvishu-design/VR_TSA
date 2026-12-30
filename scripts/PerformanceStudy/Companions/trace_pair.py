@@ -16,13 +16,13 @@ t = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(t)
 T = t.OUT
 F = T / "companions"
-t.OUT = F
-F.mkdir(parents=True, exist_ok=True)
 S = t.SCRIPTS
-shutil.copyfile(T / "bones.tsv", F / "bones.tsv")
 
 
-def build(mode):
+def build(mode, *, output=F, probes=(), companion_arms=False):
+    F = t.OUT = output
+    F.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(T / "bones.tsv", F / "bones.tsv")
     g = t.geometry()
     g.write_text(
         g.read_text().replace(
@@ -122,6 +122,8 @@ def build(mode):
     ]
     if mode != "original":
         files.append("Cast/PulseCastActor.Companions")
+    if companion_arms:
+        files.append("Cast/PulseCastActor.CompanionArms")
     t.build(
         "Companion",
         [
@@ -130,6 +132,7 @@ def build(mode):
             F / "arm.cs",
             F / "Fixture.cs",
             HERE / "Pair.cs",
+            *probes,
             *[S / (x + ".cs") for x in files],
         ],
         [mode],

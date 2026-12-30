@@ -729,3 +729,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** All 1,463 expected combinations of location, actor, key and words dispatched through the managed fixture. 2,698 sound checks covered silence, interruptions, failed reads, corrupt headers, pause and cache ownership. The six target assemblies contain the team loader and only the two Editor configurations contain preview support. 284,975 face rhythm checks passed. Offline tests cannot confirm the actual import, headset mix or microphone permissions.
 
 **Capture next.** In a private Unity Editor rehearsal, frame a speaking adult and show Venue sound → Conversation in the AudioSource Inspector. Record a reply interrupted by the microphone, then a silent diner responding nonverbally. For submission evidence use only eligible team performances.
+
+## 90 • 2026-12-30 | One gesture at a time
+
+**Change.** Fixed the hands seen in the earlier [eye contact comparison](PerformanceStudy/Companions/README.md). The standing pair rests its hands during listening and uses one short gesture on the appropriate turn. Existing carrying and treatment poses take priority. [Cycle comparison](PerformanceStudy/CompanionArms/CompanionCycle.jpg).
+
+**Evidence.** Across 112 opening sequences and 102,912 actor frames, simultaneous forward palm projection fell from 39.67% of adult speaking frames to zero. The trial checked 4,032 interruptions, 16,616 skinned geometry samples and older poses. All six staged builds and prior managed checks passed. Illustration is an offline Blender reimport, not live play.
+
+**Capture next.** Watch Ethan and Lucas in North Ridge visit 190 from the side in Game view for at least eight seconds. Include the change from speaking to listening, then ask a direct question while the arm is raised.

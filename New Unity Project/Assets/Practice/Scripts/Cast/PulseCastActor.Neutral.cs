@@ -162,6 +162,7 @@ namespace First180.Practice
 
         void RetargetVenueArms(float dt)
         {
+            companionArms = false;
             armPose = default;
             holdingMeal = false;
             cupTilt = Quaternion.identity;
@@ -205,9 +206,13 @@ namespace First180.Practice
                 "Evelyn" => .55f, "Noah" => .47f, "Sofia" => .38f, "Amara" => .39f,
                 "Daniel" => .33f, "Ethan" or "Olivia" => .31f, "Marcus" => .34f, _ => .39f
             };
+            PlaceCompanionArms(dt, front, splay, ref companionArms);
+            if (companionArms) return;
             PlaceVenueArm(venueLeft, -1f, centre, front, splay);
             PlaceVenueArm(venueRight, 1f, centre, front, splay);
         }
+
+        partial void PlaceCompanionArms(float dt, Vector3 front, float splay, ref bool placed);
 
         void UpdatePickup(float dt, Vector3 front)
         {
