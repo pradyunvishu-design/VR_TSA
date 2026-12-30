@@ -7,7 +7,7 @@ namespace First180.Practice
         // Only the desktop proxy can interpolate to a selected contact. The XR hand always
         // stays on its physical grip, including when the user opts for ray-assisted targeting.
         internal void PresentAt(TreatmentTarget target, Vector3 direction, float dt, bool inspect,
-            DinerHandFit hand = default)
+            DinerHandFit hand = default, Vector3 displayOffset = default)
         {
             if (!Held || !Desktop || !transform.parent) return;
             var eye = transform.parent;
@@ -34,6 +34,8 @@ namespace First180.Practice
                 rest = eye.InverseTransformPoint(origin);
                 turn = Quaternion.Inverse(eye.rotation) * rotation;
             }
+            // A world-space visual adjustment can apply at rest or on approach.
+            if (displayOffset.sqrMagnitude > 0f) rest += Quaternion.Inverse(eye.rotation) * displayOffset;
             float ease = 1 - Mathf.Exp(-speed * Mathf.Clamp(dt, 0, .1f));
             transform.SetLocalPositionAndRotation(Vector3.Lerp(transform.localPosition, rest, ease),
                 Quaternion.Slerp(transform.localRotation, turn, ease));

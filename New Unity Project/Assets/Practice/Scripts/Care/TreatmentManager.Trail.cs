@@ -4,17 +4,23 @@ using TrailSignal = First180.Practice.TrailPractice.Signal;
 
 namespace First180.Practice
 {
+    internal interface ITrailDisplay
+    {
+        Vector3 LayerOffset(bool drape, Vector3 outward);
+    }
+
     public partial class TreatmentManager
     {
         internal readonly TrailPractice trail = new TrailPractice();
         public string TrailStage => trail.Step.ToString();
-        float badLayer;
+        float badLayer, layerRetreat;
         bool HoldingTrail => held && held.actionId is "shelter" or "protect";
         bool TrailSupport => HoldingTrail && room && room.encounter != null &&
             room.encounter.Evaluate(held.actionId) == CareDecision.Recorded;
 
         void StartLayer()
         {
+            layerRetreat = 0;
             if (!TrailSupport || room.Assessment) return;
             if (held.actionId == "shelter")
                 Report(trail.Step!=TrailStep.Folded ? PlaceDrape() : Assisted ?
@@ -35,8 +41,44 @@ namespace First180.Practice
 
         void EndLayer(bool technical)
         {
-            badLayer = 0;
+            badLayer = layerRetreat = 0;
             trail.Stop(technical);
+        }
+
+        // The scoring ray stays on the jacket or the affected hand. On desktop
+        // only, move the bulky pack around the patient's raised fingers.
+        void ShowLayer(TreatmentTarget site, TreatmentTarget target, bool drape, Vector3 outward, float dt)
+        {
+            var person = site.patientId == 0 && room.patients.Length > 0 ? room.patients[0] : null;
+            var actor = person && room.CastStage ? room.CastStage.ActorFor(person.transform) : null;
+            var fit = actor && actor is ITrailDisplay model ? model.LayerOffset(drape, outward) : default;
+            var eye = held.transform.parent;
+            if (!eye || fit.sqrMagnitude == 0f || target && target != site)
+            {
+                layerRetreat = 0;
+                held.PresentAt(target, -outward, dt, false);
+                return;
+            }
+            var delta = held.Contact.position - (site.transform.position + fit);
+            float lift = drape ? .38f : .095f;
+            if (target)
+            {
+                layerRetreat = .10f;
+                float across = Vector3.ProjectOnPlane(delta, outward).magnitude;
+                lift *= Mathf.Clamp01((across - .016f) / .075f);
+            }
+            else if (layerRetreat > 0f && Vector3.Dot(delta, outward) < .87f * lift)
+                layerRetreat -= dt;
+            else
+            {
+                layerRetreat = 0;
+                // At close range the standard desktop grip can reach the sleeve.
+                float range = Vector3.ProjectOnPlane(eye.position - person.transform.position, Vector3.up).magnitude;
+                var tuck = new Vector3(-.046f, .037f, -.16f) * Mathf.Clamp01((1.08f - range) / .28f);
+                held.PresentAt(null, -outward, dt, false, displayOffset: eye.rotation * tuck);
+                return;
+            }
+            held.PresentAt(site, -outward, dt, false, displayOffset: fit + outward * lift);
         }
 
         void UseLayer(in ToolFrame frame)
@@ -75,7 +117,7 @@ namespace First180.Practice
                 Visible(frame.support,site));
             bool onTarget = near && contact == site;
             if (frame.assisted && held.Desktop)
-                held.PresentAt(near && frame.pressed ? contact : null,-outward,frame.dt,false);
+                ShowLayer(site, near && frame.pressed ? contact : null, drape, outward, frame.dt);
             float span = Vector3.Distance(frame.pinch,frame.tip);
             var response = trail.Touch(drape,frame.assisted,frame.pressed,frame.secondary,near,onTarget,support,
                 span,frame.dt);
