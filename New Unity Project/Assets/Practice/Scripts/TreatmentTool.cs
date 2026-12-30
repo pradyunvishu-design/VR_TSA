@@ -10,6 +10,7 @@ namespace First180.Practice
         public bool Held { get; private set; }
         public bool Desktop { get; private set; }
         internal bool StationGrip { get; set; }
+        internal bool PersonalDevice { get; set; }
         public bool Gesture => actionId is "backblows" or "thrusts" or "rub" or "loosen";
         public FieldInstrument Art { get; private set; }
         public ResponderHand Glove { get; private set; }
@@ -97,7 +98,7 @@ namespace First180.Practice
             if (Art)
             {
                 Art.gameObject.SetActive(true);
-                Art.SetHeld(false);
+                Art.SetHeld(PersonalDevice);
             }
             RefreshShapes();
         }

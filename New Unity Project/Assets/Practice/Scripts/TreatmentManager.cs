@@ -15,14 +15,17 @@ namespace First180.Practice
         {
             BindTargets();
             if (held || !tool || !tool.Accessible || !hand || !room || room.Suspended) return;
+            if (!CanTakePersonal(tool)) return;
             tool.Grab(hand);
             if (!tool.Held) return;
+            StopPouch();
             held = tool;
             progress = 0;
             current = null;
             latched = previousSecondary = nextAux = false;
             controller = -1;
             SeatTrainer();
+            if (held.PersonalDevice) Note("owner_confirmed","Patient's own trainer taken from personal pouch");
             status = held.name + (held.Desktop ? "    F  use    R  operate    Q  return" : "    Trigger  use    Grip  hold");
             if (held.actionId == "epinephrine" && !room.Assessment && room.EmergencyActive &&
                 room.encounter.Has("safety") && room.encounter.SelectedPatient == 0 && injector.Covered)
@@ -76,7 +79,15 @@ namespace First180.Practice
                     if (HeldRecovery) ReturnParcel(interrupted || room.Suspended);
                     if (!interrupted) Emit("tool.return");
                 }
+                bool retire=held.PersonalDevice && room && room.encounter!=null && room.encounter.Has("epinephrine");
                 held.Release();
+                if (retire)
+                {
+                    // Do not return an activated trainer to the wearer's pouch.
+                    held.SetAccessible(false);
+                    held.gameObject.SetActive(false);
+                    Note("trainer_retained","Used trainer retained for emergency handoff");
+                }
             }
             held = null;
             current = null;

@@ -29,6 +29,7 @@ static partial class PulseTests
         Band();
         Trail();
         Recovery();
+        Pocket();
         Console.WriteLine($"PASS {checks:N0} assertions on the production C# rules. No Unity engine was run.");
     }
 

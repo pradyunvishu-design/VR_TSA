@@ -144,6 +144,7 @@ namespace First180.Practice
 
         public void SuspendTouch()
         {
+            StopPouch();
             progress = 0;
             current = null;
             previousSecondary = nextAux = false;

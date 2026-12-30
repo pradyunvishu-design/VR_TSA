@@ -59,6 +59,13 @@ namespace First180.Practice
             bool click=PracticeInput.MouseDown(0) && (MouseLookActive || !room.PointerOverUI(PracticeInput.Pointer));
             Ray ray=click && !MouseLookActive?view.ScreenPointToRay(PracticeInput.Pointer):new Ray(view.transform.position,view.transform.forward);
             bool clickedScenery=click && !MouseLookActive;
+            var personal = room.GetComponent<TreatmentManager>();
+            if (personal && personal.PointPocket(ray,click || PracticeInput.Down(KeyCode.E),
+                view.transform,out var pocketLabel))
+            {
+                targetLabel = pocketLabel;
+                return;
+            }
             if(Physics.Raycast(ray,out RaycastHit hit,50f,~0,QueryTriggerInteraction.Collide))
             {
                 var care=room.GetComponent<TreatmentManager>();

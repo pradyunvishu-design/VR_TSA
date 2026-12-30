@@ -181,6 +181,9 @@ namespace First180.Practice
         string Confirmation(string action) => action switch
         {
             "call" => "The emergency call is confirmed.",
+            "safety" when scenarioId==0 && TryGetComponent<TreatmentManager>(out var kit) && kit.HasPersonalDevice =>
+                kit.Assisted ? "Permission given. Select the customer’s waist pouch with E or grip." :
+                "Permission given. Grasp the orange pull on the waist pouch, then slide it along the track.",
             "safety" => "Scene and patient checked.",
             "pressure" => earlyResponse ? "Bleeding stopped. Maintain control." : "Pressure is being maintained.",
             "tourniquet" when scenarioId==3 && encounter.RecoveryRequired =>

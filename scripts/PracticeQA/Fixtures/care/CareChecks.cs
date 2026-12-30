@@ -153,6 +153,7 @@ static partial class CareChecks
         BandChecks();
         TrailChecks();
         RecoveryChecks();
+        PocketChecks();
         Console.WriteLine("PASS " + checks + " procedure routing checks using managed scene doubles");
     }
 }

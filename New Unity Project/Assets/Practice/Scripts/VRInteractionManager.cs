@@ -143,7 +143,7 @@ namespace First180.Practice
                 line.SetPosition(1, hand.position);
             }
             gloves.Pose(index, device, heldHand == index && care ? care.held : null, grip, trigger,
-                panelOnly || hovered[index] || (found && hit.distance < 3.2f && !grip && !trigger), lid ? "pinch" : support ? care.FreeGesture() : null);
+                panelOnly || hovered[index] || (found && hit.distance < 3.2f && !grip && !trigger), lid || care && care.IsPulling(index) ? "pinch" : support ? care.FreeGesture() : null);
             oldTrigger=trigger;
             oldGrip=grip;
         }
@@ -181,6 +181,11 @@ namespace First180.Practice
             if (holding)
             {
                 usingTool[index] = true;
+                return;
+            }
+            if (care && !care.held && care.HandPocket(index,hand,grip,gripDown))
+            {
+                if (care.held) heldHand=index;
                 return;
             }
             if (!hit) return;

@@ -330,6 +330,11 @@ namespace First180.Practice.Editor
                     var care = room.GetComponent<TreatmentManager>();
                     foreach (var action in room.Definition.actions)
                     {
+                        if (action=="epinephrine")
+                        {
+                            Check(care.HasPersonalDevice && !care.PersonalTrainer.Accessible, "Waist pouch hides trainer");
+                            Check(PracticeSpatialQa.OpenPersonalDevice(care), "Pouch opened by aiming at the zipper");
+                        }
                         var tool = Object.FindObjectsByType<TreatmentTool>().Where(t => t.actionId == action && t.Accessible)
                             .OrderBy(t => (t.transform.position - routine.TreatmentMark).sqrMagnitude).First();
                         if (wing) Check(Vector3.Distance(tool.transform.position, routine.TreatmentMark) < 11f,

@@ -44,6 +44,7 @@ namespace First180.Practice
 
         public void InterruptGrip(int index)
         {
+            StopPouch(index);
             foreach (var kit in kits) if (kit) kit.Interrupt(index);
         }
 

@@ -68,6 +68,14 @@ namespace First180.Practice
             wrongRoom.Inspect(2);
             Check(wrongRoom.inspected==0 && wrongRoom.observation==wrongRoom.Definition.symptoms,"Bystander inspection cannot replace selected patient findings during care");
             var wrongCare=wrongRoom.GetComponent<TreatmentManager>();
+            var gloves=FindObjectsByType<TreatmentTool>().First(t=>t.actionId=="safety" && t.Accessible);
+            var assessment=wrongCare.SiteFor(0,"safety");
+            wrongCare.Grab(gloves,Camera.main.transform);
+            PracticeProcedureQa.Exercise(wrongCare,assessment);
+            wrongCare.Release();
+            Check(wrongRoom.encounter.Has("safety"),"Practice permission before wrong placement");
+            if(wrongCare.HasPersonalDevice)
+                Check(PracticeSpatialQa.OpenPersonalDevice(wrongCare),"Owner's pouch opens after permission");
             var wrongTool=FindObjectsByType<TreatmentTool>().First(t=>t.actionId=="epinephrine" && t.Accessible);
             var wrongTarget=FindObjectsByType<TreatmentTarget>().First(t=>t.patientId==0 && t.Accepts("monitor"));
             wrongCare.Grab(wrongTool,Camera.main.transform);PracticeProcedureQa.Exercise(wrongCare,wrongTarget);wrongCare.Release();
@@ -85,7 +93,7 @@ namespace First180.Practice
                 Debug.Log("CAPTURE_TRAINING_CORRECTION_NOW");
                 yield return new WaitForSeconds(7);
             }
-            Check(wrongRoom.encounter.Mistakes==1 && wrongRoom.encounter.Step==0,"Wrong anatomical placement penalized without advancing");
+            Check(wrongRoom.encounter.Mistakes==1 && wrongRoom.encounter.Step==1 && !wrongRoom.encounter.Has("epinephrine"),"Wrong anatomical placement penalized without advancing");
             Check(Mathf.Approximately(wrongRoom.Primary.stability,wrongRoom.Visit.stability) ||
                 wrongRoom.Primary.stability>wrongRoom.Visit.stability-1,"A tracking or placement error is not a medical injury");
             wrongRoom.Complete(true);Check(wrongRoom.result.score<100 && wrongRoom.result.criticalMistakes==0,"Technique error prevents mastery without counting as harm");
@@ -288,6 +296,8 @@ namespace First180.Practice
             var care=room.GetComponent<TreatmentManager>();var hand=Camera.main.transform;
             foreach(string action in room.Definition.actions)
             {
+                if(action=="epinephrine" && care.HasPersonalDevice)
+                    Check(PracticeSpatialQa.OpenPersonalDevice(care),"Owner can release personal device");
                 var tool=FindObjectsByType<TreatmentTool>().FirstOrDefault(t=>t.actionId==action && t.Accessible);
                 var target=FindObjectsByType<TreatmentTarget>().FirstOrDefault(t=>t.patientId==0 && t.Accepts(action));
                 Check(tool!=null && (target!=null || action=="call"),"Equipment and contact target for "+action);

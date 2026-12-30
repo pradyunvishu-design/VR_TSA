@@ -94,6 +94,7 @@ namespace First180.Practice
                 if (TryGetComponent<TreatmentManager>(out var care))
                 {
                     care.InstallCases(this);
+                    care.FitPersonalGear(this);
                     if (scenarioId == 3) care.PrepareWorkshop(this);
                 }
             }

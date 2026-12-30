@@ -9,6 +9,10 @@ namespace First180.Practice
         internal static void Point(this TreatmentManager care, Ray ray, Collider hit, bool pressed, float dt) { }
         internal static void Tracked(this TreatmentManager care, int index, Transform held, Transform other,
             bool trigger, bool assist, float dt) { }
+        internal static bool IsPulling(this TreatmentManager care, int side) => false;
+        internal static bool HandPocket(this TreatmentManager care, int index, Transform hand, bool grip, bool down) => false;
+        internal static bool PointPocket(this TreatmentManager care, Ray ray, bool active, Transform user, out string text)
+        { text=""; return false; }
         internal static bool UsingSupport(this TreatmentManager care) => false;
         internal static string FreeGesture(this TreatmentManager care) => null;
         internal static void Interrupt(this TreatmentManager care) => care.Release();

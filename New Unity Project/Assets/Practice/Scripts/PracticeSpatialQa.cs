@@ -23,6 +23,19 @@ namespace First180.Practice
             eye.LookAt(subject);
             Physics.SyncTransforms();
         }
+        public static bool OpenPersonalDevice(TreatmentManager care)
+        {
+            if (!care || !care.HasPersonalDevice || !care.ZipTarget) return false;
+            var pull=care.ZipTarget;
+            var eye=Camera.main.transform;
+            eye.position=pull.position-pull.forward*.74f+Vector3.up*.36f;
+            eye.LookAt(pull.position);
+            Physics.SyncTransforms();
+            if (!care.PointPocket(new Ray(eye.position,eye.forward),true,eye,out _)) return false;
+            for(int i=0;i<72;++i) care.AdvancePouch(1f/90f);
+            return care.PocketOpen && care.PersonalTrainer.Accessible;
+        }
+
         public static void AtRecoveryTable(TreatmentManager care)
         {
             if (!care || !care.RecoveryStation) return;
@@ -38,7 +51,7 @@ namespace First180.Practice
             var rig=Object.FindAnyObjectByType<VRInteractionManager>();
             var panel=room.GetComponent<SpatialPanel>();
             var care=room.GetComponent<TreatmentManager>();
-            var tools=Object.FindObjectsByType<TreatmentTool>();
+            var tools=Object.FindObjectsByType<TreatmentTool>().Where(t=>t.Accessible).ToArray();
             var first=tools[0];
             var firstCollider=first.GetComponentInChildren<Collider>();
             var secondCollider=tools[1].GetComponentInChildren<Collider>();
