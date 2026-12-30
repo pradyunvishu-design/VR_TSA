@@ -617,3 +617,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** [Before and after](PerformanceStudy/Resting/Resting.jpg) shows the project FBXs in Blender with approximate lighting. [Reproduction notes](PerformanceStudy/Resting/README.md) cover both horizontal orientations and detail levels. All 4,732 measured poses passed the clearance checks. The 2,555 earlier active seat samples remained identical. All six managed build targets and clinical fixtures passed again. Full finger articulation is limited by the original rig.
 
 **Capture next.** In the North Ridge scene, watch a seated visitor in the shelter. Keep their lap, cuffs and bench visible in Game view. Capture a second frame as the guest reacts to a nearby sound. Select PulseCastActor in the Inspector to document the live animation. No Editor image was available.
+
+## 76 • 2026-12-30 | Keep legacy narration out of Unity
+
+**Change.** Moved the unused ROOK voice library to the [legacy archive](../../Legacy/README.md). The original Windows utility now writes to a local scratch folder. ROOK’s teaching remains visual. The changes also reserve local preview directories for NPC speech without adding a key, transcript or audio preview to version control.
+
+**Evidence.** The archive audit checks every original Git object. All 31 WAVs and 32 metadata files matched byte for byte. No asset referenced any of those identifiers. The source inventory now shows zero legacy voice clips in Resources. Eleven inventory tests and six managed target builds passed. This does not substitute for inspecting the final Player contents.
+
+**Capture next.** In Unity Project view, open Practice → Resources and search for PracticeVoice. Show the empty search alongside the running ROOK card in a Training case. In the audio profiler confirm no instructor playback. The archive is a preservation folder outside Unity.

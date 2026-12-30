@@ -351,8 +351,8 @@ source("ambience","PULSE practice project, individual creator unconfirmed",
 link(R+"LocationSound","ambience",[name+".wav" for name in ("Cafe","Commons","Road","Workshop")])
 source("voice-hold","Unknown", "Tracked legacy voice group, filenames withheld",
        "Provider, permissions, terms and purchase history unresolved.", "",
-       "No audio analyzed or copied.", "Legacy training narration assets in Resources.",
-       "Do not treat as cleared. Isolate from a competition build pending a documented decision.", Y+"PracticeSpatialQa.cs")
+       "Retained outside Assets with original metadata. No audio analyzed.", "Archived narration, excluded from the player.",
+       "Do not treat as cleared. Keep outside the project pending a documented decision.", DOC+"Legacy/README.md")
 project("foley",Y+"PracticeAudio.cs",REGISTER,
         "Existing procedural sound generation in code.", "Physiological cues, interactions and incident effects.")
 project("speech-input","tools/PulseSpeech/PulseSpeech.m",REV+"Speech/Validation.md",

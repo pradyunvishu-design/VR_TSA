@@ -1,7 +1,9 @@
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Speech
-$practiceRoot = 'C:\VR-TSA\New Unity Project\Assets\Practice'
-$voiceRoot = Join-Path $practiceRoot 'Resources\PracticeVoice'
+# Historical Windows utility. Its output must not re-enter the practice player.
+$repository = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
+$practiceRoot = Join-Path $repository 'New Unity Project\Assets\Practice'
+$voiceRoot = Join-Path $repository 'tmp\LegacyVoicePreview'
 New-Item -ItemType Directory -Path $voiceRoot -Force | Out-Null
 $source = Get-Content -LiteralPath (Join-Path $practiceRoot 'Scripts\ScenarioCatalog.cs') -Raw
 $lines = [ordered]@{
