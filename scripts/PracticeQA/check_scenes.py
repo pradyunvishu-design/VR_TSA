@@ -94,7 +94,11 @@ def check_scenery(docs: dict[str, Document], name: str, groups: list[str]) -> No
         require(nodes[art[0]].attr(field) == expected, f"{name} shifted venue reference {field}")
     children = [names[key] for key in nodes if parent[key] == art[0]]
     for group in groups:
-        require(children.count(group) == 1, f"{name} missing or duplicate venue anchor {group}")
+        above = art[0]
+        for segment in group.split("/"):
+            found = [key for key in nodes if parent[key] == above and names[key] == segment]
+            require(len(found) == 1, f"{name} missing or duplicate venue anchor {group}")
+            above = found[0]
     require("Venue finishes" not in children, f"{name} venue installed twice")
 
 
@@ -136,6 +140,8 @@ def check_scene(path: Path, guids: dict[str, Path]) -> None:
     require(scene == path.stem, f"{path.stem} scene index mismatch")
     if case_id in (0, 1):
         check_scenery(docs, scene, ["Dining architecture and furnishings", "PULSE simulation enclosure", "South concourse"])
+    elif case_id == 2:
+        check_scenery(docs, scene, ["PULSE simulation enclosure/Road rescue hall", "South concourse"])
     cfg_guid = GUID.search(room.attr("config"))
     require(cfg_guid and guids[cfg_guid[1]].stem == scene, f"{path.stem} wrong ScriptableObject")
     config = guids[cfg_guid[1]].read_text()

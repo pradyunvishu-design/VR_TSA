@@ -55,7 +55,11 @@ class LightBaker:
         self.d = design
         self.quality = quality
         self.rng = np.random.default_rng(27183)
-        self.world = tracer(design.triangles()[0])
+        triangles, refs = design.triangles()
+        # A moving carton must not leave a permanent baked silhouette on the belt or walls.
+        static = np.fromiter((not face.piece.startswith("Loop ") for face, _ in refs),
+                             dtype=bool, count=len(refs))
+        self.world = tracer(triangles[static])
 
     def trace(self, starts, directions):
         return self.world.run(np.ascontiguousarray(starts), np.ascontiguousarray(directions), query="DISTANCE")

@@ -35,7 +35,7 @@ def build(args):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("venue", choices=["switchback", "relay"])
+    p.add_argument("venue", choices=["switchback", "relay", "parcel"])
     p.add_argument("--install", action="store_true", help="write the final bake and FBX to Resources/Places")
     p.add_argument("--fonts", action="store_true", help="cache pinned OFL fonts in tmp/places-out/font")
     p.add_argument("--quality", action="store_true", help="full-quality scratch bake")

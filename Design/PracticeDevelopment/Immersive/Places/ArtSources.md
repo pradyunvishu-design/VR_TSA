@@ -42,3 +42,14 @@ The roundel, station signs, neighborhood line map, food stalls, meal menus, illu
 | [Aftonbladet, Seven Dials Market](https://www.aftonbladet.se/resa/a/xPX9yp/har-ar-londons-nya-matmarknad) | Long roof openings bring daylight into a deep hall. |
 | [Sketchfab, Food Court by rmeliana](https://sketchfab.com/3d-models/food-court-aa400a528a874560962f28e7e7bf81a9) | Group seats around shared surfaces and room edges. |
 | [Unity Asset Store, Japanese Izakaya](https://assetstore.unity.com/packages/3d/environments/japanese-izakaya-424872) | Repeating small kitchen objects helps convey service activity. |
+
+### Parcel Exchange
+
+The depot at Riverside has an original carton mark, wayfinding, dispatch screens and a local delivery timetable. The carton labels match the routes and van numbers on the wall schedule. The printed bars carry no real customer data. Both conveyor loops, both vehicles, the delivery desk, office, safety rails, packing tools, scale, pallet jack and warehouse structure were modeled in the practice source files. The references informed proportions, palette and layout.
+
+| Reference | Design observation |
+| --- | --- |
+| [ArchDaily, Automated Warehousing Facility by AKDA](https://www.archdaily.com/797222/automated-warehousing-facility-akda) | Distinct loading, dispatch and storage areas let a worker orient quickly. |
+| [Körber, Hamburg Allermöhe sorting hub](https://www.koerber.com/en/insights-and-events/case-studies/dhl-co-location) | Elevated transfer belts can serve the same hall as a lower sorting line. |
+| [Sketchfab, Industrial Pallet Jack by Cygnos](https://sketchfab.com/3d-models/industrial-pallet-jack-b551fbc0682142bf834391071930386e) | The low forks, small steering wheels and raised handle give the jack its recognizable silhouette. |
+| [Unity Asset Store, MetroSort warehouse](https://assetstore.unity.com/packages/3d/environments/industrial/metrosort-modular-warehouse-interior-exterior-433038) | Numbered bays and racks support an easy route between departments. |

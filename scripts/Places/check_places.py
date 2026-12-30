@@ -14,7 +14,7 @@ from baker import tracer
 from geometry import ASSETS, TMP, OUT, vec, rotation, Y, ZERO
 from printwork import prepare_fonts
 
-VENUES = ("switchback","relay")
+VENUES = ("switchback","relay","parcel")
 NUMBER = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)"
 PAIR = rf"\(\s*({NUMBER})f?\s*,\s*({NUMBER})f?\s*\)"
 SEATS = (ASSETS/"Scripts/Places/VenueSeats.cs").read_text()
@@ -132,6 +132,53 @@ def sample_clearance(d, index):
         print(f"  {len(pts)} mattress probes, .40 × .81 m pad, .24 m unobstructed vertical space")
 
 
+def belt_clearance(design):
+    """Check every carton width against frames and reader, plus its hidden wrap point."""
+    runtime = (ASSETS/"Scripts/Places/VenueMotion.cs").read_text()
+    pieces = {}
+    for face in design.faces:
+        if face.piece.startswith("Loop "):
+            pieces.setdefault(face.piece,[]).append(face.pts)
+    tri,links = design.triangles()
+    static = np.fromiter((not face.piece.startswith("Loop ") for face,_ in links),bool)
+    scene=tracer(tri[static])
+    total=0
+    for belt,axis,visible in (("Bridge",0,(-9.435,9.435)), ("East",2,(-22.341,-10.481))):
+        specs=re.search(r"Belt\("+belt.lower()+rf", Vector3\.\w+, ({NUMBER})f, ({NUMBER})f, ({NUMBER})f\);",runtime)
+        assert specs, f"Update {belt} path check to match VenueMotion"
+        spacing,start,speed=map(float,specs.groups())
+        count=int(re.search(belt.lower()+r" = new MovingPart\[(\d+)\]",runtime).group(1))
+        assert speed>0 and count==sum(key.startswith("Loop "+belt+" ") for key in pieces)
+        centers=[]
+        for i in range(count):
+            pts=np.vstack(pieces["Loop "+belt+" "+str(i)])
+            low,high=pts.min(axis=0),pts.max(axis=0)
+            # The paper label and tape can bias the centre by up to 4 mm.
+            center=(low[axis]+high[axis])*.5
+            reach=(high[axis]-low[axis])*.5+.005
+            centers.append(center)
+            base=center-(start+spacing*i)
+            assert base+reach<visible[0] and base+count*spacing-reach>visible[1], (i,base,reach,visible)
+            assert reach*2<spacing
+            # Sweep a cross-section just above the belt, stopping at both rubber seals.
+            side=2-axis
+            probes=[]
+            for h in np.linspace(low[1]+.007,high[1]+.008,10):
+                for w in np.linspace(low[side]-.009,high[side]+.009,13):
+                    p=[0,h,0]
+                    p[axis]=visible[0]
+                    p[side]=w
+                    probes.append(p)
+            rays=hits(scene,vec(probes),np.eye(3,dtype=np.float32)[axis])
+            if not np.all(rays["tfar"]>=visible[1]-visible[0]):
+                hit=np.argmin(rays["tfar"])
+                face=links[np.flatnonzero(static)[rays["primID"][hit]]][0]
+                raise AssertionError(f"{belt} sweep hits {face.piece} near {face.pts.mean(axis=0)}")
+            total+=len(probes)
+        assert np.max(np.abs(np.diff(centers)-spacing)) < .005
+    print(f"  {total} conveyor clearance sweeps, {len(pieces)} cartons, hidden wrap points pass")
+
+
 def asset_check(design,directory):
     import bpy
     model = directory/(design.name+".fbx")
@@ -181,5 +228,7 @@ if __name__=="__main__":
     design,_=importlib.import_module(args.venue).create()
     print(design.name)
     sample_clearance(design, VENUES.index(args.venue))
+    if args.venue=="parcel":
+        belt_clearance(design)
     if not args.geometry_only:
         asset_check(design,TMP if args.scratch else OUT)

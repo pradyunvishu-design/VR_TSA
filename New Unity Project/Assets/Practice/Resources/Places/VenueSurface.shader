@@ -100,6 +100,26 @@ Shader "PULSE/Places/Daylit surfaces"
                     shine = finish == 11 ? .08h : .22h;
                 }
 
+                else if (finish == 13)
+                {
+                    // Saw-cut concrete. Keep seams fine up close and quiet near the horizon.
+                    float2 dist = .5 - abs(frac(uv) - .5);
+                    float2 width = abs(dx) + abs(dy) + .00001;
+                    half2 joint = saturate((.0019 - dist) / width + .5) * saturate(.004 / width);
+                    c *= (1 + .72h*grain.g + .63h*grain.b) * (1 - .21h*max(joint.x, joint.y));
+                    shine = .13h;
+                }
+                else if (finish == 14)
+                {
+                    // Corrugated factory cladding. Fade the rib profile before it aliases in VR.
+                    float rib = abs(frac(uv.x*6) - .5);
+                    float width = 6*(abs(dx.x)+abs(dy.x)) + .0001;
+                    half crown = saturate((.095 - rib) / width + .5);
+                    half edge = saturate((.156 - rib) / width + .5) - crown;
+                    c *= 1 + .66h*grain.b + (.096h*crown - .18h*edge)*saturate(.12 / width);
+                    shine = .21h;
+                }
+
                 // Large planes are lightmapped. Small props have irradiance baked into the vertex tint.
                 if (i.uv.z > 0)
                     c *= 1.5h * tex2Dgrad(_Bounce, i.uv.zw, lx, ly).rgb;

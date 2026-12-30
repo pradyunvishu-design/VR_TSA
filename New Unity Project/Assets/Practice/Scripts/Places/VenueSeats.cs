@@ -33,6 +33,13 @@ namespace First180.Practice
                         Seat(-4.41f, .49f, 3.05f, -3.45f, 3.05f, "Waiting for a friend"),
                         Seat(5.54f, .49f, 5.41f, 5.54f, 4.45f, "Looking over the menu")
                     };
+                case 2:
+                    return new[]
+                    {
+                        Seat(-8.665f, .495f, -6.195f, -9.865f, -6.195f, "Checking the dispatch board"),
+                        Seat(1.154f, .495f, -24.583f, 1.154f, -25.635f, "Booking a delivery"),
+                        Seat(-1.112f, .495f, -24.583f, -1.112f, -25.635f, "Checking in a driver")
+                    };
                 default:
                     return Array.Empty<(Vector3, Vector3, string)>();
             }
@@ -75,6 +82,30 @@ namespace First180.Practice
                 Solid("Platform planter", 8.991f, -8.623f, .59f, 1.21f, .59f);
                 foreach (float x in new[] { 2.48f, 4.29f })
                     Solid("Family bench", x, -16.9f, .44f, .74f, 1.86f);
+            }
+            if (id == 2)
+            {
+                foreach (float x in new[] { -10.01f, 10.01f })
+                    Solid("Parcel hall lining", x, -18.096f, .16f, 3.53f, 16.22f);
+                Solid("Dispatch table", -9.567f, -6.186f, .685f, .778f, 3.664f);
+                Solid("Driver check-in", 0, -25.544f, 4.736f, .783f, .741f);
+                foreach (var position in For(id))
+                    Solid("Staff chair", position.seat.x, position.seat.z, .526f, .95f, .555f);
+                Solid("East receiving van", 6.43f, 6.43f, 2.095f, 2.444f, 4.78f, 79f);
+                Solid("Packing counter", -9.486f, -16.751f, .694f, .933f, 2.548f);
+                Solid("Parcel jack", 9.186f, -18.481f, .582f, 1.303f, 1.617f, 81f);
+                Solid("Staff lockers", 9.579f, -.566f, .574f, 1.822f, 1.654f);
+                Solid("Rear rail west", -2.02f, 7.977f, 4.17f, 1.038f, .161f);
+                Solid("Rear rail east", 3.636f, 7.977f, 1.574f, 1.038f, .161f);
+                foreach (int side in new[] { -1, 1 })
+                foreach (float x in new[] { 4.85f, 8.75f })
+                    Solid("Receiving bollard", side * x, 8.171f, .186f, 1.04f, .186f);
+                foreach (float x in new[] { -6.8f, 6.8f })
+                    Solid("Receiving shutter", x, 8.599f, 4.32f, 4.87f, .575f);
+                foreach (float x in new[] { -9.367f, 9.367f })
+                    Solid("Dock rail", x, 5.361f, .164f, 1.038f, 3.744f);
+                foreach (float z in new[] { -12.7f, -20.73f })
+                    Solid("Parcel shelving", -9.23f, z, 1.173f, 4.421f, 2.087f);
             }
         }
     }

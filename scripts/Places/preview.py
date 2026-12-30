@@ -69,6 +69,13 @@ class Preview:
             joint = np.min((.5-np.abs(np.remainder(cell, 1)-.5))*vec(tile), axis=1, keepdims=True)
             contrast = np.remainder(np.floor(cell)@vec((.71429, .42857)), 1)[:, None]-.5
             c[match] *= (1+grain[match, channel:channel+1]+.12*contrast) * (1-.22*(joint<.003))
+        match = finish == 13
+        slab = uv[match]
+        joint = np.min((.5-np.abs(np.remainder(slab, 1)-.5)),axis=1,keepdims=True)
+        c[match] *= (1+grain[match,1:2]*.72 + grain[match,2:3]*.63)*(1-.21*(joint<.0019))
+        match = finish == 14
+        rib = np.abs(np.remainder(uv[match, :1]*6,1)-.5)
+        c[match] *= 1+grain[match,2:3]*.66 + .096*(rib<.095) - .18*((rib>.096)&(rib<.156))
         lettering = (finish == 8) | (finish == 9)
         if lettering.any():
             c[lettering] *= sample(self.print, uv[lettering], False)
@@ -81,7 +88,7 @@ class Preview:
         rim = np.maximum(0, 1-incidence)**3
         sun = np.clip(refl@self.design.sun, 0, 1)[:, None]**46
         sky = np.clip((refl[:, 1:2]+.18)/.83, 0, 1)
-        shine = vec([0, .055, .09, 0, .17, .38, 0, .20, .025, 0, 0, .08, .22])[finish, None]
+        shine = vec([0, .055, .09, 0, .17, .38, 0, .20, .025, 0, 0, .08, .22, .13, .21])[finish, None]
         c += shine*(rim*(.16+.42*sky)+.07*sky+.7*sun)
         distance = hit["tfar"][keep, None]
         fog = np.exp(-(distance*.007)**2)
