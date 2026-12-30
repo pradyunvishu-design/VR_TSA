@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.XR;
 using First180.Practice;
 
-static class GripChecks
+static partial class GripChecks
 {
     static int checks;
     static void Require(bool ok, string issue)
@@ -25,6 +25,8 @@ static class GripChecks
     }
     static void Main()
     {
+        Origins();
+        ResponderHand.mounted=0;
         var hands = new ControllerHands();
         var sleeves = new [] {new Transform(), new Transform()};
         var devices = new [] {new InputDevice(), new InputDevice()};
@@ -34,6 +36,7 @@ static class GripChecks
             var d = devices[i];
             hands.Hide(i, grip);
             Require(!grip.gameObject.activeSelf, "Desktop hand visible");
+            Require(!hands.Track(i,d,grip,true,false) && !hands.Track(i,d,grip,false,true),"Held during startup");
             d.position = new(i == 0 ? -.31f : .31f, 1.25f, .42f);
             Require(hands.Track(i,d,grip,false,false), "Tracked pose lost");
             Require(grip.localPosition == d.position && hands[i].left == (i == 0), "Wrong side or origin");

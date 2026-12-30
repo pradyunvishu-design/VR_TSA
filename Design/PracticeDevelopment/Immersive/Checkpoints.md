@@ -441,3 +441,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** The [Blender reimport sequence](PhoneFit/README.md) shows the lift, hold and release. The first draw path intersected the apron or jacket cuff in some poses. Adjusting the arc and wrist turn cleared the sampled contacts in 7,672 poses. The final source passed 100,217 managed lifecycle checks, six compile configurations and the existing procedure and conversation tests. Real skin and prop motion still need Unity.
 
 **Capture next.** In North Ridge ask a witness to call. Frame the witness's right hand in Scene view with the phone selected in the Hierarchy. Show the screen during dialing, after simulated connection and once the task ends. Repeat in Switchback with an apron. Verify the user's kit is unchanged.
+
+## 54 • 2026-12-30 | One tracking origin for eyes and hands
+
+**Change.** The rig now checks the result of requesting a floor origin and reads back the actual tracking mode. Device mode adds the selected eye height equally to the view and both hands. Floor mode leaves the measured height alone. Reconnecting or recentering preserves horizontal placement. Focus loss interrupts interaction and pauses the case. Leaving XR restores the desktop view and body dimensions. A hand held closed at startup waits for release.
+
+**Evidence.** The [input review](InputReview/notes.md) maps the original defects, landing policy and [Unity origin reference](https://docs.unity.com/en-us/engine/6000.0/script-reference/unityengine/xr/trackingoriginmodeflags). The device doubles exercise accepted and refused requests, delayed provider changes, recenter, both hands, invalid samples, five heights and desktop recovery. All 16,736 controller/placement assertions, six compile configurations, 34 package bindings and room fixtures passed. The 2,093 static landing checks cover only the first pass of destination validation. The headset was not run.
+
+**Capture next.** In a linked headset, inspect the player, stereo camera and two controller children seated, standing and after a recenter. Record origin type and selected device height separately. Remove a controller, check for a vanished glove, return with the trigger held and verify neutral recovery. Disconnect Link and inspect the original desktop camera and capsule values.

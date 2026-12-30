@@ -9,6 +9,7 @@ namespace UnityEngine
     public class Object { public static implicit operator bool(Object item) => item != null; }
     public sealed record Vector3(float x, float y, float z)
     {
+        public static Vector3 operator +(Vector3 a,Vector3 b) => b==null ? a : new(a.x+b.x,a.y+b.y,a.z+b.z);
         public static Vector3 forward => new(0,0,1);
         public static Vector3 zero => new(0,0,0);
         public static Vector3 operator *(Vector3 a, float s) => new(a.x*s, a.y*s, a.z*s);
@@ -43,11 +44,44 @@ namespace UnityEngine
         public T[] GetComponentsInChildren<T>(bool inactive) => transform.components.OfType<T>().ToArray();
     }
     public class Camera : Object { }
+    public class CharacterController : Object
+    {
+        public float height=1.8f;
+        public Vector3 center=new(0,.9f,0);
+    }
+    public static class SubsystemManager
+    {
+        public static readonly List<XR.XRInputSubsystem> providers=new();
+        public static void GetSubsystems(List<XR.XRInputSubsystem> systems) => systems.AddRange(providers);
+    }
     public class Collider : Object { public bool enabled = true; }
     public static class Time { public static float deltaTime = 1/90f; }
 }
 namespace UnityEngine.XR
 {
+    public enum XRNode { Head }
+    public enum TrackingOriginModeFlags { Unknown,Device,Floor,Unbounded }
+    public class XRInputSubsystem
+    {
+        public bool running=true, accepts;
+        public event Action<XRInputSubsystem> trackingOriginUpdated;
+        public void Recenter()=>trackingOriginUpdated?.Invoke(this);
+        public bool Watching=>trackingOriginUpdated!=null;
+        public int calls;
+        public TrackingOriginModeFlags actual;
+        public TrackingOriginModeFlags GetTrackingOriginMode()=>actual;
+        public bool TrySetTrackingOriginMode(TrackingOriginModeFlags desired)
+        {
+            ++calls;
+            if (desired!=TrackingOriginModeFlags.Floor) throw new Exception("Wrong mode requested");
+            return accepts;
+        }
+    }
+    public static class InputDevices
+    {
+        public static InputDevice head=new();
+        public static InputDevice GetDeviceAtXRNode(XRNode node)=>head;
+    }
     public enum Usage { Tracked, Position, Rotation, Grip, Trigger }
     public static class CommonUsages
     {
@@ -57,7 +91,7 @@ namespace UnityEngine.XR
     public sealed class InputDevice
     {
         public bool isValid = true, tracked = true, hasFlag = true, pos = true, rot = true, analog = true;
-        public Vector3 position;
+        public Vector3 position=Vector3.zero;
         public Quaternion rotation = Quaternion.identity;
         public float grip = .62f, trigger = .17f;
         public bool TryGetFeatureValue(Usage kind, out Vector3 value) { value = position; return pos && kind == Usage.Position; }

@@ -31,7 +31,7 @@ namespace First180.Practice
         internal static void InterruptGrip(this TreatmentManager care, int index) { }
     }
 
-    public partial class PracticeRoom { public RoomTalk Talk; }
+    public partial class PracticeRoom { public RoomTalk Talk; public void HoldForFocus(){Paused=true;} }
     public class RoomTalk : Component
     {
         public bool ControlsOpen;
@@ -43,11 +43,20 @@ namespace First180.Practice
         { end=hand.position+hand.forward; return face; }
     }
 
+    // Hardware origin/calibration is exercised with its own camera and input-provider fixtures.
+    internal sealed class HeadTracking
+    {
+        public Vector3 Offset=>default;
+        public void Restore(Transform head,CharacterController cc) { }
+        public bool Follow(Transform head,CharacterController cc,float height,out bool changed)
+        { changed=false; return true; }
+    }
+
     internal sealed class ControllerHands
     {
         public static int lostIndex = -1;
         public bool HasTracking(int index) => index != lostIndex;
-        public bool Track(int index, InputDevice device, Transform hand, bool grip, bool trigger)
+        public bool Track(int index, InputDevice device, Transform hand, bool grip, bool trigger,Vector3 offset=default)
         {
             bool tracked = HasTracking(index);
             hand.gameObject.SetActive(tracked);

@@ -15,7 +15,7 @@ FIXTURES = {
              "Incidents/WitnessResponse", "Incidents/PatientCourse", "Cast/CastRoster",
              "Communication/RoomTalk", "Communication/RoomTalk.Input", "Communication/CommandGrammar",
              "Communication/Exchange", "Communication/PracticeDial"],
-    "controllers": ["Hands/ControllerHands", "TreatmentTool"],
+    "controllers": ["Hands/ControllerHands", "Hands/HeadTracking", "TreatmentTool"],
     "care": ["Encounter", "ScenarioCatalog", "Incidents/CaseMetrics", "TreatmentTarget",
              "TreatmentManager", "TreatmentTool", "Care/ToolFrame", "Care/TreatmentTool.Presentation",
              "Care/TreatmentManager.Contacts", "Care/InjectorPractice", "Care/TreatmentManager.Injector",

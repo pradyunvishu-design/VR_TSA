@@ -8,23 +8,21 @@ namespace First180.Practice
     {
         readonly ResponderHand[] visuals = new ResponderHand[2];
         readonly bool[] resolved = new bool[2];
-        readonly bool[] waitForRelease = new bool[2];
+        readonly bool[] waitForRelease = {true,true};
         readonly bool[] visible = new bool[2];
 
         public bool HasTracking(int index) => visible[index];
         public ResponderHand this[int index] => visible[index] ? visuals[index] : null;
 
-        public bool Track(int index, InputDevice device, Transform grip, bool squeezed, bool pressed)
+        public bool Track(int index, InputDevice device, Transform grip, bool squeezed, bool pressed, Vector3 origin=default)
         {
-            if (!device.isValid || (device.TryGetFeatureValue(CommonUsages.isTracked, out bool tracked) && !tracked) ||
-                !device.TryGetFeatureValue(CommonUsages.devicePosition, out Vector3 position) ||
-                !device.TryGetFeatureValue(CommonUsages.deviceRotation, out Quaternion rotation))
+            if (!HeadTracking.ReadPose(device,out Vector3 position,out Quaternion rotation))
             {
                 Hide(index, grip);
                 return false;
             }
             if (waitForRelease[index] && (squeezed || pressed)) return false;
-            grip.SetLocalPositionAndRotation(position, rotation);
+            grip.SetLocalPositionAndRotation(position+origin, rotation);
             if (!visible[index])
             {
                 grip.gameObject.SetActive(true);
@@ -41,7 +39,7 @@ namespace First180.Practice
 
         public void Hide(int index, Transform grip)
         {
-            if (visible[index]) waitForRelease[index] = true;
+            waitForRelease[index] = true;
             visible[index] = false;
             if (grip && grip.gameObject.activeSelf) grip.gameObject.SetActive(false);
         }

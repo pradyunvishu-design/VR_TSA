@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR;
 
@@ -20,7 +19,10 @@ namespace First180.Practice
         SpatialPanel panelUI;
         readonly SpatialButton[] hovered = new SpatialButton[2];
         readonly ControllerHands gloves = new ControllerHands();
-        bool watching,menuFrame;
+        bool watching,menuFrame,headTracked;
+        readonly HeadTracking origin=new HeadTracking();
+        CharacterController body;
+        float waitingForHead;
         PointerFocus focus;
         void CancelHand(int index)
         {
@@ -39,11 +41,27 @@ namespace First180.Practice
             heldHand = -1;
         }
         void OnDisable() => ClearControllers();
+        void OnApplicationPause(bool paused) { if (paused) SuspendInput(); }
+        void OnApplicationFocus(bool active) { if (!active) SuspendInput(); }
+        void SuspendInput()
+        {
+            if (!watching) return;
+            if (room) room.HoldForFocus();
+            ResetTracking();
+        }
 
         void ClearControllers()
         {
             if (!watching) return;
             watching = false;
+            ResetTracking();
+            origin.Restore(head ? head.transform : null,body);
+        }
+
+        void ResetTracking()
+        {
+            headTracked=false;
+            gravity=waitingForHead=0;
             CancelHand(0);
             CancelHand(1);
             gloves.Hide(0, leftHand);
@@ -58,8 +76,7 @@ namespace First180.Practice
             leftRay=Ray(leftHand);rightRay=Ray(rightHand);
             gloves.Hide(0, leftHand);
             gloves.Hide(1, rightHand);
-            var subsystems=new List<XRInputSubsystem>();SubsystemManager.GetSubsystems(subsystems);
-            foreach(var sub in subsystems)sub.TrySetTrackingOriginMode(TrackingOriginModeFlags.Floor);
+            body=GetComponent<CharacterController>();
         }
         void OnDestroy() { if (rayMaterial) Destroy(rayMaterial); }
         LineRenderer Ray(Transform hand)
@@ -67,21 +84,39 @@ namespace First180.Practice
             var line=hand.gameObject.AddComponent<LineRenderer>();line.positionCount=2;line.startWidth=.007f;line.endWidth=.003f;
             line.sharedMaterial=rayMaterial;line.startColor=line.endColor=new Color(.2f,.85f,.8f);return line;
         }
-        static void Pose(XRNode node,Transform t)
-        {
-            var d=InputDevices.GetDeviceAtXRNode(node);
-            if(d.TryGetFeatureValue(CommonUsages.devicePosition,out var p))t.localPosition=p;
-            if(d.TryGetFeatureValue(CommonUsages.deviceRotation,out var q))t.localRotation=q;
-        }
         void Update()
         {
-            if (!Active || !room || PracticeSession.Get().loading || PracticeSession.Get().testMode)
+            var session=PracticeSession.Get();
+            if (!Active || !room || session.loading || session.testMode)
             {
-                if (watching) ClearControllers();
+                if (watching)
+                {
+                    if (room && !session.loading && !session.testMode) room.HoldForFocus();
+                    ClearControllers();
+                }
                 return;
             }
-            watching = true;
-            Pose(XRNode.Head, head.transform);
+            if (!watching && care && care.held) care.Interrupt();
+            watching=true;
+            if (!Application.isFocused || !origin.Follow(head.transform,body,session.options.EyeHeight,out bool changed))
+            {
+                waitingForHead+=Time.deltaTime;
+                if (headTracked || waitingForHead>.35f)
+                {
+                    room.HoldForFocus();
+                    if (headTracked) ResetTracking();
+                }
+                return;
+            }
+            if (changed)
+            {
+                room.HoldForFocus();
+                ResetTracking();
+                panelUI?.Recenter();
+            }
+            if (!headTracked && room.Paused) panelUI?.Recenter();
+            waitingForHead=0;
+            headTracked=true;
             var left=InputDevices.GetDeviceAtXRNode(XRNode.LeftHand);var right=InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
             right.TryGetFeatureValue(CommonUsages.secondaryButton,out bool panel);
             menuFrame=room.Talk && room.Talk.ControlsOpen && !PanelOnly;
@@ -101,7 +136,9 @@ namespace First180.Practice
                 oldTeleport=teleport;
                 return;
             }
-            var cc=GetComponent<CharacterController>();cc.height=Mathf.Clamp(head.transform.localPosition.y,1,2.2f);cc.center=new Vector3(head.transform.localPosition.x,cc.height/2,head.transform.localPosition.z);
+            var cc=body;
+            cc.height=Mathf.Clamp(head.transform.localPosition.y+.10f,1,2.2f);
+            cc.center=new Vector3(head.transform.localPosition.x,cc.height/2,head.transform.localPosition.z);
             left.TryGetFeatureValue(CommonUsages.primary2DAxis,out Vector2 move);right.TryGetFeatureValue(CommonUsages.primary2DAxis,out Vector2 turn);
             var options=PracticeSession.Get().options;
             if (options.Enabled(Choice.Travel) || menuFrame) move=default;
@@ -140,7 +177,7 @@ namespace First180.Practice
         {
             device.TryGetFeatureValue(CommonUsages.triggerButton,out bool trigger);
             device.TryGetFeatureValue(CommonUsages.gripButton,out bool grip);
-            if (!gloves.Track(index, device, hand, grip, trigger))
+            if (!gloves.Track(index, device, hand, grip, trigger, origin.Offset))
             {
                 CancelHand(index);
                 oldTrigger = oldGrip = false;
