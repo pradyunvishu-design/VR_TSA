@@ -3,24 +3,47 @@ using System.Collections.Generic;
 
 namespace First180.Practice
 {
-    [Serializable] public class ActionRecord
+    public enum ActionKind { Treatment, Priority, Diagnosis, Technique, Observation, Condition, Communication, Milestone }
+    public enum CareDecision { NotReady, Recorded, AlreadyDone, Recheck, WrongPatient, Unsafe, OutOfOrder }
+
+    [Serializable]
+    public sealed class ActionRecord
     {
-        public string action;
+        public string action, detail;
         public float seconds;
-        public bool correct;
-        public ActionRecord(string a,float s,bool c) { action=a;seconds=s;correct=c; }
-    }
-    [Serializable] public class CaseResult
-    {
-        public int scenario, mistakes, stepsCompleted, stepsRequired, diagnosis, priority, quality, efficiency, score;
-        public int correctActions,incorrectActions,criticalMistakes;
-        public float seconds, firstActionSeconds;
-        public bool completed, timedOut,patientStabilized,patientWorsened;
-        public List<ActionRecord> events = new List<ActionRecord>();
+        public bool correct, scored, critical;
+        public ActionKind kind;
+        public ActionRecord(string a, float s, bool c, ActionKind type = ActionKind.Treatment,
+            bool counts = true, bool risk = false, string note = "")
+        {
+            action = a;
+            seconds = s;
+            correct = c;
+            kind = type;
+            scored = counts;
+            critical = counts && !c && risk;
+            detail = note ?? "";
+        }
     }
 
-    // Pure C# scoring logic: can be tested without scenes, colliders or UI.
-    public class Encounter
+    [Serializable]
+    public sealed class CaseResult
+    {
+        public int scenario, mistakes, stepsCompleted, stepsRequired, diagnosis, priority, quality, efficiency, score;
+        public int correctActions, incorrectActions, criticalMistakes;
+        public int firstPriority = -1, firstDiagnosis = -1, finalPriority = -1, finalDiagnosis = -1;
+        public float seconds, firstActionSeconds = -1f, recognitionSeconds = -1f, diagnosisSeconds = -1f;
+        public float firstInterventionSeconds = -1f, treatmentSeconds = -1f, callSeconds = -1f;
+        public float securedSeconds = -1f, timeBudget, initialStability, finalStability;
+        public bool completed, timedOut, patientStabilized, patientWorsened, escalated;
+        public string nextPractice = "", ending = "", patientLetter = "";
+        public List<ActionRecord> events = new List<ActionRecord>();
+        public string[] missingSteps = Array.Empty<string>();
+    }
+
+    /// <summary>Owns one run. Scored decisions are separate from observations,
+    /// physical events and feedback. When a choice changes, retain the original attempt.</summary>
+    public sealed class Encounter
     {
         public readonly ScenarioDefinition definition;
         public readonly bool certification;
@@ -28,57 +51,191 @@ namespace First180.Practice
         public int Mistakes { get; private set; }
         public int SelectedPatient { get; private set; } = -1;
         public int DiagnosedAs { get; private set; } = -1;
-        public bool Finished { get; private set; }
+        public int InitialPriority { get; private set; } = -1;
+        public int InitialDiagnosis { get; private set; } = -1;
+        public bool FirstRecognitionCorrect { get; private set; }
+        public bool Finished => frozen != null;
+        public bool CareComplete => Step == done.Length;
+        public bool ReadyForHandoff => CareComplete && SelectedPatient == 0 && DiagnosedAs >= 0;
         public readonly List<ActionRecord> events = new List<ActionRecord>();
-        public Encounter(int scenario,bool cert,ScenarioDefinition custom=null) { definition=custom??ScenarioCatalog.All[scenario];certification=cert; }
-        public void PlacementError(string action,float seconds)
-        { if(Finished)return;Mistakes++;events.Add(new ActionRecord("placement:"+action,seconds,false)); }
-        public bool ChoosePatient(int patient,float seconds)
+        readonly bool[] done;
+        CaseResult frozen;
+        int informational;
+        float lastTime;
+        public CareDecision LastDecision { get; private set; }
+        public int NextIndex
         {
-            if(Finished || patient<0 || patient>2 || SelectedPatient>=0) return false;
-            bool correct=patient==0;
-            events.Add(new ActionRecord("prioritize:"+patient,seconds,correct));
-            if(!correct) Mistakes++;
-            if(correct || certification) SelectedPatient=patient;
+            get
+            {
+                for (int i = 0; i < done.Length; i++) if (!done[i]) return i;
+                return -1;
+            }
+        }
+        public string NextAction => CareComplete ? "" : definition.actions[NextIndex];
+        public string NextInstruction => CareComplete ? "Review your assessment and hand over." :
+            definition.instructions[NextIndex];
+
+        public Encounter(int scenario, bool cert, ScenarioDefinition custom = null)
+        {
+            if (scenario < 0 || scenario >= ScenarioCatalog.All.Length) throw new ArgumentOutOfRangeException(nameof(scenario));
+            definition = custom ?? ScenarioCatalog.All[scenario];
+            if (definition.id != scenario || definition.actions == null || definition.instructions == null ||
+                definition.actions.Length == 0 || definition.instructions.Length != definition.actions.Length)
+                throw new ArgumentException("A case needs a matching definition and one instruction per step.", nameof(custom));
+            done = new bool[definition.actions.Length];
+            certification = cert;
+        }
+
+        float Clock(float value)
+        {
+            if (!float.IsNaN(value) && !float.IsInfinity(value)) lastTime = Math.Max(lastTime, value);
+            return lastTime;
+        }
+
+        void Decision(string name, float seconds, bool ok, ActionKind kind, bool risk = false, string detail = "")
+        {
+            if (!ok) Mistakes++;
+            events.Add(new ActionRecord(name, Clock(seconds), ok, kind, true, risk, detail));
+        }
+
+        // Keep critical transitions separate from the cap on repeated incidental events.
+        public void Note(string label, float seconds, string detail = "", ActionKind kind = ActionKind.Observation)
+        {
+            if (Finished || string.IsNullOrEmpty(label)) return;
+            if (kind != ActionKind.Condition && kind != ActionKind.Milestone)
+            {
+                if (informational >= 96) return;
+                if (events.Count > 0 && events[events.Count - 1].action == label &&
+                    seconds - events[events.Count - 1].seconds < 1.5f) return;
+                informational++;
+            }
+            events.Add(new ActionRecord(label, Clock(seconds), true, kind, false, false, detail));
+        }
+
+        public bool Has(string action)
+        {
+            int step = Array.IndexOf(definition.actions, action);
+            return step >= 0 && done[step];
+        }
+
+        public void PlacementError(string action, float seconds, string note = "")
+        {
+            if (Finished || Array.IndexOf(ScenarioCatalog.ActionIds, action) < 0) return;
+            // A committed placement on the wrong site is a technique error. A miss in
+            // empty space, release or tracking loss never reaches this method.
+            Decision("placement:" + action, seconds, false, ActionKind.Technique, false, note);
+        }
+
+        public bool ChoosePatient(int patient, float seconds)
+        {
+            if (Finished || patient < 0 || patient > 2 || SelectedPatient == patient) return false;
+            bool correct = patient == 0;
+            if (InitialPriority < 0) InitialPriority = patient;
+            Decision("prioritize:" + patient, seconds, correct, ActionKind.Priority);
+            if (correct || certification)
+            {
+                if (SelectedPatient >= 0) DiagnosedAs = -1;
+                SelectedPatient = patient;
+            }
             return correct;
         }
-        public bool Diagnose(int diagnosis,float seconds)
+
+        public bool Diagnose(int diagnosis, float seconds)
         {
-            if(Finished || SelectedPatient<0 || DiagnosedAs>=0 || diagnosis<0 || diagnosis>=5) return false;
-            bool correct=diagnosis==definition.id;
-            events.Add(new ActionRecord("diagnose:"+diagnosis,seconds,correct));
-            if(!correct) Mistakes++;
-            if(correct || certification) DiagnosedAs=diagnosis;
+            if (Finished || SelectedPatient < 0 || diagnosis == DiagnosedAs ||
+                diagnosis < 0 || diagnosis >= ScenarioCatalog.All.Length) return false;
+            bool correct = diagnosis == definition.id && SelectedPatient == 0;
+            if (InitialDiagnosis < 0)
+            {
+                InitialDiagnosis = diagnosis;
+                FirstRecognitionCorrect = correct;
+            }
+            Decision("diagnose:" + diagnosis, seconds, correct, ActionKind.Diagnosis);
+            if (correct || certification) DiagnosedAs = diagnosis;
             return correct;
         }
-        public bool Perform(string action,float seconds)
+
+        // Emergency activation may happen before, during or after the start of care.
+        // All other treatment prerequisites retain their authored, condition-specific order.
+        public CareDecision Evaluate(string action)
         {
-            if(Finished || SelectedPatient<0 || DiagnosedAs<0 || Array.IndexOf(ScenarioCatalog.ActionIds,action)<0) return false;
-            bool correct=SelectedPatient==0 && Step<definition.actions.Length && definition.actions[Step]==action;
-            events.Add(new ActionRecord(action,seconds,correct));
-            if(correct) Step++; else Mistakes++;
-            return correct;
+            if (Finished || Array.IndexOf(ScenarioCatalog.ActionIds, action) < 0) return CareDecision.NotReady;
+            if (action != "call" && SelectedPatient < 0) return CareDecision.NotReady;
+            if (action != "call" && SelectedPatient != 0)
+                return action == "monitor" || action == "safety" ? CareDecision.Recheck : CareDecision.WrongPatient;
+            if (Has(action))
+            {
+                if (action == "backblows" || action == "thrusts" || action == "epinephrine")
+                    return CareDecision.Unsafe;
+                return CareDecision.AlreadyDone;
+            }
+            int index = Array.IndexOf(definition.actions, action);
+            if (index < 0)
+            {
+                if (action == "water" && definition.id == 4) return CareDecision.Recheck;
+                return CareDecision.Unsafe;
+            }
+            if (action == "call") return CareDecision.Recorded;
+            for (int i = 0; i < index; i++)
+            {
+                if (done[i]) continue;
+                if (action == "monitor") return CareDecision.Recheck;
+                if (definition.actions[i] == "call") continue;
+                return CareDecision.OutOfOrder;
+            }
+            return CareDecision.Recorded;
         }
-        public CaseResult Finish(float seconds,bool timeout=false)
+
+        public bool Perform(string action, float seconds)
         {
-            Finished=true;
-            int required=definition.actions.Length;
-            bool completed=Step==required && SelectedPatient==0 && DiagnosedAs==definition.id && !timeout;
-            int treatmentErrors=events.FindAll(e=>!e.correct && !e.action.StartsWith("prioritize:") && !e.action.StartsWith("diagnose:")).Count;
-            int quality=(int)Math.Round(100.0*Step/(required+treatmentErrors));
-            int efficiency=Step==0 ? 0 : (int)Math.Round(Math.Max(0,100.0*(1-seconds/(definition.timeLimit*1.4))));
-            return new CaseResult {
-                scenario=definition.id,mistakes=Mistakes,stepsCompleted=Step,stepsRequired=required,
-                diagnosis=DiagnosedAs==definition.id?100:0,priority=SelectedPatient==0?100:0,
-                quality=quality,efficiency=efficiency,seconds=seconds,firstActionSeconds=events.Count>0?events[0].seconds:-1,
-                score=completed && Mistakes==0 ? 100 : Math.Min(99,(int)Math.Round(100.0*(Step+(SelectedPatient==0?1:0)+(DiagnosedAs==definition.id?1:0))/(required+2+Mistakes))),
-                completed=completed,timedOut=timeout,events=new List<ActionRecord>(events)
-                ,correctActions=events.FindAll(e=>e.correct).Count,incorrectActions=Mistakes,
-                criticalMistakes=events.FindAll(e=>!e.correct && (e.action=="water"||e.action=="rub"||e.action=="loosen"||e.action.StartsWith("placement:"))).Count,
-                patientStabilized=completed,patientWorsened=!completed
+            if (Finished) return false;
+            LastDecision = Evaluate(action);
+            switch (LastDecision)
+            {
+                case CareDecision.NotReady:
+                case CareDecision.AlreadyDone:
+                    return false;
+                case CareDecision.Recheck:
+                    Note("check:" + action, seconds);
+                    return false;
+                case CareDecision.Recorded:
+                    done[Array.IndexOf(definition.actions, action)] = true;
+                    Step++;
+                    Decision(action, seconds, true, ActionKind.Treatment);
+                    return true;
+                default:
+                    Decision(action, seconds, false, ActionKind.Treatment,
+                        LastDecision == CareDecision.Unsafe || LastDecision == CareDecision.WrongPatient,
+                        LastDecision.ToString());
+                    return false;
+            }
+        }
+
+        public CaseResult Finish(float seconds, bool timeout = false, bool escalated = false)
+        {
+            if (frozen != null) return frozen;
+            float elapsed = Clock(seconds);
+            bool expired = timeout || (certification && elapsed >= definition.timeLimit);
+            bool completed = ReadyForHandoff && DiagnosedAs == definition.id && !expired && !escalated;
+            var gaps = new List<string>();
+            for (int i = 0; i < done.Length; ++i) if (!done[i]) gaps.Add(definition.actions[i]);
+
+            frozen = new CaseResult
+            {
+                scenario = definition.id, mistakes = Mistakes, stepsCompleted = Step, stepsRequired = done.Length,
+                diagnosis = FirstRecognitionCorrect ? 100 : 0, priority = InitialPriority == 0 ? 100 : 0,
+                firstPriority = InitialPriority, firstDiagnosis = InitialDiagnosis,
+                finalPriority = SelectedPatient, finalDiagnosis = DiagnosedAs,
+                seconds = elapsed, timeBudget = definition.timeLimit,
+                completed = completed, timedOut = expired, escalated = escalated,
+                events = new List<ActionRecord>(events), missingSteps = gaps.ToArray(), incorrectActions = Mistakes,
+                patientStabilized = completed, patientWorsened = escalated
             };
+            CaseMetrics.Calculate(frozen, certification);
+            return frozen;
         }
     }
+
     public static class PracticeRules
     {
         public static bool CanCertify(int[] scores) => scores!=null && scores.Length==5 && Array.TrueForAll(scores,x=>x==100);

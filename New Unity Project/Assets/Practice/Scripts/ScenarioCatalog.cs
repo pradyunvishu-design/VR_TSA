@@ -21,41 +21,76 @@ namespace First180.Practice
                 id=0, title="Anaphylaxis", location="Switchback Coffee", scene="Cafe_Anaphylaxis",
                 normal="The café is open. People collect drinks at the counter and carry them through the reading room.",
                 incident="A customer suddenly struggles to breathe after eating.",
-                symptoms="Swollen lips, hives and noisy breathing after a known allergen. The patient has a prescribed auto-injector.",
+                symptoms="A new rash, lip swelling and strained, noisy breathing. They can only manage a few words after eating.",
                 actions=new[]{"safety","call","epinephrine","monitor"},
-                instructions=new[]{"Check the surroundings, introduce yourself and obtain consent.","Ask a bystander to call 911 and retrieve the patient's prescribed auto-injector.","Assist with the prescribed epinephrine device if trained, following its instructions. Use the outer mid-thigh for this simulated auto-injector.","Stay with the patient and reassess breathing and responsiveness until EMS takes over."}
+                instructions=new[]
+                {
+                    "Check for hazards. Ask permission to help and check breathing. The customer needs help using their own device.",
+                    "Send someone to call 911 now. Help with the patient’s prescribed injector promptly, even if the caller is still busy.",
+                    "If trained, confirm their prescribed device. Pull the blue cap straight off. Press the orange end against the middle outer thigh for 3 seconds after activation.",
+                    "Lift straight off and check the guard. Stay with them. Recheck breathing and responsiveness until EMS takes over."
+                }
             },
             new ScenarioDefinition {
                 id=1, title="Obstructed Airways", location="Relay Hall", scene="Dining_ObstructedAirways",
                 normal="Lunch is underway. Follow the tray line between the serving hall and the south commons.",
                 incident="A diner stands up, grabs their throat and cannot speak.",
-                symptoms="A responsive adult cannot speak, breathe or cough effectively after taking a bite. No allergy signs.",
+                symptoms="A diner grips their throat and nods but cannot speak, breathe normally or cough effectively.",
                 actions=new[]{"safety","call","backblows","thrusts","monitor"},
-                instructions=new[]{"Check safety and ask if the person is choking. This case is a responsive adult with severe obstruction.","Direct a bystander to call 911 while you begin care.","If trained, give up to five back blows. Stop immediately if the obstruction clears.","For this simulated adult the obstruction remains: give up to five abdominal thrusts. Alternate if needed; stop when clear. Chest thrusts are used when abdominal thrusts are unsuitable.","The object has cleared in this case. Reassess breathing and arrange medical assessment. If the person becomes unresponsive, follow dispatcher guidance and your CPR training."}
+                instructions=new[]
+                {
+                    "Check safety. Ask if they are choking. They can nod but cannot speak, breathe or cough effectively.",
+                    "Have someone call 911 now. Begin care promptly. We will use controlled practice motions only.",
+                    "If trained, lean them forward with support. Simulate up to five heel-of-hand blows between the shoulder blades. Stop if cleared.",
+                    "Still blocked. From behind this adult, simulate up to five inward and upward thrusts above the navel. Stop if cleared.",
+                    "Breathing has resumed. Stop the maneuvers and reassess until help arrives. If blockage persists, trained responders alternate sets while the person responds."
+                }
             },
             new ScenarioDefinition {
-                id=2, title="Traumatic Hemorrhaging", location="Riverside Service Road", scene="Road_Hemorrhaging",
+                id=2, title="Traumatic Hemorrhaging", location="Parcel Exchange", scene="Road_Hemorrhaging",
                 normal="A van has arrived. Walk the loading lane and parcel exchange as the crew sorts deliveries.",
                 incident="A crash is heard. A worker has a serious arm wound.",
-                symptoms="Continuous heavy bleeding from the forearm, pale skin and dizziness. Bleeding continues despite pressure in this scripted case.",
+                symptoms="Blood rapidly soaks the sleeve over the forearm. The worker looks pale, feels dizzy and still responds.",
                 actions=new[]{"safety","call","pressure","tourniquet","monitor"},
-                instructions=new[]{"Confirm traffic is stopped and use a protective barrier before contact.","Delegate a 911 call and ask for the bleeding-control kit. Do not delay urgent pressure.","Apply firm direct pressure to the bleeding wound using a dressing.","In this scenario bleeding persists: apply a commercial tourniquet if trained, above the limb wound and not over a joint. Follow device instructions and record the time.","Keep the patient warm, reassess breathing and bleeding, and hand over to EMS. Do not loosen the tourniquet."}
+                instructions=new[]
+                {
+                    "Check the loading lane is safe. Ask permission and use a barrier for blood contact.",
+                    "Send someone to call 911 and get the bleeding kit. Start safe direct pressure immediately.",
+                    "Maintain firm, direct pressure over the wound using a dressing. The indicator measures your input, not how long real pressure lasts.",
+                    "Bleeding persists. If trained, place the commercial trainer 2–3 inches above the wound, clear of joints. Tighten until bleeding stops, secure and note time.",
+                    "Keep them warm, watch for changes and report the time. Leave the tourniquet secured for EMS."
+                }
             },
             new ScenarioDefinition {
                 id=3, title="Lost Limb", location="Fabrication Workshop", scene="Workshop_LostLimb",
                 normal="The workshop is running. Workers move between the tool benches and the assembly floor.",
                 incident="Equipment stops with a bang. A worker has an amputated forearm.",
-                symptoms="Traumatic forearm amputation with severe bleeding. The machine is isolated. The detached part is nearby.",
+                symptoms="A covered forearm injury with heavy bleeding. Part of the limb is missing. The worker responds. Equipment is isolated.",
                 actions=new[]{"safety","call","pressure","tourniquet","preserve","monitor"},
-                instructions=new[]{"Confirm the machine is isolated and use protective equipment.","Delegate a 911 call and request a bleeding-control kit.","Start direct pressure on the bleeding wound. Life-threatening bleeding takes priority over retrieving the part.","For persistent life-threatening limb bleeding, apply a commercial tourniquet if trained and note the time.","After bleeding control, wrap the part and seal it in a clean waterproof bag. Cool the bag externally; never put tissue directly on ice or in water. Send it with EMS.","Keep the patient warm and reassess breathing and bleeding until EMS arrives."}
+                instructions=new[]
+                {
+                    "Check equipment is isolated. Ask permission and use protection for contact with blood.",
+                    "Have someone call 911 and bring the bleeding kit. The injured person comes first.",
+                    "Apply direct pressure over the covered wound. Keep pressure while preparing further bleeding control.",
+                    "Bleeding persists. If trained, place the commercial trainer above the wound, clear of joints. Tighten until bleeding stops. Secure and note time.",
+                    "Once bleeding is controlled, wrap the recovered part in a clean damp cloth, seal it in a bag and cool the bag externally. Avoid direct ice or water contact.",
+                    "Keep them warm. Recheck breathing and bleeding. Report what happened and send the sealed package with EMS."
+                }
             },
             new ScenarioDefinition {
-                id=4, title="Frostbite", location="Alpine Trail Shelter", scene="Trail_Frostbite",
+                id=4, title="Frostbite", location="North Ridge", scene="Trail_Frostbite",
                 normal="Hikers are arriving at the refuge. The marked trail leads out to North Ridge Lookout.",
                 incident="A hiker removes a glove and notices numb, waxy fingers.",
-                symptoms="An alert hiker has cold, numb, pale waxy fingers after freezing exposure. No confusion or severe shivering in this case.",
+                symptoms="The hiker is alert. Exposed fingers feel numb and look pale and waxy. The return route crosses freezing wind.",
                 actions=new[]{"safety","call","shelter","protect","monitor"},
-                instructions=new[]{"Check for environmental hazards and more urgent hypothermia signs first.","Arrange medical help through the simulated emergency call.","Move into shelter and replace wet clothing. Avoid further cold exposure.","Protect the affected area with loose dry dressings. Do not rub or apply direct heat. Avoid thawing when refreezing is possible; follow medical guidance.","Continue checking overall warmth, responsiveness and breathing while awaiting help."}
+                instructions=new[]
+                {
+                    "Check wind exposure, permission, breathing and alertness. Look for signs of hypothermia before focusing on the hand.",
+                    "Ask for a simulated rescue call on this remote trail. Move out of the wind without waiting.",
+                    "Provide shelter from wind, dry insulation and room for swelling. Check the return route for refreezing risk.",
+                    "Freezing exposure is likely on this route. Avoid field thawing. Separate fingers with gauze and add a loose dry dressing. Never rub.",
+                    "Keep the hiker warm. Recheck alertness and breathing, and arrange prompt medical assessment. Keep the hand protected."
+                }
             }
         };
 
@@ -63,19 +98,27 @@ namespace First180.Practice
             "safety","call","epinephrine","backblows","thrusts","pressure","tourniquet","preserve","shelter","protect","monitor","water","rub","loosen"
         };
         public static readonly string[] ActionLabels = {
-            "Check safety / consent / PPE","Delegate emergency call + equipment","Assist with prescribed epinephrine","Give up to five back blows","Give up to five abdominal thrusts","Apply direct pressure","Apply trained-use tourniquet","Bag and cool detached part","Move into shelter / dry clothing","Protect with loose dry dressings","Monitor and hand over to EMS","Offer a drink of water","Rub the cold tissue","Loosen the tourniquet"
+            "Check safety / consent / PPE","Activate simulated emergency response","Assist with prescribed epinephrine","Give up to five back blows","Give up to five abdominal thrusts","Apply direct pressure","Apply trained-use tourniquet","Bag and cool detached part","Move into shelter / dry clothing","Protect with loose dry dressings","Monitor and hand over to EMS","Offer a drink of water","Rub the cold tissue","Loosen the tourniquet"
         };
         public static string Label(string action)
         {
             int index=Array.IndexOf(ActionIds,action);
             return index>=0 ? ActionLabels[index] : action;
         }
-        public static string WhyWrong(string action)
+        public static string WhyWrong(string action, int scenario = -1)
         {
-            if(action=="water") return "A drink does not treat these emergencies and may be unsafe when swallowing is impaired.";
-            if(action=="rub") return "Rubbing frostbitten tissue can cause further damage.";
-            if(action=="loosen") return "Do not loosen an applied bleeding-control tourniquet while waiting for EMS.";
-            return "That action is not the next step for this simulated case.";
+            if (action == "water") return "A drink cannot treat this emergency and may be unsafe when swallowing is impaired.";
+            if (action == "rub") return "Rubbing cold, numb tissue risks further injury. Protect it gently.";
+            if (action == "loosen") return "Leave a secured tourniquet in place. Removing it can restart severe bleeding.";
+            if (action == "backblows" || action == "thrusts")
+                return scenario == 1 ? "Check whether the obstruction has cleared. Stop maneuvers when breathing returns." :
+                    "Check for a severe airway obstruction before using choking maneuvers.";
+            if (action == "epinephrine")
+                return "Confirm severe allergic symptoms and the patient's own prescribed device. Follow its directions.";
+            if (action == "preserve") return "Control life-threatening bleeding first. Never delay aid to collect a part.";
+            if (action == "tourniquet") return "Check the bleeding and placement first. This trainer is for life-threatening limb bleeding.";
+            if (action == "pressure") return "Check safety, locate the wound and use direct pressure for severe bleeding.";
+            return "Check the patient and the urgency of the next action.";
         }
     }
 }

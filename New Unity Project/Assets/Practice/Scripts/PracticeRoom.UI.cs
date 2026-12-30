@@ -164,8 +164,8 @@ namespace First180.Practice
             }
 
             Label(1173,118,380,30,PatientPanelIdentity,panelCaption);
-            string phase=encounter.SelectedPatient<0?"Patient assessment":
-                encounter.DiagnosedAs<0?"Identify the condition":"Patient care";
+            string phase=SelectingPatient?"Patient assessment":
+                SelectingCondition?"Identify the condition":"Patient care";
             Label(1173,151,385,47,phase,titleStyle);
             string readout=session.certification
                 ?"Elapsed "+elapsed.ToString("0")+" s   /   Limit "+Definition.timeLimit+" s"
@@ -173,7 +173,7 @@ namespace First180.Practice
             Label(1173,199,375,34,readout,smallStyle);
             Fill(new Rect(1173,242,382,1),new Color(.2f,.35f,.39f));
 
-            if(encounter.SelectedPatient<0)
+            if(SelectingPatient)
             {
                 for(int slot=0;slot<3;slot++)
                 {
@@ -189,12 +189,15 @@ namespace First180.Practice
                 GUI.enabled=inspected>=0;
                 if(Button(1173,604,382,54,inspected<0?"Choose a patient first":"Prioritize patient "+patientLabels[inspected])) ChoosePatient(inspected);
                 GUI.enabled=true;
+                if (RevisingPriority && Button(1173,664,382,44,"Keep current selection")) ReturnToCare();
             }
-            else if(encounter.DiagnosedAs<0)
+            else if(SelectingCondition)
             {
                 Label(1173,257,375,30,"FINDINGS",panelCaption);
                 Label(1173,296,380,115,observation);
-                for(int i=0;i<5;i++) if(Button(1173,424+i*51,382,45,ScenarioCatalog.All[i].title)) Diagnose(i);
+                for(int i=0;i<5;i++) if(Button(1173,414+i*50,382,44,ScenarioCatalog.All[i].title)) Diagnose(i);
+                if (Button(1173,666,184,44,"Change patient")) ReviewPatient();
+                if (Button(1365,666,190,44,"Continue care")) ReturnToCare();
             }
             else
             {
@@ -205,8 +208,10 @@ namespace First180.Practice
                 Fill(new Rect(1173,448,382,1),new Color(.2f,.35f,.39f));
                 Label(1173,463,375,30,"EQUIPMENT",panelCaption);
                 var care=GetComponent<TreatmentManager>();
-                Label(1173,501,380,95,care?care.status:"Loading equipment...");
-                if(Button(1173,610,382,40,showingReassessment?"Back to task":"Reassess patient"))
+                Label(1173,501,380,62,care?care.status:"Loading equipment...",smallStyle);
+                if (Button(1173,566,184,40,"Change patient")) ReviewPatient();
+                if (Button(1365,566,190,40,"Condition")) ReviewDiagnosis();
+                if(Button(1173,612,382,40,showingReassessment?"Back to task":"Reassess patient"))
                 {
                     showingReassessment=!showingReassessment;
                     if(showingReassessment) Inspect(encounter.SelectedPatient);
@@ -221,13 +226,13 @@ namespace First180.Practice
         {
             get
             {
-                int id=encounter.SelectedPatient>=0?encounter.SelectedPatient:inspected;
+                int id=SelectingPatient?inspected:encounter.SelectedPatient;
                 if(id<0) return "SCENE ASSESSMENT";
-                return "PATIENT "+patientLabels[id]+(encounter.SelectedPatient>=0?"  /  SELECTED":"  /  INSPECTED");
+                return "PATIENT "+patientLabels[id]+(!SelectingPatient?"  /  SELECTED":"  /  INSPECTED");
             }
         }
-        internal string TrainingStepLabel => "TRAINING  /  STEP "+(Mathf.Min(encounter.Step,Definition.instructions.Length-1)+1)+" OF "+Definition.instructions.Length;
-        internal string CurrentTrainingInstruction => Definition.instructions[Mathf.Min(encounter.Step,Definition.instructions.Length-1)];
+        internal string TrainingStepLabel => "TRAINING  /  "+encounter.Step+" OF "+Definition.instructions.Length+" COMPLETE";
+        internal string CurrentTrainingInstruction => encounter.NextInstruction;
 
         void DrawResult()
         {

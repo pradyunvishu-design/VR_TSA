@@ -319,6 +319,11 @@ namespace First180.Practice.Editor
                             "Local response cart stocks " + action);
                         var target = Object.FindObjectsByType<TreatmentTarget>().FirstOrDefault(t => t.patientId == 0 && t.Accepts(action));
                         Check(target || action == "call", "Reachable clinical handler " + action);
+                        if (action == "monitor")
+                        {
+                            float settle = Time.realtimeSinceStartup + 5f;
+                            while (!room.Primary.stabilized && Time.realtimeSinceStartup < settle) yield return null;
+                        }
                         care.Grab(tool, eye.transform);
                         care.Use(target, true, tool.holdSeconds + .1f);
                         care.Use(target, false, 0);
@@ -330,7 +335,10 @@ namespace First180.Practice.Editor
                                 Skin("handDressing").enabled && !Skin("coldFingers").enabled,
                                 "Protection replaced cold fingers with the fitted dressing");
                     }
-                    Check(room.result != null && room.result.score == 100 && lead.GetComponent<PatientManager>().stabilized, "Treated and stabilized " + id);
+                    if (room.Assessment) room.Complete();
+                    Check(room.result != null && room.result.completed && room.result.mistakes == 0 &&
+                        (room.Assessment || room.result.score == 100) && lead.GetComponent<PatientManager>().stabilized,
+                        "Treated and stabilized " + id);
                 }
             }
         }

@@ -66,8 +66,8 @@ namespace First180.Practice
             }
             if (!visible) return;
             string next=room.Paused?"paused":session.dashboard?"dashboard":room.result!=null?"result":
-                room.scenarioId<0?"hub":!room.EmergencyActive?"normal":room.encounter.SelectedPatient<0?"triage":
-                room.encounter.DiagnosedAs<0?"diagnose":"care";
+                room.scenarioId<0?"hub":!room.EmergencyActive?"normal":room.SelectingPatient?"triage":
+                room.SelectingCondition?"diagnose":"care";
             if (stage!=next)
             {
                 stage=next;
@@ -174,16 +174,20 @@ namespace First180.Practice
                     inspectButtons[id]=Button("Inspect patient "+room.patientLabels[id],slot,()=>{room.Inspect(id);RefreshPanel(true);});
                 }
                 prioritize=Button("Prioritize inspected patient",3,()=>room.ChoosePatient(room.inspected),room.inspected>=0);
+                if(room.RevisingPriority) Button("Keep current selection",4,room.ReturnToCare);
             }
             else if(stage=="diagnose")
             {
                 for(int i=0;i<5;i++){int id=i;Button(ScenarioCatalog.All[i].title,i,()=>room.Diagnose(id));}
+                Button("Continue care",5,room.ReturnToCare);
             }
             else if(stage=="care")
             {
                 Button("Reassess patient",2,()=>{room.Inspect(room.encounter.SelectedPatient);showingObservation=!showingObservation;});
-                if(session.certification) Button("Finish case and hand over",3,()=>room.Complete());
-                Button("Return to hub",4,()=>session.BackToHub());
+                Button("Change patient",3,room.ReviewPatient);
+                Button("Review condition",4,room.ReviewDiagnosis);
+                if(session.certification) Button("Finish case and hand over",5,()=>room.Complete());
+                else Button("Return to hub",5,()=>session.BackToHub());
             }
             else if(stage=="result")
             {

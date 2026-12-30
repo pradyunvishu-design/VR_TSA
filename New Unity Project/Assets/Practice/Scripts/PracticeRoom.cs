@@ -21,6 +21,14 @@ namespace First180.Practice
             Paused=!Paused;
         }
         public bool EmergencyActive { get; private set; }
+        public bool Suspended => Paused || result != null || (session && session.loading);
+        public PatientManager Primary { get; private set; }
+        public ScenarioRoutine Routine => routine;
+        public bool RevisingPriority { get; private set; }
+        public bool RevisingDiagnosis { get; private set; }
+        public bool SelectingPatient => encounter != null && (encounter.SelectedPatient < 0 || RevisingPriority);
+        public bool SelectingCondition => encounter != null && !SelectingPatient &&
+            (encounter.DiagnosedAs < 0 && !diagnosisDeferred || RevisingDiagnosis);
         ScenarioDefinition runtimeDefinition;
         public ScenarioDefinition Definition => scenarioId<0?null:runtimeDefinition??ScenarioCatalog.All[scenarioId];
         public string feedback="", observation="";
@@ -32,7 +40,8 @@ namespace First180.Practice
         string updatedObservation;
         public int inspected=-1;
         public bool showHelp=true;
-        float actionCooldown;
+        float lastActionAt = -1f;
+        string lastActionId;
         PracticeSession session;
         PracticeAudio audioSystem;
         RookInstructor instructor;
@@ -68,8 +77,7 @@ namespace First180.Practice
                 {
                     var state=p.GetComponent<PatientManager>();if(!state)state=p.gameObject.AddComponent<PatientManager>();
                     state.Initialize(this,p);
-                    state.deteriorationRate = Visit.lossRate;
-                    if (p.patientId == 0) state.stability = Visit.stability;
+                    if (p.patientId == 0) Primary = state;
                 }
                 if (!session.certification)
                 {
@@ -124,14 +132,16 @@ namespace First180.Practice
             if (routine) routine.InterruptForCare();
             EmergencyActive=true;elapsed=0;
             observation="";
+            inspected = -1;
+            foreach (var patient in patients) patient.GetComponent<PatientManager>().Begin();
             if (incidentRoot && !session.certification)
             {
                 incidentRoot.transform.position = patients[0].transform.position + Vector3.up * 3.4f;
                 incidentRoot.SetActive(true);
             }
-            audioSystem.SignalIncident(patients[0].transform);
+            if (audioSystem) audioSystem.SignalIncident(patients[0].transform);
             if (Layer) Layer.Incident();
-            feedback = session.certification ? "Incident active." : "ROOK: Walk through the scene. Look for a change in breathing, posture or movement, then check the person up close.";
+            feedback = session.certification ? "" : "Watch for a change in breathing, movement or appearance. Approach and check the person who needs help most.";
             PresentInstruction();
         }
         bool LeadInView(Camera eye)
@@ -170,17 +180,17 @@ namespace First180.Practice
 
         public void InspectBystander(CrowdBystander bystander)
         {
-            if (!bystander || result != null || encounter == null || encounter.SelectedPatient >= 0) return;
+            if (!bystander || Suspended || !SelectingPatient) return;
             inspected = -1;
             observation = CanObserve(bystander.transform) ? bystander.Observation : SearchPrompt;
         }
         public void Inspect(int id)
         {
-            if(result!=null || id<0 || id>2 || encounter==null) return;
-            if(encounter.SelectedPatient>=0 && encounter.SelectedPatient!=id) return;
+            if(Suspended || id<0 || id>2 || encounter==null) return;
+            if(!SelectingPatient && encounter.SelectedPatient!=id) return;
             if (!CanObserve(patients[id].transform))
             {
-                if (encounter.SelectedPatient < 0) inspected = -1;
+                if (SelectingPatient) inspected = -1;
                 observation = SearchPrompt;
                 return;
             }
@@ -190,61 +200,8 @@ namespace First180.Practice
                 return;
             }
             inspected=id;
-            observation=id==0?(updatedObservation ?? Definition.symptoms):id==Visit.minorInjury?"Alert, speaking in full sentences. Small superficial hand scrape, no heavy bleeding.":"Walking and talking normally. Shaken by the incident but reports no injury.";
-        }
-        public void ChoosePatient(int id)
-        {
-            if(!EmergencyActive || result!=null || encounter.SelectedPatient>=0 || inspected != id || id < 0) return;
-            bool correct=encounter.ChoosePatient(id,elapsed);
-            if(encounter.SelectedPatient>=0) Inspect(encounter.SelectedPatient);
-            feedback=session.certification?"Patient selection recorded.":correct?"ROOK: Correct priority. Identify the main condition.":"ROOK: Breathing compromise or uncontrolled bleeding takes priority over minor injuries. Inspect again.";
-            PresentInstruction();
-        }
-        public void Diagnose(int id)
-        {
-            if(!EmergencyActive || result!=null || encounter.SelectedPatient<0 || encounter.DiagnosedAs>=0) return;
-            bool correct=encounter.Diagnose(id,elapsed);
-            feedback=session.certification?"Assessment recorded.":correct?"ROOK: Correct. "+Definition.instructions[0]:"ROOK: Recheck the observed signs. That diagnosis does not fit this case.";
-            PresentInstruction();
-        }
-        public void Perform(string action)
-        {
-            if(!EmergencyActive || result!=null || encounter.DiagnosedAs<0 || Time.unscaledTime<actionCooldown) return;
-            actionCooldown=Time.unscaledTime+0.3f;
-            bool correct=encounter.Perform(action,elapsed);
-            if (Layer) Layer.Care(action, correct);
-            audioSystem.Feedback(session.certification?true:correct);
-            if(patients!=null)patients[0].GetComponent<PatientManager>().Apply(action,correct);
-            if(session.certification) feedback="Action recorded.";
-            else if(correct)
-            {
-                feedback="ROOK: Good. "+(encounter.Step<Definition.actions.Length?Definition.instructions[encounter.Step]:"Care sequence complete.");
-                PresentInstruction();
-            }
-            else { feedback="ROOK: "+ScenarioCatalog.WhyWrong(action)+" "+Definition.instructions[encounter.Step];PresentInstruction(); }
-            if(correct && action=="shelter" && patients!=null) patients[0].transform.position=new Vector3(-5,.2f,3);
-            if(correct && earlyResponse && (action=="backblows" || action=="pressure")) observation=updatedObservation=scenarioId==1?"The obstruction has cleared. The patient is breathing and speaking.":"Bleeding has stopped with maintained pressure. Continue monitoring.";
-            if(correct && action=="monitor" && patients!=null && patients[0].injuryVisual) patients[0].injuryVisual.SetActive(false);
-            if(encounter.Step>=Definition.actions.Length) Complete();
-        }
-        public void RecordPlacementError(string action)
-        {
-            if(encounter==null || result!=null || encounter.DiagnosedAs<0)return;
-            encounter.PlacementError(action,elapsed);patients[0].GetComponent<PatientManager>().Apply(action,false);
-            feedback=PracticeSession.Get().certification?"Action recorded.":"ROOK: Incorrect placement. Check the highlighted anatomical target and reposition the tool.";
-            PresentInstruction();
-        }
-        public void Complete(bool timeout=false)
-        {
-            if(result!=null || encounter==null) return;
-            result=encounter.Finish(elapsed,timeout);
-            var patientState=patients[0].GetComponent<PatientManager>();
-            result.patientStabilized=patientState.stabilized;result.patientWorsened=!patientState.stabilized && patientState.stability<70;
-            audioSystem.Feedback(result.completed);
-            if (instructor)
-                instructor.Present(result.score == 100 ? "Care sequence complete. You mastered this scenario."
-                    : "Review your training score and retry the case to practice the missed steps.");
-            session.Record(result);
+            observation = Findings(id);
+            encounter.Note("inspect:" + id, elapsed, "Observed patient " + patientLabels[id]);
         }
         public bool PointerOverUI(Vector3 point)
         {

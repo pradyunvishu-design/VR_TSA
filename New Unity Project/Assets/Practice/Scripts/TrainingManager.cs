@@ -9,9 +9,10 @@ namespace First180.Practice
         void Start(){room=GetComponent<PracticeRoom>();targets=FindObjectsByType<TreatmentTarget>();tools=FindObjectsByType<TreatmentTool>();}
         void Update()
         {
-            bool hints=!PracticeSession.Get().certification && room.encounter!=null && room.encounter.DiagnosedAs>=0 && room.result==null;
-            string action=hints?room.Definition.actions[Mathf.Min(room.encounter.Step,room.Definition.actions.Length-1)]:"";
-            currentInstruction=hints?room.Definition.instructions[room.encounter.Step]:"";
+            bool hints=room && !room.Assessment && room.encounter!=null && !room.Suspended &&
+                !room.SelectingPatient && !room.SelectingCondition && !room.encounter.CareComplete;
+            string action=hints?room.encounter.NextAction:"";
+            currentInstruction=hints?room.encounter.NextInstruction:"";
             attemptErrors=room.encounter?.Mistakes??0;masteryScore=room.result?.score??0;
             foreach(var target in targets)if(target){var r=target.GetComponent<Renderer>();if(r)r.enabled=hints && target.patientId==0 && target.Accepts(action);}
             foreach(var tool in tools)if(tool){var light=tool.GetComponent<Light>();if(light)light.enabled=hints && tool.actionId==action;}

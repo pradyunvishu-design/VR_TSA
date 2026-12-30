@@ -1,15 +1,55 @@
 using System.Collections.Generic;
+using System.Text;
+
 namespace First180.Practice
 {
     public static class AnalyticsManager
     {
-        public static bool Passed(List<CaseResult> results)=>results.Count==5 && results.TrueForAll(r=>r.completed && r.priority==100 && r.diagnosis==100 && r.quality>=80 && r.mistakes==0 && !r.timedOut);
-        public static string Summary(List<CaseResult> results)
+        // A successful simulation assessment requires five different completed cases.
+        // Speed alone cannot compensate for skipping safety or choosing the wrong person.
+        public static bool Passed(IReadOnlyList<CaseResult> results)
         {
-            float p=0,q=0,e=0,time=0;int mistakes=0,stable=0;
-            foreach(var r in results){p+=r.priority;q+=r.quality;e+=r.efficiency;time+=r.seconds;mistakes+=r.mistakes;if(r.patientStabilized)stable++;}
-            int n=System.Math.Max(1,results.Count);
-            return (Passed(results)?"CERTIFIED":"NOT CERTIFIED")+" / PRACTICE ONLY\nPrioritization: "+(p/n).ToString("0")+"%\nTreatment quality: "+(q/n).ToString("0")+"%\nEfficiency: "+(e/n).ToString("0")+"%\nStabilized: "+stable+" / 5   Errors: "+mistakes+"\nActive treatment time: "+time.ToString("0.0")+" s\n"+(Passed(results)?"All five cases completed correctly.":"Improve: "+(p<500?"patient priority; ":"")+(q<500?"treatment selection / placement; ":"")+(stable<5?"complete care before deterioration; ":"")+"review case errors.");
+            if (results == null || results.Count != ScenarioCatalog.All.Length) return false;
+            int seen = 0;
+            foreach (var r in results)
+            {
+                if (r == null || r.scenario < 0 || r.scenario >= 5 || (seen & 1 << r.scenario) != 0 ||
+                    !r.completed || !r.patientStabilized || r.priority != 100 || r.diagnosis != 100 ||
+                    r.mistakes > 0 || r.criticalMistakes > 0 || r.timedOut || r.escalated ||
+                    r.stepsCompleted != r.stepsRequired || r.stepsRequired <= 0 || r.quality != 100 ||
+                    r.callSeconds < 0 || r.firstInterventionSeconds < 0) return false;
+                seen |= 1 << r.scenario;
+            }
+            return seen == 31;
+        }
+
+        public static string Summary(IReadOnlyList<CaseResult> results)
+        {
+            if (results == null || results.Count == 0) return "No attempts recorded.";
+            int mistakes = 0, stable = 0, worsened = 0;
+            float duration = 0;
+            var advice = "";
+            foreach (var r in results)
+            {
+                if (r == null) continue;
+                duration += r.seconds;
+                mistakes += r.mistakes;
+                if (r.patientStabilized) ++stable;
+                if (r.patientWorsened) ++worsened;
+                if (advice.Length == 0 && (r.mistakes > 0 || !r.completed || !r.patientStabilized))
+                    advice = r.nextPractice ?? "";
+            }
+            bool passed = Passed(results);
+            var text = new StringBuilder(passed ? "CERTIFIED" : "NOT CERTIFIED");
+            text.Append("   /   PRACTICE ONLY\nOverall   ").Append(CaseMetrics.Average(results, r => r.score)).Append("%");
+            text.Append("\nPrioritization   ").Append(CaseMetrics.Average(results, r => r.priority)).Append("%");
+            text.Append("\nTreatment quality   ").Append(CaseMetrics.Average(results, r => r.quality)).Append("%");
+            text.Append("\nEfficiency   ").Append(CaseMetrics.Average(results, r => r.efficiency)).Append("%");
+            text.Append("\nStabilized   ").Append(stable).Append(" / 5     Worsened   ").Append(worsened);
+            text.Append("\nErrors   ").Append(mistakes).Append("     Elapsed   ").Append(CaseMetrics.Time(duration));
+            text.Append("\n").Append(passed ? "Five complete cases with no recorded errors." :
+                advice.Length > 0 ? advice : "Review the individual cases and complete all five.");
+            return text.ToString();
         }
     }
 }

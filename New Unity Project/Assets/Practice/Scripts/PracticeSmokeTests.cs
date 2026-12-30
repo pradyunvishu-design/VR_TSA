@@ -69,8 +69,9 @@ namespace First180.Practice
                 yield return new WaitForSeconds(7);
             }
             Check(wrongRoom.encounter.Mistakes==1 && wrongRoom.encounter.Step==0,"Wrong anatomical placement penalized without advancing");
-            Check(wrongRoom.patients[0].GetComponent<PatientManager>().stability<100,"Incorrect treatment worsens state");
-            wrongRoom.Complete(true);Check(wrongRoom.result.score<100 && wrongRoom.result.criticalMistakes==1,"Critical placement mistake prevents mastery");
+            Check(Mathf.Approximately(wrongRoom.Primary.stability,wrongRoom.Visit.stability) ||
+                wrongRoom.Primary.stability>wrongRoom.Visit.stability-1,"A tracking or placement error is not a medical injury");
+            wrongRoom.Complete(true);Check(wrongRoom.result.score<100 && wrongRoom.result.criticalMistakes==0,"Technique error prevents mastery without counting as harm");
             for(int i=0;i<5;i++)
             {
                 session.StartTraining(i);yield return LoadFinished();
@@ -89,7 +90,7 @@ namespace First180.Practice
                 examRoom.BeginEmergency();
                 Check(!examRoom.GetComponent<RookInstructor>() && !examRoom.GetComponent<PracticeAudio>().robot.gameObject.activeInHierarchy,
                     "Instructor hidden throughout certification case "+id);
-                Check(examRoom.feedback == "Incident active.", "Certification onset has neutral feedback");
+                Check(string.IsNullOrEmpty(examRoom.feedback), "Certification onset has no instructor feedback");
                 yield return CompleteCase(id);
                 session.Next();
             }
@@ -274,10 +275,16 @@ namespace First180.Practice
                 var target=FindObjectsByType<TreatmentTarget>().FirstOrDefault(t=>t.patientId==0 && t.Accepts(action));
                 Check(tool!=null && (target!=null || action=="call"),"Equipment and contact target for "+action);
                 if(!tool)continue;
+                if(action=="monitor")
+                {
+                    float deadline=Time.time+5f;
+                    while (!room.Primary.stabilized && Time.time<deadline) yield return null;
+                }
                 care.Grab(tool,hand);care.Use(target,true,tool.holdSeconds+.1f);care.Use(target,false,0);care.Release();
                 yield return new WaitForSeconds(.4f);
             }
-            Check(room.result!=null && room.result.score==100,"All real treatment handlers finish "+id);
+            if(room.Assessment) room.Complete();
+            Check(room.result!=null && room.result.completed && room.result.mistakes==0 && (room.Assessment || room.result.score==100),"All real treatment handlers finish "+id);
             Check(room.patients[0].GetComponent<PatientManager>().stabilized,"Patient stabilized "+id);
         }
     }

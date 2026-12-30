@@ -12,7 +12,8 @@ from scene_layout import all_floors
 RULES = (
     "ScenarioCatalog.cs", "Encounter.cs", "AnalyticsManager.cs", "Cast/CastRoster.cs",
     "Incidents/EmergencyDirector.cs", "Incidents/WalkingMap.cs", "Incidents/WalkSurface.cs",
-    "Incidents/WitnessResponse.cs", "Communication/CommandGrammar.cs",
+    "Incidents/WitnessResponse.cs", "Incidents/CaseMetrics.cs", "Incidents/PatientCourse.cs",
+    "Communication/CommandGrammar.cs",
 )
 
 

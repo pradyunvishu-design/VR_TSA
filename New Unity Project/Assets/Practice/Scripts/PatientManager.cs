@@ -1,37 +1,98 @@
 using UnityEngine;
+
 namespace First180.Practice
 {
-    // Deliberately normalized game physiology. These numbers are not medical predictions.
+    /// <summary>Inspector values drive the simulation's animation, sound and handoff.
+    /// They do not describe a real patient or an expected physiological timeline.</summary>
     public class PatientManager : MonoBehaviour
     {
-        public float heartRate=76, breathing=1, bloodLoss, airway=1, consciousness=1, pain, severity, stability=100;
+        public float heartRate = 76, breathing = 1, bloodLoss, airway = 1, consciousness = 1, pain, severity, stability = 100;
         public bool treated, stabilized, bleedingControlled;
-        public string treatmentStatus="Awaiting assessment";
-        public float deteriorationRate=.3f;
-        PracticeRoom room; PracticePatient patient;
-        public void Initialize(PracticeRoom owner,PracticePatient p){room=owner;patient=p;}
+        public string treatmentStatus = "Awaiting assessment";
+        public float deteriorationRate = .3f;
+        [SerializeField] PatientStage stage;
+        public PatientCourse Course { get; private set; }
+        public PatientStage Stage => stage;
+        public bool Worsened => Course != null && Course.Worsened;
+        public bool CanSpeak => Course == null || !room.EmergencyActive || Course.CanSpeak;
+        public event System.Action<PatientStage> Changed;
+        PracticeRoom room;
+        PracticePatient patient;
+
+        public void Initialize(PracticeRoom owner, PracticePatient person)
+        {
+            room = owner;
+            patient = person;
+            if (patient.patientId == 0 && room.Visit != null)
+            {
+                Course = new PatientCourse(room.Visit);
+                deteriorationRate = room.Visit.lossRate;
+                Synchronize();
+            }
+        }
+
+        internal void Begin()
+        {
+            if (Course == null)
+            {
+                if (patient && patient.patientId == room.Visit.minorInjury)
+                {
+                    pain = 1.5f;
+                    heartRate = 88f;
+                    treatmentStatus = "Alert and responsive";
+                }
+                return;
+            }
+            Course.Begin();
+            Synchronize();
+        }
+
         public void Tick(float dt)
         {
-            if(room==null || patient.patientId!=0 || !room.EmergencyActive || room.Paused || room.result!=null)return;
-            stability=Mathf.Clamp(stability+(stabilized?2:treated?.2f:-deteriorationRate)*dt,0,100);
-            severity=100-stability;pain=stabilized?2:Mathf.Lerp(4,9,severity/100);
-            bool respiratory=room.scenarioId<2;
-            if(respiratory){airway=treated?1:Mathf.Clamp01(.5f-severity*.007f);breathing=airway;}
-            if(room.scenarioId==2 || room.scenarioId==3)bloodLoss=Mathf.Clamp01(bloodLoss+(bleedingControlled?0:.003f)*dt);
-            heartRate=stabilized?Mathf.MoveTowards(heartRate,80,dt*4):stability<25?Mathf.Lerp(48,100,stability/25):Mathf.Lerp(150,95,stability/100);
-            consciousness=stability<20?.25f:1;
-            if(stability<=0)room.Complete(true);
+            if (!room || Course == null || !room.EmergencyActive || room.Suspended || room.result != null) return;
+            Course.Advance(dt);
+            Synchronize();
         }
-        void Update(){Tick(Time.deltaTime);}
-        public void Apply(string action,bool correct)
+
+        void Update() => Tick(Time.deltaTime);
+
+        public void Apply(string action, bool correct)
         {
-            if(!correct){stability=Mathf.Max(0,stability-6);treatmentStatus="Condition worsened after incorrect action";return;}
-            treatmentStatus=ScenarioCatalog.Label(action);
-            if(action=="epinephrine" || action=="thrusts" || action=="shelter" || action=="protect")treated=true;
-            if(action=="tourniquet"){treated=true;bleedingControlled=true;}
-            if(action=="pressure")bleedingControlled=room.earlyResponse;
-            if(action=="backblows" && room.earlyResponse)treated=true;
-            if(action=="monitor"){stabilized=true;treated=true;stability=Mathf.Max(65,stability);}
+            if (Course == null || !room || room.result != null || !room.EmergencyActive) return;
+            if (correct)
+            {
+                Course.Apply(action);
+                treatmentStatus = ScenarioCatalog.Label(action);
+            }
+            else if (room.encounter.LastDecision == CareDecision.Unsafe)
+            {
+                Course.Harm();
+                treatmentStatus = "Unsafe attempt recorded";
+            }
+            Synchronize();
+        }
+
+        void Synchronize()
+        {
+            var previous = stage;
+            stage = Course.Stage;
+            stability = Course.Stability;
+            severity = Course.Severity;
+            pain = Course.Pain;
+            airway = Course.Airway;
+            breathing = Course.Breathing;
+            bloodLoss = Course.BloodLoss;
+            heartRate = Course.HeartRate;
+            consciousness = Course.Responsiveness;
+            treated = Course.Treated;
+            bleedingControlled = Course.BleedingControlled;
+            stabilized = Course.Stable;
+            if (previous == stage) return;
+            if (room.encounter != null && stage != PatientStage.Ordinary)
+                room.encounter.Note("condition:" + stage, room.elapsed,
+                    stage == PatientStage.Struggling ? "First visible change" : Course.Change, ActionKind.Condition);
+            Changed?.Invoke(stage);
+            if (stage == PatientStage.Escalated) room.Complete();
         }
     }
 }

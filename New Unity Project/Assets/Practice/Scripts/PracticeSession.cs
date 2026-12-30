@@ -53,17 +53,23 @@ namespace First180.Practice
         }
         public void Record(CaseResult result)
         {
+            if (result == null || result.scenario < 0 || result.scenario >= best.Length || dashboard) return;
+            if (certification && (order == null || round >= order.Length || results.Count != round ||
+                order[round] != result.scenario || results.Exists(x => x.scenario == result.scenario))) return;
+            if (!certification && results.Count != 0) return;
             results.Add(result);
             if(!certification)
             {
-                best[result.scenario]=Math.Max(best[result.scenario],result.score);
+                int earned = result.completed && result.patientStabilized && result.mistakes == 0 ?
+                    result.score : Math.Min(99, result.score);
+                best[result.scenario] = Mathf.Clamp(Math.Max(best[result.scenario], earned), 0, 100);
                 if(!testMode){PlayerPrefs.SetInt(PrefPrefix+result.scenario,best[result.scenario]);PlayerPrefs.Save();}
             }
             Export();
         }
         public void Next()
         {
-            if(loading) return;
+            if (loading || dashboard || results.Count == 0 || (certification && results.Count != round + 1)) return;
             if(certification && ++round<5)
             {
                 pendingId=order[round];Load(ScenarioCatalog.All[pendingId].scene);
@@ -114,8 +120,8 @@ namespace First180.Practice
         }
         public void ResetTraining()
         {
-            for(int i=0;i<5;i++) { best[i]=0;PlayerPrefs.DeleteKey(PrefPrefix+i); }
-            PlayerPrefs.Save();
+            for(int i=0;i<5;i++) { best[i]=0; if (!testMode) PlayerPrefs.DeleteKey(PrefPrefix+i); }
+            if (!testMode) PlayerPrefs.Save();
         }
     }
 }
