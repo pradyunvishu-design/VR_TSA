@@ -57,10 +57,9 @@ namespace First180.Practice
             swellingIndex = Shape("LipSwelling");
             var shader = nearView.sharedMaterial.shader;
             var fabric = new Color(.91f, .90f, .83f);
-            float radius = .084f * Mathf.Max(1f, Member.height / 1.73f);
             if (room.scenarioId == 2 || room.scenarioId == 3)
             {
-                armCover = new PulseDressing(Anchor, shader, fabric, radius, "Covered injury");
+                armCover = new PulseDressing(Anchor, shader, fabric, SleeveRadius, "Covered injury");
                 PrepareInstruments();
                 if (room.Visit.earlyResolution)
                 {
@@ -71,7 +70,7 @@ namespace First180.Practice
                         securedPad.gameObject.SetActive(false);
                     }
                 }
-                controlBand = new PulseDressing(Anchor, shader, new Color(.16f, .19f, .21f), radius + .01f,
+                controlBand = new PulseDressing(Anchor, shader, new Color(.16f, .19f, .21f), upperFit.Radius + .004f,
                     "Secured trainer strap");
             }
             if (room.scenarioId == 4)
@@ -123,8 +122,8 @@ namespace First180.Practice
                 if (held) mark *= .61f;
                 if (!condition.bleedingControlled && ActiveBand != null)
                     mark *= 1f - .48f * ActiveBand.Tension;
-                armCover.Place(true, root, end, forward, mark);
                 PositionBleedingSites(root,end,forward);
+                armCover.Place(true, root, end, PadNormal, mark);
             }
             if (layers && layers.Valid)
             {

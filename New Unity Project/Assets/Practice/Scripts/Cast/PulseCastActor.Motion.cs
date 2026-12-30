@@ -50,7 +50,7 @@ namespace First180.Practice
                 {
                     // Choking arms must actually come down after relief. Continue
                     // supporting a dressed arm even during a successful handover.
-                    float rest = room.scenarioId == 1 ? 0f : room.scenarioId == 3 ? .92f : .54f;
+                    float rest = room.scenarioId switch { 1 => 0f, 2 or 3 => .98f, _ => .54f };
                     float goalWeight = condition && condition.treated ? rest : 1f;
                     supportWeight = Mathf.MoveTowards(supportWeight, goalWeight, dt * 1.45f);
                     SupportPatient(Mathf.SmoothStep(0f, 1f, supportWeight));
@@ -153,7 +153,7 @@ namespace First180.Practice
         void SupportPatient(float weight)
         {
             // Retarget each authored stance to the actual shoulder width.
-            // Geometry and directions are verified against CastPipeline/review.py.
+            // The two worker poses are checked with fitted devices in scripts/PressureFit.
             var arm = Bone("UpperArm_L");
             var elbow = Bone("Forearm_L");
             Vector3 side = (rightUpperArm.position - arm.position).normalized;
@@ -175,14 +175,14 @@ namespace First180.Practice
                 if (palm) Aim(rightHand, palm, -side + up * .12f + forward * .11f, weight);
                 return;
             }
-            if (room.scenarioId == 2)
+            if (room.scenarioId == 2 || room.scenarioId == 3)
             {
-                Aim(rightUpperArm, rightForearm, forward * .4f - up * .9f + side * .12f, weight);
-                Aim(rightForearm, rightHand, forward * .72f - up * .40f - side * .36f, weight);
-                if (palm) Aim(rightHand, palm, forward * .65f - up * .55f - side * .30f, weight);
-                Reach(arm, elbow, leftHand, chest.position + first * (forward * .82f - side * .36f - up * .26f),
-                    forward * .65f - up * .72f - side * .60f, weight);
-                Aim(leftHand, fingertips, side * .7f + forward * .04f - up * .26f, weight);
+                // Hold the elbow clear of the vest and leave room for the raised
+                // windlass. The free hand follows the finished cover in SupportCover.
+                Aim(rightUpperArm, rightForearm, forward * .93f - up * .27f + side * .34f, weight);
+                Aim(rightForearm, rightHand, forward * .67f - up * .63f - side * .40f, weight);
+                if (room.scenarioId == 2 && palm)
+                    Aim(rightHand, palm, forward * .65f - up * .55f - side * .30f, weight);
                 return;
             }
             if (room.scenarioId == 4)
@@ -196,11 +196,6 @@ namespace First180.Practice
                 if (palm) Aim(rightHand, palm, -side + up * .08f - forward * .11f, weight);
                 return;
             }
-            Aim(rightUpperArm, rightForearm, forward * .58f - up * .79f + side * .04f, weight);
-            Aim(rightForearm, rightHand, forward * .50f - up * .60f - side * .56f, weight);
-            Vector3 goal = rightForearm.position + forward * (.32f * first) - side * (.40f * first);
-            Reach(arm, elbow, leftHand, goal, forward * .74f - up * .91f - side * .27f, weight);
-            Aim(leftHand, fingertips, side + up * .14f - forward * .18f, weight);
         }
 
         internal static void Reach(Transform upper, Transform middle, Transform end, Vector3 goal, Vector3 hint, float blend)
