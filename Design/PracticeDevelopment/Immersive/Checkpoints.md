@@ -1019,3 +1019,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Limit.** The largest aiming label can still obscure up to 9.23% of the folded wrap at 16:9 or 15.05% at 4:3 in the projection study. A vertical window can crop more. The camera, audio and fully rendered handoffs still need testing.
 
 **Capture next.** Show the blue cap beside the care card. Repeat with the orange guard, the changing glove at the diner and the tucked wrap at 0.8 m, including a seated side approach. Compare a 16:9 recording with the Mac laptop window.
+
+## 126 • 2026-12-30 | Brake the trolley before a witness responds
+
+**Change.** In Parcel Exchange the operator turns through the free side of each landing, then parks at the first emergency frame. The helper routing surface reserves the dispatcher and load. Stopping conveys no extra witness information. The normal delivery clock is unchanged.
+
+**Evidence.** [Source and reimport check](ParcelRhythm/README.md). Across 8,192 simulated visits the prior gate allowed 6,029 carts to keep moving at onset and 5,668 restarts. The new gate had zero in both categories. Combining 11,520 potential stops preserved all 163 previously reachable frontal approaches, 160 helper routes and every tested alternate crossing. The static sweep leaves at least 95 mm to fixed artwork. All six managed configurations and serialized scene checks passed.
+
+**Capture next.** In Unity Play Mode frame the two end turns, then interrupt a turn. Save the stopped cart and the responding helper together in Scene and Game views. Cross on foot and with teleport. Record whether a crowd blocks the alternate lane. No live measurement yet.

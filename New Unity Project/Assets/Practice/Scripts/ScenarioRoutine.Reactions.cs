@@ -59,7 +59,23 @@ namespace First180.Practice
                 // their view is blocked. They cannot then claim to have seen an injury.
                 bool machinery = (room.scenarioId == 2 || room.scenarioId == 3) && person.slot == 3;
                 LookForIncident(person.walker, person.response, true, machinery);
+                if (person.trolley)
+                {
+                    // Apply the brake before this frame's remaining grip and pose passes.
+                    person.noticed = true;
+                    ReserveTrolley(navigation.Surface, person.walker.Position, person.trolley);
+                }
             }
+        }
+
+        static void ReserveTrolley(WalkSurface floor, Vector3 worker, Transform trolley)
+        {
+            // Helpers can plan around the stopped dispatcher, including when carrying
+            // the kit. The 50 x 60 cm platform extends forward from the handle.
+            var platform = trolley.TransformPoint(new Vector3(0f, 0f, .25f));
+            var across = trolley.right;
+            floor.AddObstacle(worker.x, worker.z, .56f, .56f);
+            floor.AddObstacle(platform.x, platform.z, .35f, .40f, across.x, across.z);
         }
 
         void LookForIncident(RoutineWalker walker, WitnessResponse reaction, bool onset, bool machinery)
@@ -129,7 +145,9 @@ namespace First180.Practice
             bool near = (w.walker.Position - Lead.position).sqrMagnitude < 4.8f * 4.8f;
             var oldDuty = response.Duty;
             bool changed = response.Tick(dt, near);
-            w.noticed = response.Attending;
+            // Movement and both grip passes use this flag. Keep the cart parked
+            // while the operator orients and after their reaction subsides.
+            w.noticed = response.Attending || (forCare && w.trolley);
             if (oldDuty != WitnessDuty.None && response.Duty == WitnessDuty.None)
                 DutyFinished?.Invoke(w.role, oldDuty, true);
             if (changed && response.Phase == WitnessPhase.Reacting)
@@ -152,7 +170,7 @@ namespace First180.Practice
             }
             if (!w.face || w.stage != ContactState.Normal || w.face.IsTalking ||
                 sceneTime < w.nextAction || response.Duty != WitnessDuty.None) return;
-            if (w.noticed)
+            if (response.Attending)
             {
                 Transform look = response.Localized && !w.atPost ? focalPoint : viewer;
                 if (response.Response == WitnessReaction.StayWithFamily &&
