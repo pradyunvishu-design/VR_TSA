@@ -9,7 +9,7 @@ namespace First180.Practice
         [SerializeField] VenueActivity activity;
         float activityWeight, activityEnd, activityStart, supportWeight;
         Transform interest;
-        bool seated;
+        bool seated, tuckFeet;
         Vector3 seat;
         public bool Seated => seated;
         public VenueActivity Activity => activity;
@@ -18,6 +18,7 @@ namespace First180.Practice
         {
             seat = position;
             seated = true;
+            tuckFeet = false;
             SeatBody();
         }
 
@@ -134,8 +135,8 @@ namespace First180.Practice
             hips.position = seat + Vector3.up * (.053f * standingHeight) + front * .032f;
             float sway = .012f * Mathf.Sin(localSeconds * 1.16f + phase);
             chest.rotation = Quaternion.AngleAxis(6f + sway * 90f, Vector3.Cross(Vector3.up, front)) * chest.rotation;
-            SeatLeg("Thigh_L", "Shin_L", "Foot_L", -right, .25f);
-            SeatLeg("Thigh_R", "Shin_R", "Foot_R", right, .224f);
+            SeatLeg("Thigh_L", "Shin_L", "Foot_L", -right, tuckFeet ? .124f : .25f);
+            SeatLeg("Thigh_R", "Shin_R", "Foot_R", right, tuckFeet ? .110f : .224f);
             Reach(rightUpperArm, rightForearm, rightHand,
                 hips.position + front * .275f + right * .16f + Vector3.up * .085f, right - Vector3.up, .9f);
             Reach(Bone("UpperArm_L"), Bone("Forearm_L"), leftHand,

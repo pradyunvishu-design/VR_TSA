@@ -561,3 +561,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** [Ten offline comparisons and the measurements](FixtureFit/README.md). The scene processor passed repeated installation and 550 changed-input tests. The portable pickup check measured all eight moving props and the spare parcel within 2 mm of support. All five room suites, six compilation configurations and staged tests passed. Visible gaps between some layers inside the inherited sandwich mesh remain.
 
 **Capture next.** In Play Mode, select the fitted table settings in Switchback and Relay Hall. Check them at seated eye level, then compare them to a player build after static batching. In Fabrication, frame both hands retrieving a spanner, the new orientation near the guard and the unmodified public counter.
+
+## 69 • 2026-12-30 | Seated hand contact and reading poses
+
+**Change.** `SeatedVisitor` now lets the two hands follow a shared book, cup, menu or meal, with separate placement for the cup at the window and conversation at the dining table. A seated guest tucks their feet to fit under the table. Existing locomotion and unmodified seat poses are retained.
+
+**Evidence.** [Measurements and paired frames](PerformanceStudy/README.md). On 2,555 matched samples, intersections between the prop and furniture fell from 916 to zero, hand and furniture from 1,475 to zero and prop and head from 256 to zero. The mirrored import and lower-detail body also passed, with 6,643 other seat samples unchanged. Six assembly checks and staged fixtures passed. These are sampled poses on reimported geometry.
+
+**Capture next.** Pause Play Mode on a page turn, lifted cup and bite at the café window and Relay Hall. Select the hand chain in the Scene view. Check an interruption and an actual LOD change in motion.

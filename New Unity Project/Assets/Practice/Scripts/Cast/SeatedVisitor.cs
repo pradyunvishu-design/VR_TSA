@@ -44,6 +44,7 @@ namespace First180.Practice
             switch (role)
             {
                 case Occupation.Coffee:
+                    actor.SettleOnCushion();
                     item = props.Create(0, owner.Anchor, "Porcelain cup", owner.RightHand.position);
                     break;
                 case Occupation.Meal:
@@ -121,7 +122,19 @@ namespace First180.Practice
 
         void LateUpdate()
         {
-            if (!item || !actor || room.Paused || room.result != null) return;
+            if (!actor || !room || room.Paused || room.result != null) return;
+            if (room.scenarioId >= 0 && (item || role == Occupation.Chat))
+            {
+                VenueActivity task = role switch
+                {
+                    Occupation.Read => VenueActivity.Reading,
+                    Occupation.Coffee => VenueActivity.Drinking,
+                    Occupation.Meal => VenueActivity.Eating,
+                    _ => VenueActivity.Talking
+                };
+                if (actor.FitSeatedItem(item, task)) return;
+            }
+            if (!item) return; // Legacy props and gallery guests keep their existing placement.
             var palm = actor.Bone("GripTarget_R");
             Vector3 front = actor.Facing;
             var hold = palm ? Vector3.Lerp(actor.RightHand.position, palm.position, .7f) : actor.RightHand.position;
