@@ -105,6 +105,7 @@ namespace First180.Practice
             Ray ray=click && !MouseLookActive?view.ScreenPointToRay(PracticeInput.Pointer):new Ray(view.transform.position,view.transform.forward);
             bool clickedScenery=click && !MouseLookActive;
             var personal = tools;
+            if (personal && PracticeInput.Down(KeyCode.E) && personal.ContinueInspection(view.transform)) return;
             if (personal && personal.FindBand(ray,view.transform,click || PracticeInput.Down(KeyCode.E)))
             {
                 targetLabel="E / click  Grip attached band";

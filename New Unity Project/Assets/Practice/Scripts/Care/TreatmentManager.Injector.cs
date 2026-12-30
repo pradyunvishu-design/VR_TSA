@@ -11,6 +11,48 @@ namespace First180.Practice
         TreatmentTarget injectionSite;
         bool retryDrill;
         float guardView;
+        TreatmentTool retainedTrainer;
+        internal bool InspectionDue => injector.State==Phase.Guard || injector.State==Phase.Lift;
+        internal string InspectionHint => retainedTrainer ?
+            held ? "Release the tool. Press E or grip to recheck the retained trainer." :
+            "Your used trainer is retained. Press E or grip to take it back for inspection." :
+            injector.State==Phase.Lift ? "Lift straight away from the thigh. Inspect the orange guard from the side." :
+            Assisted ? "Check the guard with R or the upper face button." :
+            "Turn the trainer sideways and look at the orange guard.";
+
+        // An interrupted used device stays with the responder, never back in
+        // the patient's pouch. A fresh grip can only resume guard inspection.
+        internal bool ContinueInspection(Transform hand)
+        {
+            if (!hand || !retainedTrainer || held || !room || room.Suspended ||
+                !room.EmergencyActive || room.result!=null || injector.State!=Phase.Guard) return false;
+            var item=retainedTrainer;
+            item.gameObject.SetActive(true);
+            item.SetAccessible(true);
+            Take(item,hand,true);
+            if (held!=item)
+            {
+                item.SetAccessible(false);
+                item.gameObject.SetActive(false);
+                return false;
+            }
+            retainedTrainer=null;
+            guardView=0;
+            if (item.Desktop) item.PresentAt(null,Vector3.forward,.1f,true);
+            Note("trainer_resumed","Retained trainer picked up after interrupted inspection");
+            if (!room.Assessment) Report(InspectionHint);
+            return true;
+        }
+
+        void EndPendingInspection()
+        {
+            // Switching patients or explicitly handing over without finishing
+            // the check has the same consequence as putting down the trainer.
+            if (injector.State!=Phase.Guard || held && held.actionId=="epinephrine") return;
+            room.RecordPlacementError("epinephrine","Check the extended orange guard before handing over.");
+            injector.Check();
+            retainedTrainer=null;
+        }
         public string DeviceState => injector.State.ToString();
         public float ActivationSeconds => injector.Held;
 

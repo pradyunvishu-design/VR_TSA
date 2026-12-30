@@ -21,7 +21,9 @@ namespace First180.Practice
         {
             BindTargets();
             if (held || !tool || !tool.Accessible || !hand || !room || room.Suspended) return;
-            if ((!resume && !AvailableTool(tool)) || !CanTakePersonal(tool)) return;
+            bool resumingGuard=resume && tool==retainedTrainer;
+            if ((!resume && !AvailableTool(tool)) || !resumingGuard && !CanTakePersonal(tool) ||
+                retainedTrainer && tool.actionId=="epinephrine" && !resumingGuard) return;
             tool.Grab(hand);
             if (!tool.Held) return;
             StopPouch();
@@ -34,7 +36,7 @@ namespace First180.Practice
             controller = -1;
             SeatTrainer();
             if (held.actionId=="call" && held.Art) held.Art.SetCallActive(room.encounter!=null && room.encounter.Has("call"));
-            if (held.PersonalDevice) Note("owner_confirmed","Patient's own trainer taken from personal pouch");
+            if (held.PersonalDevice && !resumingGuard) Note("owner_confirmed","Patient's own trainer taken from personal pouch");
             status = held.name + (held.Desktop ? "    F  use    R  operate    Q  return" : "    Trigger  use    Grip  hold");
             if (held.actionId == "epinephrine" && !room.Assessment && room.EmergencyActive &&
                 room.encounter.Has("safety") && room.encounter.SelectedPatient == 0 && injector.Covered)
@@ -57,6 +59,7 @@ namespace First180.Practice
         {
             ForgetPoint();
             StopScan(true);
+            EndPendingInspection();
             if (!held) return;
             if (held.actionId == "epinephrine") PutDownInjector(false);
             if (IsAirway(held.actionId)) EndAirway(true);
@@ -101,7 +104,13 @@ namespace First180.Practice
                     // Do not return an activated trainer to the wearer's pouch.
                     held.SetAccessible(false);
                     held.gameObject.SetActive(false);
-                    Note("trainer_retained","Used trainer retained for emergency handoff");
+                    if (injector.State==InjectorPractice.Phase.Guard && room.result==null)
+                    {
+                        retainedTrainer=held;
+                        guardView=0;
+                        Note("trainer_pending","Trainer retained after interruption. Guard inspection pending");
+                    }
+                    else Note("trainer_retained","Used trainer retained for emergency handoff");
                 }
             }
             held = null;
@@ -111,7 +120,7 @@ namespace First180.Practice
             controller = -1;
             progress = 0;
             latched = previousSecondary = nextAux = false;
-            status = "Pick up with E or grip. Return with Q or release.";
+            status = retainedTrainer ? "E or grip    Retained equipment" : "Pick up with E or grip. Return with Q or release.";
         }
 
         void Report(string guidance)

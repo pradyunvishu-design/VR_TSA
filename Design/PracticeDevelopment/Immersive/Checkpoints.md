@@ -793,3 +793,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** The new role-blind comparison failed on the old menu and passed after the fix. 131,972 conversation checks, 35 moving orientation tests, 10,240 discovery visits, 1,463 dialogue routes and the staged rules and care suites passed offline. All six managed targets compiled without warnings.
 
 **Capture next.** Show the same opening page when addressing two different people before onset and then capture a scored visit where the walking directions update despite an off-camera cue. The card should change after the first check. No Editor image was captured.
+
+## 98 • 2026-12-30 | Resume inspection after a lost controller
+
+**Change.** If tracking drops after the simulated dose, the used device stays with the responder. Press E or grip again to inspect that same trainer. The action log distinguishes recovery from a second activation. Training can accept the patient’s follow-up check but waits to award mastery until the equipment check is resolved. A deliberate release or handover without inspection still records a technique error.
+
+**Evidence.** Tested six exit paths through the pocket sequence at seven frame rates on desktop, each simulated hand and assisted controls, in both modes. The suite verified repeated disconnects, pause, voluntary release, same-device recovery, a single activation and delayed mastery. The staged 68,047 procedure checks, all five room adapters, 1,916,452 rules assertions and six managed build configurations passed offline.
+
+**Capture next.** With the Editor in Play Mode, pause after the trainer activates, release the grip and resume. Capture the retained-equipment message and the guard coming back to the hand, followed by the event history with just one activation. No Unity or headset capture yet.

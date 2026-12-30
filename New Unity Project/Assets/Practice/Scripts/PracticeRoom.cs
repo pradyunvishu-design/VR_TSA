@@ -138,6 +138,7 @@ namespace First180.Practice
             if (!session.Presenting && instructor && PracticeInput.Down(KeyCode.H) && !(Talk && Talk.OwnsInput)) RepeatInstruction();
             if (Layer) Layer.Step(Time.deltaTime);
             TickVisit();
+            CheckPendingInspection();
         }
         void TickVisit()
         {

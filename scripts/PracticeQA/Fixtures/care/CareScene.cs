@@ -47,8 +47,22 @@ namespace First180.Practice
         public bool HasConsent(int i) => (permissions & (1<<i))!=0;
         public void OpenPhone() { ControlsOpen=true; attempts++; }
     }
-    public class PracticeRoom : MonoBehaviour
+    public partial class PracticeRoom : MonoBehaviour
     {
+        int scenarioId=>Visit.scenario;
+        bool CanRevise=>EmergencyActive && !Suspended && result==null;
+        bool TryGetComponent(out TreatmentManager value)
+        {
+            value=GetComponent<TreatmentManager>();
+            return value;
+        }
+        public void AutoClose()=>FinishTraining();
+        public void Frame()=>CheckPendingInspection();
+        void Complete()
+        {
+            GetComponent<TreatmentManager>().EndContact();
+            result=encounter.Finish(elapsed);
+        }
         public Phone Talk = new();
         public class Patient { public PatientCourse Course; public bool stabilized; }
         public bool SurroundingsVisible = true, visible = true;

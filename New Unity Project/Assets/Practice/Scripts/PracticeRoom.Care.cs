@@ -114,7 +114,7 @@ namespace First180.Practice
             feedback = Assessment ? "Assessment recorded." : correct ?
                 "That's right. " + CurrentTrainingInstruction : "That doesn't fit the observations. Check the signs again.";
             PresentInstruction(correct?RookGesture.Explain:RookGesture.Correct);
-            if (!Assessment && encounter.ReadyForHandoff) Complete();
+            if (!Assessment && encounter.ReadyForHandoff) FinishTraining();
         }
 
         internal void CoachTechnique(string note)
@@ -184,7 +184,7 @@ namespace First180.Practice
                     "Check the last step before continuing." : ScenarioCatalog.WhyWrong(action, scenarioId)) +
                     " " + CurrentTrainingInstruction;
                 PresentInstruction(correct?RookGesture.Explain:RookGesture.Correct);
-                if (encounter.ReadyForHandoff) Complete();
+                if (encounter.ReadyForHandoff) FinishTraining();
                 else if (encounter.CareComplete) ReviewDiagnosis();
             }
             return correct;

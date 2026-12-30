@@ -66,6 +66,7 @@ static partial class CareChecks
             wound = Place(new(-.32f,1.01f,.77f),0,"pressure");
             strap = Place(new(-.34f,1.28f,.92f),0,"tourniquet");
             care.transform.parts.Add(room);
+            room.transform.parts.Add(care);
             tool = new TreatmentTool { name = "Trainer", actionId = action };
             tool.InitForTest();
         }

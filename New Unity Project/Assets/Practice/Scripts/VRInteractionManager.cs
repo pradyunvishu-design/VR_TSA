@@ -379,7 +379,7 @@ namespace First180.Practice
             if (care && !care.held && gripDown)
             {
                 var pointer=pointers[index]?pointers[index]:hand;
-                if (care.FindBand(new Ray(pointer.position,pointer.forward),hand,true))
+                if (care.ContinueInspection(hand) || care.FindBand(new Ray(pointer.position,pointer.forward),hand,true))
                 {
                     heldHand=index;
                     return;

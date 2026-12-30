@@ -33,7 +33,7 @@ FIXTURES = {
              "TreatmentManager", "TreatmentTool", "Care/ToolFrame", "Care/TreatmentTool.Presentation",
              "Care/TreatmentManager.HandActions","Showcase/RecordingStroke",
              "Care/TreatmentManager.Contacts", "Care/InjectorPractice", "Care/TreatmentManager.Injector",
-             "Care/VisualCheck", "Care/TreatmentManager.Observation",
+             "Care/VisualCheck", "Care/TreatmentManager.Observation", "Care/PracticeRoom.TrainingFinish",
              "Care/PracticeProcedureQa", "Incidents/EmergencyDirector", "Cast/CastRoster",
              "Care/AirwayPractice", "Care/TreatmentManager.Airway", "Incidents/PatientCourse",
              "Care/PressurePractice", "Care/TreatmentManager.Pressure",

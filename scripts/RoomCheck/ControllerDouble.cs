@@ -33,6 +33,7 @@ namespace First180.Practice
         internal static void Recall(this SpatialPanel panel) => panel.Recenter();
         internal static bool IsPulling(this TreatmentManager care, int side) => false;
         internal static bool AvailableTool(this TreatmentManager care,TreatmentTool tool) => tool;
+        internal static bool ContinueInspection(this TreatmentManager care,Transform hand) => false;
         internal static bool FindBand(this TreatmentManager care,Ray ray,Transform hand,bool choose) => false;
         internal static bool HandPocket(this TreatmentManager care, int index, Transform hand, bool grip, bool down,Transform pointer=null) => false;
         internal static bool PointPocket(this TreatmentManager care, Ray ray, bool active, Transform user, out string text)

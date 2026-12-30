@@ -296,8 +296,8 @@ namespace First180.Practice
         }
         internal string TrainingStepLabel => "TRAINING  /  "+encounter.Step+" OF "+encounter.RequiredSteps+" COMPLETE";
         internal bool CoachHands => !Assessment && encounter != null && encounter.NextAction is "backblows" or "thrusts";
-        internal string CurrentTrainingInstruction => encounter.NextAction is "safety" or "monitor" ?
-            ContactInstruction : encounter.NextInstruction;
+        internal string CurrentTrainingInstruction => GuardOutstanding(out var kit) ? kit.InspectionHint :
+            encounter.NextAction is "safety" or "monitor" ? ContactInstruction : encounter.NextInstruction;
 
         void DrawResult()
         {
