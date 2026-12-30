@@ -33,6 +33,15 @@ namespace First180.Practice
                     Check(surface && surface.bounds.size.y<.5f, "Gallery walking surface matches shallow visible geometry: "+piece);
                 }
                 CheckLobbyEnclosure();
+                var gallery = GameObject.Find("PULSE - TRAINING LOBBY/" + GalleryDesign.Group + "/Gallery");
+                Check(gallery && gallery.GetComponentsInChildren<Collider>(true).Length == 0 &&
+                    gallery.GetComponentsInChildren<MeshRenderer>().Length >= 26,
+                    "The decorative layer is aligned, loaded and adds no physics to the walking path");
+                var lobby = UnityEngine.SceneManagement.SceneManager.GetSceneByName("FIRST180_Lobby");
+                GalleryDesign.Apply(lobby);
+                Check(gallery && gallery.transform.parent.childCount == 1 &&
+                    gallery.transform.parent.parent.Cast<Transform>().Count(t => t.name == GalleryDesign.Group) == 1,
+                    "The gallery mount is idempotent");
                 foreach(var portal in FindObjectsByType<PracticePortal>().Where(p=>!p.certification && !p.returnToHub))
                 {
                     var exhibitFace=portal.transform.Find("Glass Face");

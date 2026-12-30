@@ -215,3 +215,11 @@ This log records Codex-assisted work for the team's practice copy. The team's in
 **Evidence.** [Six FBX reimport views, measurements and reproduction steps](FieldCareArt/README.md). Offline checks covered 1,743 authored frames at both mesh levels, 101 lid angles for three parcel shapes and 123 positions along the assisted transfer. All six assembly configurations and the seven-scene serialized audit passed. Free movement, skinning through Unity blends and comfort are unverified.
 
 **Capture next.** After connecting inputs, select Recovery station in the Workshop Hierarchy. Show its open bay and the transfer without removing the opaque cover. In North Ridge, capture the separators and then the covered hand in Game view. Select the dressing and root bone in the Inspector. No Editor image is claimed.
+
+## 26 • 2026-12-30 | Recognizable lobby with daylight and bay trim
+
+**Change.** LobbyConnections now mounts an optional gallery child after connecting the original windows and signs. Its floor, oak and bronze details, framed roof light, planting and five surrounds share the venue material system. The original scene file, portal destinations and physical walking surfaces remain intact. If the source layout changes or the model fails validation, the existing lobby stays available.
+
+**Evidence.** [Arrival](GalleryArt/Gallery-Arrival.png) · [Five entrances](GalleryArt/Gallery-Window.png) · [Planting](GalleryArt/Gallery-Planter.png) · [Survey and sources](GalleryArt/README.md). These are approximate offline renders with proxy scenery. The installed FBX reimport, 137,849 geometric probes across 39 tests, both proposed station spaces, six managed configurations and offline shader checks passed. The tests cannot establish final lighting or frame rate. The central tree still obscures part of the middle entrance from the arrival line. The paths to either side reveal the whole row.
+
+**Capture next.** Enter Play mode in TrainingHub. Expand FIRST180_Lobby → PULSE - TRAINING LOBBY → Gallery finishes → Gallery, then frame the tree from the arrival line and the portals from the side aisle. The Editor smoke checks verify the five portal rays, one fitted child and no extra decorative colliders when run. Unity and headset checks remain pending.

@@ -47,6 +47,7 @@ namespace First180.Practice
                 }
             }
             BindGalleryLettering(signs);
+            GalleryDesign.Apply(lobby);
             Ready=true;
         }
         void BindGalleryLettering(List<TextMesh> signs)
