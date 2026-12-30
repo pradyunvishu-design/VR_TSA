@@ -136,9 +136,31 @@ static partial class CareChecks
         Expect(!view.PickUp("pressure") && !d.care.held,"Grip executed after switching to stereo");
     }
 
+    static void BlockedSight()
+    {
+        var d=new Drill(true,hz:60,scenario:1,chosen:-1,safe:false,seed:655);
+        var pilot=new RecordingResponder(d.room,d.care,Stage(d,true));
+        using var sequence=new RecordingSequence(d.room.Visit,pilot);
+        bool stopped=false;
+        try
+        {
+            for(int i=0;i<1000 && !sequence.Done;i++)
+            {
+                d.room.elapsed+=d.dt;
+                d.room.visible=sequence.Current.action!=Observe;
+                d.room.Talk.Tick(d.dt);
+                sequence.Step(d.dt);
+            }
+        }
+        catch(InvalidOperationException error) when(error.Message.Contains("obscured")) { stopped=true; }
+        Expect(stopped && !d.attempt.Has("safety") && !d.attempt.Has("call") && d.room.result==null,
+            "A persistently obscured face cannot certify a check");
+    }
+
     static void SequenceChecks()
     {
         CameraGuards();
+        BlockedSight();
         int runs=0;
         float slow=0,coach=0;
         foreach(bool useCamera in new[]{false,true})
@@ -155,6 +177,9 @@ static partial class CareChecks
             var pilot=new RecordingResponder(r,c,Stage(d,useCamera));
             using var sequence=new RecordingSequence(r.Visit,pilot);
             int frame=0, first=0;
+            float obscuring=0;
+            int blockedViews=0;
+            TakeAction last=default;
             try
             {
                 while(!sequence.Done && !run.Finished && r.elapsed<65)
@@ -167,8 +192,24 @@ static partial class CareChecks
                     r.Primary.stabilized=r.Primary.Course.Stable;
                     actor.DinerBend=Math.Clamp(actor.DinerBend+(r.SupportDiner?1:-1)*1.65f*dt,0,1);
                     c.AdvancePouch(dt);
+                    if (useCamera && c.PocketOpen && c.ZipTarget)
+                        c.ZipTarget.localRotation=Quaternion.Euler(-74,0,0);
+                    var eyeBefore=d.eye.transform.position;
                     r.Talk.Tick(dt);
+                    var action=sequence.Current.action;
+                    if (action!=last) obscuring=0;
+                    last=action;
+                    r.visible=true;
+                    if (useCamera && uneven && action is Observe or Inspect)
+                    {
+                        r.visible=obscuring+dt<=.14f || obscuring>=.235f;
+                        if (!r.visible) ++blockedViews;
+                        obscuring+=dt;
+                    }
+                    bool device=sequence.Current.action==Take && sequence.Current.item=="epinephrine";
                     sequence.Step(dt);
+                    if (device && useCamera)
+                        Expect(d.eye.transform.position==eyeBefore,"Opening the flap moved the lens");
                     if (pilot.Latest.action==Connected && first==0) first=frame;
                     if (guided && run.ReadyForHandoff) r.AutoClose();
                     if (r.Primary.Course.Escalated) throw new Exception("Escalation");
@@ -184,6 +225,7 @@ static partial class CareChecks
                 run.InitialDiagnosis==id && run.SelectedPatient==0 && run.Has("safety") && run.Has("monitor"),"Rehearsal outcome");
             Expect(guided?r.result.score<100 && r.coaching>0:r.coaching==0,"Attribution and guidance");
             Expect(r.Talk.attempts==1 && run.events.Count(e=>e.action=="call")==1,"One real simulated connection");
+            if (useCamera && uneven) Expect(blockedViews>=5,$"Sight interruptions {blockedViews} hz {hz}, id {id}, guided {guided}");
             if (id==1) slow=Math.Max(slow,r.elapsed);
             if (guided) coach=Math.Max(coach,r.elapsed);
             ++runs;

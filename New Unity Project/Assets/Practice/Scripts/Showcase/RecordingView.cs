@@ -70,7 +70,11 @@ namespace First180.Practice
             // A late arrival or the four full-length preparation cases wait for
             // the actual arrival and for the normal sight or sound opportunity.
             var lead=person.position;
-            return Position("arrival",lead+Front*2.35f+Vector3.up*1.52f,lead+Vector3.up*1.19f,54);
+            var front=Front;
+            var near=front*1.45f+Vector3.Cross(Vector3.up,front)*.20f+Vector3.up*1.49f;
+            // The longer offset crosses the dispatch cart at the south mark.
+            var offset=part.place==2 ? near : front*2.35f+Vector3.up*1.52f;
+            return Position("arrival",lead+offset,lead+Vector3.up*1.19f,54);
         }
 
         bool Face(bool reset)
@@ -132,8 +136,10 @@ namespace First180.Practice
                 if (cue.item is "backblows" or "thrusts")
                 {
                     bool abdominal=cue.item=="thrusts";
-                    stance=person.position+Vector3.up*1.52f+
-                        (abdominal ? -.85f*front+.23f*right : -.47f*front+.78f*right);
+                    // Stay on the same side across the cut. A straight rear
+                    // view hides the entire fist behind the bending torso.
+                    stance=person.position-.47f*front-(abdominal?.90f:.78f)*right+
+                        Vector3.up*(abdominal?1.22f:1.52f);
                     focus=person.position+Vector3.up*(abdominal?1.08f:1.21f);
                 }
                 else
@@ -142,7 +148,22 @@ namespace First180.Practice
                     var flat=Vector3.ProjectOnPlane(normal,Vector3.up);
                     flat=flat.sqrMagnitude>.05f ? flat.normalized : front;
                     float rise=cue.item=="epinephrine"?.58f:.34f;
-                    stance=target+flat*.98f+Vector3.up*rise;
+                    float reach=.98f;
+                    if (cue.item=="tourniquet" && room.CastStage)
+                    {
+                        var worker=room.CastStage.ActorFor(person);
+                        if (worker)
+                        {
+                            var band=Vector3.ProjectOnPlane(worker.BandNormal,Vector3.up);
+                            if (float.IsFinite(band.sqrMagnitude) && band.sqrMagnitude>.05f)
+                            {
+                                flat=band.normalized;
+                                reach=.76f;
+                                rise=.42f;
+                            }
+                        }
+                    }
+                    stance=target+flat*reach+Vector3.up*rise;
                     focus=target+Vector3.up*.035f;
                 }
                 procedure=cue.item;

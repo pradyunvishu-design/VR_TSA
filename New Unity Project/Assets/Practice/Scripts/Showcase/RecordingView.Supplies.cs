@@ -14,7 +14,10 @@ namespace First180.Practice
             // The pull and socket sit on a moving garment. Reacquire once at
             // pickup. Keep the eye fixed while the slider travels.
             var target=take ? trainer.transform.position : zip.position;
-            var eye=zip.position-zip.forward*.74f+Vector3.up*.36f;
+            // The pull rotates with the opening flap. Never derive a second
+            // camera position from that moving axis when the device is exposed.
+            if (take && Shot!="pouch") return false;
+            var eye=take ? lens.transform.position : zip.position-zip.forward*.74f+Vector3.up*.36f;
             return Position("pouch",eye,target,47) && care.PointPocket(Aim,false,lens.transform,out _);
         }
 

@@ -35,6 +35,11 @@ namespace First180.Practice
         bool Apply(TakeCue request,bool first,float delta);
     }
 
+    internal interface ITakeObservation
+    {
+        bool ViewRecorded(TakeCue cue);
+    }
+
     internal sealed class RecordingSequence : IDisposable
     {
         readonly IEnumerator<TakeCue> script;
@@ -72,7 +77,17 @@ namespace First180.Practice
                 return;
             }
             elapsed+=dt;
-            if (elapsed+.00001f>=Current.duration) Next();
+            if (elapsed+.00001f<Current.duration) return;
+            // A sleeve, a passing guest or the moving patient can briefly
+            // interrupt a real observation. Keep looking until that same view
+            // earns its normal dwell, without marking it complete ourselves.
+            if (Current.action==Observe && player is ITakeObservation watcher && !watcher.ViewRecorded(Current))
+            {
+                if (elapsed>Current.duration+1.5f)
+                    throw new InvalidOperationException("The view stayed obscured during "+(CheckArea)Current.key+".");
+                return;
+            }
+            Next();
         }
 
         public void Dispose()
@@ -86,7 +101,7 @@ namespace First180.Practice
             foreach (var at in new[]{CheckArea.Face,CheckArea.Chest,CheckArea.Dressing})
             {
                 if (!dressing && at==CheckArea.Dressing) continue;
-                yield return new(Observe,.42f,(int)at);
+                yield return new(Observe,.42f,(int)at,review?"monitor":"safety");
                 yield return new(ReleaseScan,.15f);
             }
             yield return new(Observed,.20f,item:review?"monitor":"safety");

@@ -889,3 +889,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** All 26 controller exercises passed, including cancellation during every scene load, a failed return, a missing or unready gallery, an active XR display, slow timing and an intentionally blocked procedure. The controller tests use stand-ins for care and scene loading. The separate care fixtures exercised 264 full sequences. The six staged compile configurations and full offline suite passed.
 
 **Capture next.** Show the persistent Practice Session with the director selected in Hierarchy. Record a cancellation in the middle of the café visit, then show the original scores on return and the absence of a director in the normal hub.
+
+## 110 • 2026-12-30 | Keep a moving patient and both hands in the shot
+
+**Change.** The desktop rehearsal keeps its position when the pouch flap rotates, frames the diner from the same side across both gestures, avoids the dispatch cart and moves closer to the fitted windlass. If a bystander briefly obscures an inspection, the input now keeps looking for up to 1.5 extra seconds. It still needs the actual dwell. The old sequence waited for a missing observation until its eight-second timeout.
+
+**Evidence.** All 264 synthetic responses passed, including 66 with intermittent obstructions and uneven frames, and the completely blocked face stopped without credit. The longest active guided and dining cases measured 35.29 and 25.86 seconds. The reoriented pouch check, all 71,386 procedure assertions and staged six-configuration compilation passed.
+
+**Capture next.** Show the two diner gestures from the side in the Game view, then the opened personal pouch and the close view of the windlass. Check that ROOK does not obscure the trainer during guided care.

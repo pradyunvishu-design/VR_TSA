@@ -13,7 +13,7 @@ namespace First180.Practice
         bool PickUp(string item);
     }
 
-    internal sealed class RecordingResponder : ITakeInput
+    internal sealed class RecordingResponder : ITakeInput, ITakeObservation
     {
         readonly PracticeRoom room;
         readonly TreatmentManager care;
@@ -28,6 +28,10 @@ namespace First180.Practice
             this.care=care;
             this.view=view;
         }
+
+        public bool ViewRecorded(TakeCue cue) =>
+            room && care && room.encounter!=null &&
+            (room.encounter.Has(cue.item) || (care.AreasChecked & (CheckArea)cue.key)!=0);
 
         public bool Apply(TakeCue cue,bool first,float dt)
         {
@@ -58,8 +62,9 @@ namespace First180.Practice
                     care.PointControls(view.Aim,null,cue.action!=ReleaseScan,dt,false);
                     return true;
                 case Inspect:
+                    if (!first) return true;
                     if (!care.HasSurvey || !room.CanObserve(room.patients[0].transform)) return false;
-                    if (first) room.Inspect(0);
+                    room.Inspect(0);
                     return room.CanPrioritize(0);
                 case Prioritize:
                     if (first) room.ChoosePatient(0);
