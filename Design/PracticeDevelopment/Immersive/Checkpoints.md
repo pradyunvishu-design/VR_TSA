@@ -849,3 +849,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** [Two stills and measurements](FollowStudy/README.md) · [Ten other Blender angles](ShowcaseLens/README.md). All 533 follow samples kept the head visible. Her shoe passes within 4.5% of frame bottom at the cut, so keep labels high. Two actual Blender reimport stills passed the repeat check. All 12 paths matched the exported tables at 20,894 sampled times across six rates. All staged managed checks passed. No playback or frame-rate claim is implied.
 
 **Capture next.** Compare the desktop Game view at café times 5.25, 9.65 and 14.10 s, with the camera's Transform and field of view in the Inspector. Confirm there is no crossing through tables between shots.
+
+## 105 • 2026-12-30 | Look and pick up supplies in desktop rehearsal
+
+**Change.** The recording view now frames the real actor, aims at the garment, contact and table handles, and uses the same three-metre pickup ray and availability gate as the desktop player. A blocked or stale hit cannot grab equipment. Fixed a first-look null reference before any supply is picked up. A tracked or stereo camera rejects movement.
+
+**Evidence.** The desktop adapter was exercised across 132 synthetic cases in addition to 132 isolated response runs. All 69,115 routing checks, interrupted-pickup, stereo and tracking guards, staged six-target managed compiles and scene regressions passed. The trigger proxies in this test cannot establish the absence of real Unity obstructions.
+
+**Capture next.** Use an unobstructed view of a cart label and the Scene view showing the pointer terminating at the handle. Then put a temporary blocker in the isolated test scene and show that the held reference stays empty.

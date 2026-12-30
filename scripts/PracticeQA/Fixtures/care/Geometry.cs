@@ -95,13 +95,32 @@ namespace UnityEngine
     public readonly struct RaycastHit
     {
         public readonly Collider collider;
-        public RaycastHit(Collider collider) { this.collider = collider; }
+        public readonly float distance;
+        public RaycastHit(Collider collider,float distance=0) { this.collider = collider; this.distance=distance; }
     }
-    public enum QueryTriggerInteraction { Ignore }
+    public enum QueryTriggerInteraction { Ignore, Collide }
     public static class Physics
     {
         public const int DefaultRaycastLayers = 0;
         public static Collider barrier;
+
+        // The desktop pickup ray uses isolated trigger proxies for the tiny
+        // managed scene. Unity's actual world masks and bounds need Play Mode.
+        public static bool Raycast(Ray ray,out RaycastHit hit,float range,int layers,QueryTriggerInteraction interaction)
+        {
+            hit=default;
+            if (barrier) { hit=new(barrier,.01f);return true; }
+            foreach (var shape in Object.FindObjectsByType<Collider>())
+            {
+                if (!shape.enabled || !shape.gameObject.activeInHierarchy) continue;
+                var to=shape.transform.position-ray.origin;
+                var along=Vector3.Dot(to,ray.direction);
+                if (along<0 || along>range || (to-ray.direction*along).sqrMagnitude>.055f*.055f) continue;
+                hit=new(shape,along);
+                range=along;
+            }
+            return hit.collider;
+        }
         public static bool Linecast(Vector3 a,Vector3 b,out RaycastHit hit,int layers,QueryTriggerInteraction interaction)
         {hit=new(barrier);return barrier;}
         public static bool Raycast(Vector3 from, Vector3 delta, out RaycastHit hit, float range,
@@ -166,6 +185,7 @@ namespace UnityEngine
         public Vector3 forward => rotation * Vector3.forward;
         public Vector3 up => rotation * Vector3.up;
         public Vector3 right => rotation * Vector3.right;
+        public void SetPositionAndRotation(Vector3 p, Quaternion r) { position=p;rotation=r; }
         public void SetLocalPositionAndRotation(Vector3 p, Quaternion r) { localPosition = p; localRotation = r; }
     }
     public class MonoBehaviour : Object
@@ -183,6 +203,8 @@ namespace UnityEngine
     public class Camera : MonoBehaviour
     {
         public static Camera main;
+        public bool stereoEnabled;
+        public float fieldOfView;
         public Vector3 WorldToViewportPoint(Vector3 p)
         {
             var v = transform.InverseTransformPoint(p);

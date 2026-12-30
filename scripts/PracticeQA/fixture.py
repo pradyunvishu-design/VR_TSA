@@ -32,6 +32,8 @@ FIXTURES = {
     "care": ["Encounter", "ScenarioCatalog", "Incidents/CaseMetrics", "TreatmentTarget",
              "TreatmentManager", "TreatmentTool", "Care/ToolFrame", "Care/TreatmentTool.Presentation",
              "Care/TreatmentManager.HandActions","Showcase/RecordingStroke","Showcase/RecordingSequence","Showcase/RecordingResponder",
+             "Showcase/RecordingRun","Showcase/RecordingView","Showcase/RecordingView.Supplies",
+             "Showcase/RecordingShots","Showcase/RecordingShots.Marks",
              "Communication/CommandGrammar","Communication/PracticeDial","Communication/Exchange",
              "Incidents/WitnessResponse","Interface/PanelMode",
              "Care/TreatmentManager.Contacts", "Care/InjectorPractice", "Care/TreatmentManager.Injector",

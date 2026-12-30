@@ -75,10 +75,73 @@ static partial class CareChecks
         }
     }
 
+    static TreatmentTool Stock(string id,Vector3 position)
+    {
+        var target=new TreatmentTool { name=id,actionId=id, StationGrip=id=="preserve" };
+        target.transform.position=position;
+        var trigger=new Collider {transform=target.transform};
+        target.transform.parts.Add(target);
+        target.transform.parts.Add(trigger);
+        target.InitForTest();
+        UnityEngine.Object.scene.Add(target);
+        UnityEngine.Object.scene.Add(trigger);
+        return target;
+    }
+
+    static ITakeView Stage(Drill d,bool useCamera)
+    {
+        var proxy=new SyntheticView(d);
+        if (!useCamera) return proxy;
+        var actual=new RecordingView(d.eye,d.room,d.care);
+        var at=new Vector3(-2.2f,.98f,.78f);
+        switch (d.room.Visit.scenario)
+        {
+            case 2: case 3:
+                Stock("pressure",at);
+                Stock("tourniquet",at+Vector3.right*.42f);
+                if (d.care.RecoveryStation)
+                    d.care.RecoveryHandle=Stock("preserve",d.care.RecoveryStation.transform.position+Vector3.up*.084f);
+                break;
+            case 4:
+                Stock("shelter",at);
+                Stock("protect",at+Vector3.right*.42f);
+                break;
+        }
+        return actual;
+    }
+
+    static void CameraGuards()
+    {
+        var d=new Drill(true,scenario:2,chosen:-1,safe:false);
+        var view=(RecordingView)Stage(d,true);
+        var cart=new RecordingPart(RecordingKind.Visit,2,180);
+        var start=d.eye.transform.position;
+        d.eye.stereoEnabled=true;
+        Expect(!view.Establish(cart,0) && d.eye.transform.position==start,"Moved stereo eye");
+        d.eye.stereoEnabled=false;
+        VRInteractionManager.Active=true;
+        Expect(!view.Establish(cart,1) && d.eye.transform.position==start,"Moved tracked player");
+        VRInteractionManager.Active=false;
+        Expect(view.Establish(cart,1) && view.Shot=="parcel_floor" && d.eye.fieldOfView==55,"Missed measured mark");
+        var cue=new TakeCue(Take,.63f,item:"pressure");
+        Physics.barrier=new Collider();
+        Expect(!view.Frame(cue,d.wound,true,.03f) && !view.PickUp("pressure") && !d.care.held,"Picked through barrier");
+        Physics.barrier=null;
+        Expect(view.Frame(cue,d.wound,true,.03f),"Missed supply position");
+        Physics.barrier=new Collider();
+        Expect(!view.PickUp("pressure") && !d.care.held,"Kept a stale equipment hit");
+        Physics.barrier=null;
+        Expect(!view.PickUp("tourniquet") && !d.care.held,"Replaced the requested supply");
+        d.eye.stereoEnabled=true;
+        Expect(!view.PickUp("pressure") && !d.care.held,"Grip executed after switching to stereo");
+    }
+
     static void SequenceChecks()
     {
+        CameraGuards();
         int runs=0;
         float slow=0,coach=0;
+        foreach(bool useCamera in new[]{false,true})
         foreach(int hz in new[]{10,15,20,24,30,48,60,72,90,120,144})
         foreach(bool uneven in new[]{false,true})
         foreach(var (id,seed,guided) in new[]{
@@ -89,7 +152,7 @@ static partial class CareChecks
             var c=d.care;
             var run=d.attempt;
             var actor=r.CastStage.actor;
-            var pilot=new RecordingResponder(r,c,new SyntheticView(d));
+            var pilot=new RecordingResponder(r,c,Stage(d,useCamera));
             using var sequence=new RecordingSequence(r.Visit,pilot);
             int frame=0, first=0;
             try
@@ -113,7 +176,7 @@ static partial class CareChecks
             }
             catch(Exception e)
             {
-                throw new Exception($"Visit {id}, seed {seed}, {hz} Hz, elapsed {r.elapsed:F2}, cue {sequence.Current.action}, "+
+                throw new Exception($"Camera {useCamera}, visit {id}, seed {seed}, {hz} Hz, elapsed {r.elapsed:F2}, cue {sequence.Current.action}, "+
                     $"item {sequence.Current.item}, held {c.held?.actionId}, expected {run.NextAction}, mistakes {run.Mistakes}",e);
             }
             Expect(r.result!=null && r.result.completed && r.Primary.stabilized && first>0,"Missing result");
@@ -140,6 +203,6 @@ static partial class CareChecks
         using var stall=new RecordingSequence(plan,blocked);
         try { for(int i=0;i<200;i++) stall.Step(.05f); throw new Exception("Unbounded stalled input"); }
         catch(InvalidOperationException) { Expect(stall.Current.action==See,"Skipped blocked shot"); }
-        Console.WriteLine($"PASS {runs} scripted response runs including uneven frames, slowest active hall {slow:F2}s and cafe {coach:F2}s");
+        Console.WriteLine($"PASS {runs} scripted runs ({runs/2} with desktop camera) including uneven frames, slowest active hall {slow:F2}s and cafe {coach:F2}s");
     }
 }

@@ -108,6 +108,11 @@ namespace First180.Practice
         static Axis ToAxis(Vector3 v)=>new Axis(v.x,v.y,v.z);
         internal Vector3 ReferencePoint(int id,CheckArea area)
         {
+            // A camera or an empty hand can inspect the lead before the first
+            // pickup has bound the treatment manager to the room.
+            if (!room) room=GetComponent<PracticeRoom>();
+            if (!room || room.patients==null || (uint)id>=(uint)room.patients.Length || !room.patients[id])
+                return new Vector3(float.NaN,float.NaN,float.NaN);
             var person=room.patients[id].transform;
             var actor=room.CastStage?room.CastStage.ActorFor(person):null;
             if (area==CheckArea.Dressing)

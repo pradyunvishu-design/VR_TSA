@@ -188,6 +188,8 @@ namespace First180.Practice
     public class ResponseKit : MonoBehaviour { public int Hand=-1; }
     public partial class TreatmentManager
     {
+        public RecoveryArt RecoveryStation => worktop;
+        public TreatmentTool RecoveryHandle { get; set; }
         internal readonly ResponseKit[] kits={ new(), new() };
         internal void Feed(ToolFrame frame) => Operate(frame);
     }
