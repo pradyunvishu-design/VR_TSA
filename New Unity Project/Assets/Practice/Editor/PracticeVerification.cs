@@ -34,12 +34,12 @@ namespace First180.Practice.Editor
             foreach(var d in ScenarioCatalog.All)
             {
                 var scene=EditorSceneManager.OpenScene("Assets/Practice/Scenes/"+d.scene+".unity");
-                var room=UnityEngine.Object.FindFirstObjectByType<PracticeRoom>();Check(room && room.scenarioId==d.id,"Scene ID matches");
+                var room=UnityEngine.Object.FindAnyObjectByType<PracticeRoom>();Check(room && room.scenarioId==d.id,"Scene ID matches");
                 Check(room.config && room.patients.Length==3,"Config and three patients");
                 Check(room.GetComponent<TreatmentManager>() && room.GetComponent<TrainingManager>() && room.GetComponent<SpatialPanel>(),"Reusable systems installed");
-                Check(UnityEngine.Object.FindFirstObjectByType<VRInteractionManager>()!=null,"XR rig present");
+                Check(UnityEngine.Object.FindAnyObjectByType<VRInteractionManager>()!=null,"XR rig present");
                 VerifyCast(room);
-                foreach(var action in d.actions)Check(UnityEngine.Object.FindObjectsByType<TreatmentTool>(FindObjectsSortMode.None).Any(t=>t.actionId==action),"Tool for "+action);
+                foreach(var action in d.actions)Check(UnityEngine.Object.FindObjectsByType<TreatmentTool>().Any(t=>t.actionId==action),"Tool for "+action);
                 foreach(var root in scene.GetRootGameObjects())foreach(var transform in root.GetComponentsInChildren<Transform>(true))Check(GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(transform.gameObject)==0,"No missing scripts");
             }
             if(!string.IsNullOrEmpty(old))EditorSceneManager.OpenScene(old);
@@ -54,7 +54,7 @@ namespace First180.Practice.Editor
             var robot = room.GetComponent<PracticeAudio>().robot;
             Check(robot && !robot.gameObject.activeSelf, "Instructor is off the scenario floor");
             Check(Resources.Load<Texture2D>("RookInstructor") && Resources.Load<Texture2D>("RookAnimation"), "ROOK portrait and animation atlas included");
-            Check(UnityEngine.Object.FindObjectsByType<PracticePatient>(FindObjectsSortMode.None).All(room.patients.Contains), "Every person is in the scenario cast");
+            Check(UnityEngine.Object.FindObjectsByType<PracticePatient>().All(room.patients.Contains), "Every person is in the scenario cast");
             var castMeshes = new[] { "Boy", "Girl", "Man", "Woman" }.Select(name =>
                 AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Practice/Characters/" + name + ".prefab")
                     .GetComponent<MeshFilter>().sharedMesh).ToArray();

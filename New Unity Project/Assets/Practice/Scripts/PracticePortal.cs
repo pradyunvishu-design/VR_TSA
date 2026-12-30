@@ -11,7 +11,7 @@ namespace First180.Practice
         public void Use()
         {
             var session=PracticeSession.Get();
-            var room=FindFirstObjectByType<PracticeRoom>();
+            var room=FindAnyObjectByType<PracticeRoom>();
             if(session.loading || session.dashboard || (room && (room.Paused || room.result!=null))) return;
             if(returnToHub) session.BackToHub();
             else if(certification) session.StartCertification();

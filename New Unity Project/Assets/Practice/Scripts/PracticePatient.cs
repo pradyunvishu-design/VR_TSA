@@ -18,7 +18,7 @@ namespace First180.Practice
 
         void Awake()
         {
-            room = FindFirstObjectByType<PracticeRoom>();
+            room = FindAnyObjectByType<PracticeRoom>();
             state = GetComponent<PatientManager>();
             animationDriver = GetComponent<CasePatientAnimation>();
             if (body) { baseScale = body.localScale; baseRotation = body.localRotation; }

@@ -40,7 +40,7 @@ namespace First180.Practice.Editor
                 else if(c.action=="bay" && !EditorApplication.isPlaying)
                 {
                     var scene = EditorSceneManager.GetActiveScene();
-                    var room = UnityEngine.Object.FindFirstObjectByType<PracticeRoom>();
+                    var room = UnityEngine.Object.FindAnyObjectByType<PracticeRoom>();
                     var art = GameObject.Find("Location art");
                     if (scene.isDirty || !room || room.scenarioId < 0 || !art)
                         throw new InvalidOperationException("Open a saved practice scenario before applying its enclosure.");
@@ -52,7 +52,7 @@ namespace First180.Practice.Editor
                 {
                     var scene = EditorSceneManager.GetActiveScene();
                     if (scene.isDirty) throw new InvalidOperationException("Save the scene before updating its equipment.");
-                    var room = UnityEngine.Object.FindFirstObjectByType<PracticeRoom>();
+                    var room = UnityEngine.Object.FindAnyObjectByType<PracticeRoom>();
                     var art = GameObject.Find("Location art");
                     if (!room || room.scenarioId < 0 || !art) throw new InvalidOperationException("Open an authored practice room.");
                     PracticeEnvironmentArt.ApplyShared(room,art,scene);

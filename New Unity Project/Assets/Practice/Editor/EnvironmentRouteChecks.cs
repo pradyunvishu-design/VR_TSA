@@ -22,12 +22,12 @@ namespace First180.Practice.Editor
                 foreach (var scenario in ScenarioCatalog.All)
                 {
                     var scene = EditorSceneManager.OpenScene("Assets/Practice/Scenes/" + scenario.scene + ".unity");
-                    var room = UnityEngine.Object.FindFirstObjectByType<PracticeRoom>();
-                    var start = UnityEngine.Object.FindFirstObjectByType<PracticePlayer>().transform.position;
+                    var room = UnityEngine.Object.FindAnyObjectByType<PracticeRoom>();
+                    var start = UnityEngine.Object.FindAnyObjectByType<PracticePlayer>().transform.position;
                     if (!scene.GetRootGameObjects().Any(o => o.name == "Location art"))
                         throw new InvalidOperationException("Missing room art in " + scene.name);
                     ScenarioBayArchitecture.Verify(room, GameObject.Find("Location art").transform);
-                    var gear = UnityEngine.Object.FindObjectsByType<TreatmentTool>(FindObjectsSortMode.None);
+                    var gear = UnityEngine.Object.FindObjectsByType<TreatmentTool>();
                     var satellite = gear.Where(tool => tool.transform.position.z < -11).ToArray();
                     var originalKit = gear.Where(tool => tool.transform.position.z >= -11).ToArray();
                     if (satellite.Length == 0 || !satellite.Select(tool => tool.actionId).OrderBy(x=>x)
@@ -64,7 +64,7 @@ namespace First180.Practice.Editor
                         }
                         return false;
                     }
-                    var portal = UnityEngine.Object.FindObjectsByType<PracticePortal>(FindObjectsSortMode.None).Single(p => p.returnToHub);
+                    var portal = UnityEngine.Object.FindObjectsByType<PracticePortal>().Single(p => p.returnToHub);
                     Check(Near(portal.transform.position,1.35f),"return portal");
                     if(room.scenarioId == 4) Check(Near(new Vector3(-5,.2f,3),.8f),"shelter handoff");
                     int extensionCells = reachable.Count(cell => cell.y < -22);

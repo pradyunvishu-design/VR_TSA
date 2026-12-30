@@ -39,7 +39,7 @@ namespace First180.Practice.Editor
         internal static void PhotographOpenScenario()
         {
             var scene = SceneManager.GetActiveScene();
-            var room = Object.FindFirstObjectByType<PracticeRoom>();
+            var room = Object.FindAnyObjectByType<PracticeRoom>();
             if (EditorApplication.isPlaying || scene.isDirty || SceneManager.sceneCount != 1 ||
                 !room || room.scenarioId < 0 || room.Definition.scene != scene.name)
                 throw new InvalidOperationException("Open a saved practice scenario before updating its window.");

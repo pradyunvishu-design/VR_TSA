@@ -12,7 +12,7 @@ namespace First180.Practice
     {
         public static void TriggerInspect(RaycastHit hit)
         {
-            var rig = Object.FindFirstObjectByType<VRInteractionManager>();
+            var rig = Object.FindAnyObjectByType<VRInteractionManager>();
             rig.ApplyHand(1, rig.rightHand, hit.collider, hit.distance, true, true, false, false, false);
         }
         public static void Approach(Transform person)
@@ -25,10 +25,10 @@ namespace First180.Practice
         }
         public static void CheckCase(PracticeRoom room,Action<bool,string> check)
         {
-            var rig=Object.FindFirstObjectByType<VRInteractionManager>();
+            var rig=Object.FindAnyObjectByType<VRInteractionManager>();
             var panel=room.GetComponent<SpatialPanel>();
             var care=room.GetComponent<TreatmentManager>();
-            var tools=Object.FindObjectsByType<TreatmentTool>(FindObjectsSortMode.None);
+            var tools=Object.FindObjectsByType<TreatmentTool>();
             var first=tools[0];
             var firstCollider=first.GetComponentInChildren<Collider>();
             var secondCollider=tools[1].GetComponentInChildren<Collider>();
@@ -90,7 +90,7 @@ namespace First180.Practice
         {
             var session=PracticeSession.Get();
             var panel=room.GetComponent<SpatialPanel>();
-            var rig=Object.FindFirstObjectByType<VRInteractionManager>();
+            var rig=Object.FindAnyObjectByType<VRInteractionManager>();
             panel.RefreshPanel(true);
             for(int page=0;page<session.results.Count;page++)
             {

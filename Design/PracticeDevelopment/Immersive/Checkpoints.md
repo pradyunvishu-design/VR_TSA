@@ -1,0 +1,15 @@
+# PULSE immersive practice branch | development log
+
+This log records Codex-assisted work for the team's practice copy. The team's independent design, testing, sources, permissions, and reflection need their own records. Do not treat this log as student-authored evidence. Times are UTC.
+
+## 01 • 2026-12-30 | Baseline and regression protection
+
+**Change.** Created `codex/pulse-immersive-practice` from `b92bd2c`. Preserved the original six practice scenes, additive lobby, and serialized GUIDs. Replaced the deprecated object lookup calls for the unique active room, player, controller rig, and hub connection. Existing searches that already used an unsorted list now use the unsorted overload.
+
+**Why.** A scene can import without compiler errors and still have missing treatment sockets or a broken entrance. [Development checks](../../../scripts/PracticeQA/README.md) validate the connections and compile C# using Unity 6000.5.10f1 managed assemblies without launching the Editor. The unmodified baseline produced 182 deprecation warnings counted across five conditional configurations. Some warnings repeated across targets.
+
+**Evidence.** All seven build scenes passed serialized checks, including five entrances, 15 clinical actor records, 66 tool instances across both stations in each venue, 135 anatomical target groups and five returns to the hub. Seven structural tests passed, including simulated broken references, missing equipment and missing hand poses. The updated application and Editor scripts compiled under the five configurations with zero reported warnings under the documented compiler filters.
+
+**Limits.** An active macOS Screen Time restriction stopped the Editor before the initial import. No new Unity screenshot, Play Mode result, Mac player or headset test is claimed. The source archive and results on the prior branch are historical evidence only. The Editor screenshot for this checkpoint should show `TrainingHub` in Play Mode, with the additional `FIRST180_Lobby` scene expanded in Hierarchy. Click a numbered gallery exhibit in Hierarchy to show its runtime `PracticePortal` component. Also keep a Console capture after import. Record the actual Editor version and test device.
+
+**Student review.** Check the navigation labels and portal locations in the actual Editor. Confirm the chapter's eligibility and which prototype ideas can inform an original student submission before preparing competition materials.

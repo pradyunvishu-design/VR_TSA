@@ -85,7 +85,7 @@ namespace First180.Practice.Editor
             var session = PracticeSession.Get();
             session.testMode = true;
             Time.timeScale = 2f;
-            var hub = Object.FindFirstObjectByType<LobbyConnections>();
+            var hub = Object.FindAnyObjectByType<LobbyConnections>();
             while (!hub || !hub.Ready || session.loading) yield return null;
             int seed = int.Parse(Argument("-pulseSeed", "1847"));
             UnityEngine.Random.InitState(seed);
@@ -108,13 +108,13 @@ namespace First180.Practice.Editor
                     yield return null;
                     while (session.loading) yield return null;
                     yield return null;
-                    var room = Object.FindFirstObjectByType<PracticeRoom>();
+                    var room = Object.FindAnyObjectByType<PracticeRoom>();
                     var routine = room ? room.GetComponent<ScenarioRoutine>() : null;
                     Check(room && room.scenarioId == id && routine, "Loaded routine " + id + " visit " + visit);
                     var lead = room.patients[0];
                     var peer = room.patients[id == 1 || id == 2 ? 1 : 2];
                     var eye = Camera.main;
-                    var bystanders = Object.FindObjectsByType<CrowdBystander>(FindObjectsSortMode.None);
+                    var bystanders = Object.FindObjectsByType<CrowdBystander>();
                     Texture Shirt(Component person)
                     {
                         var skin = person.GetComponentsInChildren<SkinnedMeshRenderer>().First(s => s.enabled && s.sharedMesh);
@@ -135,7 +135,7 @@ namespace First180.Practice.Editor
                     previousWing = wing;
                     if (training)
                     {
-                        EnvironmentRouteChecks.WalkAcrossVenue(Object.FindFirstObjectByType<PracticePlayer>());
+                        EnvironmentRouteChecks.WalkAcrossVenue(Object.FindAnyObjectByType<PracticePlayer>());
                         Capture(output, id + "-arrival", eye, null, 0f, default, eye.transform.position, eye.transform.forward);
                     }
                     var cast = lead.GetComponent<CasePatientAnimation>();
@@ -256,11 +256,11 @@ namespace First180.Practice.Editor
                     var care = room.GetComponent<TreatmentManager>();
                     foreach (var action in room.Definition.actions)
                     {
-                        var tool = Object.FindObjectsByType<TreatmentTool>(FindObjectsSortMode.None).Where(t => t.actionId == action)
+                        var tool = Object.FindObjectsByType<TreatmentTool>().Where(t => t.actionId == action)
                             .OrderBy(t => (t.transform.position - routine.TreatmentMark).sqrMagnitude).First();
                         if (wing) Check(Vector3.Distance(tool.transform.position, routine.TreatmentMark) < 11f,
                             "Local response cart stocks " + action);
-                        var target = Object.FindObjectsByType<TreatmentTarget>(FindObjectsSortMode.None).FirstOrDefault(t => t.patientId == 0 && t.Accepts(action));
+                        var target = Object.FindObjectsByType<TreatmentTarget>().FirstOrDefault(t => t.patientId == 0 && t.Accepts(action));
                         Check(target || action == "call", "Reachable clinical handler " + action);
                         care.Grab(tool, eye.transform);
                         care.Use(target, true, tool.holdSeconds + .1f);
@@ -296,7 +296,7 @@ namespace First180.Practice.Editor
 
         static Vector3 FramePosition(Vector3 subject, Transform lead, float distance, Vector3 front)
         {
-            var people = Object.FindObjectsByType<SkinnedMeshRenderer>(FindObjectsSortMode.None);
+            var people = Object.FindObjectsByType<SkinnedMeshRenderer>();
             foreach (float angle in new[] { 18f, -30f, 52f, -58f, 85f, -88f, 140f, 180f })
             {
                 Vector3 offset = Quaternion.Euler(0, angle, 0) * front * distance + Vector3.up * .45f;

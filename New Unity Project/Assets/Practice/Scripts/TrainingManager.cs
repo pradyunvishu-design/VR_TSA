@@ -6,7 +6,7 @@ namespace First180.Practice
         public string currentInstruction;
         public int attemptErrors,masteryScore;
         PracticeRoom room;TreatmentTarget[] targets;TreatmentTool[] tools;
-        void Start(){room=GetComponent<PracticeRoom>();targets=FindObjectsByType<TreatmentTarget>(FindObjectsSortMode.None);tools=FindObjectsByType<TreatmentTool>(FindObjectsSortMode.None);}
+        void Start(){room=GetComponent<PracticeRoom>();targets=FindObjectsByType<TreatmentTarget>();tools=FindObjectsByType<TreatmentTool>();}
         void Update()
         {
             bool hints=!PracticeSession.Get().certification && room.encounter!=null && room.encounter.DiagnosedAs>=0 && room.result==null;

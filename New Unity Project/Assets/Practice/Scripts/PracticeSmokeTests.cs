@@ -19,10 +19,10 @@ namespace First180.Practice
         {
             DontDestroyOnLoad(gameObject);var session=PracticeSession.Get();session.testMode=true;session.best=new int[5];
             while(session.loading) yield return null;
-            if(FindFirstObjectByType<PracticeRoom>().scenarioId<0)
+            if(FindAnyObjectByType<PracticeRoom>().scenarioId<0)
             {
                 Physics.SyncTransforms();
-                var signs=FindFirstObjectByType<LobbyConnections>().GetComponent<WorldSignAtlas>().signs;
+                var signs=FindAnyObjectByType<LobbyConnections>().GetComponent<WorldSignAtlas>().signs;
                 Check(signs.Length>0 && signs.All(s=>s.font &&
                     s.GetComponent<MeshRenderer>().sharedMaterial.shader.name=="FIRST180/World lettering"),
                     "Gallery signs respect depth behind menus and use a valid font atlas");
@@ -33,7 +33,7 @@ namespace First180.Practice
                     Check(surface && surface.bounds.size.y<.5f, "Gallery walking surface matches shallow visible geometry: "+piece);
                 }
                 CheckLobbyEnclosure();
-                foreach(var portal in FindObjectsByType<PracticePortal>(FindObjectsSortMode.None).Where(p=>!p.certification && !p.returnToHub))
+                foreach(var portal in FindObjectsByType<PracticePortal>().Where(p=>!p.certification && !p.returnToHub))
                 {
                     var exhibitFace=portal.transform.Find("Glass Face");
                     var eye=portal.transform.TransformPoint(new Vector3(0,1.65f,-3));
@@ -44,15 +44,15 @@ namespace First180.Practice
             }
             Check(!session.StartCertification(),"Certification locked without mastery");
             session.StartTraining(0);yield return LoadFinished();
-            var wrongRoom=FindFirstObjectByType<PracticeRoom>();
+            var wrongRoom=FindAnyObjectByType<PracticeRoom>();
             PracticeSpatialQa.CheckCase(wrongRoom,Check);
             wrongRoom.BeginEmergency();PracticeSpatialQa.Approach(wrongRoom.patients[0].transform);
             wrongRoom.Inspect(0);wrongRoom.ChoosePatient(0);wrongRoom.Diagnose(0);
             wrongRoom.Inspect(2);
             Check(wrongRoom.inspected==0 && wrongRoom.observation==wrongRoom.Definition.symptoms,"Bystander inspection cannot replace selected patient findings during care");
             var wrongCare=wrongRoom.GetComponent<TreatmentManager>();
-            var wrongTool=FindObjectsByType<TreatmentTool>(FindObjectsSortMode.None).First(t=>t.actionId=="epinephrine");
-            var wrongTarget=FindObjectsByType<TreatmentTarget>(FindObjectsSortMode.None).First(t=>t.patientId==0 && t.Accepts("monitor"));
+            var wrongTool=FindObjectsByType<TreatmentTool>().First(t=>t.actionId=="epinephrine");
+            var wrongTarget=FindObjectsByType<TreatmentTarget>().First(t=>t.patientId==0 && t.Accepts("monitor"));
             wrongCare.Grab(wrongTool,Camera.main.transform);wrongCare.Use(wrongTarget,true,3);wrongCare.Release();
             yield return null;
             var display=wrongRoom.transform.Find("ROOK instructor display");
@@ -83,7 +83,7 @@ namespace First180.Practice
             for(int round=0;round<5;round++)
             {
                 yield return LoadFinished();int id=session.pendingId;seen[id]++;
-                var examRoom=FindFirstObjectByType<PracticeRoom>();
+                var examRoom=FindAnyObjectByType<PracticeRoom>();
                 Check(Enumerable.Range(0,3).All(slot => examRoom.patientLabels[examRoom.PatientInSlot(slot)] == ((char)('A'+slot)).ToString()),
                     "Triage button slots follow visible patient letters in case " + id);
                 examRoom.BeginEmergency();
@@ -97,12 +97,12 @@ namespace First180.Practice
             Check(seen.All(x=>x==1),"Certification visits all5 exactly once");
             Check(session.dashboard && session.results.Count==5,"Final analytics receives five cases");
             Check(AnalyticsManager.Passed(session.results),"Perfect certification earns practice CERTIFIED");
-            PracticeSpatialQa.CheckDashboard(FindFirstObjectByType<PracticeRoom>(),Check);
-            if(documentCorrection) yield return DocumentSpatialBoard(FindFirstObjectByType<PracticeRoom>());
+            PracticeSpatialQa.CheckDashboard(FindAnyObjectByType<PracticeRoom>(),Check);
+            if(documentCorrection) yield return DocumentSpatialBoard(FindAnyObjectByType<PracticeRoom>());
             CheckReport(session);
             Debug.Log("CAPTURE_ANALYTICS_NOW / automated integration results; not a human attempt");
             yield return new WaitForSeconds(20);
-            var portals=FindObjectsByType<PracticePortal>(FindObjectsSortMode.None).Where(p=>!p.returnToHub && !p.certification).ToArray();
+            var portals=FindObjectsByType<PracticePortal>().Where(p=>!p.returnToHub && !p.certification).ToArray();
             Check(portals.Length==5,"All five original lobby windows connected at runtime");
             if(portals.Length>0)
             {
@@ -117,27 +117,27 @@ namespace First180.Practice
                 PracticePortal entry=null;
                 while(!entry && Time.realtimeSinceStartup<deadline)
                 {
-                    entry=FindObjectsByType<PracticePortal>(FindObjectsSortMode.None).FirstOrDefault(p=>!p.certification && !p.returnToHub && p.scenarioId==id);
+                    entry=FindObjectsByType<PracticePortal>().FirstOrDefault(p=>!p.certification && !p.returnToHub && p.scenarioId==id);
                     yield return null;
                 }
                 Check(entry!=null,"Original exhibit loaded "+id);
                 if(!entry)break;
-                var lobbyRig = FindFirstObjectByType<VRInteractionManager>();
+                var lobbyRig = FindAnyObjectByType<VRInteractionManager>();
                 var exhibit = entry.transform.Find("Glass Face").GetComponent<Collider>();
                 lobbyRig.ApplyHand(1, lobbyRig.rightHand, exhibit, PracticePortal.SelectionRange + 1,
                     true, true, false, false, false);
                 Check(!session.loading, "Headset selection rejects an out-of-reach portal " + id);
                 yield return WalkToExhibit(entry);
                 yield return LoadFinished();
-                var current=FindFirstObjectByType<PracticeRoom>();
+                var current=FindAnyObjectByType<PracticeRoom>();
                 Check(current.scenarioId==id,"Original exhibit opens matching case "+id);
-                var exit=FindObjectsByType<PracticePortal>(FindObjectsSortMode.None).FirstOrDefault(p=>p.returnToHub);
+                var exit=FindObjectsByType<PracticePortal>().FirstOrDefault(p=>p.returnToHub);
                 Check(exit!=null,"Return entrance present "+id);
                 if(!exit)break;
                 current.TogglePause();exit.Use();
                 Check(!session.loading && current.Paused,"Paused room ignores world entrance "+id);
                 current.TogglePause();
-                var roomRig = FindFirstObjectByType<VRInteractionManager>();
+                var roomRig = FindAnyObjectByType<VRInteractionManager>();
                 roomRig.ApplyHand(0, roomRig.leftHand, exit.GetComponent<Collider>(), 4,
                     true, true, false, false, false);
                 yield return LoadFinished();
@@ -147,7 +147,7 @@ namespace First180.Practice
             for (int round=0;round<5;round++)
             {
                 yield return LoadFinished();
-                var exam=FindFirstObjectByType<PracticeRoom>();
+                var exam=FindAnyObjectByType<PracticeRoom>();
                 exam.BeginEmergency();
                 if(round==0) { PracticeSpatialQa.Approach(exam.patients[1].transform);exam.Inspect(1);exam.ChoosePatient(1);exam.Diagnose((exam.scenarioId+1)%5); }
                 exam.elapsed=exam.Definition.timeLimit;
@@ -189,7 +189,7 @@ namespace First180.Practice
 
         IEnumerator WalkToExhibit(PracticePortal entry)
         {
-            var player = FindFirstObjectByType<PracticePlayer>();
+            var player = FindAnyObjectByType<PracticePlayer>();
             var controller = player.GetComponent<CharacterController>();
             var session = PracticeSession.Get();
             var centre = new Vector3(0, 0, 4);
@@ -265,13 +265,13 @@ namespace First180.Practice
         IEnumerator LoadFinished(){yield return null;while(PracticeSession.Get().loading)yield return null;yield return new WaitForSeconds(.3f);}
         IEnumerator CompleteCase(int id)
         {
-            var room=FindFirstObjectByType<PracticeRoom>();Check(room!=null && room.scenarioId==id,"Scene loaded "+id);if(!room)yield break;
+            var room=FindAnyObjectByType<PracticeRoom>();Check(room!=null && room.scenarioId==id,"Scene loaded "+id);if(!room)yield break;
             room.BeginEmergency();PracticeSpatialQa.Approach(room.patients[0].transform);room.Inspect(0);room.ChoosePatient(0);room.Diagnose(id);
             var care=room.GetComponent<TreatmentManager>();var hand=Camera.main.transform;
             foreach(string action in room.Definition.actions)
             {
-                var tool=FindObjectsByType<TreatmentTool>(FindObjectsSortMode.None).FirstOrDefault(t=>t.actionId==action);
-                var target=FindObjectsByType<TreatmentTarget>(FindObjectsSortMode.None).FirstOrDefault(t=>t.patientId==0 && t.Accepts(action));
+                var tool=FindObjectsByType<TreatmentTool>().FirstOrDefault(t=>t.actionId==action);
+                var target=FindObjectsByType<TreatmentTarget>().FirstOrDefault(t=>t.patientId==0 && t.Accepts(action));
                 Check(tool!=null && (target!=null || action=="call"),"Equipment and contact target for "+action);
                 if(!tool)continue;
                 care.Grab(tool,hand);care.Use(target,true,tool.holdSeconds+.1f);care.Use(target,false,0);care.Release();

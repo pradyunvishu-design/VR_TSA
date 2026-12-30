@@ -20,9 +20,9 @@ namespace First180.Practice
         readonly SpatialButton[] hovered = new SpatialButton[2];
         void Start()
         {
-            room=FindFirstObjectByType<PracticeRoom>();care=room.GetComponent<TreatmentManager>();
+            room=FindAnyObjectByType<PracticeRoom>();care=room.GetComponent<TreatmentManager>();
             panelUI=room.GetComponent<SpatialPanel>();
-            targets=FindObjectsByType<TreatmentTarget>(FindObjectsSortMode.None);
+            targets=FindObjectsByType<TreatmentTarget>();
             rayMaterial = new Material(Resources.Load<Shader>("PracticePanelSurface")) {color = new Color(.2f,.85f,.8f)};
             leftRay=Ray(leftHand);rightRay=Ray(rightHand);
             var subsystems=new List<XRInputSubsystem>();SubsystemManager.GetSubsystems(subsystems);

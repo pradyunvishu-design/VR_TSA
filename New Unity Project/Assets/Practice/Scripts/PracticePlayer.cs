@@ -25,7 +25,7 @@ namespace First180.Practice
         void Update()
         {
             if(VRInteractionManager.Active || PracticeSession.Get().testMode) { SetMouseLook(false); return; }
-            var room=FindFirstObjectByType<PracticeRoom>();
+            var room=FindAnyObjectByType<PracticeRoom>();
             if(room==null || room.Paused || room.result!=null || PracticeSession.Get().dashboard || PracticeSession.Get().loading)
             {
                 targetLabel="";

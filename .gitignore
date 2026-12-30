@@ -23,3 +23,10 @@ Thumbs.db
 # Local playtest builds, exports and Editor command scratch files
 /output/
 /tmp/
+
+# Generated verification and asset tooling caches
+__pycache__/
+*.py[cod]
+.env
+.env.local
+.env.*.local

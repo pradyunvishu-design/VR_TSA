@@ -32,7 +32,7 @@ namespace First180.Practice.Editor
             foreach(string sceneName in sceneNames)
             {
                 var scene=EditorSceneManager.OpenScene(Root+"/Scenes/"+sceneName+".unity");
-                var room=Object.FindFirstObjectByType<PracticeRoom>();
+                var room=Object.FindAnyObjectByType<PracticeRoom>();
                 if(!room.GetComponent<SpatialPanel>())room.gameObject.AddComponent<SpatialPanel>();
                 if(!room.GetComponent<TreatmentManager>())room.gameObject.AddComponent<TreatmentManager>();
                 if(room.scenarioId>=0)
@@ -80,10 +80,10 @@ namespace First180.Practice.Editor
                         if(p.transform.Find("Restored leg")==null)Shape("Restored leg",PrimitiveType.Capsule,p.transform,new Vector3(.14f,.43f,0),new Vector3(.2f,.43f,.2f));
                     }
                     // Reduce the overly bright first-pass illumination, without touching lobby lighting.
-                    foreach(var light in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))if(light.type==LightType.Directional)light.intensity=.75f;
-                    foreach(var text in Object.FindObjectsByType<TextMesh>(FindObjectsSortMode.None))if(text.name=="Equipment station label")text.characterSize=.035f;
+                    foreach(var light in Object.FindObjectsByType<Light>())if(light.type==LightType.Directional)light.intensity=.75f;
+                    foreach(var text in Object.FindObjectsByType<TextMesh>())if(text.name=="Equipment station label")text.characterSize=.035f;
                 }
-                var player=Object.FindFirstObjectByType<PracticePlayer>();
+                var player=Object.FindAnyObjectByType<PracticePlayer>();
                 if(!player.GetComponent<VRInteractionManager>())
                 {
                     var vr=player.gameObject.AddComponent<VRInteractionManager>();vr.head=player.view;

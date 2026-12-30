@@ -26,7 +26,7 @@ namespace First180.Practice.Editor
                 foreach (var scenario in ScenarioCatalog.All)
                 {
                     var scene = EditorSceneManager.OpenScene("Assets/Practice/Scenes/" + scenario.scene + ".unity");
-                    var room = Object.FindFirstObjectByType<PracticeRoom>();
+                    var room = Object.FindAnyObjectByType<PracticeRoom>();
                     var art = scene.GetRootGameObjects().Single(x => x.name == "Location art").transform;
                     Apply(room, art);
                     AddResponseStation(room,art);
