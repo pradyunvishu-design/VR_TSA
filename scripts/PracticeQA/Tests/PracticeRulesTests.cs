@@ -17,6 +17,7 @@ static partial class PulseTests
         Navigation(args[0]);
         Cast();
         Gallery();
+        RecordingRuns();
         NestedChecks();
         AudioPolicy();
         OrientationLoop();

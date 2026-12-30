@@ -55,6 +55,7 @@ namespace First180.Practice
         public int InitialDiagnosis { get; private set; } = -1;
         public bool FirstRecognitionCorrect { get; private set; }
         public bool Finished => frozen != null;
+        internal bool Produced(CaseResult result) => result!=null && ReferenceEquals(frozen,result);
         bool inaccessible;
         bool Skip(int i) => inaccessible && definition.actions[i] == "preserve";
         int Required => done.Length - (inaccessible ? 1 : 0);

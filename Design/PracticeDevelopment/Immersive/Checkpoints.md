@@ -737,3 +737,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** Across 112 opening sequences and 102,912 actor frames, simultaneous forward palm projection fell from 39.67% of adult speaking frames to zero. The trial checked 4,032 interruptions, 16,616 skinned geometry samples and older poses. All six staged builds and prior managed checks passed. Illustration is an offline Blender reimport, not live play.
 
 **Capture next.** Watch Ethan and Lucas in North Ridge visit 190 from the side in Game view for at least eight seconds. Include the change from speaking to listening, then ask a direct question while the arm is raised.
+
+## 91 • 2026-12-30 | Separate rehearsals from learner reports
+
+**Change.** Added `RecordingRun` and `RecordingClock` as the data and timing layer for the desktop presentation. Four assessment cases precede the clock. The timed sequence contains the gallery, the guided café, a Relay Hall assessment, three views and the results. The records come from the matching encounter's own completed run. Only assessment cases count. This layer has no launch button.
+
+**Evidence.** 4,106 additional managed checks covered failed inputs, unrelated and duplicate reports, wrong mode or room, successful and failed verdicts, and cuts at nine host frame rates. A deliberate slow-run trial reports the overrun. All six staged compiles and previous checks passed. No footage was recorded.
+
+**Capture next.** Once the driver is enabled, compare the recording run’s four preparation records, the excluded café coaching case and its fifth assessment in the review scene. Verify the learner's original records and mastery after exiting.
