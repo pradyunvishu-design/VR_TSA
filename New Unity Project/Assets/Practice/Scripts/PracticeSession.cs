@@ -96,7 +96,8 @@ namespace First180.Practice
         }
         [Serializable] class Report
         {
-            public string generatedUtc,mode,scope="Unity learning simulation; not a medical qualification";
+            public string generatedUtc,mode,scope="PULSE practice simulation. No medical qualification is issued.";
+            public ReviewTotals totals;
             public int[] trainingBest;
             public List<CaseResult> cases;
         }
@@ -113,8 +114,18 @@ namespace First180.Practice
         internal string WriteReport(string directory)
         {
             Directory.CreateDirectory(directory);
-            var report=new Report {generatedUtc=DateTime.UtcNow.ToString("o"),mode=certification?"Certification":"Training",trainingBest=best,cases=results};
-            string file=Path.Combine(directory,"latest-"+(certification?"certification":"training")+".json");
+            var report=new Report
+            {
+                generatedUtc=DateTime.UtcNow.ToString("o"),
+                mode=certification?"Certification":"Training",
+                trainingBest=best,
+                cases=results,
+                totals=ReviewTotals.Read(results,certification)
+            };
+            // Do not replace a complete five-case debrief when a later run has only just started.
+            string stem=!certification ? "latest-training" :
+                report.totals.assessmentComplete ? "latest-certification" : "in-progress-certification";
+            string file=Path.Combine(directory,stem+".json");
             File.WriteAllText(file,JsonUtility.ToJson(report,true));
             return file;
         }

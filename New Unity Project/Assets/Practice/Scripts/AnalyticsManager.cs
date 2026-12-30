@@ -17,7 +17,8 @@ namespace First180.Practice
                     !r.completed || !r.patientStabilized || r.priority != 100 || r.diagnosis != 100 ||
                     r.mistakes > 0 || r.criticalMistakes > 0 || r.timedOut || r.escalated ||
                     r.stepsCompleted != r.stepsRequired || r.stepsRequired <= 0 || r.quality != 100 ||
-                    r.callSeconds < 0 || r.firstInterventionSeconds < 0) return false;
+                    !(r.callSeconds >= 0 && r.firstInterventionSeconds >= 0) ||
+                    !float.IsFinite(r.callSeconds) || !float.IsFinite(r.firstInterventionSeconds)) return false;
                 seen |= 1 << r.scenario;
             }
             return seen == 31;

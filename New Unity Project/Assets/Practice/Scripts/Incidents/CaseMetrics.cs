@@ -99,19 +99,23 @@ namespace First180.Practice
 
         public static string Describe(ActionRecord e, CaseResult result)
         {
-            if (e.kind == ActionKind.Priority) return e.correct ? "Urgent patient prioritized" : "Lower-priority person chosen first";
+            if (e == null) return "Unrecorded event";
+            var action = e.action ?? "";
+            if (e.kind == ActionKind.Priority) return e.correct ? "Urgent patient prioritized" : "Lower-priority person selected";
             if (e.kind == ActionKind.Diagnosis)
             {
-                if (int.TryParse(e.action.Substring(9), out int id) && id >= 0 && id < ScenarioCatalog.All.Length)
+                if (action.StartsWith("diagnose:", StringComparison.Ordinal) &&
+                    int.TryParse(action.Substring("diagnose:".Length), out int id) && id >= 0 && id < ScenarioCatalog.All.Length)
                     return "Identified " + ScenarioCatalog.All[id].title;
                 return "Assessment recorded";
             }
             if (e.kind == ActionKind.Technique)
-                return "Placement error · " + ScenarioCatalog.Label(e.action.Substring("placement:".Length));
-            if (e.kind == ActionKind.Treatment) return ScenarioCatalog.Label(e.action);
+                return action.StartsWith("placement:", StringComparison.Ordinal)
+                    ? "Placement error · " + ScenarioCatalog.Label(action.Substring("placement:".Length)) : "Placement error";
+            if (e.kind == ActionKind.Treatment) return ScenarioCatalog.Label(action);
             if (!string.IsNullOrWhiteSpace(e.detail)) return e.detail;
-            if (e.action.StartsWith("check:", StringComparison.Ordinal)) return "Reassessment";
-            return e.action;
+            if (action.StartsWith("check:", StringComparison.Ordinal)) return "Reassessment";
+            return "Event recorded";
         }
 
         public static int Average(IReadOnlyList<CaseResult> cases, Func<CaseResult, int> value)

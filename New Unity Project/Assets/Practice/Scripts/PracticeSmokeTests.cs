@@ -292,7 +292,7 @@ namespace First180.Practice
                 room.enabled=true;panel.enabled=true;panel.RefreshPanel(false);
             }
         }
-        [Serializable] class SavedReport { public string mode; public CaseResult[] cases; public int[] trainingBest; }
+        [Serializable] class SavedReport { public string mode; public CaseResult[] cases; public int[] trainingBest; public ReviewTotals totals; }
         void CheckReport(PracticeSession session)
         {
             string directory=Path.Combine(Application.temporaryCachePath,"FIRST180-QA-"+Guid.NewGuid().ToString("N"));
@@ -300,6 +300,10 @@ namespace First180.Practice
             {
                 string file=session.WriteReport(directory);
                 var report=JsonUtility.FromJson<SavedReport>(File.ReadAllText(file));
+                Check(report.totals!=null && report.totals.practicePass && report.totals.assessmentComplete &&
+                    report.totals.caseCount==5 && report.totals.stabilized==5 && report.totals.interventions==5 &&
+                    report.totals.correct==session.results.Sum(r=>r.correctActions) && report.totals.incorrect==0,
+                    "Export includes the totals shown on the review board");
                 Check(report.mode=="Certification" && report.cases.Length==5 && report.trainingBest.SequenceEqual(session.best)
                     && report.cases.Select(c=>c.scenario).SequenceEqual(session.results.Select(c=>c.scenario))
                     && report.cases.All(c=>c.events.Count>0 && c.patientStabilized),"Analytics export round-trips all five cases and action histories");

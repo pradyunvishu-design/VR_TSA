@@ -529,3 +529,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** [Camera sweep, limits and rebuild instructions](VenuePerformance/README.md). With the option modeled, mean candidate triangles per sample across four rooms fell by 26.1% in the offline study. Importer tests covered the enabled and disabled symbols for both Editors, actual Blender payloads, fallback on mismatches and rollback. All six default configurations compiled. These are geometry counts, without device frame-time data.
 
 **Capture next.** On an isolated copy, profile a seated turn in Relay Hall with the symbol off, then on after reimport. Capture matching Scene view and Frame Debugger draws, CPU and GPU timings, and any extra batches. Compare upward café views and review the whole workshop before choosing a default.
+
+## 65 • 2026-12-30 | Review data without replaying or rescoring the case
+
+**Change.** `Debrief/ReviewBook` reads the original case history into highlights, corrections and a complete timeline. Unperformed steps have no timestamp. A brief decline and later stabilization can both be recorded. Each timing average carries the number of cases contributing to it. The JSON report includes these totals and preserves the last complete assessment during a subsequent partial run.
+
+**Evidence.** 629 additional portable tests distinguish delegated calls, earliest action, patient recognition, time to care, timeout, corrections, patient changes, repeated cases and missing values. Six managed targets passed and the expanded export round-trip assertion is ready for Play Mode. The review UI is the next step.
+
+**Capture next.** Run a five-case practice assessment in the Editor, capture the final debrief, and verify the matching `totals` and `cases` in the local JSON export. Then start a second attempt and verify that its partial report uses a separate name.
