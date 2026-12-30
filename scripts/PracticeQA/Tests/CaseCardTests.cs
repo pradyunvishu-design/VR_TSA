@@ -41,7 +41,7 @@ static partial class PulseTests
         Check(Task(true,false,false) && card.Current==PanelMode.Care,"Care");
         foreach(int rate in new[]{15,24,60,72,90,120,144})
         {
-            Handoff latch=default;
+            ConfirmPress latch=default;
             Check(!latch.Confirm(0) && !latch.Confirm(0),"Two hands at once");
             for(int i=1;i<.32f*rate;++i) Check(!latch.Confirm((float)i/rate),"Accidental rapid handoff");
             Check(latch.Confirm(.5f) && !latch.Ready(.5f),"Deliberate handoff");

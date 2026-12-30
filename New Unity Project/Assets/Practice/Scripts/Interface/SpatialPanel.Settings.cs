@@ -10,8 +10,6 @@ namespace First180.Practice
         readonly Text[] keys=new Text[PracticeOptions.Rows], values=new Text[PracticeOptions.Rows];
         readonly Image[] tabs=new Image[PracticeOptions.Pages];
         Text muteLabel,exitLabel,foot;
-        bool confirm;
-        float armedAt;
         int selectionFrame=-1;
 
         internal bool PersonalControl()
@@ -54,11 +52,9 @@ namespace First180.Practice
             return true;
         }
         internal void HideCursor(int index) { if (overlay) overlay.Hide(index); }
-        bool InHub => room.scenarioId<0 && !session.dashboard;
 
         void BuildSettings()
         {
-            confirm=false;
             var panel=new PulseSurface(content,"Personal settings",Vector3.zero,.00124f,1110,900);
             panel.Strip("Header accent",0,0,1110,6,Mint);
             panel.Picture("PULSE",42,29,166,46,pulseWordmark);
@@ -67,7 +63,7 @@ namespace First180.Practice
             {
                 int pageIndex=i;
                 float x=40+346*i;
-                Add(PracticeOptions.Sections[i],x,100,336,70,30,()=>room.settingsPage=pageIndex);
+                Add(PracticeOptions.Sections[i],x,100,336,70,30,()=>{ room.CancelPauseDecision(); room.settingsPage=pageIndex; });
                 tabs[i]=panel.Strip("Selection",x,166,336,5,Mint);
             }
             for (int i=0;i<PracticeOptions.Rows;++i)
@@ -83,7 +79,7 @@ namespace First180.Practice
             foot=panel.Print("Instructions","",50,632,1010,126,27,Dim,false,TextAnchor.MiddleLeft,true);
             Add("Resume",40,775,284,82,32,()=>room.TogglePause(),true);
             muteLabel=Add("Toggle sound",336,775,295,82,29,session.ToggleMute);
-            exitLabel=Add(InHub?"Reset scores":"Return to hub",643,775,423,82,28,Exit);
+            exitLabel=Add(room.PauseAction,643,775,423,82,28,room.PressPauseAction);
             overlay=FocusSurface.Mount(panel,true);
             RefreshSettings();
 
@@ -104,30 +100,14 @@ namespace First180.Practice
             }
         }
 
-        void Exit()
-        {
-            bool canLeave=room.result!=null || session.dashboard;
-            if (!canLeave && !confirm)
-            {
-                confirm=true;
-                armedAt=Time.unscaledTime;
-                return;
-            }
-            if (!canLeave && Time.unscaledTime-armedAt<.65f) return;
-            confirm=false;
-            if (InHub) session.ResetTraining();
-            else { room.TogglePause(); session.BackToHub(); }
-        }
-
         void Change(int row,int direction)
         {
-            confirm=false;
+            room.CancelPauseDecision();
             session.Adjust(PracticeOptions.At(room.settingsPage,row),direction);
         }
 
         void RefreshSettings()
         {
-            if (confirm && Time.unscaledTime-armedAt>6) confirm=false;
             for (int i=0;i<tabs.Length;i++) tabs[i].enabled=room.settingsPage==i;
             for (int i=0;i<keys.Length;i++)
             {
@@ -135,11 +115,9 @@ namespace First180.Practice
                 keys[i].text=PracticeOptions.Name(option);
                 values[i].text=session.options.Value(option);
             }
-            foot.text=!confirm ? PracticeOptions.Details(room.settingsPage,true) :
-                InHub?"Erase saved results for all five training cases? Resume to keep them." :
-                "Leave this case and return to the hub? This attempt will end. Resume to keep going.";
+            foot.text=room.AskingForConfirmation ? room.PauseQuestion : PracticeOptions.Details(room.settingsPage,true);
             muteLabel.text=session.muted?"Enable sound":"Mute sound";
-            exitLabel.text=confirm ? (InHub?"Confirm reset":"Confirm leave") : InHub?"Reset scores":"Return to hub";
+            exitLabel.text=room.PauseAction;
         }
     }
 }

@@ -96,7 +96,7 @@ namespace First180.Practice
             }
             if (stage==PanelMode.Paused)
             {
-                if (confirm && Time.unscaledTime-armedAt>6) RefreshSettings();
+                if (exitLabel && exitLabel.text!=room.PauseAction) RefreshSettings();
                 return;
             }
             if (stage==PanelMode.Review) { RefreshReview(); return; }

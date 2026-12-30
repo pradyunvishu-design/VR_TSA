@@ -274,7 +274,7 @@ internal static partial class VisitStudy
             Need(run.ReadyForHandoff, "Outstanding care");
             if (visit.certification)
             {
-                Handoff hand=new Handoff();
+                ConfirmPress hand=new ConfirmPress();
                 Frames(.4f);
                 Need(!hand.Confirm(elapsed), "Single handoff press");
                 Frames(.54f);

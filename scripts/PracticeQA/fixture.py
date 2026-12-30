@@ -10,6 +10,7 @@ HERE = Path(__file__).resolve().parent
 FIXTURES = {
     "recording": ["Showcase/RecordingRun","Showcase/PracticeSession.Recording","PracticeSession",
                   "Interface/PracticeOptions","Interface/PracticeSession.Options",
+                  "PracticePortal","Interface/PanelMode","Interface/PracticeRoom.Pause",
                   "Debrief/ReviewBook","Debrief/ReviewBoard","Debrief/ReviewBoard.Cases","Encounter",
                   "ScenarioCatalog","AnalyticsManager","Incidents/CaseMetrics","Incidents/EmergencyDirector",
                   "Cast/CastRoster","Incidents/PatientCourse","Incidents/WitnessResponse"],

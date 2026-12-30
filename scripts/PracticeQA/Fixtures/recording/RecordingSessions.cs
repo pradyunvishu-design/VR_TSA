@@ -139,6 +139,7 @@ namespace First180.Practice
                 }
             }
             Console.WriteLine($"PASS {count:N0} isolated recording session checks including cancellation and failure at every cut");
+            PauseChecks.Run();
         }
     }
 }

@@ -777,3 +777,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** The old card logic failed the new first-contact regression. The corrected suite passed 61,439 managed care checks, covering both bare and occupied hands, consent, interrupted scans, walls, the first check and follow-up in all five rooms. A compiled copy of the production IMGUI panel under simulated clicks passed 504 cases. Six managed targets and 1,916,452 rules assertions passed offline.
 
 **Capture next.** In Play Mode show the visitor with the card in hand and the completed initial check. Open the training phone above a populated patient record, verify the disabled buttons and capture that frame. Unity and physical-device verification remain pending.
+
+## 96 • 2026-12-30 | Prevent accidental loss of an assessment
+
+**Change.** A certification return portal opens the pause panel. The same explicit confirmation protects a mid-run visit to the hub, including the screen between completed cases. Both desktop and headset controls now wait for a second press at least 0.65 seconds later, expire after five seconds and cancel on resume. Training portals still take the player home directly. Score reset uses the same two-press guard.
+
+**Evidence.** The new isolated fixture passed 240 exit and reset checks across each round, result screens and both device flags, including repeated portal collisions, resume, contact bounce and timeout. Rebuilding caught a stale reference in the VR panel. The replacement compiled in all six managed configurations without warnings. Rules, care, 504 desktop clicks and 2,688 rehearsal trials passed offline.
+
+**Capture next.** In Unity Play Mode, click a certification return portal with multiple rounds completed. Show the “Confirm leave” warning, resume and retain the same round. Repeat with both grips and with a walked crossing in a headset. No Editor or headset capture yet.

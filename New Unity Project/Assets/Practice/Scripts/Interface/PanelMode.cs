@@ -32,15 +32,15 @@ namespace First180.Practice
         internal void Recall()=>Folded=false;
     }
 
-    // A second deliberate press confirms a final handoff. Simultaneous
-    // triggers or a single controller bounce may never end a case.
-    internal struct Handoff
+    // The case handoff and the pause screen each own a separate instance.
+    // Two simultaneous triggers must never end a case or erase progress.
+    internal struct ConfirmPress
     {
         float armed;
         bool waiting;
         internal bool Ready(float clock)=>waiting && clock>=armed && clock-armed<=5f;
         internal void Cancel()=>waiting=false;
-        internal bool Confirm(float clock)
+        internal bool Confirm(float clock,float minimumGap=.33f)
         {
             if (!float.IsFinite(clock)) { Cancel(); return false; }
             if (!Ready(clock))
@@ -49,7 +49,7 @@ namespace First180.Practice
                 armed=clock;
                 return false;
             }
-            if (clock-armed<.33f) return false;
+            if (clock-armed<minimumGap) return false;
             Cancel();
             return true;
         }

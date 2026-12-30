@@ -9,6 +9,7 @@ namespace UnityEngine
     {
         public RuntimeInitializeOnLoadMethodAttribute(RuntimeInitializeLoadType phase) {}
     }
+    public class Collider { public T GetComponentInParent<T>() where T:class=>null; }
     public class GameObject
     {
         public GameObject(string name) {}
@@ -17,6 +18,8 @@ namespace UnityEngine
     public class MonoBehaviour
     {
         protected GameObject gameObject;
+        internal static object active;
+        public static T FindAnyObjectByType<T>() where T:class => active as T;
         protected static void DontDestroyOnLoad(object o) {}
         protected static void Destroy(object o) {}
         IEnumerator job;
@@ -52,7 +55,7 @@ namespace UnityEngine
     public static class Debug { public static void LogWarning(string value)=>throw new Exception(value); }
     public static class Application { public static string persistentDataPath=>throw new Exception("Unexpected export"); }
     public static class JsonUtility { public static string ToJson(object o,bool pretty)=>throw new Exception("Unexpected export"); }
-    public static class Time { public static float realtimeSinceStartup=>0; public static float timeScale=1; }
+    public static class Time { public static float realtimeSinceStartup=>0; public static float timeScale=1,unscaledTime; }
     public static class Random { public struct State { public int index; } public static State state; }
 }
 
@@ -75,6 +78,15 @@ namespace UnityEngine.SceneManagement
 
 namespace First180.Practice
 {
+    public class PracticePlayer { }
+    public partial class PracticeRoom:UnityEngine.MonoBehaviour
+    {
+        public PracticeSession session;
+        public bool Paused;
+        public int scenarioId;
+        public CaseResult result;
+        public void TogglePause() { CancelPauseDecision(); Paused=!Paused; }
+    }
     public sealed class LobbyConnections:UnityEngine.MonoBehaviour { public bool Ready; }
     public static class VRInteractionManager { public static bool Active; }
     public partial class PracticeSession
@@ -82,5 +94,6 @@ namespace First180.Practice
         class Mute:UnityEngine.MonoBehaviour { public bool ScoreFading=>false; }
         Mute uiSounds=>null;
         void TravelSound() {}
+        public void Activate() { Instance=this; }
     }
 }

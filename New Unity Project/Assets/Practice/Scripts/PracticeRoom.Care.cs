@@ -5,7 +5,7 @@ namespace First180.Practice
     public partial class PracticeRoom
     {
         bool diagnosisDeferred;
-        Handoff handoff;
+        ConfirmPress handoff;
         internal string HandoffLabel => handoff.Ready(elapsed) ? "Confirm handoff" : "Finish case and hand over";
         internal void RequestHandoff()
         {

@@ -17,7 +17,7 @@ namespace First180.Practice
         public bool Paused { get; private set; }
         public void TogglePause()
         {
-            resetConfirm=leaveConfirm=false;
+            CancelPauseDecision();
             handoff.Cancel();
             Paused=!Paused;
             if (audioSystem)

@@ -16,7 +16,7 @@ namespace First180.Practice
         static float HudHeight => Screen.height / HudScale;
         readonly Color ink=new Color(0.035f,0.065f,0.10f,0.97f);
         readonly Color accent=new Color(0.24f,0.88f,0.77f);
-        bool resetConfirm, showingReassessment, choosingHands;
+        bool showingReassessment, choosingHands;
         PracticePlayer desktopPlayer;
         void Styles()
         {
@@ -129,7 +129,6 @@ namespace First180.Practice
                 return;
             }
             if(Paused) { DrawPause();return; }
-            resetConfirm=false;
             if(session.dashboard) { DrawDashboard();return; }
             if(scenarioId<0) DrawHub();
             else
@@ -375,41 +374,21 @@ namespace First180.Practice
             Fill(new Rect(266,116,1068,4),accent);
             Label(302,146,280,34,"PULSE   /   PAUSED",panelCaption);
             Label(302,188,269,52,"Settings",titleStyle);
-            string detail=resetConfirm ?
-                "Confirm to erase all five saved training scores. Resume to keep them." :
+            string detail=AskingForConfirmation ? PauseQuestion :
                 "Settings are saved on this device. Press Esc to resume.";
             Label(302,247,260,102,detail);
             if (Button(302,367,266,57,"Resume")) { TogglePause(); return; }
             if (Button(302,438,266,56,session.muted?"Enable sound":"Mute sound")) session.ToggleMute();
-            if (scenarioId>=0 || session.dashboard)
+            if (Button(302,509,266,56,PauseAction))
             {
-                if (Button(302,509,266,56,result!=null || session.dashboard?"Back to hub":"Leave case for hub"))
-                {
-                    if (result!=null || session.dashboard)
-                    {
-                        TogglePause();
-                        session.BackToHub();
-                        return;
-                    }
-                    leaveConfirm=true;
-                }
-                if (leaveConfirm && Button(302,580,266,56,"Confirm abandon attempt"))
-                {
-                    TogglePause();
-                    session.BackToHub();
-                    return;
-                }
-            }
-            else if (Button(302,509,266,62,resetConfirm?"Confirm reset":"Reset training scores"))
-            {
-                if (resetConfirm) { session.ResetTraining();resetConfirm=false; }
-                else resetConfirm=true;
+                PressPauseAction();
+                return;
             }
             Fill(new Rect(600,156,1,574),new Color(.22f,.34f,.37f));
             for (int i=0;i<PracticeOptions.Pages;++i)
             {
                 int x=632+i*223;
-                if (Button(x,157,208,51,PracticeOptions.Sections[i])) settingsPage=i;
+                if (Button(x,157,208,51,PracticeOptions.Sections[i])) { CancelPauseDecision(); settingsPage=i; }
                 if (i==settingsPage) Fill(new Rect(x,209,208,3),accent);
             }
             for (int i=0;i<PracticeOptions.Rows;++i)
@@ -417,14 +396,13 @@ namespace First180.Practice
                 Choice key=PracticeOptions.At(settingsPage,i);
                 int y=241+i*72;
                 Label(635,y,245,52,PracticeOptions.Name(key));
-                if (Button(892,y,54,50,"–")) session.Adjust(key,-1);
+                if (Button(892,y,54,50,"–")) { CancelPauseDecision(); session.Adjust(key,-1); }
                 Label(957,y,264,50,session.options.Value(key),hintStyle);
-                if (Button(1232,y,54,50,"+")) session.Adjust(key,1);
+                if (Button(1232,y,54,50,"+")) { CancelPauseDecision(); session.Adjust(key,1); }
                 Fill(new Rect(635,y+60,651,1),new Color(.17f,.28f,.3f));
             }
             Label(636,606,642,96,PracticeOptions.Details(settingsPage,false));
             Label(636,704,646,34,"Local preferences    /    Training progress is stored separately",smallStyle);
         }
-        bool leaveConfirm;
     }
 }
