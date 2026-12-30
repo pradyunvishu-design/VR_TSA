@@ -143,3 +143,11 @@ This log records Codex-assisted work for the team's practice copy. The team's in
 **Evidence.** [Lunch previews, checks and Foley](Rooms/Dining/Checkpoint.md). Integrated verification covered 192 simulated visits across both modes and eight patient marks, 36 control sightlines, 288 station and mark assignments, and all six offline compiler configurations. The meal views are staged FBX previews.
 
 **Capture next.** With DiningActivity expanded, select the Garden Grill ScenarioProp to show its trigger in Inspector. Capture the north queues and then the same Game view before distress and at tray impact. Confirm real reach, silence during severe obstruction and side and rear access. Unity evidence is pending.
+
+## 17 • 2026-12-30 | Parcel dispatch
+
+**Change.** Players can match slips to receiving pockets from the safe walkway. Dispatch labels and a moving trolley manifest respond to the actual transfer. Both pockets lock immediately at incident onset. The lane and existing care route remain available.
+
+**Evidence.** [Dispatch views, checks and Foley](Rooms/Parcel/Checkpoint.md). The integrated check passed 1,646 assertions across 96 simulated input runs, 12 interruption cases and three extended transfer loops. Geometry checks covered 72 sightlines, 51 trolley poses, 1,690 conveyor samples and every care mark. Six compiler configurations passed offline.
+
+**Capture next.** Select a receiving pocket in the Inspector and frame the walkway, manifest and matched slips. Capture the same location after onset with both triggers disabled, then verify a clear approach to the patient and controls in each mode. Unity and headset checks remain open.
