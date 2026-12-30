@@ -141,6 +141,14 @@ namespace First180.Practice
             CheckReport(session);
             Debug.Log("CAPTURE_ANALYTICS_NOW / automated integration results; not a human attempt");
             yield return new WaitForSeconds(20);
+            Check(FindAnyObjectByType<SpatialPanel>().HasReviewStudio &&
+                !SceneManager.GetSceneByName("FIRST180_Lobby").isLoaded,
+                "Review studio loads in place of the heavy gallery on the dashboard");
+            var stale=new GameObject("QA stale entrance").AddComponent<PracticePortal>();
+            stale.Use();
+            Check(session.dashboard && !session.loading && session.results.Count==5,"World entrance cannot dismiss the certification dashboard");
+            Destroy(stale.gameObject);
+            session.BackToHub();yield return LoadFinished();
             var portals=FindObjectsByType<PracticePortal>().Where(p=>!p.returnToHub && !p.certification).ToArray();
             Check(portals.Length==5,"All five original lobby windows connected at runtime");
             var connections = FindAnyObjectByType<LobbyConnections>();
@@ -153,12 +161,6 @@ namespace First180.Practice
                 Check(material && window && window.GetComponent<Renderer>().sharedMaterial==material &&
                     !window.GetComponent<Collider>(),"Walk-up window shows the correct venue and leaves the trigger clear");
             }
-            if(portals.Length>0)
-            {
-                portals[0].Use();
-                Check(session.dashboard && !session.loading && session.results.Count==5,"World entrance cannot dismiss the certification dashboard");
-            }
-            session.BackToHub();yield return LoadFinished();
             // Enter via each original exhibit and use the room's actual return portal.
             for(int id=0;id<5;id++)
             {

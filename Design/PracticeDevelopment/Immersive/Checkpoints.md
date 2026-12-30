@@ -537,3 +537,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** 629 additional portable tests distinguish delegated calls, earliest action, patient recognition, time to care, timeout, corrections, patient changes, repeated cases and missing values. Six managed targets passed and the expanded export round-trip assertion is ready for Play Mode. The review UI is the next step.
 
 **Capture next.** Run a five-case practice assessment in the Editor, capture the final debrief, and verify the matching `totals` and `cases` in the local JSON export. Then start a second attempt and verify that its partial report uses a separate name.
+
+## 66 • 2026-12-30 | Interactive results studio
+
+**Change.** `LobbyConnections` can now mount a dedicated studio in the training shell at debrief, restoring the original additive gallery on return. The shared `ReviewBoard` fits the existing 1.82 by 1.06 m adjustable display. Select a case with either controller, mouse, keyboard or digits 1–5. Use the timeline to review highlights, corrections, missing steps, patient changes and the full record. Saving and the return action stay available on every page. XR recall never turns the user.
+
+**Evidence.** [Room, layout tests and control instructions](ReviewStudio/BoardQA.md). The C# test harness exercised 126 complete, erroneous, partial and expired layouts. An overlap between two summary headings was fixed. The offline geometry and typography tests passed, as did six compiler configurations, 1,897,856 portable rule checks and the staged integration fixtures. Play Mode and headset verification remain open.
+
+**Capture next.** Capture the actual studio from the Game view, a case with an error and its corrections filter, the seated display in Inspector and the return to the five original exhibits. The two labelled offline QA panels use simulated inputs. Keep them separate from human performance records.

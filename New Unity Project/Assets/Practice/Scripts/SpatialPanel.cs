@@ -53,6 +53,11 @@ namespace First180.Practice
             Transform head=Camera.main.transform;
             var horizontal=Vector3.ProjectOnPlane(head.forward,Vector3.up);
             if (horizontal.sqrMagnitude<.001f) horizontal=Vector3.Cross(head.right,Vector3.up);
+            if (session.dashboard && room.scenarioId < 0 && !room.Paused)
+            {
+                PositionReview(head, horizontal);
+                return;
+            }
             bool modal=room.Paused || room.result!=null || session.dashboard;
             var toward=modal ? horizontal.normalized : Quaternion.AngleAxis(27f,Vector3.up)*horizontal.normalized;
             content.SetPositionAndRotation(head.position+toward*(modal?1.62f:1.85f)-Vector3.up*.04f,
@@ -61,15 +66,19 @@ namespace First180.Practice
 
         void Update()
         {
-            if (Time.unscaledTime<nextRefresh) return;
-            nextRefresh=Time.unscaledTime+.12f;
-            RefreshPanel(VRInteractionManager.Active);
+            if (Time.unscaledTime>=nextRefresh || session.dashboard && room.scenarioId<0)
+            {
+                nextRefresh=Time.unscaledTime+.12f;
+                RefreshPanel(VRInteractionManager.Active);
+            }
+            if (session.dashboard || desktopLens) UpdateReviewInput();
         }
 
         internal void RefreshPanel(bool visible)
         {
             if (!content) return;
-            visible=flow.Show(visible,room.Paused,session.dashboard,room.result!=null,room.scenarioId<0,
+            bool dashboard=session.dashboard && room.scenarioId<0 && !session.loading;
+            visible=flow.Show(visible || (dashboard && !room.Paused),room.Paused,dashboard,room.result!=null,room.scenarioId<0,
                 room.GalleryVisible,room.EmergencyActive,room.SelectingPatient,room.SelectingCondition,
                 session.landingPreview || room.Talk && room.Talk.ControlsOpen);
             if (content.gameObject.activeSelf!=visible)

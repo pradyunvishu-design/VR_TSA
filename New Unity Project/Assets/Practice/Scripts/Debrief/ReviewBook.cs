@@ -130,7 +130,7 @@ namespace First180.Practice
                 foreach (var step in r.missingSteps)
                 {
                     var action = ScenarioCatalog.Label(step);
-                    if (!string.IsNullOrEmpty(action)) Miss(action, "This step was still outstanding at the end of the case.");
+                    if (!string.IsNullOrEmpty(action)) Miss(action, Rehearsal(step));
                 }
             // This is an outcome at the recorded closing time, not an extra action or handoff.
             var ending = new ReviewLine(Moment.Closing, r.seconds, string.IsNullOrEmpty(r.ending)
@@ -139,6 +139,24 @@ namespace First180.Practice
             all.Add(ending);
             highlights.Add(ending);
         }
+
+        // These are cues for the responsive-adult exercises in this project.
+        // Variants reach this branch only for a step required in that specific run.
+        static string Rehearsal(string action) => action switch
+        {
+            "safety" => "Sweep the surroundings. Check permission, responsiveness and breathing.",
+            "call" => "Use the practice phone or ask a bystander. Confirm the call connected.",
+            "epinephrine" => "Rehearse opening the owner's pouch and using their prescribed device trainer.",
+            "backblows" => "Rehearse the supported stance. Stop the practice motions if the blockage clears.",
+            "thrusts" => "In this adult case the airway was still blocked. Practice the next supported movement.",
+            "pressure" => "Locate the injury and hold the dressing steadily on the covered wound.",
+            "tourniquet" => "Rehearse band placement, tightening and locking on the limb trainer. Note the time.",
+            "preserve" => "After bleeding control, practice the wrap, seal and external cooling steps.",
+            "shelter" => "Check the route into shelter. Use the dry layer at the refuge.",
+            "protect" => "Rehearse separating and loosely covering the simulated fingers without rubbing.",
+            "monitor" => "Reassess the patient and check for changes before handing care over.",
+            _ => "Review the outstanding action in Training."
+        };
 
         void Miss(string action, string detail)
         {

@@ -41,7 +41,8 @@ namespace First180.Practice
             if (graphic)
             {
                 graphic.color=!Available ? PulseSurface.Sea : hoveringHands==0 ? rest :
-                    Color.Lerp(rest, PulseSurface.Mint, .27f);
+                    rest == PulseSurface.Mint ? Color.Lerp(rest, PulseSurface.Paper, .65f) :
+                    Color.Lerp(rest, PulseSurface.Mint, .34f);
                 return;
             }
             if (!face) face = GetComponent<Renderer>();

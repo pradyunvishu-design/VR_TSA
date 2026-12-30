@@ -5,43 +5,157 @@ namespace First180.Practice
 {
     public partial class SpatialPanel
     {
-        int page;
+        ReviewBoard review;
+        Transform studio, monitor;
+        bool studioPlaced, usingHeadset, desktopLens;
+        Camera reportCamera;
+        float savedFov;
+        string savedNotice = "";
+        internal bool HasReviewStudio => studio && monitor;
+        internal bool DesktopReport => session && session.dashboard && !session.loading && !room.Paused &&
+            stage == PanelMode.Review && overlay && overlay.isActiveAndEnabled && !VRInteractionManager.Active;
+
+        // Called by the outer training scene before it loads any gallery furniture.
+        internal bool PrepareReviewStudio()
+        {
+            if (HasReviewStudio) return true;
+            studio = ReviewStudio.Create(transform);
+            if (!studio) return false;
+            monitor = studio.Find(ReviewStudio.Screen);
+            if (monitor) return true;
+            studio.gameObject.SetActive(false);
+            Destroy(studio.gameObject);
+            return false;
+        }
+
+        void PositionReview(Transform head, Vector3 horizontal)
+        {
+            bool xr = VRInteractionManager.Active;
+            Vector3 forward = horizontal.sqrMagnitude > .001f ? horizontal.normalized : Vector3.forward;
+            var facing = Quaternion.LookRotation(forward);
+            if (HasReviewStudio)
+            {
+                if (!studioPlaced)
+                {
+                    // Build the room around the arrival pose once. Never counter-rotate a tracked view.
+                    var player = head.GetComponentInParent<PracticePlayer>();
+                    float floor = player ? player.transform.position.y : head.position.y - 1.65f;
+                    studio.SetPositionAndRotation(new Vector3(head.position.x, floor, head.position.z), facing);
+                    studioPlaced = true;
+                }
+                float center = Mathf.Clamp(head.position.y - studio.position.y - .04f, ReviewStudio.MinCenter, ReviewStudio.MaxCenter);
+                monitor.localPosition = new Vector3(0, center, ReviewStudio.SurfaceZ);
+                var panel = monitor.position - monitor.forward * ReviewStudio.CanvasGap;
+                var offset = panel - head.position;
+                // B/Y recall remains possible when turned away from the fixed display.
+                if (!xr || (Vector3.Dot(forward, offset.normalized) > .91f && offset.sqrMagnitude > 1 &&
+                    offset.sqrMagnitude < 4.9f))
+                {
+                    content.SetPositionAndRotation(panel, monitor.rotation);
+                    return;
+                }
+            }
+            content.SetPositionAndRotation(head.position + forward * (ReviewStudio.SurfaceZ - ReviewStudio.CanvasGap)
+                - Vector3.up * .04f, facing);
+        }
+
+        static Color Swatch(BoardInk value) => value switch
+        {
+            BoardInk.Muted => Dim,
+            BoardInk.Accent => Mint,
+            BoardInk.Attention => Brass,
+            BoardInk.Background => Ink,
+            BoardInk.Plane => Deep,
+            BoardInk.Button => Sea,
+            BoardInk.Fine => Hairline,
+            _ => Paper
+        };
+
         void BuildReview()
         {
-            var data=session.results;
-            if (page>data.Count) page=0;
-            card=new PulseSurface(content,"Results",Vector3.zero,.00122f,1180,956);
-            card.Strip("Top rule",0,0,1180,6,Mint);
-            card.Picture("PULSE",40,32,144,40,pulseWordmark);
-            Fit("Chapter",page==0?"SUMMARY":"CASE    "+page+" / "+data.Count,490,25,650,55,29,Mint,true,TextAnchor.MiddleRight);
-            Fit("Page title",page==0?"Certification results":ScenarioCatalog.All[data[page-1].scenario].title,
-                40,98,1100,65,47,Paper,true);
-            card.Strip("Divider",40,179,1100,2,Hairline);
-            body=Fit("Metrics","",40,209,1100,492,35,Paper,false,TextAnchor.UpperLeft);
-            if (data.Count>0)
-                Button(page==0?"Review first case":page==data.Count?"Back to summary":"Review next case",40,707,1100,89,
-                    ()=>{page=(page+1)%(data.Count+1);Build();},true);
-            Button("Export analytics",40,816,543,92,session.Export);
-            Button("Return to hub",597,816,543,92,session.BackToHub);
-            overlay=FocusSurface.Mount(card,true);
+            review ??= new ReviewBoard(session.results, session.certification);
+            string notice = string.IsNullOrEmpty(session.exportStatus) ? "" :
+                session.exportStatus.StartsWith("Export failed", System.StringComparison.Ordinal) ?
+                "Report unavailable. Try saving again." : "Report saved on this device.";
+            review.Compose(notice);
+            ClearDesktopButtons();
+            card = new PulseSurface(content, "Results", Vector3.zero, .001f, ReviewBoard.Width, ReviewBoard.Height);
+            foreach (var item in review.items)
+            {
+                switch (item.face)
+                {
+                    case BoardFace.Block:
+                        card.Strip(item.name, item.x, item.y, item.w, item.h, Swatch(item.ink));
+                        break;
+                    case BoardFace.Brand:
+                        card.Picture(item.name, item.x, item.y, item.w, item.h, pulseWordmark);
+                        break;
+                    case BoardFace.Action:
+                        string caption = item.command == BoardTap.Save && savedNotice.Length > 0 ? savedNotice : item.value;
+                        var hit = Select(item.name, caption, item.x, item.y, item.w, item.h, () =>
+                            HandleReview(item.command, item.index), out var text, item.Primary);
+                        text.resizeTextMaxSize = text.fontSize = item.size;
+                        desktopActions.Add(hit);
+                        break;
+                    default:
+                        Fit(item.name, item.value, item.x, item.y, item.w, item.h, item.size, Swatch(item.ink), item.bold,
+                            item.face == BoardFace.Right ? TextAnchor.MiddleRight :
+                            item.face == BoardFace.Center ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft);
+                        break;
+                }
+            }
+            overlay = FocusSurface.Mount(card, true);
+            usingHeadset = VRInteractionManager.Active;
+        }
+
+        void HandleReview(BoardTap command, int target = 0)
+        {
+            if (session.loading || !session.dashboard || stage != PanelMode.Review || room.Paused) return;
+            if (command == BoardTap.Exit) { session.BackToHub(); return; }
+            if (command == BoardTap.Save)
+            {
+                session.Export();
+                savedNotice = session.testMode ? "Test mode" : session.exportStatus.StartsWith("Export failed",
+                    System.StringComparison.Ordinal) ? "Save failed" : "Saved locally";
+            }
+            else
+            {
+                if (!review.Navigate(command, target)) return;
+                savedNotice = "";
+            }
+            Build();
         }
 
         void RefreshReview()
         {
-            string text;
-            if(page==0) text=AnalyticsManager.Summary(session.results);
-            else
+            if (usingHeadset == VRInteractionManager.Active) return;
+            usingHeadset = VRInteractionManager.Active;
+            ClearHover();
+            if (overlay) { overlay.Hide(0); overlay.Hide(1); }
+            Recenter();
+        }
+
+        void RestoreLens()
+        {
+            if (desktopLens && reportCamera) reportCamera.fieldOfView = savedFov;
+            desktopLens = false;
+        }
+
+        void FrameDesktop(Camera eye)
+        {
+            if (eye.stereoEnabled) { RestoreLens(); return; }
+            if (!desktopLens || eye != reportCamera)
             {
-                var r=session.results[page-1];
-                text=$"Prioritization   {r.priority}%      Diagnosis   {r.diagnosis}%\nTreatment quality   {r.quality}%      Efficiency   {r.efficiency}%" +
-                    $"\nCorrect actions   {r.correctActions}      Incorrect   {r.incorrectActions}\nCritical mistakes   {r.criticalMistakes}"+
-                    $"\nFirst response   {CaseMetrics.Time(r.firstActionSeconds)}      Total   {CaseMetrics.Time(r.seconds)}"+
-                    "\nPatient   "+(r.patientStabilized?"Stabilized":r.patientWorsened?"Worsened":"Monitored")+"\n"+r.nextPractice;
+                RestoreLens();
+                reportCamera = eye;
+                desktopLens = true;
+                savedFov = eye.fieldOfView;
             }
-            if(!string.IsNullOrEmpty(session.exportStatus))
-                text+="\n"+(session.exportStatus.StartsWith("Export failed",System.StringComparison.Ordinal)?
-                    "Export failed.":"Analytics saved on this device.");
-            body.text=text;
+            // Fit the full width even in a narrow Editor Game window. No headset FOV edits.
+            float distance = ReviewStudio.SurfaceZ - ReviewStudio.CanvasGap;
+            float halfHeight = Mathf.Max(.712f, 1.084f / Mathf.Max(.15f, eye.aspect));
+            float fov = Mathf.Atan(halfHeight / distance) * (2f * Mathf.Rad2Deg);
+            if (Mathf.Abs(eye.fieldOfView - fov) > .01f) eye.fieldOfView = fov;
         }
     }
 }

@@ -213,6 +213,33 @@ namespace First180.Practice
             var panel=room.GetComponent<SpatialPanel>();
             var rig=Object.FindAnyObjectByType<VRInteractionManager>();
             panel.RefreshPanel(true);
+            var screen=panel.GetComponentsInChildren<RectTransform>().FirstOrDefault(t=>t.name=="Results");
+            var mount=panel.transform.Find(ReviewStudio.Group+"/"+ReviewStudio.Screen);
+            check(screen && mount && Vector3.Distance(screen.position,mount.position-ReviewStudio.CanvasGap*mount.forward)<.001f &&
+                Mathf.Abs(screen.rect.width*screen.lossyScale.x-ReviewStudio.Width)<.001f &&
+                Mathf.Abs(screen.rect.height*screen.lossyScale.y-ReviewStudio.Height)<.001f,
+                "Scored review board fits the installed adjustable display");
+            var total=ReviewTotals.Read(session.results,true);
+            var texts=panel.GetComponentsInChildren<Text>();
+            check(texts.Any(t=>t.name=="Overall" && t.text==total.overall+"%") &&
+                texts.Any(t=>t.name=="Assessment result" && t.text==(total.practicePass?"CERTIFIED":"NOT CERTIFIED")),
+                "Summary shows actual practice eligibility and score");
+            void CheckHits()
+            {
+                foreach(var control in panel.GetComponentsInChildren<SpatialButton>())
+                {
+                    var rect=(RectTransform)control.transform;
+                    var center=rect.TransformPoint(rect.rect.center);
+                    for(int hand=0;hand<2;hand++)
+                    {
+                        var from=Camera.main.transform.TransformPoint(hand==0?-.19f:.19f,-.19f,.24f);
+                        var hit=panel.PointControl(hand,new Ray(from,center-from),out var at);
+                        check(hit==control && Vector3.Distance(at,center)<.002f,"Both rays reach "+control.name);
+                        panel.HideCursor(hand);
+                    }
+                }
+            }
+            CheckHits();
             for(int page=0;page<session.results.Count;page++)
             {
                 var next=Button(panel,page==0?"Review first case":"Review next case");
@@ -225,10 +252,29 @@ namespace First180.Practice
                 var labels=panel.GetComponentsInChildren<Text>();
                 var score=session.results[page];
                 check(labels.Any(t=>t.text==ScenarioCatalog.All[score.scenario].title)
-                      && labels.Any(t=>t.text.Contains("Diagnosis") && t.text.Contains(score.quality+"%") && t.text.Contains("First response")),
+                      && labels.Any(t=>t.name=="Diagnosis value" && t.text==score.diagnosis+"%")
+                      && labels.Any(t=>t.name=="Treatment quality value" && t.text==score.quality+"%")
+                      && labels.Any(t=>t.name=="First response value" && t.text==CaseMetrics.Time(score.firstActionSeconds))
+                      && labels.Any(t=>t.name=="First intervention value" && t.text==CaseMetrics.Time(score.firstInterventionSeconds)),
                       "Spatial analytics page reports the recorded case and metrics for "+score.scenario);
                 check(labels.All(t=>t.rectTransform.rect.width>0 && t.resizeTextForBestFit),
                       "Spatial page has bounded, fit-to-width text "+(page+1));
+                CheckHits();
+                var journal=Button(panel,"Incident timeline");
+                check(journal,"Timeline available");
+                if (journal)
+                {
+                    journal.Invoke();
+                    CheckHits();
+                    var full=Button(panel,"Full log");
+                    check(full,"Can open every event from the case");
+                    if (full) full.Invoke();
+                    check(panel.GetComponentsInChildren<Text>().Any(t=>t.name=="Entry 0" &&
+                        t.text==new IncidentReview(score).all[0].label),"The timeline opens at the actual first event");
+                    var details=Button(panel,"Case details");
+                    check(details,"Timeline returns to the same case");
+                    if (details) details.Invoke();
+                }
             }
             var summary=Button(panel,"Back to summary");
             if(summary) rig.ApplyHand(1,rig.rightHand,summary.GetComponent<Collider>(),1,true,true,false,false,true);

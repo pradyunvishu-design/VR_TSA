@@ -53,6 +53,7 @@ namespace First180.Practice.Editor
             Physics.SyncTransforms();
             var robot = room.GetComponent<PracticeAudio>().robot;
             Check(robot && !robot.gameObject.activeSelf, "Instructor is off the scenario floor");
+            Check(ReviewStudio.ValidatePack(out var reviewError), "Debrief room and display fit " + reviewError);
             Check(VenueWayfinding.ValidatePack(out var mountError), "Two-sided return and equipment trim " + mountError);
             Check(WindowViews.ValidatePack(out var windowError), "Five gallery windows " + windowError);
             Check(RookLessons.ValidatePack(out var lessonError), "ROOK practice demonstrations " + lessonError);

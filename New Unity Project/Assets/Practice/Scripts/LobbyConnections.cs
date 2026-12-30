@@ -48,6 +48,17 @@ namespace First180.Practice
         }
         public IEnumerator Start()
         {
+            // The training shell already owns the player, camera and input. At handoff it
+            // only needs the review environment. Reload the original gallery on return.
+            if (session.dashboard)
+            {
+                var panel = FindAnyObjectByType<SpatialPanel>();
+                if (panel && panel.PrepareReviewStudio())
+                {
+                    Ready = true;
+                    yield break;
+                }
+            }
             const string lobbyName = "FIRST180_Lobby";
             if (!Application.CanStreamedLevelBeLoaded(lobbyName))
             {
