@@ -521,3 +521,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** [12 side-by-side mesh reimports](Wayfinding/README.md) show the rear signs and trail labels. Offline tests checked the front and rear lettering, surface clearance, material links and six import records. All six compilation paths, staged rules and simulated input suites passed. Added Editor checks for the art package, four indoor or six outdoor trim meshes, and repeated setup.
 
 **Capture next.** In Play Mode look toward the back of the nearest cart and return door. Show `Location art / Wayfinding` expanded in Hierarchy. At North Ridge, frame both sides of the trail map and the register. Aim through each trim at the original target. Verify the cart still opens and the return door still selects.
+
+## 64 • 2026-12-30 | Smaller visibility groups for the four large environments
+
+**Change.** Added an opt-in `PULSE_VENUE_CELLS` importer under `Editor/VenuePerformance`. It only regroups surveyed static renderer batches when their geometry still matches. Fabrication retains its original import. No option was enabled on the team's project.
+
+**Evidence.** [Camera sweep, limits and rebuild instructions](VenuePerformance/README.md). With the option modeled, mean candidate triangles per sample across four rooms fell by 26.1% in the offline study. Importer tests covered the enabled and disabled symbols for both Editors, actual Blender payloads, fallback on mismatches and rollback. All six default configurations compiled. These are geometry counts, without device frame-time data.
+
+**Capture next.** On an isolated copy, profile a seated turn in Relay Hall with the symbol off, then on after reimport. Capture matching Scene view and Frame Debugger draws, CPU and GPU timings, and any extra batches. Compare upward café views and review the whole workshop before choosing a default.
