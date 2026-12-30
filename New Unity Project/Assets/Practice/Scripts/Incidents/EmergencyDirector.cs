@@ -103,7 +103,8 @@ namespace First180.Practice
             marks[visitor] = 3;
             if (last != null && last.marks[0] == marks[0]) variants[0] = 1 - last.variants[0];
 
-            helperSlot = rng.Next(2) == 0 ? 3 : 6;
+            // A free adult in a public aisle, not someone carrying a hot tray or supervising a child.
+            helperSlot = rng.Next(2) == 0 ? 4 : 10;
             reactions = new WitnessPlan[CastRoster.WalkingCount];
             for (int i = 1; i < reactions.Length; ++i)
                 reactions[i] = new WitnessPlan(rng, i, cast[i], CastRoster.PublicVenue(id),

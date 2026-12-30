@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PULSE • Approach survey</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#133441;background:#edf1ee;font:16px/1.5 system-ui,sans-serif}
+main{max-width:960px;margin:auto;padding:24px 30px}
+header,.key,.stats{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid #abbdba;padding-bottom:15px}
+header b{letter-spacing:.18em;font-size:17px;color:#05695d}
+header span,small{font-size:13px;color:#506266}
+article{display:grid;grid-template-columns:minmax(280px,43%) 1fr;gap:clamp(23px,5vw,58px);align-items:start;padding:24px 0}
+figure{margin:0;background:#fff;border:1px solid #cbd6d1}
+svg{display:block;width:100%;max-height:75vh}
+h1{font-size:clamp(1.8rem,3.6vw,2.6rem);line-height:1.05;margin:.3em 0 .7em;letter-spacing:-.045em}
+label,h2{display:block;font-size:13px;font-weight:650;margin:16px 0 6px}
+h2{font-size:18px;line-height:1.25}
+select,button{font:inherit;color:inherit;border:1px solid #a8b9b7;border-radius:6px;background:white;min-height:42px;cursor:pointer}
+select{display:block;padding:0 12px;width:100%}
+nav{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+button[aria-pressed=true]{color:white;background:#065e56;border-color:#065e56;font-weight:bold}
+button:hover{border-color:#163943}
+.stats{margin:20px 0;padding:13px 0;border-top:1px solid #bccac7;border-bottom:1px solid #bccac7;justify-content:space-between}
+strong{display:block;line-height:1.2;font-size:25px;font-weight:650;letter-spacing:-.04em}
+p{font-size:15px;max-width:54ch;margin:8px 0}
+.key{font-size:13px;gap:6px 14px;margin:16px 0}
+i{display:inline-block;width:11px;height:11px;background:var(--c);margin-right:5px}
+@media(max-width:660px){main{padding:14px}article{display:flex;flex-direction:column-reverse}figure,section{width:100%}h1{margin-bottom:8px}}
+</style>
+</head>
+<body>
+<main>
+<header><b>PULSE</b><span>Movement checks &nbsp; / &nbsp; 10 &nbsp; · &nbsp; Offline route data</span></header>
+<article>
+<figure><svg viewBox="-11 -10 22 36.5" id="map" role="img" aria-label="Floor projection and measured routes"></svg></figure>
+<section>
+<h1>Access to care</h1>
+<label for="room">Location</label><select id="room"></select>
+<label id="choose">Incident position</label><nav id="marks" aria-labelledby="choose"></nav>
+<label for="angle">Approach around the patient</label><select id="angle"></select>
+<div aria-live="polite">
+<div class="stats"><div><strong id="access"></strong><small>Open directions</small></div><div><strong id="distance"></strong><small>Entry to selected approach</small></div></div>
+<h2 id="label"></h2>
+<p id="note"></p>
+</div>
+<div class="key">
+<span><i style="--c:#00746a"></i>Entry and route</span>
+<span><i style="--c:#394770"></i>Patient</span>
+<span><i style="--c:#bd541b"></i>Blocked angle</span>
+<span><i style="--c:#738b97"></i>Room collider</span>
+<span><i style="--c:#ca9b42"></i>Witness lane</span>
+</div>
+<p>Each dot is 1.12 m from a possible incident. The test checks a route from the entry and a clear line from the dot to the patient. North is up. Angles start at east and increase counterclockwise.</p>
+<small>Measured against the five saved Unity scenes. This diagram omits live people, scripted scenery and prefab-only colliders. It cannot establish physical reach or headset comfort. Verify the tightest angles in Play Mode.</small>
+</section></article></main>
+<script>
+const floors=__FLOOR_DATA__;
+const el=id=>document.getElementById(id), map=el("map");
+let scene=0,mark=0;
+const point=([x,z])=>x+","+(-z);
+function add(key,attributes,title) {
+ const s=document.createElementNS(map.namespaceURI,key);
+ for(const [a,value] of Object.entries(attributes))s.setAttribute(a,value);
+ if(title){const t=document.createElementNS(map.namespaceURI,"title");t.textContent=title;s.append(t)}
+ map.append(s);return s
+}
+function line(list,color,width,dash="none") {
+ add("polyline",{points:list.map(point).join(" "),stroke:color,"stroke-width":width,
+ "stroke-linecap":"round","stroke-linejoin":"round","stroke-dasharray":dash,fill:"none"})
+}
+function dot([x,z],r,fill,title) {add("circle",{cx:x,cy:-z,r,fill},title)}
+function show(){
+ map.replaceChildren();
+ const f=floors[scene], t=f.tests[mark], k=+el("angle").value, r=t.routes[k];
+ for(let x=-10;x<=10;x+=2) line([[x,-26],[x,10]],"#e7eeea",.04);
+ for(let z=-26;z<=10;z+=2) line([[-10,z],[10,z]],"#e7eeea",.04);
+ for(const [label,x,z,w,d,a,b] of f.items) add("rect",{x:-w,y:-d,width:2*w,height:2*d,transform:"matrix("+[a,-b,b,a,x,-z].join(" ")+")",fill:"#738b97",opacity:.83},label);
+ for(const lane of f.lanes){line(lane,"#ca9b42",.14,".19 .21");dot(lane[0],.14,"#ca9b42")}
+ for(const [i,p] of f.marks.entries()) dot(p,i===mark?.36:.17,i===mark?"#394770":"#9cacbd","Position "+(i+1));
+ let distance=0;
+ if(r.ok) {
+   for(let i=1;i<r.route.length;i++) distance+=Math.hypot(r.route[i][0]-r.route[i-1][0],r.route[i][1]-r.route[i-1][1]);
+   line(r.route,"#fff",.38);line(r.route,"#00746a",.2);
+ } else line([r.spot,f.marks[mark]],"#bd541b",.09,".13 .15");
+ dot(f.spawn,.29,"#00746a","Entry");
+ for(const v of t.routes)dot(v.spot,.132,v.ok?"#00746a":"#bd541b",v.angle+"°");
+ add("circle",{cx:r.spot[0],cy:-r.spot[1],r:.27,fill:"none",stroke:r.ok?"#00746a":"#bd541b","stroke-width":.08});
+ el("access").textContent=t.access+" / 12";
+ el("distance").textContent=r.ok?distance.toFixed(1)+" m":"Blocked";
+ el("label").textContent=f.title+" · "+(mark+1);
+ const blocked=t.routes.filter(v=>!v.ok).map(v=>v.angle+"°");
+ el("note").textContent=blocked.length?"Inspect the restricted side at "+blocked.join(", ")+". Other directions remain open.":"All sampled directions are reachable in this projection.";
+}
+function choose(i){
+ mark=i;
+ Array.from(el("marks").children).forEach((btn,j)=>btn.setAttribute("aria-pressed",j===mark));
+ let a=el("angle");a.replaceChildren();
+ for(const [idx,v] of floors[scene].tests[mark].routes.entries())
+   a.add(new Option(v.angle+"°   ·   "+(v.ok?"Open":"Restricted"),idx));
+ a.value=String(floors[scene].tests[mark].routes.findIndex(v=>v.ok));show();
+}
+for(const [i,floor] of floors.entries())el("room").add(new Option(floor.title,i));
+for(let i=0;i<8;i++){const b=document.createElement("button");b.textContent=i+1;b.onclick=()=>choose(i);el("marks").append(b)}
+el("room").onchange=()=>{scene=+el("room").value;choose(mark)};
+el("angle").onchange=show;
+choose(0);
+</script></body></html>

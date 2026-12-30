@@ -7,10 +7,12 @@ from pathlib import Path
 import subprocess
 
 from compile import DEFAULT_PROJECT, NETSDK, DOTNET, WORK, compile_cs, environment
+from scene_layout import all_floors
 
 RULES = (
     "ScenarioCatalog.cs", "Encounter.cs", "AnalyticsManager.cs", "Cast/CastRoster.cs",
-    "Incidents/EmergencyDirector.cs",
+    "Incidents/EmergencyDirector.cs", "Incidents/WalkingMap.cs", "Incidents/WalkSurface.cs",
+    "Incidents/WitnessResponse.cs",
 )
 
 
@@ -25,7 +27,9 @@ def run(project: Path, extra: list[str]) -> None:
     output.with_suffix(".runtimeconfig.json").write_text(json.dumps({
         "runtimeOptions": {"tfm": "net8.0", "framework": {"name": "Microsoft.NETCore.App", "version": "8.0.0"}}
     }))
-    subprocess.run([str(DOTNET), str(output), *extra], env=environment(), check=True)
+    scene_map = output.with_suffix(".floors.json")
+    scene_map.write_text(json.dumps(all_floors(project)))
+    subprocess.run([str(DOTNET), str(output), str(scene_map), *extra], env=environment(), check=True)
 
 
 if __name__ == "__main__":

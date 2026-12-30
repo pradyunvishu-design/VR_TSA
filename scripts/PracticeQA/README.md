@@ -30,3 +30,7 @@ python3 scripts/PracticeQA/check_hlsl.py --compiler /path/to/glslang
 ```
 
 The first command compiles the actual portable C# rules and tests them using the Editor installation's .NET SDK. It does not start Unity. The second command requires a local [Khronos glslang executable](https://github.com/KhronosGroup/glslang). It compiles the project shaders' HLSL entries using the exact installed Unity include files with multiple platform defines, shadow casters where applicable, fog and instanced stereo. This catches syntax and macro issues. SPIR-V validation alone cannot confirm that Unity imports every variant, that both eyes match or that it fits a headset's frame budget.
+
+## Floor survey
+
+After `logic_tests.py`, run `python3 scripts/PracticeQA/routes.py` to refresh the [offline approach diagram](../../Design/PracticeDevelopment/Immersive/Evidence/10-Routes/FloorSurvey.html). It works locally without a connection. The test extracts actual serialized solids, the nine standing or walking lanes and eight possible patient positions per venue. The C# walking map tests the entry, the assigned helpers, and twelve directions per position. The overlay is a geometric test result. Runtime colliders added by code, nested prefabs, real people, room-scale movement, and paths at short and tall reach heights need a second check in Play Mode.

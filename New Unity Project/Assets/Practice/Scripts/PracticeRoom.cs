@@ -81,6 +81,7 @@ namespace First180.Practice
                 routine = ScenarioRoutine.StartFor(this);
                 if (CastStage) CastStage.Mount(routine, Visit);
                 InstallLayer();
+                if (routine) routine.ConnectCast();
             }
             if(incidentRoot) incidentRoot.SetActive(false);
         }

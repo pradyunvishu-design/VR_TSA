@@ -237,6 +237,17 @@ namespace First180.Practice
             public bool turn;
             public bool chatting, noticed;
             public float poseCountdown, gesturePhase;
+            public int slot, waypoint;
+            public PulseCastActor face;
+            public CrowdBystander role;
+            public WitnessResponse response;
+            public readonly List<Vector3> path = new List<Vector3>();
+            public readonly List<Vector3> homePath = new List<Vector3>();
+            public bool returning, yielding, stationed;
+            public Vector3 resume, detour;
+            public float nextAction, blockedTime, decisionDelay, lastStep, yieldCooldown;
+            public ContactState stage;
+            public Transform delivered;
         }
 
         Witness AddWitness(GameObject model, Quaternion facing, Material outfit, string name, Vector3 from, Vector3 to,
@@ -382,10 +393,12 @@ namespace First180.Practice
         internal void AlignCastProp(PulseCastActor person)
         {
             if (!forCare && person.Anchor == lead.actor) lead.AlignGrip(person);
-            else if (!forCare && person.Anchor == peer.actor) peer.AlignGrip(person);
+            else if (person.Anchor == peer.actor) peer.AlignGrip(person);
             int index = person.Slot - CastRoster.FirstWitness;
             if (index < 0 || index >= witnesses.Length) return;
             var witness = witnesses[index];
+            if (witness.delivered)
+                AlignSupplyCase(witness, Grip(person, true));
             if (witness.carried)
                 witness.carried.position = Grip(person, room.scenarioId == 1 || room.scenarioId == 2 || room.scenarioId == 4);
             if (witness.trolley && !witness.noticed)
@@ -393,6 +406,13 @@ namespace First180.Practice
                 var handle = Grip(person, true);
                 witness.trolley.position = new Vector3(handle.x, witness.walker.Position.y, handle.z);
             }
+        }
+
+        void AlignSupplyCase(Witness w, Vector3 grip)
+        {
+            // Carry the closed case in both hands. Its pivot sits on the base.
+            w.delivered.SetPositionAndRotation(grip - Vector3.up * .1f + w.walker.Facing * .105f,
+                Quaternion.LookRotation(w.walker.Facing));
         }
 
         void Update()
@@ -406,60 +426,32 @@ namespace First180.Practice
         public void Advance(float dt)
         {
             if (dt <= 0f || room.Paused || room.result != null) return;
+            if (navigation == null) ConnectCast();
+            sceneTime += dt;
             if (!forCare)
             {
                 lead.Advance(dt);
                 peer.Advance(dt);
+                ErrandGestures();
             }
             else
             {
                 lead.Release(dt);
-                peer.Release(dt);
-                peer.walker.Face(Lead.position - peer.walker.Position, dt);
+                if (!peerFace) peer.Release(dt);
+                ObservePeer(dt);
             }
             foreach (var witness in witnesses)
             {
                 if (witness == null) continue;
-                if (witness.noticed)
+                Observe(witness, dt);
+                MoveWitness(witness, dt);
+                if (witness.walker.Distance - witness.lastStep >= witness.walker.Height * .39f)
                 {
-                    witness.walker.Rest(dt);
-                    witness.walker.Face(Lead.position - witness.walker.Position, dt);
-                }
-                else if (witness.first == witness.second) witness.walker.Rest(dt);
-                else if (witness.remaining > 0f)
-                {
-                    witness.remaining -= dt;
-                    witness.walker.Rest(dt);
-                }
-                else
-                {
-                    Vector3 goal = witness.turn ? witness.first : witness.second;
-                    if (NeedsSpace(witness, goal)) witness.walker.Rest(dt);
-                    else if (witness.walker.Walk(goal, witness.speed, dt))
-                    {
-                        witness.turn = !witness.turn;
-                        witness.remaining = witness.dwell;
-                    }
+                    witness.lastStep = witness.walker.Distance;
+                    if (!viewer || (witness.walker.Position - viewer.position).sqrMagnitude < 64f)
+                        room.EmitLocalCue("footstep", witness.walker.Position);
                 }
             }
-        }
-
-        bool NeedsSpace(Witness witness, Vector3 goal)
-        {
-            Vector3 feet = witness.walker.Position;
-            Vector3 direction = (goal - feet).normalized;
-            bool InFront(Vector3 position)
-            {
-                var offset = position - feet;
-                offset.y = 0;
-                return offset.sqrMagnitude < 1.05f && Vector3.Dot(offset, direction) > .04f;
-            }
-            if ((viewer && InFront(viewer.position)) || InFront(lead.walker.Position) || InFront(peer.walker.Position)) return true;
-            foreach (var patient in room.patients)
-                if (InFront(patient.transform.position)) return true;
-            foreach (var other in witnesses)
-                if (other != witness && InFront(other.walker.Position)) return true;
-            return false;
         }
 
         void LateUpdate()
@@ -474,10 +466,11 @@ namespace First180.Practice
                 bool far = viewer && (viewer.position - witness.walker.Position).sqrMagnitude > 14f * 14f;
                 witness.poseCountdown = far ? 1f / 24f : 0f;
                 bool pushing = witness.trolley && !witness.noticed;
-                bool twoHands = pushing || (witness.carried && (room.scenarioId == 1 || room.scenarioId == 2 || room.scenarioId == 4));
+                bool twoHands = pushing || witness.delivered || (witness.carried && (room.scenarioId == 1 || room.scenarioId == 2 || room.scenarioId == 4));
                 float gesture = witness.chatting && !witness.noticed
-                    ? Mathf.SmoothStep(0f, .9f, .5f + .5f * Mathf.Sin(Time.time * 1.68f + witness.gesturePhase)) : 0f;
-                witness.walker.Pose(pushing || witness.carried, null, twoHands, gesture);
+                    ? Mathf.SmoothStep(0f, .9f, .5f + .5f * Mathf.Sin(sceneTime * 1.68f + witness.gesturePhase)) : 0f;
+                witness.walker.Pose(pushing || witness.carried || witness.delivered, null, twoHands, gesture);
+                if (witness.delivered) AlignSupplyCase(witness, witness.walker.GripCenter(true));
                 if (witness.carried) witness.carried.position = witness.walker.GripCenter(twoHands);
                 if (!pushing) continue;
                 var grip = witness.walker.GripCenter(true);
@@ -498,9 +491,8 @@ namespace First180.Practice
             forCare = true;
             lead.Interrupt();
             peer.Interrupt();
-            foreach (var witness in witnesses)
-                witness.noticed = witness.trolley || (witness.walker.Position - Lead.position).sqrMagnitude < 5.5f * 5.5f;
             Physics.SyncTransforms();
+            NoticeIncident();
         }
     }
 }

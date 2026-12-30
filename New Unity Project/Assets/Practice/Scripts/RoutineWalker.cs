@@ -12,7 +12,7 @@ namespace First180.Practice
         readonly Quaternion[] before;
         readonly Quaternion initialRotation;
         readonly Vector3 facingInActor;
-        readonly float stride;
+        float stride;
         bool applied;
         float phase, intensity;
 
@@ -26,7 +26,12 @@ namespace First180.Practice
         public Vector3 Facing => actor.TransformDirection(facingInActor);
         public float Distance { get; private set; }
         public Transform Actor => actor;
-        public float Height { get; }
+        public float Height { get; private set; }
+        public void FitBody(float height)
+        {
+            Height = Mathf.Clamp(height, 1.12f, 2.08f);
+            stride = Mathf.Clamp((Height - .16f) * .82f, .72f, 1.42f);
+        }
 
         public RoutineWalker(Transform actor, Animator animator)
         {

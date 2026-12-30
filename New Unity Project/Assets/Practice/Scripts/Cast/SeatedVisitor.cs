@@ -17,12 +17,19 @@ namespace First180.Practice
         System.Random random;
         Mesh pages;
         int seatIndex;
+        CrowdBystander visitor;
+        WitnessResponse response;
+        bool checkedOnset;
+        float lookDelay;
 
         internal void Configure(PulseCastActor owner, PracticeRoom scene, int seat, RoutineProps props)
         {
             actor = owner;
             room = scene;
             seatIndex = seat;
+            visitor = actor.Anchor.GetComponent<CrowdBystander>();
+            response = new WitnessResponse(scene.Visit, actor.Slot, actor.Member);
+            if (visitor) visitor.Response = response;
             random = new System.Random(unchecked(room.CastStage.RosterSeed * 5 + seat * 8191));
             role = (room.scenarioId, seat) switch
             {
@@ -55,16 +62,40 @@ namespace First180.Practice
             until = (float)random.NextDouble() * 2f;
         }
 
+        bool Observe(float dt)
+        {
+            if (!room.EmergencyActive) return false;
+            Transform lead = room.patients[0].transform;
+            Vector3 subject = lead.position + Vector3.up * 1.3f;
+            var offset = subject - actor.Head.position;
+            if (!response.Aware && (lookDelay -= dt) <= 0f)
+            {
+                bool visible = offset.sqrMagnitude < 81f && Vector3.Dot(actor.Facing, offset.normalized) > .17f &&
+                    (!Physics.Linecast(actor.Head.position, subject, out var hit, Physics.DefaultRaycastLayers,
+                         QueryTriggerInteraction.Ignore) || hit.transform.IsChildOf(lead));
+                response.Notice(offset.magnitude, visible, !checkedOnset);
+                checkedOnset = true;
+                lookDelay = .7f;
+            }
+            if (response.Tick(dt, offset.sqrMagnitude < 24f) && response.Phase == WitnessPhase.Reacting)
+            {
+                until = 1.4f;
+                actor.Act(item ? VenueActivity.Listening : VenueActivity.Startle, 1.25f, lead);
+            }
+            if (!response.Attending) return false;
+            if (!actor.IsTalking && (lookDelay -= dt) <= 0f)
+            {
+                actor.LookAt(lead, 2.45f);
+                lookDelay = 2.95f;
+            }
+            return true;
+        }
+
         void Update()
         {
             if (!actor || !room || room.Paused || room.result != null) return;
             until -= Time.deltaTime;
-            if (until > 0f || actor.IsTalking) return;
-            if (room.EmergencyActive && (room.patients[0].transform.position - actor.Anchor.position).sqrMagnitude < 81f)
-            {
-                until = 3.2f;
-                return;
-            }
+            if (Observe(Time.deltaTime) || until > 0f || actor.IsTalking) return;
             float variation = (float)random.NextDouble();
             until = 4f + 7f * variation;
             if (role == Occupation.Read)

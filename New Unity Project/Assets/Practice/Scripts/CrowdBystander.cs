@@ -8,6 +8,9 @@ namespace First180.Practice
     {
         public string Observation { get; private set; }
         public PulseCastActor Cast { get; private set; }
+        public WitnessResponse Response { get; internal set; }
+        public bool SawIncident => Response != null && Response.SawOnset;
+        public bool CanAssist => Response != null && Response.CanHelp && Response.Duty == WitnessDuty.None;
         internal void SetCast(PulseCastActor actor)
         {
             Cast = actor;
