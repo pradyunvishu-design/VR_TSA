@@ -25,6 +25,30 @@ Keep the original archive separate from the repository. The builder expects a `M
 
 The first command writes its results to a scratch directory. Imported motion comes from the existing practice FBXs. The review command uses Cycles on the CPU to inspect the exported FBX under studio lights. The expressions are set on the reimported mesh. Walk and sitting frames use independent test poses. The clinical clips apply the reach corrections in `review.py` after sampling the selected source frame. For the workshop, a covered test cuff matches the geometry and threshold in the practice runtime. No Editor or headset capture is produced.
 
+## Check hands against clothing
+
+The older neutral clips put hands inside the thicker winter jacket and the work vest. In `PulseCastActor.Clearance.cs` the final hand pose is checked after ordinary activities and clinical support, before fitting treatment sockets or props. Three probes per hand use the wrist and the two existing palm markers to estimate how far the hand has entered the torso. A necessary correction reuses the arm solver and restores the grip rotation. The covered workshop forearm and the supine infant are excluded.
+
+Use the same source frame, camera and studio setup to compare the two poses. Run these commands from the repository root with `PY` set as above.
+
+```sh
+for mode in before after; do
+  raw=""
+  if [ "$mode" = before ]; then raw="--raw-hands"; fi
+  "$PY" scripts/CastPipeline/review.py Daniel --outfit Cold --views TrailNeutral=35 $raw --output "tmp/cast-motion/$mode"
+  "$PY" scripts/CastPipeline/review.py Amara --outfit Work --views WorkshopNeutral=35 $raw --output "tmp/cast-motion/$mode"
+done
+"$PY" scripts/CastPipeline/check_palm_math.py
+"$PY" scripts/CastPipeline/verify_clearance.py all --every-frame --lod 0 --output tmp/cast-motion/check-near
+"$PY" scripts/CastPipeline/verify_clearance.py all --every-frame --lod 1 --output tmp/cast-motion/check-far
+```
+
+The math test uses the .NET SDK configured in `scripts/PracticeQA/compile.py`. It compares the production C# probes with the Blender implementation and times two hand checks. Unity transform access, skinning and arm solving require a separate runtime profile. Each actor update needs at most six surface probes and two arm solves. A hand with adequate clearance needs no solve.
+
+The FBX check covers age-appropriate neutral, bystander and adult clinical takes. It checks arm lengths, grip orientation, fixed joints, the covered arm, atlas coordinates and visibility masks. The per-clip `before` and `after` percentages count the largest share of one hand's skin vertices obscured by at least 5 mm of torso in a frontal projection. Side silhouettes and neck contact are excluded. This measures visibility from one direction. It cannot establish collision-free motion at every angle. Use `--mesh-step 3` to sample visibility every third pose while retaining every onset frame and all pose checks.
+
+In Unity, inspect the switch between the two mesh levels, changing lighting and shadows, and the transitions into and out of the clinical support pass. Recheck hand contact while seated and while holding the cup, book or phone. The Blender test samples individual authored clips independently of Unity's clip mixer.
+
 ## Rebuild the full set
 
 The following commands intentionally replace the generated FBX and PNG assets under `New Unity Project/Assets/Practice/Resources/PulseCast` and `PulseWardrobe`. The existing Unity metadata and GUIDs remain authoritative. Review your local changes and use the isolated workflow first when adjusting a file.

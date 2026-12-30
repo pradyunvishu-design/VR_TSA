@@ -10,7 +10,8 @@ sys.dont_write_bytecode = True
 import bpy
 import numpy as np
 from build import DEFAULT_OUTPUT
-from mathutils import Matrix, Vector
+from clearance import clear_torso
+from mathutils import Matrix, Quaternion, Vector
 from rig import CAST, REFERENCE, coords
 from tailoring import kinds_for
 
@@ -247,13 +248,15 @@ def dressing_check(rig, mat, height):
     return wrap
 
 
-def clinical_reach(rig, scenario):
+def clinical_reach(rig, scenario, weight=1.):
     """Arm-only correction after sampling legacy clips, measured in each actor's proportions."""
     joint = rig.pose.bones
     def point(name):
         return joint[name].head.copy()
     def aim(a, b, direction):
         q = (point(b) - point(a)).rotation_difference(direction.normalized())
+        if weight < 1.:
+            q = Quaternion().slerp(q, weight)
         center = point(a)
         joint[a].matrix = (Matrix.Translation(center) @ q.to_matrix().to_4x4()
                            @ Matrix.Translation(-center) @ joint[a].matrix)
@@ -373,6 +376,7 @@ def render_person(args, name):
                 raise ValueError('No seated or walking clips for Isla.')
             everyday_pose(rig, key == "sit")
         is_workshop = key.startswith('Workshop')
+        covered = is_workshop and not key.startswith('WorkshopNeutral')
         if "=" in key:
             if infant or CAST[name][0] < 18:
                 raise ValueError('No emergency pose tests for minors.')
@@ -380,12 +384,14 @@ def render_person(args, name):
             action = next(a for a in bpy.data.actions if a.name.endswith("|"+clip))
             source = worker if is_workshop else guest if clip in DINING else driver
             pose(rig, source, action, int(frame))
-            primary.data.shape_keys.key_blocks['Concern'].value = .7
             angle = 22
             if clip not in ("MealIdle", "Neutral") and not clip.endswith("Neutral"):
+                primary.data.shape_keys.key_blocks['Concern'].value = .7
                 clinical_reach(rig, 1 if clip in DINING else 2 if clip.startswith("Road") else
                                3 if is_workshop else 4 if clip.startswith("Trail") else 0)
-            if is_workshop:
+            if not args.raw_hands:
+                clear_torso(rig, CAST[name][1], args.outfit, covered)
+            if covered:
                 temporary = mat.copy()
                 primary.data.materials[0] = temporary
                 wrap = dressing_check(rig, temporary, CAST[name][1])
@@ -407,7 +413,7 @@ def render_person(args, name):
         ext = 'jpg' if args.jpeg else 'png'
         subject = f"{name}-{args.outfit}" if args.outfit else name
         shot(scene, rig, body, target, angle, scale, args.output / f"{subject}-{label}.{ext}", size, infant)
-        if is_workshop:
+        if covered:
             primary.data.materials[0] = mat
             bpy.data.objects.remove(wrap, do_unlink=True)
 
@@ -420,6 +426,7 @@ if __name__ == "__main__":
     p.add_argument('--outfit', choices=['Cold', 'Work', 'Cafe'])
     p.add_argument('--output', type=Path, required=True)
     p.add_argument('--samples', type=int, default=12)
+    p.add_argument('--raw-hands', action='store_true', help='Compare the same clip before torso clearance.')
     p.add_argument('--jpeg', action='store_true', help='Write compact JPEG documentation frames directly from Cycles.')
     p.add_argument('--resolution', type=int, default=640)
     p.add_argument('--views', nargs='+', default=['front', 'face', 'three'])

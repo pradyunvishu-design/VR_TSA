@@ -191,3 +191,11 @@ This log records Codex-assisted work for the team's practice copy. The team's in
 **Evidence.** See the [open case](FieldKit/case.jpg) and [closed case](FieldKit/closed.jpg) from the Blender equipment review. Static examination of all ten serialized surfaces and 66 existing tools found at least 125 mm of edge margin. The 240 handle distances are range checks. The portable tests include ten frame rates, interrupted drags and competing hands. Six compiler configurations, all five room fixtures, ten scene tests, 673,515 rules assertions and 10,294 controller checks passed offline. The new Editor smoke routine is written and compiled. It still needs to run in Unity.
 
 **Capture next.** Select Portable response case → Field instrument kit → Equipment pose → Hinge → Lid grip. Show the BoxCollider and ScenarioProp, then the open case with a removed dressing and the same slot refilled. In the Game view check both carts at seated height. Repeat after an actual witness delivery when commands are connected. Verify that this never blocks immediate care.
+
+## 23 • 2026-12-30 | Fingers visible over outerwear
+
+**Change.** The cast's final arm pose now accounts for a work vest or winter jacket before fitting props and treatment sites. The correction leaves the grip rotation intact. It skips the covered Workshop forearm and does not modify Isla's sleeping pose.
+
+**Evidence.** [Amara in the workshop](Evidence/23-Clearance/Amara-WorkshopNeutral.png) and [Daniel on the trail](Evidence/23-Clearance/Daniel-TrailNeutral.png) compare the same reimported FBX frame and camera in Blender. Across all seven adults at two mesh levels, neither neutral clip had a remaining hand hidden by the central torso in the frontal test. The largest residual on another clip was 2.84% of one hand. The sweep checked 54,802 pose and mesh combinations. All 4,096 numerical comparisons between the Blender and C# methods passed. This test cannot rule out contact from every direction or during a Unity blend.
+
+**Capture next.** In Play mode, select Amara's character in Fabrication Workshop and Daniel's in North Ridge. Pause at the neutral gesture and orbit in Scene view to show the wrists against the gear. Repeat up close and at the mesh-level transition. Inspect a held cup and the Workshop arm cover as the incident begins. Both Editor and headset passes are pending.

@@ -247,6 +247,7 @@ namespace First180.Practice
             }
             if (distanceSquared < 196f || patient || IsTalking) Express(dt);
             AnimateActivity(dt);
+            ClearTorso();
             if (patient) UpdateClinicalPresentation();
             if (routine) routine.AlignCastProp(this);
         }
