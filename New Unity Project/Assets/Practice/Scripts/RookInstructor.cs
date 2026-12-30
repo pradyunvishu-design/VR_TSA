@@ -4,7 +4,7 @@ using UnityEngine.UI;
 namespace First180.Practice
 {
     // The same caption and portrait are presented on the monitor and in stereo.
-    public class RookInstructor : MonoBehaviour
+    public partial class RookInstructor : MonoBehaviour
     {
         const int FramesPerGesture = 8;
         const int AtlasRows = 4;
@@ -17,7 +17,7 @@ namespace First180.Practice
         CanvasScaler scaler;
         CanvasGroup group;
         RectTransform card;
-        Text caption;
+        Text caption, title;
         RawImage portrait;
         bool animatedPortrait;
         int displayedFrame = -1;
@@ -46,7 +46,7 @@ namespace First180.Practice
             animatedPortrait = atlas && atlas.width == FramePixels * FramesPerGesture && atlas.height == FramePixels * AtlasRows;
             portrait.texture = animatedPortrait ? atlas : Resources.Load<Texture2D>("RookInstructor");
             UpdatePortrait();
-            var title = Label("Instructor", 98, 19, 26);
+            title = Label("Instructor", 98, 19, 26);
             title.color = new Color(.45f, .96f, .83f);
             title.fontStyle = FontStyle.Bold;
             title.text = "ROOK  /  TRAINING INSTRUCTOR";
@@ -54,6 +54,7 @@ namespace First180.Practice
             canvas.sortingOrder = 20;
             Configure(VRInteractionManager.Active);
             canvas.enabled = false;
+            Mount();
         }
 
         static RectTransform Element(string name, Transform parent, float x, float y, float width, float height)
@@ -80,10 +81,18 @@ namespace First180.Practice
             return text;
         }
 
-        public void Present(string message)
+        public void Present(string message, RookGesture cue=RookGesture.Explain)
         {
             if (session.certification || string.IsNullOrWhiteSpace(message)) return;
             caption.text = message.StartsWith("ROOK: ") ? message.Substring(6) : message;
+            title.text = cue switch
+            {
+                RookGesture.Correct => "ROOK    /    TRY AGAIN",
+                RookGesture.Celebrate => "ROOK    /    WELL DONE",
+                RookGesture.Attend => "ROOK    /    OBSERVE",
+                _ => "ROOK    /    TRAINING"
+            };
+            Respond(cue);
             elapsed = 0;
             duration = Mathf.Clamp(3f + caption.text.Length / 13f, 6, 30);
             reposition = true;
@@ -99,7 +108,7 @@ namespace First180.Practice
             {
                 root.pivot = Vector2.zero;
                 root.sizeDelta = card.sizeDelta;
-                root.localScale = Vector3.one * .0013f;
+                root.localScale = Vector3.one * .00142f;
             }
             card.anchoredPosition = spatial ? Vector2.zero : new Vector2(28, 100);
             reposition = true;
@@ -111,6 +120,7 @@ namespace First180.Practice
             bool visible = !session.certification && !session.loading && !session.dashboard
                 && !room.Paused && elapsed < duration;
             canvas.enabled = visible;
+            CompanionTick(visible);
             if (!visible) return;
             if (spatial && reposition)
             {
@@ -120,7 +130,7 @@ namespace First180.Practice
                 if (forward.sqrMagnitude < .0001f) forward = Vector3.forward;
                 Quaternion facing = Quaternion.LookRotation(forward);
                 canvas.transform.SetPositionAndRotation(head.transform.position
-                    + facing * new Vector3(-.49f, .71f, 1.65f), facing);
+                    + facing * new Vector3(-.704f, .401f, 1.60f), facing);
                 reposition = false;
             }
             elapsed += Time.unscaledDeltaTime;
@@ -133,8 +143,8 @@ namespace First180.Practice
             if (!animatedPortrait) return;
 
             // Gesture once when a caption appears, then hold the looping idle expression.
-            int row = elapsed < FramesPerGesture / FramesPerSecond ? 2 : 0;
-            int column = Mathf.FloorToInt(elapsed * FramesPerSecond) % FramesPerGesture;
+            int row = !session.reducedMotion && elapsed < FramesPerGesture / FramesPerSecond ? 2 : 0;
+            int column = session.reducedMotion ? 0 : Mathf.FloorToInt(elapsed * FramesPerSecond) % FramesPerGesture;
             int frame = row * FramesPerGesture + column;
             if (frame == displayedFrame) return;
 

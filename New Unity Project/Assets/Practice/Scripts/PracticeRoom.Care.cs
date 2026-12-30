@@ -75,7 +75,7 @@ namespace First180.Practice
             feedback = Assessment ? "Patient selection recorded." :
                 correct ? "You found the most urgent patient. Start safe care now. You can record the condition as you work." :
                 "Compare breathing, responsiveness and serious bleeding. A small scrape can wait. Check again.";
-            PresentInstruction();
+            PresentInstruction(correct?RookGesture.Explain:RookGesture.Correct);
         }
 
         public void Diagnose(int id)
@@ -91,7 +91,7 @@ namespace First180.Practice
             }
             feedback = Assessment ? "Assessment recorded." : correct ?
                 "That's right. " + encounter.NextInstruction : "That doesn't fit the observations. Check the signs again.";
-            PresentInstruction();
+            PresentInstruction(correct?RookGesture.Explain:RookGesture.Correct);
             if (!Assessment && encounter.ReadyForHandoff) Complete();
         }
 
@@ -158,7 +158,7 @@ namespace First180.Practice
                 else feedback = (decision == CareDecision.OutOfOrder ?
                     "Check the last step before continuing." : ScenarioCatalog.WhyWrong(action, scenarioId)) +
                     " " + encounter.NextInstruction;
-                PresentInstruction();
+                PresentInstruction(correct?RookGesture.Explain:RookGesture.Correct);
                 if (encounter.ReadyForHandoff) Complete();
                 else if (encounter.CareComplete) ReviewDiagnosis();
             }
@@ -210,7 +210,7 @@ namespace First180.Practice
             feedback = Assessment ? "Action recorded." : "Incorrect placement. " +
                 (string.IsNullOrEmpty(explanation) ? "Check the target and reposition the tool." : explanation);
             if (!Assessment && audioSystem) audioSystem.Feedback(false);
-            PresentInstruction();
+            PresentInstruction(RookGesture.Correct);
         }
 
         public void Complete(bool timeout = false)
@@ -240,7 +240,8 @@ namespace First180.Practice
             if (routine) routine.CancelDelivery();
             if (!Assessment && audioSystem) audioSystem.Feedback(result.completed);
             if (instructor)
-                instructor.Present(result.score == 100 ? "You mastered this scenario." : result.nextPractice);
+                instructor.Present(result.score == 100 ? "You mastered this scenario." : result.nextPractice,
+                    result.score==100 ? RookGesture.Celebrate : RookGesture.Explain);
             session.Record(result);
         }
     }

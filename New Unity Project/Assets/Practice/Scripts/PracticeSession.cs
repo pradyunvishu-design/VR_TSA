@@ -16,6 +16,7 @@ namespace First180.Practice
         public bool loading => transitioning || (loadingHub && !loadingHub.Ready);
         public bool muted;
         public bool oneHand;
+        public bool reducedMotion;
         public bool vibration = true;
         [NonSerialized] public bool testMode;
         public int pendingId=-1, round;

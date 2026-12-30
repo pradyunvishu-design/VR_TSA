@@ -81,6 +81,12 @@ namespace First180.Practice
             var wrongTarget=FindObjectsByType<TreatmentTarget>().First(t=>t.patientId==0 && t.Accepts("monitor"));
             wrongCare.Grab(wrongTool,Camera.main.transform);PracticeProcedureQa.Exercise(wrongCare,wrongTarget);wrongCare.Release();
             yield return null;
+            var instructor=wrongRoom.GetComponent<RookInstructor>();
+            var robot=wrongRoom.GetComponent<PracticeAudio>().robot;
+            Check(instructor && instructor.Companion && instructor.Companion.IsReady &&
+                instructor.Response==RookGesture.Correct &&
+                robot.GetComponentsInChildren<Collider>().All(c=>!c.enabled),
+                "Wrong placement requests a silent, ray-transparent correction from the team rig");
             var display=wrongRoom.transform.Find("ROOK instructor display");
             var portrait=display ? display.GetComponentInChildren<UnityEngine.UI.RawImage>() : null;
             Check(display && display.GetComponent<Canvas>().enabled

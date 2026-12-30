@@ -229,6 +229,7 @@ namespace First180.Practice
                 if(session.certification && Button(1173,662,382,46,"Finish this case / hand over")) Complete();
             }
             if(session.certification) Label(1173,724,375,48,feedback,smallStyle);
+            else if (Button(1173,724,382,46,"H    Repeat ROOK guidance")) RepeatInstruction();
         }
 
         // Both displays identify the same person after the clinical roles are shuffled.

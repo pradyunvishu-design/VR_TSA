@@ -46,6 +46,7 @@ namespace First180.Practice
                 room.ToggleGallery();
                 RefreshPanel(true);
             }
+            else if (room && !room.Assessment && !room.Suspended) room.RepeatInstruction();
             Recenter();
         }
 

@@ -84,7 +84,7 @@ namespace First180.Practice
                 {
                     feedback = "Observe the room. I’ll guide you when someone needs help.";
                     instructor = gameObject.AddComponent<RookInstructor>();
-                    instructor.Present(feedback);
+                    instructor.Present(feedback,RookGesture.Attend);
                 }
                 PlacePatients();
                 routine = ScenarioRoutine.StartFor(this);
@@ -106,6 +106,7 @@ namespace First180.Practice
                 PracticeInput.Down(KeyCode.H)) ToggleGallery();
             if(PracticeInput.Down(KeyCode.Escape)) TogglePause();
             if(scenarioId<0 || Paused || result!=null || session.loading) return;
+            if (instructor && PracticeInput.Down(KeyCode.H)) RepeatInstruction();
             if (Layer) Layer.Step(Time.deltaTime);
             if(!EmergencyActive)
             {
@@ -151,7 +152,7 @@ namespace First180.Practice
             if (audioSystem) audioSystem.SignalIncident(patients[0].transform);
             if (Layer) Layer.Incident();
             feedback = session.certification ? "" : "Watch for a change in breathing, movement or appearance. Approach and check the person who needs help most.";
-            PresentInstruction();
+            PresentInstruction(RookGesture.Attend);
         }
         bool LeadInView(Camera eye)
         {
@@ -165,10 +166,14 @@ namespace First180.Practice
             return !Physics.Linecast(eye.transform.position, target, out var hit, eye.cullingMask,
                        QueryTriggerInteraction.Ignore) || hit.transform.IsChildOf(patient);
         }
-        void PresentInstruction()
+        internal void RepeatInstruction()
+        {
+            if (instructor && !session.certification) instructor.Repeat();
+        }
+        void PresentInstruction(RookGesture cue=RookGesture.Explain)
         {
             if (!instructor || session.certification) return;
-            instructor.Present(feedback);
+            instructor.Present(feedback,cue);
         }
         public const string SearchPrompt = "Walk up to someone and inspect them to record what you see.";
         public string SearchFindings => string.IsNullOrEmpty(observation) ? SearchPrompt : observation;
