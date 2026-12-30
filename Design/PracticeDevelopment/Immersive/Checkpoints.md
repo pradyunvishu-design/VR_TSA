@@ -585,3 +585,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** The scene survey found 142 labels across five rooms, including 107 with empty font references. Every label is listed once by a binder and has a renderer. Removing one registration now fails the offline scene test. All 11 scene tests, six managed builds and the rule and interaction fixtures passed. Actual glyph rendering still needs Play Mode.
 
 **Capture next.** Focus a Training cart in Game view with an equipment label selected in the Inspector. Also capture a scored scene immediately before and after checking a diner. Their marker should first appear after the check. The new Editor verification checks that original active signs have fonts and materials and no Certification tags appear at onset.
+
+## 72 • 2026-12-30 | Match the contents of all ten Certification carts
+
+**Change.** [StationStock](StockStudy/README.md) installs two matching twelve-choice stations at the start of each scored visit. A player cannot infer the diagnosis by spotting a unique cart item. Personal trainers and injury-specific work surfaces remain separate. The original scene stock remains available in Training and as a fallback if either shelf cannot be built.
+
+**Evidence.** Moving the pressure dressing 52 mm cleared the last long-range blind angle. Every assigned approach sampled at 0.69 m from the cart edge passed at all four eye heights. The geometry survey covered 120 positions and 184 local routes. The managed fixture passed 4,095 checks, including 480 grabs and returns. Six compile targets passed with the new Editor checks. The portable case’s own rear row still needs a seated review.
+
+**Capture next.** In Relay Hall, enter Certification and select Location art → South concourse → South response station → Response cart → Assessment supplies. Frame the pressure dressing alongside the case, then show the same shelf in the café. Capture Training as the comparison. No Unity screenshot was taken during the offline survey.

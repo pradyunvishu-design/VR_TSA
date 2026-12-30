@@ -77,6 +77,37 @@ namespace First180.Practice.Editor
             Debug.Log("ROUTINE PASS " + label);
         }
 
+        static void CheckStock(PracticeRoom room, bool training)
+        {
+            var art = room.gameObject.scene.GetRootGameObjects().Single(o => o.name == "Location art");
+            var stock = art.GetComponentsInChildren<WorldSignAtlas>()
+                .Where(r => r.name == "Assessment supplies").ToArray();
+            Check(stock.Length == (training ? 0 : 2), "Uniform shelves appear on both Certification carts only");
+            if (training) return;
+            var care = room.GetComponent<TreatmentManager>();
+            string[] ids = { "backblows", "call", "loosen", "monitor", "pressure", "protect",
+                "rub", "safety", "shelter", "thrusts", "tourniquet", "water" };
+            foreach (var shelf in stock)
+            {
+                var tools = shelf.GetComponentsInChildren<TreatmentTool>();
+                Check(tools.Select(t => t.actionId).OrderBy(t => t, StringComparer.Ordinal).SequenceEqual(ids) &&
+                    tools.All(t => t.Accessible && t.Art && t.GetComponent<BoxCollider>().enabled) &&
+                    shelf.signs.Length == ids.Length && shelf.signs.All(t => t && t.font && t.gameObject.activeInHierarchy),
+                    "Every assessment station carries the same twelve usable choices and lettering");
+                var gesture = tools.First(t => t.actionId == "backblows");
+                var forms = gesture.Art.GetComponentsInChildren<Renderer>(true);
+                Check(forms.Length != 0 && forms.All(r => r.forceRenderingOff), "No spare floating hand at the cart");
+                var seat = gesture.transform.parent;
+                care.Grab(gesture, Camera.main.transform);
+                Check(gesture.Held && forms.All(r => !r.forceRenderingOff), "Grip displays a rehearsal hand");
+                care.Release();
+                Check(!gesture.Held && gesture.Accessible && gesture.transform.parent == seat &&
+                    forms.All(r => r.forceRenderingOff), "Hand returns to a flat gesture key");
+            }
+            Check(StationStock.Install(room, care) && art.GetComponentsInChildren<WorldSignAtlas>()
+                .Count(r => r.name == "Assessment supplies") == 2, "Repeated setup leaves exactly two shelves");
+        }
+
         static IEnumerator Exercise()
         {
             string choice = Argument("-pulseRoutineCase", "all");
@@ -122,6 +153,7 @@ namespace First180.Practice.Editor
                         trim.GetComponentsInChildren<Collider>(true).Length == 0 &&
                         trim.GetComponentsInChildren<MeshRenderer>().All(r => r.enabled && r.sharedMaterial),
                         "Return, ledge and two stations are marked without adding physical obstacles");
+                    CheckStock(room, training);
                     VenueWayfinding.Apply(room);
                     Check(trim.parent.Cast<Transform>().Count(t => t.name == "Wayfinding") == 1,
                         "Wayfinding is idempotent");

@@ -108,6 +108,8 @@ namespace First180.Practice
                     care.InstallCases(this);
                     care.FitPersonalGear(this);
                     if (scenarioId == 3) care.PrepareWorkshop(this);
+                    if (Assessment && !StationStock.Install(this, care))
+                        Debug.LogWarning("PULSE retained the original cart setup. Review stock before assessment.", this);
                 }
                 VenueWayfinding.Apply(this);
                 Talk=gameObject.AddComponent<RoomTalk>();
