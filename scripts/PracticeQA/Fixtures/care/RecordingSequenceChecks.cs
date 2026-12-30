@@ -175,6 +175,8 @@ static partial class CareChecks
             var run=d.attempt;
             var actor=r.CastStage.actor;
             var pilot=new RecordingResponder(r,c,Stage(d,useCamera));
+            var review=new RecordingReview();
+            int moments=0;
             using var sequence=new RecordingSequence(r.Visit,pilot);
             int frame=0, first=0;
             float obscuring=0;
@@ -212,6 +214,16 @@ static partial class CareChecks
                         Expect(d.eye.transform.position==eyeBefore,"Opening the flap moved the lens");
                     if (pilot.Latest.action==Connected && first==0) first=frame;
                     if (guided && run.ReadyForHandoff) r.AutoClose();
+                    if (guided)
+                    {
+                        int still=review.Sample(run.events,r.elapsed);
+                        if (still>=0)
+                        {
+                            Expect(still==moments && moments<4 && c.held && c.held.actionId=="epinephrine",
+                                "Review sampled out of order or after release");
+                            ++moments;
+                        }
+                    }
                     if (r.Primary.Course.Escalated) throw new Exception("Escalation");
                 }
             }
@@ -227,7 +239,23 @@ static partial class CareChecks
             Expect(r.Talk.attempts==1 && run.events.Count(e=>e.action=="call")==1,"One real simulated connection");
             if (useCamera && uneven) Expect(blockedViews>=5,$"Sight interruptions {blockedViews} hz {hz}, id {id}, guided {guided}");
             if (id==1) slow=Math.Max(slow,r.elapsed);
-            if (guided) coach=Math.Max(coach,r.elapsed);
+            if (guided)
+            {
+                coach=Math.Max(coach,r.elapsed);
+                Expect(moments==4,"Missing rehearsal evidence");
+                review.Begin(r.result,65,85);
+                Expect(review.Count==4 && review.Current==0 && !review.Display.correct,"Missing error detail");
+                foreach(int i in Enumerable.Range(0,4))
+                {
+                    review.Advance(65.2+5*i);
+                    Expect(review.Current==i && r.result.events.Contains(review.Display),"Unrelated evidence");
+                }
+                review.Advance(57);
+                Expect(review.Current==3 && review.Sample(run.events,999)==-1,"Review repeated or moved backwards");
+                var unlinked=new RecordingReview();
+                unlinked.Begin(r.result,68,85);
+                Expect(unlinked.Count==0 && unlinked.Display==null,"Used evidence from a different run");
+            }
             ++runs;
         }
 

@@ -67,8 +67,12 @@ namespace First180.Practice
             if (!session.LoadPart(run)) Stop("Could not open the next rehearsal scene.");
         }
 
+        partial void ClearEvidence();
+        partial void ObserveEvidence();
+
         void ClearPart()
         {
+            ClearEvidence();
             inputs?.Dispose();
             inputs=null;
             responder=null;
@@ -192,6 +196,7 @@ namespace First180.Practice
                     return;
                 }
                 Play();
+                ObserveEvidence();
             }
             catch(Exception error)
             {

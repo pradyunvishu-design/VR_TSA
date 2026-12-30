@@ -897,3 +897,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** All 264 synthetic responses passed, including 66 with intermittent obstructions and uneven frames, and the completely blocked face stopped without credit. The longest active guided and dining cases measured 35.29 and 25.86 seconds. The reoriented pouch check, all 71,386 procedure assertions and staged six-configuration compilation passed.
 
 **Capture next.** Show the two diner gestures from the side in the Game view, then the opened personal pouch and the close view of the windlass. Check that ROOK does not obscure the trainer during guided care.
+
+## 111 • 2026-12-30 | Link the review to the actual guided run
+
+**Change.** Added four review moments drawn from the real guided case's event log. The desktop controller can retain an in-memory Game-view still at each one. It drops the frames on the next scene or exit. It never reads another window, records video, writes a screenshot file or substitutes a stock image. Text remains usable if frame capture fails.
+
+**Evidence.** All 44 synthetic guided attempts sampled each of the four expected moments while the trainer was held. The review linked only entries with the same record identity as the finished report. Cross-attempt evidence was rejected. The 71,914 procedure checks, full managed suite and six compilation targets passed. Actual capture and presentation in the Editor are unverified.
+
+**Capture next.** In the desktop Game view compare the live covered trainer with the first review still and its logged time. Use the Memory Profiler after the next cut to check the four rehearsal textures have been released.
