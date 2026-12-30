@@ -125,7 +125,11 @@ static partial class CareChecks
                 // Arrive at the real trainer lift through ordinary assisted inputs.
                 care.Use(d.thigh,false,d.dt,true);
                 for(int i=0;i<hz;++i) care.Use(d.thigh,false,d.dt);
-                for(int i=0;i<3*hz+1;++i) care.Use(d.thigh,true,d.dt);
+                if (tracked)
+                {
+                    for(int i=0;i<3*hz+1;++i) care.Use(d.thigh,true,d.dt);
+                }
+                else d.DesktopHold(direct:true);
                 Expect(care.DeviceState=="Lift" && d.attempt.Has("epinephrine"),"No delivered dose");
                 if (interruption is 2 or 3 or 5) care.Use(d.thigh,false,d.dt);
                 Expect(care.InspectionDue,"Inspection not pending");

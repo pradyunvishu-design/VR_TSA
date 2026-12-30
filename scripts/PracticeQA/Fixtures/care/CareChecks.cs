@@ -135,9 +135,27 @@ static partial class CareChecks
             grip.rotation = Quaternion.Euler(0,angle,0);
             grip.position += spot - tool.Contact.position;
         }
+        internal void DesktopHold(bool direct = false)
+        {
+            void Press()
+            {
+                if (direct) care.Use(thigh, true, dt);
+                else Aim(thigh, true);
+            }
+            Expect(tool.Desktop && care.DeviceState == "Ready", "Desktop trainer ready");
+            for (int i = 0; i < Mathf.CeilToInt(rate * .10f) && care.DeviceState == "Ready"; ++i)
+                Press();
+            Expect(care.DeviceState == "Activated" && care.ActivationSeconds == 0f, "Click begins the hold");
+            Expect(Vector3.Distance(tool.Contact.position, thigh.transform.position) < .0001f,
+                "Click before desktop contact");
+            for (int i = 1; i < rate * 3; ++i) Press();
+            Expect(care.DeviceState == "Activated" && !attempt.Has("epinephrine"), "Hold shortened by travel");
+            Press();
+            Expect(care.ActivationSeconds == 3f && care.DeviceState == "Lift", "Full three seconds after click");
+        }
         internal void FinishHold()
         {
-            Aim(thigh,true,false,rate*3+1);
+            DesktopHold();
             Expect(care.DeviceState=="Lift" && attempt.Has("epinephrine"), "No response after completed hold");
             Aim(thigh,false);
             Expect(care.DeviceState=="Guard" && tool.Art.guard, "Guard did not extend");

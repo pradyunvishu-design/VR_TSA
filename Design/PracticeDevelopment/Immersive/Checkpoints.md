@@ -985,3 +985,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** All 665 distinct local takes decoded. The real mixer logic passed 3,363 checks with simulated sources. The privacy and legacy archive checks passed. Four local tests exercise both bit depths and reject faulty deliveries. Sixty transcript differences were reviewed by listening. A human listening check is still needed, especially for the failed kit handoff. No generated takes or credentials are in this commit.
 
 **Capture next.** In Editor Play Mode capture an adult speaking with a matching caption and the Conversation source visible in the Audio Profiler. Pause, resume, interrupt with a direct question and then repeat muted. Test a standalone player separately with the team's own recordings.
+
+## 122 • 2026-12-30 | Wait for trainer contact before the activation sound
+
+**Change.** The desktop trainer moves toward the outer-thigh contact over an 80 ms approach and starts the click and game hold together once seated. The patient may move. Releasing before contact cancels the reach. Interruption before contact requires a new press. Early release after activation still spends the trainer. The tracked hand path is unchanged.
+
+**Evidence.** The [contact replay](../../../scripts/CafeContact/reimport.py) and targeted managed checks reproduced a click in mid-air before the fix. Six managed builds, a staged copy of the regression, 72,946 procedure checks and 288 rehearsal sequences including 12 Hz and uneven timing passed. Image comparisons will use the revised desktop grip for both sides. Sound latency and tracking remain unmeasured.
+
+**Capture next.** In Game view, pause on the first click with the trainer and leg visible. Expand the device contact in the Inspector. Record one cancelled reach, one full hold from contact and a separate early-release attempt. Check audio timing during normal-speed playback.

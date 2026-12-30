@@ -74,7 +74,7 @@ static partial class CareChecks
             d.Aim(d.thigh,true,false,hz);
             Expect(d.care.DeviceState=="Ready" && d.attempt.Mistakes==0, "Pause counts as user error");
             d.Aim(d.thigh,false);
-            d.Aim(d.thigh,true,false,hz*3+1);
+            d.DesktopHold();
             d.care.Interrupt();
             d.Grab();
             Expect(d.care.DeviceState=="Guard" && d.tool.Art.guard && d.attempt.Has("epinephrine"), "Lost delivered dose");
@@ -84,7 +84,7 @@ static partial class CareChecks
             d = new Drill(exam,false,hz);
             d.Grab();
             d.Uncap();
-            d.Aim(d.thigh,true,false,hz*3+1);
+            d.DesktopHold();
             d.care.EndContact();
             d.care.EndContact();
             Expect(d.attempt.Mistakes==1 && d.attempt.Has("epinephrine"), "Handoff before inspection");

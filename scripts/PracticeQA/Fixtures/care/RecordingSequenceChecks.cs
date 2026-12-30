@@ -187,7 +187,7 @@ static partial class CareChecks
         int runs=0;
         float slow=0,coach=0;
         foreach(bool useCamera in new[]{false,true})
-        foreach(int hz in new[]{10,15,20,24,30,48,60,72,90,120,144})
+        foreach(int hz in new[]{10,12,15,20,24,30,48,60,72,90,120,144})
         foreach(bool uneven in new[]{false,true})
         foreach(var (id,seed,guided) in new[]{
             (0,41,true),(1,655,false),(0,180,false),(2,1847,false),(3,180,false),(4,180,false)})

@@ -9,7 +9,11 @@ namespace First180.Practice
         InjectorPractice injector = new InjectorPractice();
         Vector3 capOrigin, lastInjectorAxis;
         TreatmentTarget injectionSite;
-        bool retryDrill;
+        TreatmentTarget trainerApproach;
+        Vector3 initialTip;
+        Quaternion initialTurn;
+        float approachSeconds;
+        bool retryDrill, cancelReach;
         float guardView;
         TreatmentTool retainedTrainer;
         internal bool InspectionDue => injector.State==Phase.Guard || injector.State==Phase.Lift;
@@ -64,10 +68,54 @@ namespace First180.Practice
             held.Art.SetGuardExtended(injector.State == Phase.Guard || injector.State == Phase.Spent);
         }
 
+        // The desktop ray indicates intent. Start the three-second hold only
+        // when the orange end reaches the selected moving trouser seam.
+        bool SeatDesktopTip(TreatmentTarget site, Vector3 inward, float dt)
+        {
+            var tool = held.transform;
+            var end = held.Contact;
+            if (trainerApproach != site)
+            {
+                trainerApproach = site;
+                initialTip = end.position;
+                initialTurn = tool.rotation;
+                approachSeconds = 0f;
+            }
+            var outward = -inward;
+            var point = site.transform.position;
+            var turn = Quaternion.LookRotation(inward, Vector3.up);
+            const float reach = .08f;
+            approachSeconds = Mathf.Min(reach, approachSeconds + dt);
+            float t = approachSeconds / reach;
+            if (t < 1f)
+            {
+                // A cubic path bends around the leg and ends square to the seam.
+                float u = t * t * (3f - 2f * t);
+                float lift = Mathf.Max(0f, .18f - Vector3.Dot(initialTip - point, outward));
+                float arc = 3f * t * (1f - t) * ((1f - t) * lift + t * .10f);
+                point = Vector3.Lerp(initialTip, point, u) + outward * arc;
+                turn = Quaternion.Slerp(initialTurn, turn, u);
+            }
+            // Re-read the marker after turning to account for the grip scale.
+            tool.rotation = turn;
+            tool.position += point - end.position;
+            return t >= 1f;
+        }
+
         void UseInjector(in ToolFrame frame, bool alternateDown)
         {
+            // Closing a menu while the trigger is still held cannot finish an
+            // approach that was interrupted before the simulated click.
+            if (!held.Desktop || !frame.pressed) cancelReach = false;
+            if (cancelReach)
+            {
+                held.PresentAt(null, Vector3.forward, frame.dt, false);
+                return;
+            }
             if (injector.State == Phase.Spent)
             {
+                if (retryDrill && frame.assisted && held.Desktop)
+                    held.PresentAt(null, Vector3.forward, frame.dt, false);
                 if (alternateDown && !room.Assessment && retryDrill)
                 {
                     retryDrill = false;
@@ -126,13 +174,20 @@ namespace First180.Practice
                 if (clear && (slide > .088f || back < .074f)) dot = 0;
             }
 
-            // An unobstructed assisted pointer selects the same body sites as tracked contact.
-            // The virtual trainer, never the camera, moves to the chosen point.
+            bool inTransit = false;
             if (frame.assisted && held.Desktop)
             {
+                bool active = injector.State is Phase.Activated or Phase.Lift;
+                if (active && site != injectionSite) close = false;
                 bool approach = frame.pressed && close && injector.State != Phase.Pulling;
-                held.PresentAt(approach ? site : null, approach ? -Outward(site) : Vector3.forward,
-                    frame.dt, injector.State == Phase.Guard);
+                var inward = approach ? -Outward(site) : Vector3.forward;
+                if (approach && thigh && !injector.Covered && !injector.RequiresRelease && !latched)
+                    inTransit = !SeatDesktopTip(site, inward, frame.dt);
+                else
+                {
+                    trainerApproach = null;
+                    held.PresentAt(approach ? site : null, inward, frame.dt, false);
+                }
             }
             if (injector.State == Phase.Ready && close && thigh && frame.pressed && dot >= .85f &&
                 !injector.RequiresRelease && room.encounter.Evaluate("epinephrine") != CareDecision.Recorded)
@@ -146,7 +201,7 @@ namespace First180.Practice
                 return;
             }
             if (!frame.pressed) latched = false;
-            if (latched) return;
+            if (latched || inTransit) return;
             var signal = injector.Sample(frame.pressed, close, thigh, dot, clear, frame.dt);
             progress = injector.Held / InjectorPractice.Seconds;
             if (signal != Signal.None) HandleSignal(signal, frame);
@@ -233,6 +288,8 @@ namespace First180.Practice
 
         void PutDownInjector(bool interrupted)
         {
+            if (interrupted && trainerApproach && injector.State == Phase.Ready) cancelReach = true;
+            trainerApproach = null;
             if (injector.State == Phase.Guard && !interrupted)
             {
                 Miss("Check the extended orange guard before putting away the trainer.");
