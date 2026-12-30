@@ -713,3 +713,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** The new 6 m test arc hits the right trigger first on all five routes and leaves at least 155 mm beyond the capsule. The study ran 40,960 opening estimates, 2,688 assisted trials including two training corrections and 40 static mark checks. The six staged configurations and prior checks passed. Timing excludes real scene loading and is not a recording.
 
 **Capture next.** Run the gallery smoke path in Unity and record the controller passing the progress console with Gizmos on. Check the selected café and Relay Hall camera angles in Game view with the full cast visible.
+
+## 88 • 2026-12-30 | Describe the incident without naming it
+
+**Change.** Each room has a short non-diagnostic caption for its first sound. Both displays use the same priority order for input status, a reply and a sound description. Muting the relevant channels restores the text alternative. The simulated phone plays its key sound only for accepted digits.
+
+**Evidence.** 1,569 caption assertions cover hidden, active and stale sounds, all five rooms, replies and status precedence. Six managed compiles, 128,972 conversation checks, 29,043 ambient checks and all prior suites passed.
+
+**Capture next.** Mute room sounds in the access panel and let a Relay Hall incident start in view. Capture “A chair scrapes sharply across the floor.” Follow with a witness reply to confirm which words appear on the desktop and the floating caption panel.

@@ -7,6 +7,28 @@ static partial class PulseTests
 {
     static void AudioPolicy()
     {
+        var noise=new HashSet<string>();
+        for (int room=-1;room<=5;room++)
+        foreach (float t in new[] {-1f,0f,1.5f,2.599f,2.6f,4f,float.NaN})
+        for (int flags=0;flags<16;flags++)
+        {
+            bool incident=(flags&1)!=0,cues=(flags&2)!=0,busy=(flags&4)!=0,talking=(flags&8)!=0;
+            bool seen=Transcript.Read(room,t,incident,cues,busy?"Listening":" ","Guest",
+                talking?"Words":"",out var title,out var caption);
+            bool sound=cues && incident && t>=0 && t<2.6f && (uint)room<5;
+            Check(seen==(busy||talking||sound),"Only show a timely caption");
+            if (busy) Check(title=="PULSE" && caption=="Listening","Visible controls first");
+            else if (talking) Check(title=="Guest" && caption=="Words","A person takes priority over sound");
+            else if (sound)
+            {
+                Check(title=="Nearby sound" && caption.Length>0 && caption.Length<=53 &&
+                    !caption.Contains(ScenarioCatalog.All[room].title,StringComparison.OrdinalIgnoreCase),
+                    "Describe only the sound");
+                noise.Add(caption);
+            }
+            else Check(caption=="" && title=="","No stale text");
+        }
+        Check(noise.Count==5,"Different onset sounds");
         var paths=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         Check(!CueDirectory.Find("Rook",out _) && !CueDirectory.Find(null,out _) &&
             !CueDirectory.Find("../../external",out _),"Unreviewed audio key");

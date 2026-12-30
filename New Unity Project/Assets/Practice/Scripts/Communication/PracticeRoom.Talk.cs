@@ -9,13 +9,11 @@ namespace First180.Practice
             if (!Talk || Suspended) return;
             if (!Talk.ControlsOpen)
             {
-                string value=Talk.Status;
-                bool showing=!string.IsNullOrWhiteSpace(value);
-                if (showing || Talk.CaptionsVisible)
+                if (Talk.Subtitle(out var heading,out var message))
                 {
                     Panel(new Rect(479,99,650,123));
-                    Label(501,105,602,30,showing?"PULSE":Talk.Speaker,panelCaption);
-                    Label(501,137,606,78,showing?value:Talk.Caption,textStyle);
+                    Label(501,105,602,30,heading,panelCaption);
+                    Label(501,137,606,78,message,textStyle);
                 }
                 Panel(new Rect(28,193,430,59));
                 if (Button(35,200,214,45,"C   Talk    /    Hold V")) Talk.ToggleControls();

@@ -113,10 +113,16 @@ namespace First180.Practice
             }
             UpdateChoices();
         }
+        partial void PhoneSound(bool digit);
+
         internal void Keypad(int key)
         {
             if (!ControlsOpen || !CanCommunicate || !dial.Open) return;
-            if (key==10) dial.Undo();
+            if (key==10)
+            {
+                if (dial.Display.Length>0) PhoneSound(false);
+                dial.Undo();
+            }
             else if (key==11)
             {
                 if (dial.Page==PracticeDial.Mode.Keypad) dial.Dial();
@@ -133,14 +139,18 @@ namespace First180.Practice
                     return;
                 }
             }
-            else dial.Key(key);
+            else if (dial.Key(key)) PhoneSound(true);
             UpdateChoices();
         }
         internal void CloseControls()
         {
             dial.Close();
             addressed=null;
-            if (ControlsOpen) closedFrame=Time.frameCount;
+            if (ControlsOpen)
+            {
+                closedFrame=Time.frameCount;
+                if (CanCommunicate) PhoneSound(false);
+            }
             ControlsOpen=false;
             if (menu!=null) menu.root.gameObject.SetActive(false);
         }

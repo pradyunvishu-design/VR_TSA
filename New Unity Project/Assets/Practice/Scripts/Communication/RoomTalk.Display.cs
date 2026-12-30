@@ -123,6 +123,18 @@ namespace First180.Practice
             return null;
         }
 
+        partial void PhoneSound(bool digit)
+        {
+            if (!session || !session.uiSounds) return;
+            if (digit) session.uiSounds.DigitSound();
+            else session.uiSounds.BackSound();
+        }
+
+        internal bool Subtitle(out string title,out string text) =>
+            First180.Practice.Transcript.Read(room.scenarioId,room.elapsed,room.EmergencyActive,
+                session.captions || !session.CanHearIncident,Status,
+                Speaker,CaptionsVisible ? Caption : "",out title,out text);
+
         void RefreshTranscript()
         {
             if (!VRInteractionManager.Active || !eye)
@@ -132,15 +144,11 @@ namespace First180.Practice
                 return;
             }
             if (ControlsOpen && (menu==null || !menu.root.gameObject.activeSelf)) PositionMenu();
-            string status=Status;
-            bool show=!ControlsOpen && (status.Length>0 || CaptionsVisible);
-            if (!show)
+            if (ControlsOpen || !Subtitle(out var heading,out var message))
             {
                 if (subtitles!=null) subtitles.root.gameObject.SetActive(false);
                 return;
             }
-            string heading=status.Length>0 ? "PULSE" : Speaker;
-            string message=status.Length>0 ? status : Caption;
             if (subtitles==null)
             {
                 subtitles=new PulseSurface(transform,"Conversation captions",Vector3.zero,.00134f,744,152);

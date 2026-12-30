@@ -120,6 +120,30 @@ namespace First180.Practice
         }
     }
 
+    internal static class Transcript
+    {
+        static readonly string[] Noise =
+        {
+            "A cup clatters against the tile.",
+            "A chair scrapes sharply across the floor.",
+            "A metal latch rattles on a cart.",
+            "A motor spins down suddenly.",
+            "Two short whistles carry across the snow."
+        };
+
+        internal static bool Read(int venue,float seconds,bool incident,bool cues,
+            string status,string who,string words,out string title,out string text)
+        {
+            title=text="";
+            if (!string.IsNullOrWhiteSpace(status)) { title="PULSE"; text=status; return true; }
+            if (!string.IsNullOrWhiteSpace(words)) { title=who; text=words; return true; }
+            if (!cues || !incident || !(seconds>=0 && seconds<2.6f) || (uint)venue>=Noise.Length) return false;
+            title="Nearby sound";
+            text=Noise[venue];
+            return true;
+        }
+    }
+
     internal static class ScoreRegion
     {
         // One stereo recording delivered by the team. No automatic music
