@@ -4,7 +4,7 @@ using UnityEngine.Rendering;
 
 namespace First180.Practice
 {
-    public sealed class TrailActivity : ScenarioLayer
+    public sealed partial class TrailActivity : ScenarioLayer
     {
         const string Instrument = "NorthRidge/RidgeInstruments";
         const int MapReader = 11; // Stationary hiker with the folded map on the lookout approach.
@@ -20,6 +20,8 @@ namespace First180.Practice
         Vector3 release, landing;
         Quaternion rest;
         bool landed;
+
+        partial void PrepareTracks();
 
         protected override void OnSetup()
         {
@@ -82,6 +84,7 @@ namespace First180.Practice
             buttonShape.isTrigger = true;
             buttonShape.size = new Vector3(.19f, .095f, .043f);
             reset = Interactable(buttonShape, "Reset peak wind", ResetPeak, 1.85f);
+            PrepareTracks();
         }
 
         // Use the FBX survey axes to resolve unit scale and axis conversion before placing pivots.

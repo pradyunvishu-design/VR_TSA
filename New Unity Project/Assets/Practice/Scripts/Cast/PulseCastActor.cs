@@ -163,6 +163,7 @@ namespace First180.Practice
             InstallLevels(material);
             if (patient) FitTreatmentSockets();
             CaptureVenueArms();
+            CaptureFeet();
             foreach (var joint in motion) joint.Apply();
             return null;
         }
@@ -254,6 +255,7 @@ namespace First180.Practice
             if (distanceSquared < 196f || patient) Express(dt);
             RetargetVenueArms(dt);
             AnimateActivity(dt);
+            FitFeet(dt);
             ClearTorso();
             if (patient)
             {
@@ -302,5 +304,7 @@ namespace First180.Practice
 
         partial void AimCompanion(float elevation, Vector3 right, float speed);
         partial void SettleCafeHand();
+        partial void CaptureFeet();
+        partial void FitFeet(float dt);
     }
 }
