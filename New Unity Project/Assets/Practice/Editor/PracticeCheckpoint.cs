@@ -15,7 +15,7 @@ namespace First180.Practice.Editor
         static PracticeCheckpoint(){EditorApplication.update+=Tick;}
         static void Tick()
         {
-            if(EditorApplication.timeSinceStartup<next || EditorApplication.isCompiling || EditorApplication.isUpdating)return;
+            if(Application.isBatchMode || EditorApplication.timeSinceStartup<next || EditorApplication.isCompiling || EditorApplication.isUpdating)return;
             next=EditorApplication.timeSinceStartup+1;
             string path=Path.GetFullPath(Path.Combine(Application.dataPath,"../../tmp/practice-editor-command.json"));
             if(!File.Exists(path))return;
@@ -23,7 +23,14 @@ namespace First180.Practice.Editor
             {
                 var c=JsonUtility.FromJson<Command>(File.ReadAllText(path));
                 if(c==null || c.id==SessionState.GetString(LastKey,""))return;
+                if (!PracticeSceneSafety.Claim(path,c.id)) return;
                 SessionState.SetString(LastKey,c.id);
+                // Check before changing the camera or the selection.
+                if (c.action is "scene" or "verify" or "upgrade" or "routes" or "windows" or "window" or
+                    "bay" or "applyart" or "sharedart" or "release" or "benchmark")
+                    PracticeSceneSafety.RequireClean();
+                if ((c.action is "bay" or "applyart" or "sharedart" or "window") && EditorSceneManager.sceneCount != 1)
+                    throw new InvalidOperationException("Open just the intended scene before editing or photographing its contents.");
                 if(c.action=="play" && EditorUtility.scriptCompilationFailed) throw new InvalidOperationException("Resolve compilation errors before starting Play Mode.");
                 if((c.action=="smoke" || c.action=="smokecaptures") && !EditorApplication.isPlaying) throw new InvalidOperationException("Start Play Mode before running the test.");
                 if(c.action!="inspect") DocumentationCamera.Clear();
@@ -69,14 +76,13 @@ namespace First180.Practice.Editor
                 else if(c.action=="play")EditorApplication.isPlaying=true;
                 else if(c.action=="scene" && !EditorApplication.isPlaying)
                 {
-                    if(EditorSceneManager.GetActiveScene().isDirty){Debug.LogError("Checkpoint refused to discard unsaved scene changes.");return;}
-                    string directory = c.scene == "FIRST180_Lobby" ? "Assets/Scenes/" : "Assets/Practice/Scenes/";
-                    EditorSceneManager.OpenScene(directory+c.scene+".unity");
+                    EditorSceneManager.OpenScene(PracticeSceneSafety.PathFor(c.scene));
                     var view=SceneView.GetWindow<SceneView>();view.Focus();view.sceneLighting=true;
                     view.LookAt(new Vector3(0,1,1),Quaternion.Euler(18,0,0),11,false,true);
                 }
                 else if(c.action=="inspect")Selection.activeGameObject=GameObject.Find(c.selection);
                 else if(c.action=="game")DocumentationCamera.FocusGame(c.maximize);
+                else throw new InvalidOperationException("Unsupported checkpoint command or Editor mode.");
                 Debug.Log("CHECKPOINT_COMMAND_DONE="+c.id);
             }
             catch(Exception e){Debug.LogException(e);}

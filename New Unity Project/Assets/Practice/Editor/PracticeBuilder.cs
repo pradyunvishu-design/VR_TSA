@@ -156,6 +156,7 @@ namespace First180.Practice.Editor
         [MenuItem("PULSE/Build missing practice scenes")]
         public static void BuildAll()
         {
+            PracticeSceneSafety.RequireClean();
             Directory.CreateDirectory(Root+"/Scenes");Directory.CreateDirectory(Root+"/Materials");
             cream=Mat("Warm ceramic",new Color(.83f,.81f,.75f),.5f);dark=Mat("Graphite",new Color(.075f,.1f,.12f));
             wood=Mat("Oak",new Color(.43f,.25f,.12f));teal=Mat("Clinical teal",new Color(.07f,.38f,.4f),.45f);

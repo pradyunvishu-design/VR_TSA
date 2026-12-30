@@ -1051,3 +1051,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** [Matched frames from Blender](CafePosture/Reaction.jpg) and [reimport results](CafePosture/README.md). In 6,846 sampled poses the held hand narrowed the former 0–81.37 mm gap to 3.04–6.84 mm. All 383,376 face and chest sightlines cleared the moving arm. The denser 120 Hz check also passed 17,976 poses and 1,006,656 rays. The combined six managed configurations, serialized scenes and procedure checks passed. The source character files were unchanged.
 
 **Capture next.** Open guided Switchback Coffee with seed 41. Select Amara’s animated rig and capture the initial reaction, at least one complete breath and the recovery from the side. Keep the kit, face and chest visible. Check for clipping after Unity import and with real tracking.
+
+## 130 • 2026-12-30 | Keep live documentation from discarding Editor work
+
+**Change.** Scene switching checks the entire open set for unsaved work and refuses to replace a prefab stage. The verification menu restores the saved scene set after a test exception. Its new result goes to the ignored output directory. Local documentation requests have one-use IDs, stay inactive during batch tests and preserve undocked Scene views. The closing test driver runs only in a batch Editor.
+
+**Evidence.** [Managed guard checks and live test steps](../../../scripts/EditorChecks/README.md). The production guard passed 570 checks, including 254 combinations of unsaved scenes, a new edit during verification, a prior receipt and an injected failure. The earlier smoke fixture and the six managed compile configurations passed. No Editor was opened for these checks.
+
+**Capture next.** Use a disposable local review copy. Show an edit in an inactive additive scene, the verification refusal and the unchanged Hierarchy. Then undo the test edit, run the verification from the clean saved setup and capture the original active scene restored alongside the new Console result.

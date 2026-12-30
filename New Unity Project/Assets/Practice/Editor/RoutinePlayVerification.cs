@@ -24,7 +24,10 @@ namespace First180.Practice.Editor
 
         public static void Run()
         {
-            EditorSceneManager.OpenScene("Assets/Practice/Scenes/TrainingHub.unity");
+            if (!Application.isBatchMode)
+                throw new InvalidOperationException("Run this closing test in an isolated batch Editor only.");
+            PracticeSceneSafety.RequireClean();
+            EditorSceneManager.OpenScene(PracticeSceneSafety.PathFor("TrainingHub"));
             SessionState.SetBool(State, true);
             EditorApplication.isPlaying = true;
         }
@@ -38,7 +41,7 @@ namespace First180.Practice.Editor
 
         static void Tick()
         {
-            if (!SessionState.GetBool(State, false) || !EditorApplication.isPlaying || EditorApplication.isCompiling) return;
+            if (!Application.isBatchMode || !SessionState.GetBool(State, false) || !EditorApplication.isPlaying || EditorApplication.isCompiling) return;
             try
             {
                 if (checks == null)

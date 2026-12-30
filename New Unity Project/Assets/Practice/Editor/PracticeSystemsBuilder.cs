@@ -26,6 +26,7 @@ namespace First180.Practice.Editor
         [MenuItem("PULSE/Add modular interactions and PC VR")]
         public static void Upgrade()
         {
+            PracticeSceneSafety.RequireClean();
             Directory.CreateDirectory(Root+"/Configs");
             material=AssetDatabase.LoadAssetAtPath<Material>(Root+"/Materials/Clinical teal.mat");
             string[] sceneNames={"TrainingHub","Cafe_Anaphylaxis","Dining_ObstructedAirways","Road_Hemorrhaging","Workshop_LostLimb","Trail_Frostbite"};

@@ -30,10 +30,20 @@ namespace First180.Practice.Editor
                 var timeout=new Encounter(i,true);timeout.ChoosePatient(0,1);timeout.Diagnose(i,2);Check(!timeout.Finish(180,true).completed,"Timeout fails");
             }
             for(int seed=0;seed<50;seed++)Check(PracticeRules.ShuffledOrder(new System.Random(seed)).OrderBy(x=>x).SequenceEqual(new[]{0,1,2,3,4}),"Shuffle is permutation");
-            string old=EditorSceneManager.GetActiveScene().path;
+            PracticeSceneSafety.WithSavedSetup(VerifyScenes);
+            string directory=Path.GetFullPath(Path.Combine(Application.dataPath,"../../output/practice-verification"));
+            Directory.CreateDirectory(directory);
+            string output=Path.Combine(directory,"logic-verification.txt");
+            File.WriteAllText(output,"UTC: "+DateTime.UtcNow.ToString("o")+"\nPASS: "+assertions+" logic and serialized-scene assertions\nHardware VR not tested.\n");
+            Debug.Log("PRACTICE_ASSERTIONS_PASSED="+assertions+" file="+output);
+        }
+
+        static void VerifyScenes()
+        {
             foreach(var d in ScenarioCatalog.All)
             {
-                var scene=EditorSceneManager.OpenScene("Assets/Practice/Scenes/"+d.scene+".unity");
+                PracticeSceneSafety.RequireClean();
+                var scene=EditorSceneManager.OpenScene(PracticeSceneSafety.PathFor(d.scene));
                 var room=UnityEngine.Object.FindAnyObjectByType<PracticeRoom>();Check(room && room.scenarioId==d.id,"Scene ID matches");
                 Check(room.config && room.patients.Length==3,"Config and three patients");
                 Check(room.GetComponent<TreatmentManager>() && room.GetComponent<TrainingManager>() && room.GetComponent<SpatialPanel>(),"Reusable systems installed");
@@ -42,10 +52,6 @@ namespace First180.Practice.Editor
                 foreach(var action in d.actions)Check(UnityEngine.Object.FindObjectsByType<TreatmentTool>().Any(t=>t.actionId==action),"Tool for "+action);
                 foreach(var root in scene.GetRootGameObjects())foreach(var transform in root.GetComponentsInChildren<Transform>(true))Check(GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(transform.gameObject)==0,"No missing scripts");
             }
-            if(!string.IsNullOrEmpty(old))EditorSceneManager.OpenScene(old);
-            string output=Path.GetFullPath(Path.Combine(Application.dataPath,"../../Design/PracticeDevelopment/logic-verification.txt"));
-            File.WriteAllText(output,"UTC: "+DateTime.UtcNow.ToString("o")+"\nPASS: "+assertions+" logic and serialized-scene assertions\nHardware VR not tested.\n");
-            Debug.Log("PRACTICE_ASSERTIONS_PASSED="+assertions);
         }
 
         static void VerifyCast(PracticeRoom room)

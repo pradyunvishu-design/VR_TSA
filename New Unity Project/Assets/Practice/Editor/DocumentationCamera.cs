@@ -39,8 +39,6 @@ namespace First180.Practice.Editor
         }
         internal static void FocusGame(bool maximize = false)
         {
-            foreach (var scene in Resources.FindObjectsOfTypeAll<SceneView>())
-                if (!scene.docked) scene.Close();
             var game = EditorWindow.GetWindow(typeof(EditorWindow).Assembly.GetType("UnityEditor.GameView"));
             if (maximize && !game.maximized)
             {
