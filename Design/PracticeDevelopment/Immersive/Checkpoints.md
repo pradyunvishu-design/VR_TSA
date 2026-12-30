@@ -969,3 +969,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** [Café counter review](CafeRhythm/README.md) covers 8,192 extended simulated visits and 48 static Blender rays. All staged counter visits included a greeting and a house shot. All 4,096 simulated tickets produced one extra shot. The longest fixture wait for staff attention was 8.7 seconds. A quick visit or an early incident may preempt service. Six managed builds, seven scene references and the existing suites passed.
 
 **Capture next.** In Game view approach both ends of the counter. Show the staff member looking over, a printed ticket tearing off and one customer taking a second sip. Save a separate clip showing a spill interrupting the ordinary gestures. Check both eye heights.
+
+## 120 • 2026-12-30 | Stop asking again after consent
+
+**Change.** When the selected adult agrees or nods, ROOK refreshes the current first-contact prompt. Equipment no longer caches expired contact instructions or an obsolete call status. Caller messages follow the active call and the current task stays on the care card.
+
+**Evidence.** The [consent regression](../../../scripts/ConsentStudy/check.py) passed 1,710 checks across 180 exchanges plus 1,050 equipment checks in 90 additional visits. It covers agreement by gesture or voice, wrong subjects, repeats, revision, warnings, caller handoff and a silent assessment. Reintroducing the missing callback failed the targeted check. All six managed compiles, portable suites, 43 everyday lines and 1,463 dialogue routes passed.
+
+**Capture next.** In Training, finish the scene survey, ask for permission, close the talk panel and keep the equipment visible. Capture ROOK and the current care instruction together. Delegate a call and capture the connected state. Repeat the handoff without ROOK in assessment.

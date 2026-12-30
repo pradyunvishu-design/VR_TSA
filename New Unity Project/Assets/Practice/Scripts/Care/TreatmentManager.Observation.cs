@@ -78,13 +78,13 @@ namespace First180.Practice
             {
                 // Neither an unanswered request nor looking at a previous record counts.
                 Note("check_incomplete",step==SurveyEvent.NeedsPermission?"No permission recorded":"Scene not surveyed");
-                if (!room.Assessment) Report(room.ContactInstruction);
+                if (!room.Assessment) room.CoachTechnique(room.ContactInstruction);
                 return;
             }
             if (step==SurveyEvent.Repeat)
             {
                 Note("check:"+action, "Checked patient "+room.patientLabels[id]+" again");
-                if (!room.Assessment) Report("Keep watching for changes. "+room.CurrentTrainingInstruction);
+                if (!room.Assessment) room.CoachTechnique("Keep watching for changes. "+room.CurrentTrainingInstruction);
                 return;
             }
             if (!monitor) Note("barrier","Issued gloves in use · patient gave permission");

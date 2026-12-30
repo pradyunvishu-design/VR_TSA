@@ -30,6 +30,16 @@ namespace First180.Practice
             if (Talk && !Talk.ShowingCaption) Talk.Notify(value);
         }
 
+        internal void ConsentGranted(int id)
+        {
+            // Talk covers ROOK and pauses the caption timer. Replace the permission prompt
+            // before it can reappear, only for the current first-contact check.
+            if (Assessment || RevisingPriority || RevisingDiagnosis || encounter==null ||
+                encounter.SelectedPatient!=id || encounter.NextAction!="safety") return;
+            if (TryGetComponent<TreatmentManager>(out var care) && care.HasSurvey)
+                CoachTechnique(ContactInstruction);
+        }
+
         internal string ContactInstruction
         {
             get

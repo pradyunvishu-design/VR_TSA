@@ -152,7 +152,10 @@ namespace First180.Practice
         {
             if (!room) return false;
             bool ok = room.TryAction(action);
-            status = room.Assessment ? "Interaction recorded." : room.feedback;
+            // Check prompts advance on consent and on a helper's call, independently
+            // of the held item. Keep them on ROOK and the live task row only.
+            if (room.Assessment) status = "Interaction recorded.";
+            else if (action is not ("safety" or "monitor")) status = room.feedback;
             return ok;
         }
 
@@ -196,7 +199,8 @@ namespace First180.Practice
                 }
                 if (!room.Talk) { status="Training phone unavailable."; return; }
                 if (!room.Talk.ControlsOpen) room.Talk.OpenPhone();
-                status=room.Talk.WaitingForCall?"Training line connecting…":"Simulation handset";
+                // RoomTalk owns the pending/connected notices, including helper calls.
+                status="Simulation handset";
                 return;
             }
             if (action == "epinephrine")

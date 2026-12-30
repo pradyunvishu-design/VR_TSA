@@ -26,7 +26,7 @@ def replace(text,before,after):
 def extend_fixture():
     # Extend only the test doubles. No production C# is rewritten for these checks.
     raw=(TALK/"MockChat.cs").read_text()
-    for token in ("class Camera","class PulseCastActor","class PracticeRoom","struct Vector3","class ScenarioRoutine"):
+    for token in ("class Camera","class PulseCastActor","struct Vector3","class ScenarioRoutine"):
         raw=replace(raw,"public "+token,"public partial "+token)
     for before,after in (
         ("public int scene=>0;", "public int scene,layer;"),

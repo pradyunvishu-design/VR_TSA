@@ -238,9 +238,12 @@ namespace First180.Practice
                     Reply.Observe("They look shaken but alert.") :
                     Reply.Observe("They look toward the adult with them.");
             if (!response.Valid || !Say(target,response,true)) return false;
-            if (intent==VoiceCommand.RequestConsent && target.person && !target.Young &&
+            if (intent==VoiceCommand.RequestConsent && target.person && !target.Young && !consent[target.id] &&
                 (response.gesture==ReplyGesture.Nod || response.key=="yes_help" || response.key=="yes_check"))
+            {
                 consent[target.id]=true;
+                room.ConsentGranted(target.id);
+            }
             room.AcknowledgeSituation();
             Record(intent,target,CommandGrammar.Text(intent)+"  "+response.text);
             return true;

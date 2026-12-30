@@ -98,7 +98,7 @@ namespace First180.Practice
     }
     public class PracticePlayer:MonoBehaviour { public void ReleaseView(){} }
     static class VRInteractionManager { public static bool Active; }
-    public class PracticeSession
+    public partial class PracticeSession
     {
         public static PracticeSession instance=new();
         public static PracticeSession Get()=>instance;
@@ -155,7 +155,7 @@ namespace First180.Practice
             DutyFinished?.Invoke(who,duty,success);
         }
     }
-    public class TreatmentManager:MonoBehaviour
+    public partial class TreatmentManager:MonoBehaviour
     {
         public bool route=true;
         public bool RequestSupplies(CrowdBystander helper)=>route && helper.Response.Start(WitnessDuty.CollectKit);
@@ -164,7 +164,7 @@ namespace First180.Practice
         public Tool held;
         public class Tool:MonoBehaviour{public string actionId;}
     }
-    public class PracticeRoom:MonoBehaviour
+    public partial class PracticeRoom:MonoBehaviour
     {
         public int scenarioId;
         public bool Suspended,EmergencyActive,RevisingPriority,Acknowledged;
@@ -182,6 +182,9 @@ namespace First180.Practice
         public int inspected=-1;
         public void Inspect(int n)=>inspected=n;
         public bool TryAction(string id)=>encounter.Perform(id,elapsed);
+#if !PULSE_CONSENT_STUDY
+        internal void ConsentGranted(int id){}
+#endif
     }
     public sealed partial class RoomTalk
     {
