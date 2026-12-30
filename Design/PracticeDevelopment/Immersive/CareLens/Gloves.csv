@@ -1,0 +1,5 @@
+action,camera,eye_x,eye_y,eye_z,focus_above_root_m,vfov,behind,samples,min_pct,mean_pct,max_pct,min_pixels,max_pixels,framing_margin_pct,still_frame,still_visible,still_total
+backblows,before,4.07,1.52,1.17,1.21,56,0.516,15,100.0,100.0,100.0,6135,6544,33.5,36,6330,6330
+backblows,after,5.63,1.52,1.17,1.21,56,0.516,15,100.0,100.0,100.0,5900,6311,34.2,36,6108,6108
+thrusts,before,4.62,1.52,1.55,1.08,56,0.965,15,0.0,0.0,0.0,0,0,41.7,36,0,6733
+thrusts,after,5.75,1.22,1.17,1.08,56,0.463,15,31.3,35.2,39.3,2137,2712,39.3,36,2367,6860

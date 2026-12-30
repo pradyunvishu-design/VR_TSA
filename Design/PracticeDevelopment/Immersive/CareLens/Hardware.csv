@@ -1,0 +1,7 @@
+scene,person,view,tests,median_nx,median_ny,median_nz,eye_min,eye_max,min_alignment,min_visible_pct,min_visible_px,mean_visible_px,min_margin_pct
+2,Daniel,forward,20,-0.051,0.899,-0.435,1.744,1.754,0.704,100.0,1052,1198,44.5
+2,Daniel,flat-band,20,-0.051,0.899,-0.435,1.744,1.754,0.707,100.0,1078,1203,44.4
+2,Daniel,raised,20,-0.051,0.899,-0.435,1.824,1.834,0.817,100.0,1704,1810,42.6
+3,Evelyn,forward,20,0.032,0.877,-0.479,1.600,1.624,0.738,100.0,1097,1221,44.0
+3,Evelyn,flat-band,20,0.032,0.877,-0.479,1.600,1.624,0.738,100.0,1084,1221,44.0
+3,Evelyn,raised,20,0.032,0.877,-0.479,1.680,1.704,0.842,100.0,1714,1838,42.1

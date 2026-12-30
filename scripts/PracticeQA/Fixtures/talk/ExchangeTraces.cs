@@ -7,7 +7,7 @@ using World=UnityEngine.Object;
 using V=First180.Practice.VoiceCommand;
 using Duty=First180.Practice.WitnessDuty;
 
-static class ExchangeTraces
+static partial class ExchangeTraces
 {
     static int assertions;
     static void Check(bool condition,string label)
@@ -22,7 +22,7 @@ static class ExchangeTraces
         internal TreatmentManager tools=new();
         internal CrowdBystander bystander;
         internal RoomTalk.Listener lead,helper;
-        public Example(int venue,int seed,bool certification)
+        public Example(int venue,int seed,bool certification,bool scripted=false)
         {
             World.entities.Clear();
             Time.time=1;
@@ -50,9 +50,10 @@ static class ExchangeTraces
             bystander.Cast.Head.position=bystander.transform.position+Vector3.up*1.55f;
             World.entities.Add(bystander);
             chat.Install(scene);
+            if (scripted) chat.UseScriptedControls();
             lead=chat.Patient(0);
             helper=chat.For(bystander.transform);
-            chat.Frame(.016f);
+            if (!scripted) chat.Frame(.016f);
         }
         internal void Incident()
         {
@@ -366,5 +367,6 @@ static class ExchangeTraces
             t.TearDown();
         }
         Console.WriteLine("PASS "+assertions+" checks · 210 simulated visits, 100 conversation comparisons, 440 timed caller exchanges, keyboard, XR controls, text callbacks and caller interruption");
+        RehearsalTraces();
     }
 }

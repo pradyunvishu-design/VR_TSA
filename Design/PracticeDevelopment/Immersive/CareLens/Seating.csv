@@ -1,0 +1,5 @@
+seed,slot,name,activity,role,x,y,z,lead_gap_m,toward_dot,static_sight,inside_view_test
+655,13,Ethan,Eating lunch,Meal,4.29,0.49,-16.36,17.069,-0.033,True,False
+655,14,Marcus,Talking over lunch,Chat,2.48,0.49,-17.3,18.155,0.131,True,False
+655,15,Sofia,Waiting for a friend,Rest,-4.41,0.49,3.05,9.554,0.969,True,False
+655,16,Olivia,Looking over the menu,Read,5.54,0.49,5.41,4.760,0.989,True,True

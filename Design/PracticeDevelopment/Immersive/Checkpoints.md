@@ -905,3 +905,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** All 44 synthetic guided attempts sampled each of the four expected moments while the trainer was held. The review linked only entries with the same record identity as the finished report. Cross-attempt evidence was rejected. The 71,914 procedure checks, full managed suite and six compilation targets passed. Actual capture and presentation in the Editor are unverified.
 
 **Capture next.** In the desktop Game view compare the live covered trainer with the first review still and its logged time. Use the Memory Profiler after the next cut to check the four rehearsal textures have been released.
+
+## 112 • 2026-12-30 | Verify camera clearance and conversation timing
+
+**Change.** Added the [desktop care camera guide](CareLens/README.md), four real Blender reimport views and repeatable measurements of the camera, glove silhouettes and worker equipment. The conversation fixture now tries the six rehearsal visits with microphone, keyboard and controller input held across the scripted exchange.
+
+**Evidence.** 99 selected camera placements, 887 static sightlines and 290 pointer trials passed. The measured visible rod area at 1080p grew by about half for both workers. The new camera exposes part of the fist through all 15 sampled diner poses. Earlier geometry and live blends remain distinct. The production conversation logic passed 71,893 rehearsal checks in 42 conversations plus its 131,972 previous assertions. Six temporary negative controls were detected.
+
+**Capture next.** From the side of Evelyn, show the actual glove and the nod caption. Capture the keypad showing the location, then the simulated connection confirmation. In a worker room, frame the final windlass position with the treatment target selected.
