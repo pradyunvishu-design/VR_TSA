@@ -601,3 +601,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** 3,548 hand checks included 200 airway sequences, both modes, both hands, no patient, active lid, pause, simultaneous inputs, pose reuse, interruptions and no extra credit on selection. Controller tests caught trigger and grip leakage behind overlays. All five room fixtures, 54,988 total procedure checks and six managed builds passed. This is synthetic coverage. Grip feel, headset legibility and seated comfort still require hardware.
 
 **Capture next.** Relay Hall Training, after choosing the diner. Show Hand poses in the Game view with the panel selected. Take a second frame with the active hand under the corresponding wrist and the cart still in the background. The Editor verification also exercises pose pickup and release in each room.
+
+## 74 • 2026-12-30 | Trace the practice assets and their sources
+
+**Change.** A [review register](Sources/README.md) now links the indexed files to source chains, licenses, project dependencies, software and questions for the team. It records the open items separately, including the legacy ROOK recordings, a locally installed typeface used by the Trail generator, team character permissions and package version differences. This is an audit. The team and advisor still decide entry suitability.
+
+**Evidence.** The first review links 367 files, 71 source records, 44 Unity dependencies and 18 toolchain items. All 11 inventory checks passed. The staged report matched its inputs, including GUID and source fingerprints. The audit never loads private audio or treats a free download as permission.
+
+**Capture next.** Unity Project window, select a source mesh from Resources → PulseCast with the Model importer visible. Show the matching GUID and source entry beside it. The four CSV files are review documents and carry no claim of being Editor screenshots.
