@@ -111,6 +111,15 @@ namespace First180.Practice.Editor
                     var room = Object.FindAnyObjectByType<PracticeRoom>();
                     var routine = room ? room.GetComponent<ScenarioRoutine>() : null;
                     Check(room && room.scenarioId == id && routine, "Loaded routine " + id + " visit " + visit);
+                    var trim = room.gameObject.scene.GetRootGameObjects().Single(o => o.name == "Location art")
+                        .transform.Find("Wayfinding");
+                    Check(trim && trim.childCount == (id == 4 ? 6 : 4) &&
+                        trim.GetComponentsInChildren<Collider>(true).Length == 0 &&
+                        trim.GetComponentsInChildren<MeshRenderer>().All(r => r.enabled && r.sharedMaterial),
+                        "Return, ledge and two stations are marked without adding physical obstacles");
+                    VenueWayfinding.Apply(room);
+                    Check(trim.parent.Cast<Transform>().Count(t => t.name == "Wayfinding") == 1,
+                        "Wayfinding is idempotent");
                     var lead = room.patients[0];
                     var peer = room.patients[id == 1 || id == 2 ? 1 : 2];
                     var eye = Camera.main;

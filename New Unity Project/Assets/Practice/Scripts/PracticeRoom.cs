@@ -108,6 +108,7 @@ namespace First180.Practice
                     care.FitPersonalGear(this);
                     if (scenarioId == 3) care.PrepareWorkshop(this);
                 }
+                VenueWayfinding.Apply(this);
                 Talk=gameObject.AddComponent<RoomTalk>();
                 Talk.Install(this);
             }

@@ -513,3 +513,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** [Baseline venue review and 16 inspection views](VenueReview/README.md). [Reimport contact test](../../../scripts/VenueReview/grounding.py) measured 0.76–1.26 mm between each pickup prop and its support, ignoring the cup print. All five room suites and six managed compilation targets passed, along with the staged rule and procedure checks. The new Editor assertion is pending Play Mode.
 
 **Capture next.** In Switchback before onset, frame the two customers side by side in the Scene view, expand both hip attachments in Hierarchy, and show the one hidden trainer. Capture the six stationary pickups from tabletop height before they leave their counters. The baseline Blender reimports are separate from these Unity captures.
+
+## 63 • 2026-12-30 | Read the return door and kit carts from either aisle
+
+**Change.** `VenueWayfinding` installs a second readable face on the exit and both medical carts in every scenario, finishes each public counter, and adds a framed trail map and register. One print atlas, one shared material and no new gameplay colliders. Missing or moved fixtures retain their existing appearance.
+
+**Evidence.** [12 side-by-side mesh reimports](Wayfinding/README.md) show the rear signs and trail labels. Offline tests checked the front and rear lettering, surface clearance, material links and six import records. All six compilation paths, staged rules and simulated input suites passed. Added Editor checks for the art package, four indoor or six outdoor trim meshes, and repeated setup.
+
+**Capture next.** In Play Mode look toward the back of the nearest cart and return door. Show `Location art / Wayfinding` expanded in Hierarchy. At North Ridge, frame both sides of the trail map and the register. Aim through each trim at the original target. Verify the cart still opens and the return door still selects.
