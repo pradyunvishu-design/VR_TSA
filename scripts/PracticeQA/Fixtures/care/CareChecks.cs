@@ -149,6 +149,7 @@ static partial class CareChecks
     {
         InjectorChecks();
         AirwayChecks();
+        AimChecks();
         PressureChecks();
         BandChecks();
         TrailChecks();

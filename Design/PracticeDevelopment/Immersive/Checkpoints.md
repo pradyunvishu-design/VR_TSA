@@ -417,3 +417,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** All five room fixtures passed, including 1,760 dispatch checks. An early fixture had no release frame after loading. It now verifies the held click is ignored and the first new click after release works. The 42,304 care assertions include pressure and trainer behavior during a dialog. Six managed builds, 1,643,162 rule assertions and the conversation fixture passed. Real cursor lock, input focus and device transitions still need Unity.
 
 **Capture next.** In Parcel Exchange point at a slip, open Talk, click and close. Capture the unchanged pocket and visible cursor, then the first deliberate transfer. Open the training phone while maintaining pressure and capture the relevant component in the Inspector. Change window focus and show the pause panel when you return.
+
+## 51 • 2026-12-30 | The cursor selects the body area it is pointing at
+
+**Change.** An exact abdominal aim in Relay Hall could intersect a back marker first. Similar overlaps appeared at an outer thigh, band and hand. The new selector ranks perpendicular miss first and breaks ties by distance. A 12.5 mm allowance smooths an ongoing hold. A released trigger, changed tool, hidden site or new patient drops the selection. The treatment name never selects the answer.
+
+**Evidence.** Reproduced with Amara's two marker positions, then tested both directions, reversed object order, ten separations, trigger and secondary buttons, interrupted grip, visibility and invalid rays. All 44,827 procedure checks, 1,643,162 logic assertions and six managed compile configurations passed. The measured tolerance is an input choice for this practice scene. Live controllers and tracking noise need review.
+
+**Capture next.** In Relay Hall show a Scene view with both sites selected and the Game view from the same position. Aim from 0.60 m behind the diner at an eye height of 1.65 m. Verify that releasing, then aiming at the other site changes selection. Repeat with an occluder and with either hand.

@@ -57,31 +57,51 @@ namespace First180.Practice
             return patient && patient.patientId == t.patientId;
         }
 
-        // Use the nearest body site along the pointer. Never magnetize an incorrectly chosen
-        // piece of equipment to its answer, or snap between people based on clinical severity.
-        internal TreatmentTarget Aim(Ray ray, TreatmentTarget exact, float maximum)
+        TreatmentTarget pointed;
+        int previousUse;
+        void ForgetPoint()
         {
-            if (!room || room.encounter == null || room.encounter.SelectedPatient < 0) return null;
-            int patient = room.encounter.SelectedPatient;
-            if (exact && exact.patientId != patient) return null;
-            TreatmentTarget best = null;
-            float error = float.PositiveInfinity;
+            previousUse=0;
+            pointed=null;
+        }
+
+        // Rank by the cursor's physical miss. A closer collider can overlap a
+        // perfectly centered abdomen. Only a real tie favors the nearer site.
+        internal TreatmentTarget Aim(Ray ray,TreatmentTarget exact,float maximum,int buttons=0)
+        {
+            var continuing=(buttons & previousUse)!=0 ? pointed : null;
+            ForgetPoint();
+            if (!room || room.encounter==null || room.encounter.SelectedPatient<0 ||
+                !float.IsFinite(maximum) || maximum<=0) return null;
+            int patient=room.encounter.SelectedPatient;
+            if (exact && exact.patientId!=patient) return null;
+            var direction=ray.direction.normalized;
+            if (!(direction.sqrMagnitude>.99f)) return null;
+            TreatmentTarget best=null;
+            float error=float.PositiveInfinity, near=float.PositiveInfinity, lastError=float.PositiveInfinity;
             foreach (var site in sites)
             {
-                if (!site || !site.isActiveAndEnabled || site.patientId != patient || site.Accepts("preserve")) continue;
-                Vector3 delta = site.transform.position - ray.origin;
-                float depth = Vector3.Dot(delta, ray.direction);
-                if (depth < .04f || depth > maximum || delta.sqrMagnitude > maximum * maximum) continue;
-                float perpendicular = (delta - ray.direction * depth).sqrMagnitude;
-                // A small angular allowance supports low-resolution mouse and seated pointing.
-                float radius = .084f + .028f * depth;
-                if (perpendicular > radius * radius && exact != site) continue;
-                float rank = perpendicular + depth * .004f;
-                if (site == exact) rank -= .003f;
-                if (rank >= error || !Visible(ray.origin, site)) continue;
-                best = site;
-                error = rank;
+                if (!site || !site.isActiveAndEnabled || site.patientId!=patient || site.Accepts("preserve")) continue;
+                Vector3 delta=site.transform.position-ray.origin;
+                float depth=Vector3.Dot(delta,direction);
+                if (!(depth>=.04f && depth<=maximum && delta.sqrMagnitude<=maximum*maximum)) continue;
+                float miss=(delta-direction*depth).sqrMagnitude;
+                float radius=.084f+.028f*depth;
+                if (!(miss<=radius*radius) && exact!=site) continue;
+                bool closer=miss<error || miss==error && depth<near;
+                if ((!closer && continuing!=site) || !Visible(ray.origin,site)) continue;
+                if (continuing==site) lastError=miss;
+                if (!closer) continue;
+                best=site;
+                error=miss;
+                near=depth;
             }
+            // Dampen hand jitter only during the same uninterrupted press.
+            // Occlusion, a controller change or a clean release clears the choice.
+            if (continuing && best && continuing!=best && Mathf.Sqrt(lastError)<=Mathf.Sqrt(error)+.0125f)
+                best=continuing;
+            previousUse=buttons;
+            pointed=buttons!=0 ? best : null;
             return best;
         }
 
@@ -120,7 +140,7 @@ namespace First180.Practice
             if (!overlayContact || !ContinuingContact) { overlayContact=false; return; }
             // The dialog cannot move a tool, start treatment, or operate a second
             // control. Re-evaluate visibility and release against the original ray.
-            var target=Aim(lastUseRay,null,2.6f);
+            var target=Aim(lastUseRay,null,2.6f,continuousUse?1:0);
             Operate(new ToolFrame(target,continuousUse,false,dt,true,pointer:lastUseRay));
         }
 
@@ -130,6 +150,7 @@ namespace First180.Practice
             if (pressed) lastUseRay=ray;
             if (!held) { Scan(ray,-1,pressed,dt); return; }
             BindTargets();
+            if (controller!=-1) ForgetPoint();
             controller = -1;
             bool second = nextAux || PracticeInput.Held(KeyCode.R);
             nextAux = false;
@@ -138,7 +159,8 @@ namespace First180.Practice
                 held.PresentAt(null,Vector3.forward,dt,pressed);
                 return;
             }
-            var target = Aim(ray, hit ? hit.GetComponentInParent<TreatmentTarget>() : null, 2.6f);
+            var target = Aim(ray, hit ? hit.GetComponentInParent<TreatmentTarget>() : null, 2.6f,
+                (pressed?1:0) | (second?2:0));
             Operate(new ToolFrame(target, pressed, second, dt, true, pointer:ray));
         }
 
@@ -146,6 +168,7 @@ namespace First180.Practice
         {
             if (!held || !hand) return;
             BindTargets();
+            if (controller!=index) ForgetPoint();
             controller = index;
             if (other != supporting)
             {
@@ -155,7 +178,8 @@ namespace First180.Practice
             bool assist = Assisted;
             Vector3 tip = held.Contact.position;
             Vector3 axis = held.Gesture ? held.Contact.forward : held.transform.forward;
-            var contact = assist ? Aim(new Ray(hand.position, hand.forward), null, 2.6f) :
+            var contact = assist ? Aim(new Ray(hand.position, hand.forward), null, 2.6f,
+                (trigger?1:0) | (assistButton || nextAux?2:0)) :
                 Near(tip, held.Gesture ? .142f : .113f);
             Vector3 pinch = helperGlove ? helperGlove.Pinch.position : other ? other.position + other.forward * .08f : default;
             Vector3 support = helperGlove ? helperGlove.Palm.position : pinch;
@@ -177,6 +201,7 @@ namespace First180.Practice
         public void SuspendTouch()
         {
             overlayContact=false;
+            ForgetPoint();
             StopScan(true);
             StopPouch();
             progress = 0;

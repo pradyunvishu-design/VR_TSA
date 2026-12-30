@@ -19,6 +19,7 @@ namespace First180.Practice
             tool.Grab(hand);
             if (!tool.Held) return;
             StopPouch();
+            ForgetPoint();
             StopScan();
             held = tool;
             progress = 0;
@@ -48,6 +49,7 @@ namespace First180.Practice
         // Releasing the physical grip stays the responsibility of the controller.
         internal void EndContact()
         {
+            ForgetPoint();
             StopScan(true);
             if (!held) return;
             if (held.actionId == "epinephrine") PutDownInjector(false);
@@ -69,6 +71,7 @@ namespace First180.Practice
 
         void ReturnTool(bool interrupted)
         {
+            ForgetPoint();
             StopScan();
             if (held)
             {
