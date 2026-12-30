@@ -1,0 +1,3 @@
+id,hz,poses,min_inset,tightest_s,min_height,max_height,head_clear,cup_centre_clear,cup_any_clear
+cafe_aisle,60,265,0.045,9.650,0.300,0.767,265,257,265
+cafe_cross,60,268,0.116,14.100,0.415,0.713,268,268,268

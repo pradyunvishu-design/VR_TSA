@@ -841,3 +841,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** [Before and after in Blender](DinerFit/DinerContact.jpg) · [Test method](DinerFit/README.md). Across 2,674 sampled placements the old gap reached 78.93 mm. The fitted silhouette overlap now ranges from 0.06 to 3.83 mm. The six managed compilation paths, 196 fitted sets, 42 view checks, 132 simulated runs, procedure checks and scene regressions passed. The 875-pose reach study remained unchanged.
 
 **Capture next.** In Relay Hall Play Mode take a side view of Olivia's upper back, then Evelyn's abdominal gesture and the return to idle. Keep the target gizmo, glove and cast profile in view. Check tracked controls separately.
+
+## 104 • 2026-12-30 | Catch the café turn without losing Amara
+
+**Change.** Linked the measured desktop gallery and venue paths to a strictly timed shot sampler. Added a moving aisle view and a crossing shot to maintain sight of Amara between pickup and the reading tables. Camera data is baked at authoring time. These values are for a desktop rehearsal only.
+
+**Evidence.** [Two stills and measurements](FollowStudy/README.md) · [Ten other Blender angles](ShowcaseLens/README.md). All 533 follow samples kept the head visible. Her shoe passes within 4.5% of frame bottom at the cut, so keep labels high. Two actual Blender reimport stills passed the repeat check. All 12 paths matched the exported tables at 20,894 sampled times across six rates. All staged managed checks passed. No playback or frame-rate claim is implied.
+
+**Capture next.** Compare the desktop Game view at café times 5.25, 9.65 and 14.10 s, with the camera's Transform and field of view in the Inspector. Confirm there is no crossing through tables between shots.

@@ -1,0 +1,75 @@
+// Read by stride.py as a template. Compiles offline against System.Numerics.
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Numerics;
+using System.Text.Json;
+
+static class Stride
+{
+    class Actor
+    {
+        public Vector3 position;
+    }
+
+    class Walker
+    {
+        readonly Actor actor;
+        public Walker(Actor actor) => this.actor = actor;
+        public float Distance, Height, heading, phase, intensity;
+        float stride;
+
+        public Vector3 Position => actor.position;
+        static float Move(float value, float end, float step) => value + Math.Clamp(end - value, -step, step);
+        public void Rest(float dt) => intensity = Move(intensity, 0f, dt * 7f);
+        public bool Settle(float dt) => throw new InvalidOperationException("Should cut before arrival.");
+        public void Face(Vector3 direction, float dt)
+        {
+            if (direction.LengthSquared() < .0001f) return;
+            float target = MathF.Atan2(direction.X, direction.Z) * (180f/MathF.PI);
+            float degrees = MathF.IEEERemainder(target - heading, 360f);
+            heading = Move(heading, heading + degrees, dt * /* Turn speed */);
+        }
+        // Walker methods
+    }
+
+    class Errand
+    {
+        public readonly Actor actor = new();
+        public readonly Walker walker;
+        public Errand() => walker = new Walker(actor);
+        public Vector3 start, pickup, item;
+        public Vector3[] path;
+        public bool Ready, Collected;
+        public float startDelay, Duration;
+        float pickupSeconds;
+        int leg;
+        // Errand methods
+    }
+
+    static void Main(string[] args)
+    {
+        float[] data = args.Select(x => float.Parse(x, CultureInfo.InvariantCulture)).ToArray();
+        Vector3 Point(int i) => new(data[2 + 2*i], 0, data[3 + 2*i]);
+        var records = new Dictionary<int,List<double[]>>();
+        foreach (var hz in new[]{24,30,60,120})
+        {
+            var output = records[hz] = new List<double[]>();
+            var lead = new Errand {
+                startDelay = data[1], start = Point(0), pickup = Point(1), item = new(-7.8f,0,-16.21f),
+                path = Enumerable.Range(2,(data.Length-6)/2).Select(Point).ToArray()
+            };
+            Walker w = lead.walker;
+            w.FitBody(data[0]);
+            lead.Start();
+            for (int n=0; n<=Math.Ceiling(14.10*hz); n++)
+            {
+                if (n>0) lead.Advance(1f/hz);
+                output.Add(new double[]{(double)n/hz,w.Position.X,w.Position.Z,w.heading,w.phase,
+                                        lead.Collected ? w.intensity : 0,lead.Duration + data[1]});
+            }
+        }
+        Console.WriteLine(JsonSerializer.Serialize(records));
+    }
+}

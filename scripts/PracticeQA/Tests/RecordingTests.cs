@@ -4,8 +4,50 @@ using First180.Practice;
 
 static partial class PulseTests
 {
+    static void RecordingShotsCheck()
+    {
+        int paths=0,samples=0;
+        foreach(var (kind,scene,seed,length,count) in new[]{
+            (RecordingKind.Gallery,-1,180,12.0,3),(RecordingKind.Coach,0,41,18.1,5),
+            (RecordingKind.Assessment,1,655,12.45,1),(RecordingKind.Visit,2,180,5.0,1),
+            (RecordingKind.Visit,3,180,5.0,1),(RecordingKind.Visit,4,180,5.0,1)})
+        {
+            var part=new RecordingPart(kind,scene,seed);
+            var names=new System.Collections.Generic.HashSet<string>();
+            foreach(double bad in new[]{-1,length,length+.01,double.NaN,double.PositiveInfinity})
+                Check(!RecordingShots.Sample(part,bad,out _),"Out-of-range shots cannot move a camera");
+            Check(!RecordingShots.Sample(new RecordingPart(RecordingKind.Prepare,scene,seed),0,out _) &&
+                !RecordingShots.Sample(new RecordingPart(RecordingKind.Results,scene,seed),0,out _) &&
+                !RecordingShots.Sample(new RecordingPart(kind,scene,seed+1),0,out _),"Wrong visit cannot reuse a camera path");
+            foreach(int hz in new[]{15,24,30,60,90,144})
+            {
+                TakePose last=default;
+                for(int f=0; f/(double)hz<length; ++f)
+                {
+                    Check(RecordingShots.Sample(part,f/(double)hz,out var frame),"No holes between cuts");
+                    Check(frame.eye.Y>1.35f && frame.eye.Y<1.7f &&
+                        (frame.look-frame.eye).Length()>2.7f && frame.fov>=48 && frame.fov<=58,
+                        "Upright lens with an unambiguous look vector");
+                    if (frame.id==last.id)
+                        Check((frame.eye-last.eye).Length()*hz<.72f && frame.fov==last.fov,
+                            "Slow, fixed lens within each move");
+                    names.Add(frame.id);
+                    last=frame;
+                    ++samples;
+                }
+            }
+            Check(names.Count==count,"Number of camera setups");
+            paths+=names.Count;
+        }
+        var cafe=new RecordingPart(RecordingKind.Coach,0,41);
+        foreach(var (time,key) in new[]{(0.0,"order"),(2.1,"pickup"),(5.25,"aisle"),(9.65,"cross"),(14.1,"arrival")})
+            Check(RecordingShots.Sample(cafe,time,out var first) && first.id=="cafe_"+key,"Cut has an exact in-point");
+        Console.WriteLine($"PASS {paths} surveyed shots at {samples:N0} rendered times across six rates");
+    }
+
     static void RecordingRuns()
     {
+        RecordingShotsCheck();
         var clock=new RecordingClock();
         clock.Sample(900);
         Check(!clock.Started && clock.Elapsed==0,"Preparation is outside the recording clock");
