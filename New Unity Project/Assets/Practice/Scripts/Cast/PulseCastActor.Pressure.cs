@@ -7,7 +7,20 @@ namespace First180.Practice
         public Vector3 PadNormal { get; private set; }
         public Vector3 BandNormal { get; private set; }
         public bool UpperPlacement { get; private set; }
+        internal FieldInstrument AppliedBand { get; private set; }
         FieldInstrument securedPad;
+        TreatmentManager equipment;
+        bool lastLocked;
+        float lastRotation = -1, lastRadius;
+        BandPractice ActiveBand => equipment ? equipment.band : null;
+
+        void PrepareInstruments()
+        {
+            equipment = room.GetComponent<TreatmentManager>();
+            if (!equipment || room.Visit.earlyResolution) return;
+            AppliedBand = FieldInstrument.Create("tourniquet_applied",Anchor);
+            if (AppliedBand) AppliedBand.gameObject.SetActive(false);
+        }
         float assistWeight;
 
         internal float SleeveRadius => .084f * Mathf.Max(1f, Member.height / 1.73f);
@@ -47,7 +60,29 @@ namespace First180.Practice
             BandNormal = SurfaceNormal(toward,forward);
             if (upperArm) upperArm.position = centre + BandNormal * (radius+.012f);
             Vector3 edge = toward * BandPosition.HalfWidth;
-            controlBand.Place(bandSecured,centre - edge,centre + edge,BandNormal);
+            var mechanism = ActiveBand;
+            bool installed = bandSecured || mechanism != null && mechanism.Attached;
+            controlBand.Place(installed && !AppliedBand,centre - edge,centre + edge,BandNormal);
+            if (AppliedBand && installed)
+            {
+                if (!AppliedBand.gameObject.activeSelf) AppliedBand.gameObject.SetActive(true);
+                AppliedBand.transform.SetPositionAndRotation(centre,Quaternion.LookRotation(-BandNormal,toward));
+                float gap = mechanism != null && mechanism.Phase == BandPractice.Step.Pull ?
+                    .012f*(1-mechanism.Stroke) : 0;
+                if (Mathf.Abs(lastRadius - radius - gap) > .0001f)
+                {
+                    lastRadius = radius+gap;
+                    AppliedBand.FitArm(lastRadius);
+                }
+                bool locked = bandSecured || mechanism != null && mechanism.Locked;
+                float rotation = mechanism != null ? mechanism.Tension*.5f : 0f;
+                if (lastLocked != locked || !Mathf.Approximately(lastRotation,rotation))
+                {
+                    lastLocked = locked;
+                    lastRotation = rotation;
+                    AppliedBand.SetWindlass(rotation,locked);
+                }
+            }
 
             // An alert worker can help maintain pressure while the responder accesses
             // equipment. Neither dressing material nor arm length is scaled to fake reach.

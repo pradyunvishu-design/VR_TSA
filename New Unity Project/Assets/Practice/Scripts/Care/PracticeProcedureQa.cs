@@ -27,6 +27,17 @@ namespace First180.Practice
                     Sample();
                     Sample(false, true);
                     break;
+                case "tourniquet":
+                    Hold(.35f);
+                    Sample();
+                    for (int i=0; i<hz/2; ++i) Sample(false,true);
+                    Sample();
+                    Hold(2.15f);
+                    Sample();
+                    for (int i=0; i<hz/3; ++i) Sample(false,true);
+                    Sample();
+                    Hold(.27f);
+                    break;
                 case "pressure":
                     Hold(.72f);
                     Sample(true,true);

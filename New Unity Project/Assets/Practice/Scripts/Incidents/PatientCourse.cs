@@ -22,6 +22,19 @@ namespace First180.Practice
             if (!active || !bleed || Escalated || pressure || BleedingControlled) return;
             pressureContact = steady;
         }
+        public void SetFlowStopped()
+        {
+            if (!active || !bleed || !pressure || Escalated || effective) return;
+            BleedingControlled = true;
+        }
+
+        public void SecureWindlass()
+        {
+            if (!active || !bleed || !pressure || !BleedingControlled || Escalated || effective) return;
+            Respond(1.15f);
+            RefreshCues(0f);
+        }
+
         public bool Sheltered => sheltered;
         public bool Protected => protectedFingers;
         public bool BleedingControlled { get; private set; }

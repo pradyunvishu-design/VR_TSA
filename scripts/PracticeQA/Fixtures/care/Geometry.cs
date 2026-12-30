@@ -67,7 +67,8 @@ namespace UnityEngine
     }
     public static class Mathf
     {
-        public const float Deg2Rad = MathF.PI/180f;
+        public const float Deg2Rad = MathF.PI/180f, Rad2Deg = 180f/MathF.PI;
+        public static float Atan2(float a,float b) => MathF.Atan2(a,b);
         public static float Abs(float v) => MathF.Abs(v);
         public static float Exp(float v) => MathF.Exp(v);
         public static float Max(float a, float b) => MathF.Max(a,b);

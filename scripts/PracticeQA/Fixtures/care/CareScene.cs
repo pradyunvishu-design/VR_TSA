@@ -23,6 +23,8 @@ namespace First180.Practice
     {
         public Vector3 Facing => Vector3.back;
         public Vector3 PadNormal => Vector3.back;
+        public Vector3 BandNormal => Vector3.back;
+        public FieldInstrument AppliedBand;
         public float DinerBend;
         public Vector3 DinerFront => Facing;
         public Vector3 DinerBrace => new Vector3(0,1.23f,.83f);
@@ -45,7 +47,7 @@ namespace First180.Practice
         public bool EmergencyActive = true, Suspended;
         public bool Assessment => encounter.certification;
         public float elapsed;
-        public string feedback;
+        public string feedback, observation;
         public int coaching;
         public Stage CastStage = new();
         public PracticePatient[] patients = { new(),new() { patientId = 1 }, new() { patientId = 2 } };
@@ -78,7 +80,8 @@ namespace First180.Practice
     }
     public class FieldInstrument : MonoBehaviour
     {
-        public Transform ContactPoint = new(), CapGrip = new();
+        public Transform ContactPoint = new(), CapGrip = new(), Windlass = new();
+        public Vector3 StrapTip, ClipPoint;
         public bool detached, guard, phone, held;
         public float stroke;
         public static FieldInstrument Mount(TreatmentTool t)

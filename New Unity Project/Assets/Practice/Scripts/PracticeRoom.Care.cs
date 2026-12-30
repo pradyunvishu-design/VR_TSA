@@ -15,8 +15,12 @@ namespace First180.Practice
             if (id != 0) return id == Visit.minorInjury ?
                 "A small scrape on one hand. They answer in full sentences and the bleeding is slight." :
                 "They are shaken but respond clearly and report no injury.";
-            if (Primary && Primary.Course != null && !string.IsNullOrEmpty(Primary.Course.Change))
-                return Primary.Course.Change;
+            if (Primary && Primary.Course != null)
+            {
+                if (Primary.Course.BleedingControlled && !Primary.Course.Treated)
+                    return "No fresh blood is appearing. The worker is still pale.";
+                if (!string.IsNullOrEmpty(Primary.Course.Change)) return Primary.Course.Change;
+            }
             return updatedObservation ?? Definition.symptoms;
         }
 

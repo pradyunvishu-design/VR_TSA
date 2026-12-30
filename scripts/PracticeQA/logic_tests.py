@@ -13,7 +13,7 @@ RULES = (
     "ScenarioCatalog.cs", "Encounter.cs", "AnalyticsManager.cs", "Cast/CastRoster.cs", "Cast/WardrobePlan.cs",
     "Incidents/EmergencyDirector.cs", "Incidents/WalkingMap.cs", "Incidents/WalkSurface.cs",
     "Incidents/WitnessResponse.cs", "Incidents/CaseMetrics.cs", "Incidents/PatientCourse.cs",
-    "Communication/CommandGrammar.cs", "FieldKit/KitMechanism.cs", "Care/InjectorPractice.cs", "Care/AirwayPractice.cs", "Care/PressurePractice.cs", "Gallery/GalleryVisits.cs",
+    "Communication/CommandGrammar.cs", "FieldKit/KitMechanism.cs", "Care/InjectorPractice.cs", "Care/AirwayPractice.cs", "Care/PressurePractice.cs", "Care/BandPractice.cs", "Gallery/GalleryVisits.cs",
 )
 
 

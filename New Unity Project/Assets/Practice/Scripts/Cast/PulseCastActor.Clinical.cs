@@ -48,6 +48,7 @@ namespace First180.Practice
             if (room.scenarioId == 2 || room.scenarioId == 3)
             {
                 armCover = new PulseDressing(Anchor, shader, fabric, radius, "Covered injury");
+                PrepareInstruments();
                 if (room.Visit.earlyResolution)
                 {
                     securedPad = FieldInstrument.Create("pressure_applied",Anchor);
@@ -105,7 +106,10 @@ namespace First180.Practice
                 float mark = condition.bleedingControlled ? .17f :
                     Mathf.Clamp(.46f + condition.bloodLoss * 2f + Mathf.Sin(localSeconds * 4f) * .07f, .34f, 1f);
                 bool held = condition.Course != null && condition.Course.PressureMaintained;
-                armCover.Place(true, root, end, forward, held ? mark * .55f : mark);
+                if (held) mark *= .61f;
+                if (!condition.bleedingControlled && ActiveBand != null)
+                    mark *= 1f - .48f * ActiveBand.Tension;
+                armCover.Place(true, root, end, forward, mark);
                 PositionBleedingSites(root,end,forward);
             }
             if (handCover != null)

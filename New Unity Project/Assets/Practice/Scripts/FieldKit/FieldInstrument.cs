@@ -22,6 +22,9 @@ namespace First180.Practice
         public Transform ContactPoint { get; private set; }
         public Transform CapGrip { get; private set; }
         public Transform Windlass { get; private set; }
+        // On the applied device these sit on the buckle return and time tab in local metres.
+        public Vector3 StrapTip => buckle ? buckle.TransformPoint(returnDirection * .061f) : transform.position;
+        public Vector3 ClipPoint => mount ? mount.TransformPoint(new Vector3(.042f,0f,-.078f)) : transform.position;
         public Transform LidGrip { get; private set; }
         public Transform LidPivot { get; private set; }
         public string Id { get; private set; }

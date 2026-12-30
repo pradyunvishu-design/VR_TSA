@@ -21,6 +21,8 @@ namespace First180.Practice
                 if (e.kind == ActionKind.Milestone && e.action == "intervention-start" &&
                     result.firstInterventionSeconds < 0f)
                     result.firstInterventionSeconds = e.seconds;
+                if (e.kind == ActionKind.Milestone && e.action == "band_locked" && result.securedSeconds < 0f)
+                    result.securedSeconds = e.seconds;
                 if (!e.scored) continue;
                 if (result.firstActionSeconds < 0) result.firstActionSeconds = e.seconds;
                 if (!e.correct)
@@ -35,7 +37,7 @@ namespace First180.Practice
                 if (e.kind == ActionKind.Diagnosis && result.diagnosisSeconds < 0f)
                     result.diagnosisSeconds = e.seconds;
                 if (e.action == "call") result.callSeconds = e.seconds;
-                if (e.action == "tourniquet") result.securedSeconds = e.seconds;
+                if (e.action == "tourniquet" && result.securedSeconds < 0f) result.securedSeconds = e.seconds;
                 if (IsIntervention(e.action) && result.firstInterventionSeconds < 0f)
                     result.firstInterventionSeconds = e.seconds;
             }

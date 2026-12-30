@@ -138,8 +138,8 @@ namespace First180.Practice
         public bool Assisted => !VRInteractionManager.Active || PracticeSession.Get().oneHand;
         public bool UsingSupport() => held && !Assisted &&
             (held.actionId == "epinephrine" && injector.Covered || IsAirway(held.actionId) ||
-                held.actionId == "pressure" && !PressureTransferred);
-        public string FreeGesture() => UsingSupport() ? held.actionId == "epinephrine" ? "pinch" : "press" : null;
+                held.actionId == "pressure" && !PressureTransferred || BandSupport);
+        public string FreeGesture() => UsingSupport() ? held.actionId == "epinephrine" || BandSupport ? "pinch" : "press" : null;
 
         public void SuspendTouch()
         {
@@ -148,6 +148,7 @@ namespace First180.Practice
             previousSecondary = nextAux = false;
             if (held && IsAirway(held.actionId)) EndAirway(true);
             if (held && held.actionId == "pressure") EndPressure(true);
+            if (held && held.actionId == "tourniquet") band.Stop(true);
             if (held && held.actionId == "epinephrine")
             {
                 guardView = 0;
