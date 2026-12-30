@@ -1043,3 +1043,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** [Panel study and reproduction](SpeechPanel/README.md). Prior examples covered up to 55.77% of the caption panel. All 287,820 regular placements, 20 travel returns and the 0.55 and 0.80 m forward tests cleared both eyes in the managed study. An extreme 1.15 m approach still obscured part of the caption in 56 of 10,950 eye samples, up to 67.55%. Recalling the panel cleared all 32 affected poses. Six managed configurations compiled. These are projected areas, not comfort or reading measurements.
 
 **Capture next.** Use the headset with ROOK and the case card visible. Trigger a reply while seated. Record a cancelled and completed teleport and step close enough to fill the view. Recall the panel with B or Y on a free controller and check both eyes.
+
+## 129 • 2026-12-30 | Keep a café patient’s hand with the breath
+
+**Change.** During the repeating café distress pose, one hand now settles against the upper ribs. The other hand, the patient’s initial reach and the timing of breathing, speech and treatment are preserved. The hand eases away during relief. The change applies to the seven named adult café rigs.
+
+**Evidence.** [Matched frames from Blender](CafePosture/Reaction.jpg) and [reimport results](CafePosture/README.md). In 6,846 sampled poses the held hand narrowed the former 0–81.37 mm gap to 3.04–6.84 mm. All 383,376 face and chest sightlines cleared the moving arm. The denser 120 Hz check also passed 17,976 poses and 1,006,656 rays. The combined six managed configurations, serialized scenes and procedure checks passed. The source character files were unchanged.
+
+**Capture next.** Open guided Switchback Coffee with seed 41. Select Amara’s animated rig and capture the initial reaction, at least one complete breath and the recovery from the side. Keep the kit, face and chest visible. Check for clipping after Unity import and with real tracking.

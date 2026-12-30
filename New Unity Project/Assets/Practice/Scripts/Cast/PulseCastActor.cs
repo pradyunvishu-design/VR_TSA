@@ -255,7 +255,11 @@ namespace First180.Practice
             RetargetVenueArms(dt);
             AnimateActivity(dt);
             ClearTorso();
-            if (patient) UpdateClinicalPresentation();
+            if (patient)
+            {
+                SettleCafeHand();
+                UpdateClinicalPresentation();
+            }
             Acknowledge();
             if (routine) routine.AlignCastProp(this);
             AlignVenueProp(dt);
@@ -297,5 +301,6 @@ namespace First180.Practice
         }
 
         partial void AimCompanion(float elevation, Vector3 right, float speed);
+        partial void SettleCafeHand();
     }
 }
