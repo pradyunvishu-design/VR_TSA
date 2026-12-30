@@ -1,0 +1,210 @@
+using UnityEngine;
+using GestureResult = First180.Practice.AirwayPractice.Result;
+
+namespace First180.Practice
+{
+    public partial class TreatmentManager
+    {
+        readonly AirwayPractice blows = new AirwayPractice();
+        readonly AirwayPractice thrusts = new AirwayPractice();
+        public int SimulatedBackBlows => blows.Count;
+        public int SimulatedThrusts => thrusts.Count;
+        public bool SupportEngaged { get; private set; }
+        Vector3 supportPivot;
+        float attemptAway;
+
+        static bool IsAirway(string action) => action is "backblows" or "thrusts";
+
+        void EndAirway(bool neutral = false)
+        {
+            blows.Cancel(neutral);
+            thrusts.Cancel(neutral);
+            attemptAway = 0;
+            SupportEngaged = false;
+            if (room) room.SupportDiner = false;
+            current = null;
+        }
+
+        void AirwayPrep()
+        {
+            if (room.Assessment || !room.EmergencyActive || !room.encounter.Has("safety") ||
+                room.encounter.SelectedPatient != 0 || room.encounter.definition.id != 1) return;
+            if (room.encounter.Has("backblows") && (room.Visit.thrusts == 0 || room.encounter.Has("thrusts")))
+                Report("Stop the maneuvers. Reassess breathing and responsiveness.");
+            else if (held.actionId == "backblows")
+                Report(Assisted ? "Use R or trigger away from the body to support and lean them forward. Aim between the shoulder blades." :
+                    "Move to one side, a little behind. Support across the chest with your free palm and trigger. Use small rehearsal motions.");
+            else
+                Report(Assisted ? "From behind, aim just above the navel. Use R or trigger away from them to brace. Press and release separately." :
+                    "Stand behind. Form a fist above the navel, below the breastbone. Cover with the other hand, keeping controllers apart.");
+        }
+
+        void UseAirway(in ToolFrame frame, bool auxiliaryDown)
+        {
+            string action = held.actionId;
+            bool abdominal = action == "thrusts";
+            var drill = abdominal ? thrusts : blows;
+            var run = room.encounter;
+            int chosen = run.SelectedPatient;
+            var site = SiteFor(chosen,action);
+            if (!site || chosen >= room.patients.Length) return;
+            Transform patient = room.patients[chosen].transform;
+            var actor = room.CastStage ? room.CastStage.ActorFor(patient) : null;
+            Vector3 forward = actor ? actor.Facing : -patient.forward;
+            Vector3 right = Vector3.Cross(Vector3.up,forward).normalized;
+            Vector3 here = site.transform.position;
+            Vector3 inward = abdominal ? -forward : actor ? actor.DinerFront : forward;
+            Vector3 up = abdominal ? Vector3.up : Vector3.Cross(inward,right).normalized;
+            var eye = Camera.main;
+            bool stance = true;
+            if (eye && !frame.assisted)
+            {
+                var offset = Vector3.ProjectOnPlane(eye.transform.position - patient.position, Vector3.up);
+                float behind = Vector3.Dot(offset.normalized,-forward);
+                stance = offset.sqrMagnitude < 1.65f * 1.65f &&
+                    (abdominal ? behind > .4f : behind > -.12f && behind < .96f);
+            }
+
+            if (!frame.assisted && !frame.secondaryVisible)
+            {
+                EndAirway(true);
+                progress = 0;
+                status = "Second controller lost. Reconnect or choose one-hand controls.";
+                return;
+            }
+
+            var decision = run.Evaluate(action);
+            if (decision != CareDecision.Recorded)
+            {
+                // No simulated body movement on a wrong patient, premature choice or
+                // after relief. Only a deliberate attempt reaches the unsafe-action log.
+                EndAirwayAttempt(drill);
+                if (!frame.pressed || !frame.target)
+                {
+                    attemptAway = 0;
+                    latched = false;
+                }
+                else if (!latched && (attemptAway += frame.dt) >= .22f)
+                {
+                    Commit(action);
+                    latched = true;
+                }
+                return;
+            }
+            if (latched)
+            {
+                if (frame.pressed) return;
+                latched = false;
+            }
+
+            if (frame.assisted)
+            {
+                if (auxiliaryDown)
+                {
+                    SupportEngaged = !SupportEngaged;
+                    if (SupportEngaged)
+                    {
+                        Emit("care.support");
+                        Report(abdominal ? "Brace the fist. Rehearse one inward and upward motion at a time above the navel." :
+                            "They are supported. Rehearse one motion at a time between the shoulder blades.");
+                    }
+                    else drill.Cancel(true);
+                }
+            }
+            else
+            {
+                Vector3 brace = abdominal ? here : actor ? actor.DinerBrace :
+                    here + forward * .27f - Vector3.up * .095f;
+                bool before = SupportEngaged;
+                float pad = abdominal ? .24f : .265f;
+                SupportEngaged = stance && frame.secondaryVisible && frame.secondary &&
+                    (Vector3.Distance(frame.support,brace) <= pad ||
+                        before && !abdominal && Vector3.Distance(frame.support,supportPivot) <= .30f);
+                if (SupportEngaged && !before)
+                {
+                    supportPivot = frame.support;
+                    Pulse(.17f,.045f,true);
+                    Emit("care.support");
+                    Report(abdominal ? "Brace the fist. Use a small inward and upward motion, then release." :
+                        "Keep supporting them. Guide the heel of your hand toward the upper back with a small controlled motion.");
+                }
+            }
+            room.SupportDiner = SupportEngaged && !abdominal;
+            bool stable = frame.assisted || !actor || (abdominal ? actor.DinerBend < .14f : actor.DinerBend > .78f);
+            if (!stable && SupportEngaged)
+            {
+                drill.Cancel(false);
+                return;
+            }
+
+            var offsetTip = frame.tip - here;
+            float depth = Vector3.Dot(offsetTip,inward);
+            float height = Vector3.Dot(offsetTip,up);
+            float across = Vector3.Dot(offsetTip,right);
+            bool corridor = !frame.assisted && depth < .15f && depth > -.24f &&
+                Mathf.Abs(height)<.144f && Mathf.Abs(across)<.149f && Visible(frame.tip,site);
+            bool proper = frame.target == site || corridor;
+            bool near = proper || frame.target && frame.target.patientId == chosen;
+            if (frame.assisted && held.Desktop)
+                held.PresentAt(frame.pressed ? frame.target : null,inward,frame.dt,false);
+            var signal = drill.Step(abdominal,frame.assisted,frame.pressed,near,proper,stance,
+                SupportEngaged,depth,height,across,frame.dt);
+            progress = drill.Fraction;
+            switch (signal)
+            {
+                case GestureResult.Prime:
+                    Pulse(.12f,.025f);
+                    break;
+                case GestureResult.Stance:
+                    Miss(abdominal ? "Move behind the person before a thrust." :
+                        "Stand to one side and slightly behind them so you can support them.");
+                    break;
+                case GestureResult.Site:
+                    Miss(abdominal ? "Place the thumb side of the fist just above the navel, well below the breastbone." :
+                        "Use the heel of the hand between the shoulder blades.");
+                    break;
+                case GestureResult.Support:
+                    Miss(abdominal ? "Support the fist with the other hand before the motion." :
+                        "Support the chest and lean them forward before the motion.");
+                    break;
+                case GestureResult.Travel:
+                    // No score penalty for tracking jitter or a small, incomplete motion.
+                    Report(abdominal ? "Release, reset and use a small inward and upward practice motion." :
+                        "Release, reset and gently guide the palm toward the upper back.");
+                    break;
+                case GestureResult.Contact:
+                    Stroke(abdominal,drill);
+                    break;
+            }
+        }
+
+        void EndAirwayAttempt(AirwayPractice drill)
+        {
+            drill.Cancel(false);
+            SupportEngaged = false;
+            room.SupportDiner = false;
+            progress = 0;
+        }
+
+        void Stroke(bool abdominal, AirwayPractice drill)
+        {
+            Pulse(.32f,.052f);
+            room.DinerContact = abdominal ? -1f : 1f;
+            int required = abdominal ? room.Visit.thrusts : room.Visit.backBlows;
+            string motion = abdominal ? "Abdominal thrust" : "Back blow";
+            Emit(abdominal ? "care.thrust" : "care.back");
+            Note((abdominal ? "thrust:" : "back:") + drill.Count, motion + " " + drill.Count);
+            if (drill.Count >= required)
+            {
+                latched = true;
+                EndAirwayAttempt(drill);
+                Commit(held.actionId);
+                // Proxy count stays private. The diner's actual relief animation and sound are the cue.
+                if (abdominal || room.Visit.thrusts == 0) Emit("patient.relief");
+            }
+            else if (!room.Assessment)
+                Report(motion + " " + drill.Count + ". Release. Still blocked. Repeat only while the signs persist.");
+            else status = "Interaction recorded.";
+        }
+    }
+}

@@ -70,8 +70,8 @@ namespace First180.Practice
             }
             if (upperArm) upperArm.position = armSocket.position;
             if (wound) wound.position = sleeveSocket.position;
-            if (back) back.position = chest.position + Vector3.up * (.052f * standingHeight) - forward * (.085f * standingHeight);
-            if (abdomen) abdomen.position = Vector3.Lerp(Bone("Spine").position, chest.position, .15f) + forward * (.089f * standingHeight);
+            if (back) back.position = chest.position + DinerUp * (.052f * standingHeight) - DinerFront * (.085f * standingHeight);
+            if (abdomen) abdomen.position = Vector3.Lerp(Bone("Spine").position, chest.position, .15f) + DinerFront * (.089f * standingHeight);
             if (coldHand) coldHand.position = wristSocket.position;
             if (clothing) clothing.position = torsoSocket.position;
             if (patient.patientId != 0 || !condition || !room.EmergencyActive) return;

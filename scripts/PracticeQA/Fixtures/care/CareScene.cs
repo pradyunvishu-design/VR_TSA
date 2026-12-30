@@ -22,6 +22,9 @@ namespace First180.Practice
     public class Actor : MonoBehaviour
     {
         public Vector3 Facing => Vector3.back;
+        public float DinerBend;
+        public Vector3 DinerFront => Facing;
+        public Vector3 DinerBrace => new Vector3(0,1.23f,.83f);
         public readonly Dictionary<string,Transform> sockets = new();
         public Transform Bone(string name) => sockets.TryGetValue(name,out var value) ? value : null;
     }
@@ -33,6 +36,9 @@ namespace First180.Practice
     public class PracticeRoom : MonoBehaviour
     {
         public Encounter encounter;
+        public VisitPlan Visit;
+        public bool SupportDiner;
+        public float DinerContact;
         public bool EmergencyActive = true, Suspended;
         public bool Assessment => encounter.certification;
         public float elapsed;

@@ -27,6 +27,16 @@ namespace First180.Practice
                     Sample();
                     Sample(false, true);
                     break;
+                case "backblows":
+                case "thrusts":
+                    Sample(false, true);
+                    Sample();
+                    for (int i = 0; i < 5 && !care.GetComponent<PracticeRoom>().encounter.Has(item.actionId); ++i)
+                    {
+                        Hold(.30f);
+                        for (int j = 0; j < 20; j++) Sample();
+                    }
+                    break;
                 default: Hold(item.holdSeconds + .12f); break;
             }
             Sample();

@@ -45,6 +45,7 @@ namespace First180.Practice
             if (seated) SeatBody();
             if (patient && patient.patientId == 0 && room.EmergencyActive)
             {
+                if (room.scenarioId == 1) PositionDiner(dt);
                 if (room.scenarioId != 0)
                 {
                     // Choking arms must actually come down after relief. Continue

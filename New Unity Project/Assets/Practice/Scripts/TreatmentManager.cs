@@ -29,6 +29,7 @@ namespace First180.Practice
                 Report(held.Desktop ? "Confirm the patient's device. Press R to pull the safety top straight off." :
                     Assisted ? "Aim away from people and use the trigger to remove the blue safety top." :
                     "Pinch the blue safety top with your free trigger and draw it straight away from the barrel.");
+            if (IsAirway(held.actionId)) AirwayPrep();
             Emit("tool.pickup");
         }
 
@@ -38,6 +39,7 @@ namespace First180.Practice
         {
             if (!held) return;
             if (held.actionId == "epinephrine") PutDownInjector(false);
+            if (IsAirway(held.actionId)) EndAirway(true);
             current = null;
             progress = 0;
             latched = true;
@@ -57,6 +59,7 @@ namespace First180.Practice
                 {
                     if (held.actionId == "epinephrine")
                         PutDownInjector(interrupted || room.Suspended);
+                    if (IsAirway(held.actionId)) EndAirway(interrupted);
                     if (!interrupted) Emit("tool.return");
                 }
                 held.Release();
@@ -127,6 +130,11 @@ namespace First180.Practice
             if (action == "epinephrine")
             {
                 UseInjector(frame, secondary);
+                return;
+            }
+            if (IsAirway(action))
+            {
+                UseAirway(frame, secondary);
                 return;
             }
             TimedContact(frame, action);
