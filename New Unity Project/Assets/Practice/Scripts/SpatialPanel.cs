@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace First180.Practice
 {
     // The board stays in the room until recalled. World-space button colliders work with either hand ray.
-    public class SpatialPanel : MonoBehaviour
+    public partial class SpatialPanel : MonoBehaviour
     {
         const float Width = 1.36f;
         PracticeRoom room;
@@ -58,8 +58,9 @@ namespace First180.Practice
             Transform head=Camera.main.transform;
             var horizontal=Vector3.ProjectOnPlane(head.forward,Vector3.up);
             if (horizontal.sqrMagnitude < .001f) horizontal=Vector3.Cross(head.right,Vector3.up);
-            var towardBoard=Quaternion.AngleAxis(24f,Vector3.up)*horizontal.normalized;
-            content.SetPositionAndRotation(head.position+towardBoard*1.85f,Quaternion.LookRotation(towardBoard));
+            bool modal=room.Paused || room.result!=null || session.dashboard;
+            var towardBoard=modal ? horizontal.normalized : Quaternion.AngleAxis(24f,Vector3.up)*horizontal.normalized;
+            content.SetPositionAndRotation(head.position+towardBoard*(modal?1.62f:1.85f),Quaternion.LookRotation(towardBoard));
         }
 
         void Update()
@@ -91,6 +92,11 @@ namespace First180.Practice
                 showingObservation=false;
                 Recenter();
                 Build();
+            }
+            if (stage=="paused")
+            {
+                if (confirm && Time.unscaledTime-armedAt>6) RefreshSettings();
+                return;
             }
             if (prioritize) prioritize.SetAvailable(room.CanPrioritize(room.inspected));
             if (stage=="triage")
@@ -151,6 +157,8 @@ namespace First180.Practice
                 child.gameObject.SetActive(false);
                 Destroy(child.gameObject);
             }
+            overlay=null;
+            if (stage=="paused") { BuildSettings(); return; }
             prioritize=null;
             patientIdentity=null;
             var bg=GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -236,12 +244,6 @@ namespace First180.Practice
                 Button("Export analytics",3,()=>session.Export());
                 Button("Return to hub",4,()=>session.BackToHub());
             }
-            else if(stage=="paused")
-            {
-                Button("Resume",0,()=>room.TogglePause());
-                Button("Toggle sound",1,()=>session.muted=!session.muted);
-                Button("Return to hub",2,()=>session.BackToHub());
-            }
         }
 
         string Body()
@@ -251,7 +253,6 @@ namespace First180.Practice
                 case "hub": return "Earn 100% in every scenario to unlock certification.\n\nWalk up to a scenario or point and press trigger. Left stick moves, right stick turns. Left X teleports. Right B recalls this panel.";
                 case "normal": return room.LocationBrief+
                     "\n\nFace someone. Tap A for conversation or the training phone. Hold A to speak.";
-                case "paused": return "Sound "+(session.muted?"off":"on")+"\nUse either trigger to select. Right B recalls this panel.";
                 case "triage": case "diagnose": return room.SearchFindings;
                 case "care":
                     string detail=showingObservation?"Patient record\n"+room.RecordedFinding:session.certification

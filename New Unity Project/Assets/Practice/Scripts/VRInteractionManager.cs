@@ -26,6 +26,7 @@ namespace First180.Practice
         {
             focus.Cancel(index);
             if (room && room.Talk) room.Talk.HideCursor(index);
+            if (panelUI) panelUI.HideCursor(index);
             if (care)
             {
                 care.CancelSurvey(index);
@@ -102,11 +103,14 @@ namespace First180.Practice
             }
             var cc=GetComponent<CharacterController>();cc.height=Mathf.Clamp(head.transform.localPosition.y,1,2.2f);cc.center=new Vector3(head.transform.localPosition.x,cc.height/2,head.transform.localPosition.z);
             left.TryGetFeatureValue(CommonUsages.primary2DAxis,out Vector2 move);right.TryGetFeatureValue(CommonUsages.primary2DAxis,out Vector2 turn);
+            var options=PracticeSession.Get().options;
+            if (options.Enabled(Choice.Travel) || menuFrame) move=default;
+            if (menuFrame) turn=default;
             Vector3 forward=Vector3.ProjectOnPlane(head.transform.forward,Vector3.up).normalized;
             gravity=cc.isGrounded?-1:Mathf.Max(-20,gravity+Physics.gravity.y*Time.deltaTime);
-            cc.Move((Vector3.ClampMagnitude(forward*move.y+Vector3.Cross(Vector3.up,forward)*move.x,1)*moveSpeed+Vector3.up*gravity)*Time.deltaTime);
+            cc.Move((Vector3.ClampMagnitude(forward*move.y+Vector3.Cross(Vector3.up,forward)*move.x,1)*moveSpeed*options.Speed+Vector3.up*gravity)*Time.deltaTime);
             if(Mathf.Abs(turn.x)<.3f)snapReady=true;
-            if(snapReady && Mathf.Abs(turn.x)>.7f){transform.RotateAround(head.transform.position,Vector3.up,Mathf.Sign(turn.x)*30);snapReady=false;}
+            if(snapReady && Mathf.Abs(turn.x)>.7f){transform.RotateAround(head.transform.position,Vector3.up,Mathf.Sign(turn.x)*options.Angle);snapReady=false;}
             usingTool[0] = usingTool[1] = false;
             Hand(left,leftHand,leftRay,0,ref oldTriggerL,ref oldGripL,false);
             Hand(right,rightHand,rightRay,1,ref oldTriggerR,ref oldGripR,PanelOnly);
@@ -175,12 +179,14 @@ namespace First180.Practice
         bool HandleModal(Transform hand,LineRenderer line,int index,bool trigger,bool down,
             bool grip,bool grab,bool panelOnly)
         {
-            bool modal=!panelOnly && (menuFrame || (room.Talk && room.Talk.ControlsOpen));
+            bool personal=panelOnly && panelUI && panelUI.PersonalControl();
+            bool modal=personal || !panelOnly && (menuFrame || (room.Talk && room.Talk.ControlsOpen));
             focus.Update(index,modal,trigger,down,grip,grab);
             if (!modal && !focus.Busy(index)) return false;
             if (care) care.CancelSurvey(index);
             Vector3 point=hand.position;
-            var face=modal && room.Talk?room.Talk.AimMenu(index,hand,out point):null;
+            var face=personal ? panelUI.PointControl(index,new Ray(hand.position,hand.forward),out point) :
+                modal && room.Talk?room.Talk.AimMenu(index,hand,out point):null;
             if (hovered[index]!=face)
             {
                 if (hovered[index]) hovered[index].SetHover(index,false);

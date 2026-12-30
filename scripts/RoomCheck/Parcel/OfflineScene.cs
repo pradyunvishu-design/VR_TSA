@@ -258,6 +258,7 @@ namespace First180.Practice
     }
     public class PracticeSession
     {
+        internal readonly PracticeOptions options=new();
         static readonly PracticeSession instance = new();
         public static PracticeSession Get() => instance;
         public bool loading, dashboard, testMode;

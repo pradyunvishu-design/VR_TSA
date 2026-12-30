@@ -42,17 +42,19 @@ namespace First180.Practice
         {
             var room=GetComponent<PracticeRoom>();
             var session=PracticeSession.Get();
-            AudioListener.volume=session.muted?0:0.65f;
+            AudioListener.volume=session.MasterGain*.8125f;
+            if (heart) heart.volume=session.options.Mix(Choice.Patient);
+            effects.volume=session.options.Mix(Choice.Action);
             if(room && room.EmergencyActive && !room.Paused && room.result==null)
             {
                 var state=room.patients[0].GetComponent<PatientManager>();
                 float bpm=state?state.heartRate:90;
                 if(Time.time>=nextBeat) { heart.PlayOneShot(pulse,state && state.stability<35?.65f:.35f);nextBeat=Time.time+60f/Mathf.Max(35,bpm); }
-                breathing.volume=room.scenarioId==1 && state && !state.treated?.015f:.12f;
+                breathing.volume=(room.scenarioId==1 && state && !state.treated?.015f:.12f)*session.options.Mix(Choice.Patient);
                 breathing.pitch=state && state.treated?.8f:1.25f;
             }
             else if(breathing) breathing.volume=0;
-            ambience.volume=room && room.Paused?0:room && room.scenarioId==4?.28f:.07f;
+            ambience.volume=(room && room.Paused?0:room && room.scenarioId==4?.28f:.07f)*session.options.Mix(Choice.World);
         }
         public void SignalIncident(Transform patient)
         {
@@ -60,7 +62,7 @@ namespace First180.Practice
             // the person's actual location, including when the player faces away.
             var source = PatientSource("Incident sound", patient, .85f, 48f);
             source.clip = incidentSound;
-            source.volume = .85f;
+            source.volume = .85f*PracticeSession.Get().options.Mix(Choice.World);
             source.Play();
         }
         static AudioSource PatientSource(string name, Transform patient, float height, float range)

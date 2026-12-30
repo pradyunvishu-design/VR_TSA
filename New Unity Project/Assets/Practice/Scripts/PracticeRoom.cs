@@ -17,8 +17,9 @@ namespace First180.Practice
         public bool Paused { get; private set; }
         public void TogglePause()
         {
-            resetConfirm=false;
+            resetConfirm=leaveConfirm=false;
             Paused=!Paused;
+            settingsPage=0;
             if (Paused && Talk) Talk.CancelInput();
             if (Paused && TryGetComponent<TreatmentManager>(out var care)) care.SuspendTouch();
         }
@@ -130,7 +131,7 @@ namespace First180.Practice
                 if (calmTime <= 0f && readySeconds >= Visit.reactionSeconds)
                 {
                     // A muted certification run also needs a perceptible first cue.
-                    bool needsSight = Visit.RequiresSight(!session.muted && audioSystem && audioSystem.isActiveAndEnabled);
+                    bool needsSight = Visit.RequiresSight(session.CanHearIncident && audioSystem && audioSystem.isActiveAndEnabled);
                     if (needsSight)
                     {
                         var eye = Camera.main;

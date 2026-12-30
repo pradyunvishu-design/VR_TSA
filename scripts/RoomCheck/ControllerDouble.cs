@@ -13,6 +13,10 @@ namespace First180.Practice
         internal static void Scan(this TreatmentManager care, Ray ray, int index, bool pressed, float dt) { }
         internal static void Tracked(this TreatmentManager care, int index, Transform held, Transform other,
             bool trigger, bool assist, float dt) { }
+        internal static bool PersonalControl(this SpatialPanel panel) => false;
+        internal static void HideCursor(this SpatialPanel panel,int index) { }
+        internal static SpatialButton PointControl(this SpatialPanel panel,int index,Ray ray,out Vector3 point)
+        { point=default;return null; }
         internal static void Recall(this SpatialPanel panel) => panel.Recenter();
         internal static bool IsPulling(this TreatmentManager care, int side) => false;
         internal static bool HandPocket(this TreatmentManager care, int index, Transform hand, bool grip, bool down) => false;

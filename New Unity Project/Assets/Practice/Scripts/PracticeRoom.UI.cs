@@ -98,7 +98,7 @@ namespace First180.Practice
             string mode=session.dashboard?"CERTIFICATION RESULTS":scenarioId<0?"TRAINING HUB":
                 session.certification?"CERTIFICATION   /   CASE "+(session.round+1)+" OF 5":"TRAINING   /   "+Definition.title.ToUpperInvariant();
             Label(254,21,980,35,mode);
-            if(Button(1370,15,200,44,session.muted?"Sound off":"Sound on")) session.muted=!session.muted;
+            if(Button(1370,15,200,44,session.muted?"Sound off":"Sound on")) session.ToggleMute();
 
             bool modal=session.loading || Paused || session.dashboard || result!=null;
             float footer=HudHeight-60;
@@ -325,16 +325,63 @@ namespace First180.Practice
             if(Button(465,694,330,50,"Export analytics JSON")) session.Export();
             Label(820,687,650,67,session.exportStatus,smallStyle);
         }
+        internal int settingsPage;
         void DrawPause()
         {
-            Panel(new Rect(450,210,700,500));Label(485,242,630,50,"PAUSED",titleStyle);
-            if(Button(485,317,630,50,"Resume")) TogglePause();
-            if(Button(485,386,630,50,"Return to hub (abandon current case)")) { TogglePause();session.BackToHub(); }
-            if(Button(485,455,630,50,resetConfirm?"Confirm reset of practice training scores":"Reset practice training progress"))
+            Panel(new Rect(266,116,1068,656));
+            Fill(new Rect(266,116,1068,4),accent);
+            Label(302,146,280,34,"PULSE   /   PAUSED",panelCaption);
+            Label(302,188,269,52,"Settings",titleStyle);
+            string detail=resetConfirm ?
+                "Confirm to erase all five saved training scores. Resume to keep them." :
+                "Settings are saved on this device. Press Esc to resume.";
+            Label(302,247,260,102,detail);
+            if (Button(302,367,266,57,"Resume")) { TogglePause(); return; }
+            if (Button(302,438,266,56,session.muted?"Enable sound":"Mute sound")) session.ToggleMute();
+            if (scenarioId>=0 || session.dashboard)
             {
-                if(resetConfirm) { session.ResetTraining();resetConfirm=false; } else resetConfirm=true;
+                if (Button(302,509,266,56,result!=null || session.dashboard?"Back to hub":"Leave case for hub"))
+                {
+                    if (result!=null || session.dashboard)
+                    {
+                        TogglePause();
+                        session.BackToHub();
+                        return;
+                    }
+                    leaveConfirm=true;
+                }
+                if (leaveConfirm && Button(302,580,266,56,"Confirm abandon attempt"))
+                {
+                    TogglePause();
+                    session.BackToHub();
+                    return;
+                }
             }
-            Label(485,539,630,125,resetConfirm?"Confirm to erase all five saved training scores. Returning to the simulation keeps them.":"Esc resumes the simulation. Returning to the hub ends this attempt.");
+            else if (Button(302,509,266,62,resetConfirm?"Confirm reset":"Reset training scores"))
+            {
+                if (resetConfirm) { session.ResetTraining();resetConfirm=false; }
+                else resetConfirm=true;
+            }
+            Fill(new Rect(600,156,1,574),new Color(.22f,.34f,.37f));
+            for (int i=0;i<PracticeOptions.Pages;++i)
+            {
+                int x=632+i*223;
+                if (Button(x,157,208,51,PracticeOptions.Sections[i])) settingsPage=i;
+                if (i==settingsPage) Fill(new Rect(x,209,208,3),accent);
+            }
+            for (int i=0;i<PracticeOptions.Rows;++i)
+            {
+                Choice key=PracticeOptions.At(settingsPage,i);
+                int y=241+i*72;
+                Label(635,y,245,52,PracticeOptions.Name(key));
+                if (Button(892,y,54,50,"–")) session.Adjust(key,-1);
+                Label(957,y,264,50,session.options.Value(key),hintStyle);
+                if (Button(1232,y,54,50,"+")) session.Adjust(key,1);
+                Fill(new Rect(635,y+60,651,1),new Color(.17f,.28f,.3f));
+            }
+            Label(636,606,642,96,PracticeOptions.Details(settingsPage,false));
+            Label(636,704,646,34,"Local preferences    /    Training progress is stored separately",smallStyle);
         }
+        bool leaveConfirm;
     }
 }

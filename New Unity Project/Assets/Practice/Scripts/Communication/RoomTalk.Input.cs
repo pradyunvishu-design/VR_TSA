@@ -20,7 +20,7 @@ namespace First180.Practice
         internal string Status => speech && speech.IsBusy ? speech.Status :
             Time.unscaledTime<noticeUntil?notice:"";
         internal VoiceCommand[] Choices=>RequestPage?Exchange.Requests:Exchange.Questions;
-        internal bool CaptionsVisible=>ShowingCaption && (session.captions || !voiced);
+        internal bool CaptionsVisible=>ShowingCaption && (session.captions || !session.CanHearDialogue || !voiced);
         internal string DialLabel=>dial.Wrong?"Number not recognized":dial.Display.Length>0?dial.Display:"Enter number";
 
         void InstallInput()

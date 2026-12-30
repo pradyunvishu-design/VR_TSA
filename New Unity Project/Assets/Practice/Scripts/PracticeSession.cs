@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 
 namespace First180.Practice
 {
-    public class PracticeSession : MonoBehaviour
+    public partial class PracticeSession : MonoBehaviour
     {
         public static PracticeSession Instance { get; private set; }
         public bool certification, dashboard;
@@ -14,11 +14,6 @@ namespace First180.Practice
         bool transitioning;
         internal LobbyConnections loadingHub;
         public bool loading => transitioning || (loadingHub && !loadingHub.Ready);
-        public bool muted;
-        public bool oneHand;
-        public bool reducedMotion;
-        public bool voiceInput=true, captions=true;
-        public bool vibration = true;
         [NonSerialized] public bool testMode;
         public int pendingId=-1, round;
         public int[] order;
@@ -38,6 +33,7 @@ namespace First180.Practice
             if(Instance!=null && Instance!=this) { Destroy(gameObject);return; }
             Instance=this;
             DontDestroyOnLoad(gameObject);
+            LoadSettings();
             for(int i=0;i<5;i++) best[i]=Mathf.Clamp(PlayerPrefs.GetInt(PrefPrefix+i,0),0,100);
         }
         public bool CanCertify => PracticeRules.CanCertify(best);

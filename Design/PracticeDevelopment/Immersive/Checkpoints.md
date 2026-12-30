@@ -425,3 +425,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** Reproduced with Amara's two marker positions, then tested both directions, reversed object order, ten separations, trigger and secondary buttons, interrupted grip, visibility and invalid rays. All 44,827 procedure checks, 1,643,162 logic assertions and six managed compile configurations passed. The measured tolerance is an input choice for this practice scene. Live controllers and tracking noise need review.
 
 **Capture next.** In Relay Hall show a Scene view with both sites selected and the Game view from the same position. Aim from 0.60 m behind the diner at an eye height of 1.65 m. Verify that releasing, then aiming at the other site changes selection. Repeat with an occluder and with either hand.
+
+## 52 • 2026-12-30 | Local settings and reachable pause controls
+
+**Change.** The pause menu now has Movement, Access and Sound sections. Fifteen preferences live separately from progress. Voice commands default off, captions on. The desktop controls change pointer speed and pace. The spatial menu uses the player's eye height, draws above the room and accepts either hand through its own local plane. This targets cases where a wall hid the old pause controls. Sound settings include master level and four channels. Muting room or patient cues requires visible onset. Saved eye-height fallback, automatic single-controller layout and dialogue level await their respective integrations.
+
+**Evidence.** Validation covered legal values, default restoration, traversal, input ranges and text-length limits. Six managed compile configurations, 661 unique asset GUIDs, all room fixtures, 2,730 conversation checks and 1,645,193 rules assertions passed. A controller double needed a fallback endpoint. The opt-in Editor check now targets the Resume rectangle via the same panel plane. A full launch and saved round trip still need Unity.
+
+**Capture next.** In the hub press Esc and show the Access page before enabling voice. In a case stand near the south wall, face it, pause and inspect Spatial decision panel → Personal settings. Capture Game with the selected control and the Hierarchy. Repeat seated and standing. Resume, change rooms, reopen and compare the stored preference without changing scores.

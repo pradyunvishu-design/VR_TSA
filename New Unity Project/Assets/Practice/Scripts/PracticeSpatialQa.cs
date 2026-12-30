@@ -128,9 +128,16 @@ namespace First180.Practice
                 rig.ApplyHand(index,hand,firstCollider,1,false,false,true,true,false);
                 room.TogglePause();
                 panel.RefreshPanel(true);
-                var surface=panel.GetComponentsInChildren<Collider>().FirstOrDefault(c=>c.name=="Panel backing");
-                check(surface && surface.enabled && surface.isTrigger && panel.OwnsSurface(surface),"Opaque pause board intercepts hand rays and permits walking");
                 var resume=Button(panel,"Resume");
+                if (resume)
+                {
+                    var slot=(RectTransform)resume.transform;
+                    var center=slot.TransformPoint(slot.rect.center);
+                    var from=Camera.main.transform.position;
+                    var direct=panel.PointControl(index,new Ray(from,center-from),out var point);
+                    check(direct==resume && Vector3.Distance(center,point)<.005f,"Personal pause target selected directly through room geometry");
+                    panel.HideCursor(index);
+                }
                 check(resume && resume.Available,"Pause has a selectable spatial Resume button");
                 if(resume) rig.ApplyHand(index,hand,resume.GetComponent<Collider>(),1,true,true,true,false,true);
                 check(!room.Paused && care.held==first,"Paused hand "+index+" selects Resume while still gripping equipment");

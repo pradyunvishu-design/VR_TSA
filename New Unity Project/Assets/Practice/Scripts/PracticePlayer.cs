@@ -83,8 +83,8 @@ namespace First180.Practice
             transform.Rotate(0,turn*90f*Time.deltaTime,0);
             if(!toggle && !strafeDrag && (MouseLookActive || PracticeInput.MouseHeld(1)))
             {
-                transform.Rotate(0,mouseX*2.1f,0);
-                pitch=Mathf.Clamp(pitch-look.y*2.1f,-65,70);
+                transform.Rotate(0,mouseX*2.1f*session.options.LookScale,0);
+                pitch=Mathf.Clamp(pitch-look.y*2.1f*session.options.LookScale,-65,70);
                 view.transform.localRotation=Quaternion.Euler(pitch,0,0);
             }
             Vector3 move=new Vector3((PracticeInput.Held(KeyCode.D)?1:0)-(PracticeInput.Held(KeyCode.A)?1:0),0,
@@ -92,7 +92,7 @@ namespace First180.Practice
             if (!body) body=GetComponent<CharacterController>();
             var controller=body;
             vertical=controller.isGrounded?-2f:Mathf.Max(-30,vertical-20*Time.deltaTime);
-            Vector3 displacement=(transform.TransformDirection(Vector3.ClampMagnitude(move,1))*speed+Vector3.up*vertical)*Time.deltaTime;
+            Vector3 displacement=(transform.TransformDirection(Vector3.ClampMagnitude(move,1))*speed*session.options.Speed+Vector3.up*vertical)*Time.deltaTime;
             if (strafeDrag && !toggle) displacement+=transform.right*(mouseX*.08f);
             controller.Move(displacement);
             if(transform.position.y < -8) { controller.enabled=false;transform.position=spawn;controller.enabled=true; }

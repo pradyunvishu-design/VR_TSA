@@ -102,7 +102,7 @@ namespace First180.Practice
     {
         public static PracticeSession instance=new();
         public static PracticeSession Get()=>instance;
-        public bool dashboard,testMode,voiceInput=true,captions=true;
+        public bool dashboard,testMode,voiceInput=true,captions=true,CanHearDialogue=true;
     }
     sealed class PulseSpeechInput:MonoBehaviour
     {
