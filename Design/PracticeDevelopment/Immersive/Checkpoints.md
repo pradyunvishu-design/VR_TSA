@@ -263,3 +263,11 @@ This log records Codex-assisted work for the team's practice copy. The team's in
 **Evidence.** [The fitted clothing and hand layers](FieldCareArt/README.md) are Blender reimports. Offline tests passed across desktop, one-hand and both controller assignments. They check the two contacts, dropped tracking, recovery after a misplaced wrap, preserving pads and no Certification help. The staged candidate passed 688,633 rule assertions, 29,781 procedure checks, 10,294 controller checks and six compile paths. An Editor exercise now checks the three fitted layers at separate milestones. Running it is pending Screen Time clearance.
 
 **Capture next.** North Ridge in Play mode, Game and Hierarchy side by side. Capture the drape on the hiker with pale fingers, then the four gauze folds and finally the outer dressing. Expand the patient's animated cast and Trail care layers, then select the dressing's Skinned Mesh Renderer. Confirm the hiker remains outdoors and the dressing follows the animated hand.
+
+## 32 • 2026-12-30 | Workshop • when recovery is safe
+
+**Change.** All Workshop visits require treating the worker first. Training includes a safely recovered package. A seeded assessment variant has no available part to retrieve. The case rules distinguish an unavailable package from a performed action. They allow safe handover with a blocked delivery and withhold training mastery if that drill could not run. The lid, wrapping, seal, transfer and indirect cooling logic and the table placement search are ready for the scene adapter.
+
+**Evidence.** The [clinical sources](ClinicalReview.md) include [MedlinePlus on traumatic amputation](https://medlineplus.gov/ency/article/000006.htm). Across the eight serialized Workshop positions, 128 trials reached a safe worktop approach even after rejecting three placements in each trial. Tests cover packing order, lifting clear of the rim, interrupted transfers and unavailable material. The staged check passed six compile paths and 700,138 rules assertions. These are model and geometry checks, not a Unity run.
+
+**Capture next.** The scene attachment comes next. In Play mode, capture a no-recovery assessment with the worker and blank floor after control, then its handoff timeline. Compare it with the covered-package variant. Do not present model tests as gameplay.

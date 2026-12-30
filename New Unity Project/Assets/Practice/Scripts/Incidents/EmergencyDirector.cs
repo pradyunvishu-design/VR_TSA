@@ -59,7 +59,7 @@ namespace First180.Practice
     {
         public readonly int scenario, seed, castSeed, crowdSeed, minorInjury, story, helperSlot;
         public readonly float openingSeconds, reactionSeconds, stability, lossRate, weather, activity;
-        public readonly bool certification, earlyResolution, firstCounter, pairedReturn;
+        public readonly bool certification, earlyResolution, firstCounter, pairedReturn, recoveryAvailable;
         public readonly int backBlows, thrusts;
         public readonly OnsetCue sound;
         public readonly CastMember[] cast;
@@ -109,6 +109,9 @@ namespace First180.Practice
             for (int i = 1; i < reactions.Length; ++i)
                 reactions[i] = new WitnessPlan(rng, i, cast[i], CastRoster.PublicVenue(id),
                     i == helperSlot || i == CastRoster.OtherErrand(id));
+            // The controlled Workshop always includes the packaging exercise. Some
+            // assessments have no recovered part, so leaving care to search is never required.
+            recoveryAvailable = id == 3 && (!assessment || !bounds.allowEarlyResolution || rng.Next(4)!=0);
         }
 
         static int[] Permutation(Random rng)
@@ -132,6 +135,14 @@ namespace First180.Practice
                 // Only branch after a genuine change in this scripted patient's condition.
                 int extra = actions.IndexOf(scenario == 1 ? "thrusts" : "tourniquet");
                 if (extra >= 0) { actions.RemoveAt(extra); instructions.RemoveAt(extra); }
+            }
+            if (scenario == 3 && !recoveryAvailable)
+            {
+                int recovered = actions.IndexOf("preserve");
+                if (recovered >= 0) { actions.RemoveAt(recovered); instructions.RemoveAt(recovered); }
+                int observe = actions.IndexOf("monitor");
+                if (observe >= 0)
+                    instructions[observe] = "Staff could not recover the part safely. Stay with the worker. Recheck breathing and bleeding for EMS.";
             }
             return new ScenarioDefinition
             {

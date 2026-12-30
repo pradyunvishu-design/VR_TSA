@@ -55,7 +55,22 @@ namespace First180.Practice
         public int InitialDiagnosis { get; private set; } = -1;
         public bool FirstRecognitionCorrect { get; private set; }
         public bool Finished => frozen != null;
-        public bool CareComplete => Step == done.Length;
+        bool inaccessible;
+        bool Skip(int i) => inaccessible && definition.actions[i] == "preserve";
+        int Required => done.Length - (inaccessible ? 1 : 0);
+        public bool CareComplete => Step == Required;
+        public bool RecoveryRequired => definition.id == 3 && !inaccessible &&
+            Array.IndexOf(definition.actions,"preserve") >= 0 && !Has("preserve");
+
+        // A blocked delivery must never send the player through an unsafe part of the
+        // workplace, or grant credit for packaging that the player did not perform.
+        internal bool RecoveryBlocked(float time)
+        {
+            if (Finished || !RecoveryRequired || !Has("tourniquet")) return false;
+            inaccessible = true;
+            Note("recovery_unavailable",time,"No safe delivery point. Report to responders.",ActionKind.Condition);
+            return true;
+        }
         public bool ReadyForHandoff => CareComplete && SelectedPatient == 0 && DiagnosedAs >= 0;
         public readonly List<ActionRecord> events = new List<ActionRecord>();
         readonly bool[] done;
@@ -67,7 +82,7 @@ namespace First180.Practice
         {
             get
             {
-                for (int i = 0; i < done.Length; i++) if (!done[i]) return i;
+                for (int i = 0; i < done.Length; i++) if (!done[i] && !Skip(i)) return i;
                 return -1;
             }
         }
@@ -163,6 +178,7 @@ namespace First180.Practice
             if (action != "call" && SelectedPatient < 0) return CareDecision.NotReady;
             if (action != "call" && SelectedPatient != 0)
                 return action == "monitor" || action == "safety" ? CareDecision.Recheck : CareDecision.WrongPatient;
+            if (inaccessible && action == "preserve") return CareDecision.Unsafe;
             if (Has(action))
             {
                 if (action == "backblows" || action == "thrusts" || action == "epinephrine")
@@ -178,7 +194,7 @@ namespace First180.Practice
             if (action == "call") return CareDecision.Recorded;
             for (int i = 0; i < index; i++)
             {
-                if (done[i]) continue;
+                if (done[i] || Skip(i)) continue;
                 if (action == "monitor") return CareDecision.Recheck;
                 if (definition.actions[i] == "call") continue;
                 return CareDecision.OutOfOrder;
@@ -218,11 +234,11 @@ namespace First180.Practice
             bool expired = timeout || (certification && elapsed >= definition.timeLimit);
             bool completed = ReadyForHandoff && DiagnosedAs == definition.id && !expired && !escalated;
             var gaps = new List<string>();
-            for (int i = 0; i < done.Length; ++i) if (!done[i]) gaps.Add(definition.actions[i]);
+            for (int i = 0; i < done.Length; ++i) if (!done[i] && !Skip(i)) gaps.Add(definition.actions[i]);
 
             frozen = new CaseResult
             {
-                scenario = definition.id, mistakes = Mistakes, stepsCompleted = Step, stepsRequired = done.Length,
+                scenario = definition.id, mistakes = Mistakes, stepsCompleted = Step, stepsRequired = Required,
                 diagnosis = FirstRecognitionCorrect ? 100 : 0, priority = InitialPriority == 0 ? 100 : 0,
                 firstPriority = InitialPriority, firstDiagnosis = InitialDiagnosis,
                 finalPriority = SelectedPatient, finalDiagnosis = DiagnosedAs,
@@ -232,6 +248,12 @@ namespace First180.Practice
                 patientStabilized = completed, patientWorsened = escalated
             };
             CaseMetrics.Calculate(frozen, certification);
+            if (inaccessible && !certification)
+            {
+                frozen.score = Math.Min(frozen.score,99);
+                frozen.ending = "Recovery exercise unavailable";
+                frozen.nextPractice = "The kit could not be placed safely. Repeat the workshop for the packing exercise.";
+            }
             return frozen;
         }
     }

@@ -65,6 +65,30 @@ static partial class PulseTests
                 ++marks;
                 var incident = new GroundPoint(m[0].GetSingle(), m[1].GetSingle());
                 Check(surface.Clear(incident), name + " emergency position is clear at " + incident.x + ", " + incident.z);
+                if (name=="Workshop_LostLimb")
+                {
+                    for (int start=0;start<16;++start)
+                    {
+                        int skip = 3;
+                        double angle=start*Math.PI/8;
+                        Check(RecoveryBerth.TryFit(surface,incident,(float)Math.Cos(angle),(float)Math.Sin(angle),
+                            offer=>skip--<=0,out var berth),"Alternative safe recovery berth with three blocked approaches");
+                        Check(surface.Route(origin,berth.front,steps) && surface.Line(incident,berth.front),
+                            "Reach recovery station from entry and patient");
+                        var after=new WalkSurface();
+                        foreach(var item in scene.GetProperty("items").EnumerateArray())
+                        {
+                            var r=item.GetProperty("rect");
+                            after.AddObstacle(r[0].GetSingle(),r[1].GetSingle(),r[2].GetSingle(),r[3].GetSingle(),
+                                r[4].GetSingle(),r[5].GetSingle());
+                        }
+                        berth.Reserve(after);
+                        Check(!after.Clear(berth.centre) && after.Clear(berth.front) &&
+                            after.Line(incident,berth.front) && after.Route(origin,berth.front,steps),
+                            "Worktop blocks neither approach");
+                    }
+                    Check(!RecoveryBerth.TryFit(surface,incident,0,1,_=>false,out _),"No stand in blocked space");
+                }
                 int access = 0;
                 var routes = new List<object>();
                 for (int side = 0; side < 12; ++side)
