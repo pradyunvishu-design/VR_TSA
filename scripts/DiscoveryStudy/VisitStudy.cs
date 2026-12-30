@@ -38,7 +38,7 @@ internal static partial class VisitStudy
                 var second = Journey(id, 1, positions, plan.firstCounter ? other : 0);
                 SpaceCrossingPaths(first, second);
                 float ready = Math.Max(first.startDelay+first.Duration, second.startDelay+second.Duration);
-                float begin = Math.Max(plan.openingSeconds, ready+plan.reactionSeconds);
+                float begin = Math.Max(plan.openingSeconds, ready+ActivityCadence.MinimumActivity(id,plan.reactionSeconds));
                 float decline = float.NaN, critical = float.NaN, halt = float.NaN;
                 if (scored)
                 {

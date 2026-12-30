@@ -46,7 +46,7 @@ namespace First180.Practice
                 return 0;
             }
             if (!time[index] || time[index].transform.parent!=watch.Frame) Install(index);
-            int seconds=room.EmergencyActive?Mathf.Clamp(Mathf.FloorToInt(room.elapsed),0,5999):-1;
+            int seconds=room.CaseOpen?Mathf.Clamp(Mathf.FloorToInt(room.elapsed),0,5999):-1;
             if (seconds!=last[index])
             {
                 last[index]=seconds;

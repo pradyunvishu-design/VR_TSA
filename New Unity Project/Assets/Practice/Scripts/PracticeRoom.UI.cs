@@ -178,11 +178,11 @@ namespace First180.Practice
         {
             Panel(new Rect(28,103,430,82));
             Label(48,114,389,34,Definition.location,titleStyle);
-            Label(48,152,389,27,EmergencyActive?"INCIDENT ACTIVE" : "OBSERVATION",smallStyle);
+            Label(48,152,389,27,CaseOpen?"PATIENT RECORDS" : "OBSERVATION",smallStyle);
             if(result!=null) { DrawResult();return; }
-            Panel(new Rect(1150,103,430,EmergencyActive?690:218));
+            Panel(new Rect(1150,103,430,CaseOpen?690:218));
             Fill(new Rect(1150,103,430,3),accent);
-            if(!EmergencyActive)
+            if(!CaseOpen)
             {
                 Label(1173,120,375,31,OrientationLabel,panelCaption);
                 Label(1173,168,375,130,LocationBrief);

@@ -124,6 +124,7 @@ namespace First180.Practice
                 {
                     if (personal.Start(room.encounter.Has("call"),room.Visit.seed+3))
                     {
+                        room.AcknowledgeSituation();
                         room.encounter.Note("personal_call",room.elapsed,"Training line · "+room.Definition.location,
                             ActionKind.Communication);
                         Notify("Connecting the training line…");

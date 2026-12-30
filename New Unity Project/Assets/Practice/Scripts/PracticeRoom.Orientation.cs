@@ -11,6 +11,39 @@ namespace First180.Practice
         SpatialPanel viewPanel;
         string loopNote = "";
         float observationLeft;
+        bool contacted;
+        // The clinical clock runs independently. In a scored visit the responder
+        // opens their records by checking someone or making an emergency request.
+        public bool CaseOpen => EmergencyActive && (!Assessment || contacted ||
+            encounter != null && (encounter.SelectedPatient >= 0 || encounter.Has("call")));
+
+        internal void AcknowledgeSituation()
+        {
+            if (EmergencyActive && !Suspended) contacted = true;
+        }
+
+        // Descriptions depend on visible activity and the person rather than
+        // whether the scheduler assigned them a clinical record this visit.
+        string OrdinaryFinding(Transform person)
+        {
+            observationLeft = 3.5f;
+            if (!CanObserve(person)) return SearchPrompt;
+            var actor = CastStage ? CastStage.ActorFor(person) : null;
+            if (!actor || actor.Member == null) return "They look over and respond normally.";
+            if (actor.Member.Infant) return "The child is alert and looking around.";
+            if (actor.Seated) return "They remain seated and look toward you.";
+            if (actor.IsTalking) return "Their voice is clear and their breathing looks regular.";
+            string name = actor.Member.name;
+            int variant = (int)((uint)(Visit.castSeed + name.Length + (name.Length > 0 ? name[0] : 0)) % 4u);
+            return variant switch
+            {
+                0 => "They glance your way and carry on.",
+                1 => "They are alert and breathing comfortably.",
+                2 => "They look toward you. Their breathing looks regular.",
+                _ => "They respond and continue with what they were doing."
+            };
+        }
+
         internal bool ShowingWalk => !string.IsNullOrEmpty(loopNote) && string.IsNullOrEmpty(observation);
         internal string OrientationLabel => ShowingWalk ? "VISITOR LOOP" :
             observationLeft > 0 ? "OBSERVATION" : "LOCATION BRIEF";
@@ -38,7 +71,7 @@ namespace First180.Practice
             }
             calmTime -= dt;
             if (!routine || routine.ReadyForIncident) readySeconds += dt;
-            if (calmTime > 0 || readySeconds < Visit.reactionSeconds) return;
+            if (calmTime > 0 || readySeconds < ActivityCadence.MinimumActivity(scenarioId, Visit.reactionSeconds)) return;
 
             bool needsSight = ArrivalNeedsSight;
             float distanceSquared = camera ?

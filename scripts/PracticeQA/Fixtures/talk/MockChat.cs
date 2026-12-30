@@ -167,7 +167,8 @@ namespace First180.Practice
     public class PracticeRoom:MonoBehaviour
     {
         public int scenarioId;
-        public bool Suspended,EmergencyActive,RevisingPriority;
+        public bool Suspended,EmergencyActive,RevisingPriority,Acknowledged;
+        internal void AcknowledgeSituation(){ if(EmergencyActive) Acknowledged=true; }
         public ScenarioRoutine Routine=new();
         public PracticePatient[] patients={new(),new(),new()};
         public string[] patientLabels={"C","A","B"};

@@ -79,7 +79,7 @@ namespace First180.Practice
             if (!content) return;
             bool dashboard=session.dashboard && room.scenarioId<0 && !session.loading;
             visible=flow.Show(visible || (dashboard && !room.Paused),room.Paused,dashboard,room.result!=null,room.scenarioId<0,
-                room.GalleryVisible,room.EmergencyActive,room.SelectingPatient,room.SelectingCondition,
+                room.GalleryVisible,room.CaseOpen,room.SelectingPatient,room.SelectingCondition,
                 session.landingPreview || room.Talk && room.Talk.ControlsOpen);
             if (content.gameObject.activeSelf!=visible)
             {

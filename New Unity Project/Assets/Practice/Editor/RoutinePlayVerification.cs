@@ -302,6 +302,7 @@ namespace First180.Practice.Editor
                     start = Time.realtimeSinceStartup;
                     while (!room.EmergencyActive) { CheckDeadline(start, "natural onset " + id); yield return null; }
                     Check(room.elapsed < 1f, "Recognition clock starts at perceptible onset");
+                    Check(room.CaseOpen == training, "Only the training interface opens records at onset");
                     var cue = lead.transform.Find("Incident sound")?.GetComponent<AudioSource>();
                     Check(cue && cue.clip && cue.spatialBlend == 1f, "Local incident cue " + (cue ? cue.clip.name : ""));
                     float[] firstBurst = new float[cue.clip.frequency / 3];
@@ -345,7 +346,8 @@ namespace First180.Practice.Editor
                     Check(Physics.Raycast(eye.transform.position, aim.normalized, out var personHit, 3f, ~0, QueryTriggerInteraction.Collide)
                         && personHit.collider.GetComponentInParent<CrowdBystander>() == healthy, "World ray hits the bystander's inspection collider");
                     PracticeSpatialQa.TriggerInspect(personHit);
-                    Check(room.inspected == -1 && room.observation == healthy.Observation, "Local bystander gives ordinary findings");
+                    Check(room.inspected == -1 && room.observation == healthy.Observation && room.CaseOpen,
+                        "Checking a bystander can open a record without assigning them medical priority");
                     eye.transform.position = lead.transform.position + Vector3.up * 1.6f + Vector3.back * 9f;
                     room.Inspect(0);
                     room.ChoosePatient(0);

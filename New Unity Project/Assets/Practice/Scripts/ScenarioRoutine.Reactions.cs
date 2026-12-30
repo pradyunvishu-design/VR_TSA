@@ -84,12 +84,14 @@ namespace First180.Practice
             if (room.scenarioId != 0 && room.scenarioId != 1) return;
             if (!firstSip && lead.Ready && patientFace)
             {
-                patientFace.Act(room.scenarioId == 0 ? VenueActivity.Drinking : VenueActivity.Eating, 2.05f);
+                patientFace.Act(room.scenarioId == 0 ? VenueActivity.Drinking : VenueActivity.Eating,
+                    ActivityCadence.TasteDuration(room.Visit.crowdSeed, patientFace.Member.name));
                 firstSip = true;
             }
             if (!secondSip && peer.Ready && peerFace)
             {
-                peerFace.Act(room.scenarioId == 0 ? VenueActivity.Drinking : VenueActivity.Eating, 2.44f);
+                peerFace.Act(room.scenarioId == 0 ? VenueActivity.Drinking : VenueActivity.Eating,
+                    ActivityCadence.TasteDuration(room.Visit.crowdSeed, peerFace.Member.name));
                 secondSip = true;
             }
         }

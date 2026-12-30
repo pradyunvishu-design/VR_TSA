@@ -115,7 +115,7 @@ internal static partial class VisitStudy
 def visits(count=1024,seed=180):
     sources = [SCRIPTS / path for path in (
         "ScenarioCatalog.cs", "Incidents/EmergencyDirector.cs", "Cast/CastRoster.cs",
-        "Incidents/PatientCourse.cs", "Interface/PracticeOptions.cs")]
+        "Incidents/PatientCourse.cs", "Incidents/ActivityCadence.cs", "Interface/PracticeOptions.cs")]
     with TemporaryDirectory(prefix="pulse-onset-",dir=HERE) as temp:
         qa.WORK = Path(temp)
         route = qa.WORK / "RouteExtract.cs"

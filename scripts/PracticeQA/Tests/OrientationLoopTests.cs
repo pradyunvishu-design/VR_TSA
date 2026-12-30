@@ -1,11 +1,26 @@
 using System;
 using System.Numerics;
+using System.Linq;
 using First180.Practice;
 
 static partial class PulseTests
 {
     static void OrientationLoop()
     {
+        foreach (var person in CastRoster.Members.Where(p=>p.Adult))
+        {
+            var spans = new System.Collections.Generic.HashSet<float>();
+            for (int seed=-128;seed<=128;seed++)
+            {
+                var duration=ActivityCadence.TasteDuration(seed,person.name);
+                Check(duration>=2f && duration<2.7f,"same sampling range");
+                spans.Add(duration);
+            }
+            Check(spans.Count==61,"all sip lengths available to every adult");
+        }
+        Check(ActivityCadence.MinimumActivity(0,.1f)>.66f && ActivityCadence.MinimumActivity(1,.1f)>.88f &&
+            ActivityCadence.MinimumActivity(1,2.4f)==2.4f && ActivityCadence.MinimumActivity(4,.3f)==.3f,
+            "food arrives before an incident but later scheduled responses are preserved");
         var from = new Vector3(4.9f,1.685f,-23.95f);
         var to = new Vector3(-3,1.5f,-15);
         var south = new Vector2(.45f,-13.70f);

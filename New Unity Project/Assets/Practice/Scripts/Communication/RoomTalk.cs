@@ -156,6 +156,23 @@ namespace First180.Practice
             return best;
         }
 
+        // A reply from a moment ago cannot carry into the new medical state.
+        // Invalidate pending recognizer and clip callbacks as well as visible captions.
+        internal void EndOrdinaryConversation()
+        {
+            bool alreadyReleased=!waitForNeutral && !BusyAtArrival && !wristPress;
+            CancelInput();
+            if (alreadyReleased) waitForNeutral=false;
+            var actor=currentSpeaker?.actor;
+            if (actor && ShowingCaption) actor.StopSpeech(actor.SpeechToken);
+            utterance=unchecked(utterance+1);
+            captionLeft=0;
+            voiced=connectionWaiting=false;
+            Caption=Speaker="";
+            previous=VoiceCommand.None;
+            currentSpeaker=previousPerson=caller=null;
+        }
+
         internal bool Dispatch(VoiceCommand intent,Listener target)
         {
             if (!CanCommunicate || intent==VoiceCommand.None || intent==VoiceCommand.VoiceCancel)
@@ -180,7 +197,11 @@ namespace First180.Practice
                 Notify("No incident has been reported.");
                 return false;
             }
-            if (Exchange.IsRequest(intent)) return Request(intent,target);
+            if (Exchange.IsRequest(intent))
+            {
+                room.AcknowledgeSituation();
+                return Request(intent,target);
+            }
             if (!Exchange.IsConversation(intent)) return false;
             if (target==null)
             {
@@ -194,8 +215,6 @@ namespace First180.Practice
                 response=id==0 ? Exchange.Patient(intent,room.scenarioId,room.Primary.Stage,room.Primary.CanSpeak,
                     DeviceStatus()) :
                     Exchange.Secondary(intent,id==room.Visit.minorInjury);
-                if (intent==VoiceCommand.RequestConsent && (response.gesture==ReplyGesture.Nod ||
-                    response.key=="yes_help")) consent[id]=true;
                 // Conversing gives observable findings, without choosing a patient or diagnosis.
                 if (room.SelectingPatient && !room.RevisingPriority) room.Inspect(id);
             }
@@ -212,12 +231,17 @@ namespace First180.Practice
                     w && w.Response!=null && w.Response.HeardIncident,Variant);
             }
             if (target.Young)
-                response=target.person ? target.id==room.Visit.minorInjury ?
+                response=intent==VoiceCommand.RequestConsent ?
+                    Reply.Observe("They look to the adult beside them.") :
+                    target.person ? target.id==room.Visit.minorInjury ?
                     Reply.Observe("They show you a small scrape and nod.",ReplyGesture.Nod) :
                     Reply.Observe("They look shaken but alert.") :
                     Reply.Observe("They look toward the adult with them.");
-            if (!response.Valid) return false;
-            Say(target,response,true);
+            if (!response.Valid || !Say(target,response,true)) return false;
+            if (intent==VoiceCommand.RequestConsent && target.person && !target.Young &&
+                (response.gesture==ReplyGesture.Nod || response.key=="yes_help" || response.key=="yes_check"))
+                consent[target.id]=true;
+            room.AcknowledgeSituation();
             Record(intent,target,CommandGrammar.Text(intent)+"  "+response.text);
             return true;
         }

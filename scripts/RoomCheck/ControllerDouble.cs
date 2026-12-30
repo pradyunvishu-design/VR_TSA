@@ -38,7 +38,7 @@ namespace First180.Practice
         internal static void InterruptGrip(this TreatmentManager care, int index) { }
     }
 
-    public partial class PracticeRoom { public RoomTalk Talk; public void HoldForFocus(){Paused=true;} }
+    public partial class PracticeRoom { public bool CaseOpen=>EmergencyActive; public RoomTalk Talk; public void HoldForFocus(){Paused=true;} }
     public class RoomTalk : Component
     {
         public bool ControlsOpen;

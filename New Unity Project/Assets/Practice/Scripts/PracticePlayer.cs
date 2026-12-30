@@ -157,7 +157,7 @@ namespace First180.Practice
                     clickedScenery=false;
                 if(patient!=null)
                 {
-                    if (care && care.held && hit.distance < 2.8f)
+                    if (room.CaseOpen && care && care.held && hit.distance < 2.8f)
                         targetLabel = "Hold F  Use " + care.held.name;
                     else targetLabel=hit.distance <= 3.2f ? "E / click  Check person" : "Walk closer to check this person";
                     if(click || PracticeInput.Down(KeyCode.E)) room.Inspect(patient.patientId);

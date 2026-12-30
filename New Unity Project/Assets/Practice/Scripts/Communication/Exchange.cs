@@ -109,6 +109,7 @@ namespace First180.Practice
             if (!IsConversation(intent)) return default;
             return intent switch
             {
+                VoiceCommand.RequestConsent=>new Reply("yes_check","Sure, you can check."),
                 VoiceCommand.AskChoking=>new Reply("no","No."),
                 VoiceCommand.AskBreathing=>new Reply("breathing_fine","I'm breathing fine."),
                 VoiceCommand.AskAllergies or VoiceCommand.AskMedication=>new Reply("no_history","Nothing I know of."),

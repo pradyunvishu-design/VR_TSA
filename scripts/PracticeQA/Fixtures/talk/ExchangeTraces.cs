@@ -56,6 +56,7 @@ static class ExchangeTraces
         }
         internal void Incident()
         {
+            chat.EndOrdinaryConversation();
             scene.EmergencyActive=true;
             scene.Primary.Begin();
             bystander.Response.Notice(3,true,true);
@@ -125,8 +126,47 @@ static class ExchangeTraces
         }
     }
 
+    static void ChangeOfState()
+    {
+        foreach(int id in Enumerable.Range(0,5))
+        foreach(int seed in Enumerable.Range(0,40))
+        foreach(bool assessed in new[]{true,false})
+        {
+            var visit=new Example(id,seed,assessed);
+            var chat=visit.chat;
+            var actor=visit.lead.actor;
+            Check(chat.Dispatch(V.RequestConsent,visit.lead) && chat.ShowingCaption && !visit.scene.Acknowledged,
+                "ordinary answer comes without a patient record");
+            int stale=chat.Utterance;
+            chat.Playback(stale,7);
+            chat.Notify("Prior status");
+            Check(!chat.HasConsent(0),"ordinary exchange grants no consent");
+            visit.Incident();
+            chat.Playback(stale,12);
+            Check(chat.Utterance!=stale && actor.stopCount==1 && !chat.ShowingCaption && !chat.ReservedForReply &&
+                chat.Caption=="" && chat.Speaker=="" && chat.Status=="" && !visit.scene.Acknowledged,
+                "prior notice, speech, callbacks and captions cancelled at transition");
+            Check(chat.Dispatch(V.RequestConsent,visit.lead) && chat.HasConsent(0) && visit.scene.Acknowledged,
+                "same question can immediately be asked again under new conditions");
+            if (id==1) Check(!actor.last.Voiced && actor.last.gesture==ReplyGesture.Nod,
+                "responsive person cannot speak during blockage");
+            for (int slot=1;slot<3;slot++)
+            {
+                var listener=chat.Patient(slot);
+                Check(chat.Dispatch(V.RequestConsent,listener),"other person answers request");
+                Check(chat.HasConsent(slot)==!listener.Young,"only an adult answer can confirm permission");
+                if(listener.Young) Check(!listener.actor.last.Voiced && listener.actor.last.gesture!=ReplyGesture.Nod,
+                    "no confusing assent on a non-eligible young bystander");
+            }
+            Check(visit.scene.encounter.Step==0 && visit.scene.encounter.SelectedPatient<0 &&
+                visit.scene.encounter.Mistakes==0,"permission does not award treatment or select patient");
+            chat.TearDown();
+        }
+    }
+
     static void Main()
     {
+        ChangeOfState();
         CallerTiming();
         foreach(int scene in Enumerable.Range(0,5))
         foreach(bool cert in new[]{false,true})

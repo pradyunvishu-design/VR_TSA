@@ -569,3 +569,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** [Measurements and paired frames](PerformanceStudy/README.md). On 2,555 matched samples, intersections between the prop and furniture fell from 916 to zero, hand and furniture from 1,475 to zero and prop and head from 256 to zero. The mirrored import and lower-detail body also passed, with 6,643 other seat samples unchanged. Six assembly checks and staged fixtures passed. These are sampled poses on reimported geometry.
 
 **Capture next.** Pause Play Mode on a page turn, lifted cup and bite at the café window and Relay Hall. Select the hand chain in the Scene view. Check an interruption and an actual LOD change in motion.
+
+## 70 • 2026-12-30 | Let the incident give itself away
+
+**Change.** A guest’s pre-incident reply, hover hint, animation speed or task timer should never identify the future patient. PracticeRoom, RoomTalk, ActivityCadence and the two clinical panels now separate ordinary conversation from assessment. Certification keeps its clock running underneath. A player can obtain a response from the wrong adult without earning care credit. The visible pre-incident motion has a minimum time to reach the mouth.
+
+**Evidence.** All six managed compile targets passed from the staged project. 1,904,827 rule checks passed with 51,440 care checks and 23,037 controller checks. The mock conversation runs also crossed 400 incident boundaries, including an ordinary reply which must give way to a silent nod. Rechecked 10,240 visit plans offline. These checks do not measure real headset discovery or speech quality.
+
+**Capture next.** Unity Editor, Relay Hall in Certification. Start a conversation during lunch, keep the Game view and Hierarchy visible and record the change in the guest’s body language. Take a second frame after an assessment with the newly visible clock. Verify no earlier caption remains. No Editor screenshot yet.

@@ -138,8 +138,11 @@ namespace First180.Practice
         public void BeginEmergency()
         {
             if(scenarioId<0 || EmergencyActive) return;
+            if (Talk) Talk.EndOrdinaryConversation();
             if (routine) routine.InterruptForCare();
             EmergencyActive=true;elapsed=0;
+            observationLeft=0;
+            contacted=false;
             observation="";
             inspected = -1;
             foreach (var patient in patients) patient.GetComponent<PatientManager>().Begin();
@@ -201,14 +204,16 @@ namespace First180.Practice
         {
             if (!bystander || Suspended || !SelectingPatient) return;
             inspected = -1;
-            if (!EmergencyActive) observationLeft = 3.5f;
-            observation = CanObserve(bystander.transform) ? bystander.Observation : SearchPrompt;
+            if (!EmergencyActive) { observation=OrdinaryFinding(bystander.transform); return; }
+            bool present=CanObserve(bystander.transform);
+            if (present) AcknowledgeSituation();
+            observation = present ? bystander.Observation : SearchPrompt;
         }
         public void Inspect(int id)
         {
             if(Suspended || id<0 || id>2 || encounter==null) return;
             if(!SelectingPatient && encounter.SelectedPatient!=id) return;
-            if (!EmergencyActive) observationLeft = 3.5f;
+            if (!EmergencyActive) { observation=OrdinaryFinding(patients[id].transform); return; }
             if (!CanObserve(patients[id].transform))
             {
                 if (SelectingPatient) inspected = CanReview(id) ? id : -1;
@@ -217,11 +222,7 @@ namespace First180.Practice
                     encounter.Note("review:" + id, elapsed, "Reviewed earlier findings for patient " + patientLabels[id]);
                 return;
             }
-            if (!EmergencyActive)
-            {
-                observation = "They respond to you and continue with what they were doing.";
-                return;
-            }
+            AcknowledgeSituation();
             inspected=id;
             observation = lastFindings.Save(id,AtPatient(id));
             encounter.Note("inspect:" + id, elapsed, "Observed patient " + patientLabels[id]);
