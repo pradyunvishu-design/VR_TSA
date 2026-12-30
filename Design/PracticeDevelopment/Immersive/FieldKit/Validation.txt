@@ -1,0 +1,44 @@
+PULSE practice field equipment • offline check record
+Blender 5.3.1 • NumPy 2.6.0 • Pillow 13.0.0
+
+The dimensions below are Blender X × Y × Z. They include each mesh group in its exported
+reference position, including optional groups. They exclude the survey and grip markers.
+
+python scripts/InstrumentArt/check.py --source
+
+PASS epinephrine           7,512 triangles   3 groups  29.0 × 164.5 × 27.3 mm
+PASS call                  4,098 triangles   2 groups  81.0 × 157.7 × 14.6 mm
+PASS monitor               1,506 triangles   1 groups  118.5 × 165.0 × 16.5 mm
+PASS water                 2,832 triangles   1 groups  58.0 × 171.5 × 58.0 mm
+PASS tourniquet            5,168 triangles   4 groups  165.5 × 47.5 × 51.4 mm
+PASS tourniquet_applied    6,148 triangles   6 groups  119.3 × 130.2 × 47.5 mm
+PASS pressure              4,574 triangles   1 groups  119.8 × 136.0 × 49.2 mm
+PASS pressure_applied      4,036 triangles   2 groups  106.2 × 119.6 × 65.0 mm
+PASS kit                  14,210 triangles   2 groups  670.0 × 440.9 × 201.9 mm
+PASS preserve              9,386 triangles   2 groups  368.0 × 201.6 × 160.5 mm
+PASS safety                4,226 triangles   1 groups  164.0 × 172.9 × 38.4 mm
+PASS protect               3,870 triangles   1 groups  135.0 × 122.0 × 37.8 mm
+PASS shelter               5,528 triangles   1 groups  222.8 × 167.0 × 101.5 mm
+PASS backblows             1,856 triangles   1 groups  113.3 × 171.2 × 34.1 mm
+PASS thrusts               2,156 triangles   1 groups  91.9 × 131.6 × 73.9 mm
+PASS rub                   1,856 triangles   1 groups  113.3 × 171.2 × 34.1 mm
+PASS loosen                2,048 triangles   1 groups  103.0 × 163.3 × 63.3 mm
+PASS 17 FBX assets, 81,010 triangles and all exported print / finish coordinates
+PASS 23 unique metadata IDs, atlas, material links, runtime manifest and importer settings
+PASS 12 tools × 6 slots, 105 lid poses, 550 mm clear vertical pickup path
+PASS sealed bag and cooling channel clear of lid at 105 poses
+PASS cap clears barrel at 90 pull distances, 16 mm extended solid guard, +Z Unity contact
+PASS 360 sampled windlass poses across two devices, lock clearance and 8 test radii on each wrap
+PASS packed Blender master, 17 editable collections, calibrated hinges, zero external file paths
+
+Unity 6000.5.10f1 reference checks
+
+The repository's PracticeQA Roslyn helper compiled FieldInstrument.cs with TreatmentTool.cs
+under four target symbol sets. check_hlsl.py used glslang with the installed Unity headers.
+These are offline code checks. No Unity process, player, device or microphone was started.
+
+PASS FieldInstrument-mac (2 C# sources)
+PASS FieldInstrument-win (2 C# sources)
+PASS FieldInstrument-quest (2 C# sources)
+PASS FieldInstrument-editor (2 C# sources)
+PASS EquipmentPrint.shader • 48 offline shader stage checks
