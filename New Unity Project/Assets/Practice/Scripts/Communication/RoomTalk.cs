@@ -37,7 +37,9 @@ namespace First180.Practice
         Listener caller, currentSpeaker;
         Transform eye;
         Vector3 entry;
-        float captionUntil,lastAt;
+        float captionLeft,lastAt;
+        int utterance;
+        bool connectionWaiting;
         int serial;
         bool initialized,voiced;
         VoiceCommand previous;
@@ -49,7 +51,18 @@ namespace First180.Practice
             !session.dashboard && room.encounter!=null && !room.encounter.Finished;
         public string Caption { get; private set; }="";
         public string Speaker { get; private set; }="";
-        internal bool ShowingCaption => !string.IsNullOrEmpty(Caption) && Time.time<captionUntil;
+        internal bool ShowingCaption => !string.IsNullOrEmpty(Caption) && captionLeft>0;
+        internal bool ReservedForReply => connectionWaiting || ShowingCaption;
+        internal int Utterance => utterance;
+
+        // Only a real playing clip can suppress fallback text. Old audio
+        // callbacks may arrive after the player has addressed someone else.
+        internal void Playback(int id,float seconds)
+        {
+            if (id!=utterance || !ShowingCaption) return;
+            voiced=float.IsFinite(seconds) && seconds>0;
+            if (voiced) captionLeft=Math.Max(captionLeft,Math.Min(14f,seconds+.22f));
+        }
         internal bool Responding(PulseCastActor who) => ShowingCaption && currentSpeaker?.actor==who;
 
         internal void Install(PracticeRoom owner)
@@ -283,6 +296,8 @@ namespace First180.Practice
         void CallTick(float dt)
         {
             if (!CanCommunicate) return;
+            if (dt>0 && float.IsFinite(dt)) captionLeft=Math.Max(0f,captionLeft-dt);
+            if (connectionWaiting) AcknowledgeConnection();
             if (personal.Step(dt,true,room.encounter.Has("call"),false))
             {
                 if (room.TryAction("call")) Notify("Training line connected. Location shared in the simulation.");
@@ -295,29 +310,44 @@ namespace First180.Practice
             {
                 if (!room.TryAction("call")) return;
                 Record(VoiceCommand.CallForHelp,caller,"Simulated call connected");
-                if (Within(caller,12f)) Say(caller,Exchange.Finished(WitnessDuty.Call,true),true);
-                else Notify("Simulated call connected.");
+                connectionWaiting=true;
+                AcknowledgeConnection();
             }
             else if (!working && !room.encounter.Has("call"))
                 Notify("The simulated call did not connect.");
         }
 
+        // Record the actual call time immediately. Let the acceptance finish
+        // before speaking again, even when the user pauses during the call.
+        void AcknowledgeConnection()
+        {
+            if (ShowingCaption || !CanCommunicate) return;
+            connectionWaiting=false;
+            if (caller==null || !caller.Hearing || !Within(caller,12f) ||
+                !Say(caller,Exchange.Finished(WitnessDuty.Call,true),true))
+                Notify("Simulated call connected.");
+        }
+
         internal bool Say(Listener t,Reply line,bool directlyAddressed)
         {
             if (t==null || !t.Hearing || !line.Valid || room.Suspended) return false;
-            if (!directlyAddressed && ShowingCaption) return false;
+            if (!directlyAddressed && ReservedForReply) return false;
             if (t.Young && line.Voiced) return false;
+            var previousActor=currentSpeaker?.actor;
+            if (previousActor && previousActor!=t.actor && ShowingCaption)
+                previousActor.StopSpeech(previousActor.SpeechToken);
+            if (directlyAddressed) notice="";
+            currentSpeaker=t;
+            utterance=unchecked(utterance+1);
+            voiced=false;
+            captionLeft=line.Seconds;
+            Caption=line.text;
+            Speaker=t.name;
             if (t.actor)
             {
                 t.actor.Respond(line,eye);
                 if (line.Voiced) Line?.Invoke(t.actor,t.anchor,line,directlyAddressed);
             }
-            if (directlyAddressed) notice="";
-            currentSpeaker=t;
-            voiced=line.Voiced;
-            captionUntil=Time.time+line.Seconds;
-            Caption=line.text;
-            Speaker=t.name;
             return true;
         }
 

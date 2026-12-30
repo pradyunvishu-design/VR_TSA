@@ -465,3 +465,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** Six offline C# configurations without warnings, 1,672,693 rules checks, 354,384 managed landing checks, 46,986 procedure checks, all room dispatch rehearsals and 10 serialized regression cases passed. A three-move carry in each hand used real controller dispatch with a substituted spatial query. The [body reach study](ReachStudy/notes.md) covers 875 sampled Blender poses, 322,700 selector and stance traces and route limits. This is not headset evidence.
 
 **Capture next.** Unity Game and Hierarchy at the parcel rack. Hold an unused dressing, aim down the aisle and capture the teal closed ring, then the crossed marker on the rack. Capture the resulting tool position after release. Repeat with one controller on both sides. Check the panel returns and pressure never starts on its own.
+
+## 57 • 2026-12-30 | Speech, pauses and witness confirmation
+
+**Change.** The supplied cast now blink, glance and form replies with syllables and pauses. A recording can drive the mouth with measured loudness. Silent responses, interrupted lines and age or breathing restrictions clear the previous movement. Call credit arrives at connection time but the witness finishes accepting the task before delivering confirmation. A text fallback remains if playback never starts, stops or is muted.
+
+**Evidence.** [Phrasing](SpeechFit/Phrasing.jpg) and [attention](SpeechFit/Attention.jpg) show Blender FBX reimports. One row uses synthetic loudness, with no claim of recorded audio. The sampler passed 283,973 checks across 140,856 managed frames and 53 voiced lines. The communication fixture passed 124,492 checks including 440 timed call exchanges at five frame rates with pauses, stale callbacks and silent fallback. Six offline compilations and the staged regression suite passed. [Motion limits and reproduction](SpeechFit/README.md).
+
+**Capture next.** In Unity Game and Inspector, watch the caller’s facial blend shapes through acceptance, a pause and confirmation. Check that a diner in severe distress only nods, the sleeping infant remains undisturbed, and new speech interrupts a prior line cleanly. Test face timing with the intended recordings on device.

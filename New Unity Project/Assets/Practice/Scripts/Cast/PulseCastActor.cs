@@ -235,7 +235,7 @@ namespace First180.Practice
             float distanceSquared = viewer ? (viewer.transform.position - Anchor.position).sqrMagnitude : 0f;
             accumulated += dt;
             poseWait -= dt;
-            if (!patient && distanceSquared > 144f && poseWait > 0f && !IsTalking) return;
+            if (!patient && distanceSquared > 144f && poseWait > 0f) return;
             dt = accumulated;
             accumulated = 0f;
             poseWait = !patient && distanceSquared > 144f ? 1f / 24f : 0f;
@@ -251,7 +251,7 @@ namespace First180.Practice
                 nearView.SetBlendShapeWeight(blinkIndex, 100f);
                 return;
             }
-            if (distanceSquared < 196f || patient || IsTalking) Express(dt);
+            if (distanceSquared < 196f || patient) Express(dt);
             RetargetVenueArms(dt);
             AnimateActivity(dt);
             ClearTorso();
@@ -274,7 +274,7 @@ namespace First180.Practice
             float angle = Vector3.SignedAngle(Facing, Vector3.ProjectOnPlane(delta, Vector3.up), Vector3.up);
             float up = Mathf.Atan2(delta.y, Mathf.Max(.05f, Vector3.ProjectOnPlane(delta, Vector3.up).magnitude)) * Mathf.Rad2Deg;
             if (Mathf.Abs(angle) > 94f || distressed) { angle = 0f; up = 0f; }
-            float sway = Mathf.Sin(localSeconds * 1.39f + phase);
+            float sway = SpeechReduced && !distressed ? 0f : Mathf.Sin(localSeconds * 1.39f + phase);
             float speed = 1f - Mathf.Exp(-5.5f * dt);
             glanceYaw = Mathf.Lerp(glanceYaw, Mathf.Clamp(angle * .68f, -38f, 38f) + 2f * sway, speed);
             glancePitch = Mathf.Lerp(glancePitch, Mathf.Clamp(up * .6f, -14f, 16f), speed);
@@ -290,17 +290,9 @@ namespace First180.Practice
             blinkRemaining -= dt;
             if (blinkRemaining < 0f) blinkRemaining = Range(2.2f, 6.8f);
             float blink = blinkRemaining > .19f ? 0f : Mathf.Sin(blinkRemaining / .19f * Mathf.PI);
-            float talkingGoal = IsTalking && (!distressed || PatientAnswer)
-                ? .18f + .55f * Mathf.Abs(Mathf.Sin(localSeconds * 12.7f + phase) * Mathf.Cos(localSeconds * 5.3f))
-                : distressed && room.scenarioId == 0 ? .18f + .08f * sway : 0f;
-            talking = Mathf.Lerp(talking, talkingGoal, 1f - Mathf.Exp(-21f * dt));
+            ApplySpeechFace(dt, distressed, angle, sway, blink);
             expression = Mathf.Lerp(expression, distressed ? 1f : gestureStrength, speed);
-            float eyes = Mathf.Clamp((angle - glanceYaw) / 48f + .055f * sway, -.68f, .68f);
-            nearView.SetBlendShapeWeight(blinkIndex, 100f * blink);
-            nearView.SetBlendShapeWeight(talkIndex, 100f * talking);
             nearView.SetBlendShapeWeight(concernIndex, Mathf.Clamp01(expression) * 94f);
-            nearView.SetBlendShapeWeight(gazeLeftIndex, Mathf.Max(0f, -eyes * 100f));
-            nearView.SetBlendShapeWeight(gazeRightIndex, Mathf.Max(0f, eyes * 100f));
         }
     }
 }

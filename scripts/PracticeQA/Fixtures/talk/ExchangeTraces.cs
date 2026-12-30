@@ -74,8 +74,60 @@ static class ExchangeTraces
         }
     }
 
+    static void CallerTiming()
+    {
+        foreach(int fps in new[]{15,30,60,72,90})
+        foreach(bool cert in new[]{false,true})
+        foreach(bool recorded in new[]{false,true})
+        foreach(int seed in Enumerable.Range(0,22))
+        {
+            var visit=new Example(seed%5,seed,cert);
+            visit.Incident();
+            PracticeSession.instance.captions=false;
+            var t=visit.chat;
+            int first=0, second=0, count=0;
+            float elapsed=0, wait=0, heardAt=0;
+            t.Line+=(actor,anchor,line,direct)=>
+            {
+                ++count;
+                if (line.key=="called") { second=t.Utterance;heardAt=elapsed; }
+                else { first=t.Utterance;wait=recorded?4.42f:line.Seconds; }
+                if (recorded && line.key!="called") t.Playback(t.Utterance,4.2f);
+            };
+            Check(t.Dispatch(V.CallForHelp,visit.helper) && first!=0 && t.CaptionsVisible!=recorded,"fallback text follows actual audio");
+            float connection=1.4f+seed%11*.1f;
+            for(int j=0;j<5*fps;j++)
+            {
+                if (j==fps || j==2*fps)
+                {
+                    int before=count;
+                    visit.scene.Suspended=true;
+                    t.Frame(10);
+                    Check(t.ShowingCaption && before==count,"pause preserves caller line");
+                    visit.scene.Suspended=false;
+                }
+                elapsed+=1f/fps;
+                t.Frame(1f/fps);
+                if (elapsed>connection+.001f) Check(visit.scene.encounter.Has("call"),"call credit must not wait for audio");
+                if (elapsed<connection-.001f) Check(!visit.scene.encounter.Has("call"),"premature call credit");
+            }
+            Check(second!=0 && count==2 && first!=second,"single queued confirmation");
+            Check(heardAt>=Math.Max(wait,connection)-.001f && heardAt<Math.Max(wait,connection)+1.1f/fps,"reply interruption or delay");
+            Check(t.CaptionsVisible,"confirmation lacks audio");
+            t.Playback(first,7);
+            Check(t.CaptionsVisible,"old audio callback hid the new text");
+            t.Playback(second,3);
+            Check(!t.CaptionsVisible,"recorded confirmation did not start");
+            t.Playback(second,0);
+            Check(t.CaptionsVisible,"interrupted audio did not restore text");
+            visit.RequireOneCall();
+            t.TearDown();
+        }
+    }
+
     static void Main()
     {
+        CallerTiming();
         foreach(int scene in Enumerable.Range(0,5))
         foreach(bool cert in new[]{false,true})
         foreach(int seed in new[]{0,1,44,93,574,1207,-99})
@@ -221,6 +273,6 @@ static class ExchangeTraces
                 e.detail.Contains("no please")),"transcript was saved");
             t.TearDown();
         }
-        Console.WriteLine("PASS "+assertions+" checks · 210 simulated visits, keyboard, XR controls, text callbacks and caller interruption");
+        Console.WriteLine("PASS "+assertions+" checks · 210 simulated visits, 440 timed caller exchanges, keyboard, XR controls, text callbacks and caller interruption");
     }
 }

@@ -126,7 +126,9 @@ namespace First180.Practice
         public CastMember Member;
         public Transform Head=>transform;
         internal Reply last;
-        internal void Respond(Reply r,Transform subject)=>last=r;
+        internal int SpeechToken, stopCount;
+        internal void Respond(Reply r,Transform subject){SpeechToken++;last=r;}
+        internal void StopSpeech(int token){if(token==SpeechToken) {SpeechToken++;stopCount++;}}
     }
     public class CrowdBystander:MonoBehaviour
     {

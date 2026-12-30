@@ -10,6 +10,7 @@ namespace First180.Practice
 
         internal void Respond(Reply line,Transform subject)
         {
+            PrepareSpeech(line);
             if (Member.Infant || !line.Valid || line.gesture==ReplyGesture.Still) return;
             if (subject) LookAt(subject,Mathf.Min(3f,line.Seconds));
             if (line.Voiced)
