@@ -11,6 +11,15 @@ namespace First180.Practice
         public bool Desktop { get; private set; }
         internal bool StationGrip { get; set; }
         internal bool PersonalDevice { get; set; }
+        internal bool Fitted => fitted;
+        Transform fitted;
+
+        // The spare that came off a cart or out of a case now belongs to
+        // this body. The fitted 3D device is rendered by the patient's rig.
+        internal void RemainAt(Transform landmark)
+        {
+            if (Held && landmark && actionId=="tourniquet") fitted=landmark;
+        }
         public bool Gesture => actionId is "backblows" or "thrusts" or "rub" or "loosen";
         public FieldInstrument Art { get; private set; }
         public ResponderHand Glove { get; private set; }
@@ -61,7 +70,7 @@ namespace First180.Practice
         void RefreshShapes()
         {
             for (int i = 0; i < shapes.Length; ++i)
-                if (shapes[i]) shapes[i].enabled = !Held && accessible && enabledAtRest[i];
+                if (shapes[i]) shapes[i].enabled = !Fitted && !Held && accessible && enabledAtRest[i];
         }
 
         public void Grab(Transform hand)
@@ -83,7 +92,7 @@ namespace First180.Practice
             {
                 Art.SetHeld(true);
                 // Empty-hand actions animate the visible responder glove itself.
-                Art.gameObject.SetActive(!(Gesture && Glove));
+                Art.gameObject.SetActive(!Fitted && !(Gesture && Glove));
             }
         }
 
@@ -93,11 +102,19 @@ namespace First180.Practice
             Held = false;
             Desktop = false;
             Glove = null;
-            transform.SetParent(homeParent, false);
-            transform.SetLocalPositionAndRotation(homePosition, homeRotation);
+            if (fitted)
+            {
+                transform.SetParent(fitted,false);
+                transform.SetLocalPositionAndRotation(Vector3.zero,Quaternion.identity);
+            }
+            else
+            {
+                transform.SetParent(homeParent, false);
+                transform.SetLocalPositionAndRotation(homePosition, homeRotation);
+            }
             if (Art)
             {
-                Art.gameObject.SetActive(true);
+                Art.gameObject.SetActive(!Fitted);
                 Art.SetHeld(PersonalDevice);
             }
             RefreshShapes();

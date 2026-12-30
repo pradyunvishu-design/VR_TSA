@@ -11,11 +11,17 @@ namespace First180.Practice
         TreatmentTarget current;
         bool latched, previousSecondary;
 
-        public void Grab(TreatmentTool tool, Transform hand)
+        public void Grab(TreatmentTool tool, Transform hand)=>Take(tool,hand,false);
+
+        internal bool AvailableTool(TreatmentTool tool)=>tool && tool.Accessible && !tool.Fitted &&
+            !(tool.actionId=="tourniquet" && band.Attached) &&
+            (tool.actionId!="preserve" || tool.StationGrip && worktop && worktop.Valid);
+
+        void Take(TreatmentTool tool,Transform hand,bool resume)
         {
             BindTargets();
             if (held || !tool || !tool.Accessible || !hand || !room || room.Suspended) return;
-            if (!CanTakePersonal(tool)) return;
+            if ((!resume && !AvailableTool(tool)) || !CanTakePersonal(tool)) return;
             tool.Grab(hand);
             if (!tool.Held) return;
             StopPouch();
@@ -55,6 +61,7 @@ namespace First180.Practice
             if (held.actionId == "epinephrine") PutDownInjector(false);
             if (IsAirway(held.actionId)) EndAirway(true);
             if (held.actionId == "pressure") EndPressure(false);
+            if (BandGrip || HeldRecovery) { ReturnTool(true); return; }
             if (held.actionId == "tourniquet") band.Stop(true);
             if (HoldingTrail) EndLayer(true);
             if (HeldRecovery) ReturnParcel(true);
@@ -84,7 +91,7 @@ namespace First180.Practice
                     if (held.actionId == "tourniquet") StopBand(interrupted || room.Suspended);
                     if (HoldingTrail) EndLayer(interrupted || room.Suspended);
                     if (HeldRecovery) ReturnParcel(interrupted || room.Suspended);
-                    if (!interrupted) Emit("tool.return");
+                    if (!interrupted && !held.Fitted && !held.StationGrip) Emit("tool.return");
                 }
                 bool retire=held.PersonalDevice && room && room.encounter!=null && room.encounter.Has("epinephrine");
                 held.Release();

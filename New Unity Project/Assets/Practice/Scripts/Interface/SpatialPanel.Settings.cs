@@ -34,7 +34,24 @@ namespace First180.Practice
             if (!overlay || !overlay.isActiveAndEnabled || flow.Personal || room.Suspended || session.dashboard ||
                 session.landingPreview || room.Talk && room.Talk.OwnsInput) return false;
             button=overlay.Point(index,ray,out point);
-            return overlay.Contains(index);
+            if (!overlay.Contains(index)) return false;
+            if (Physics.Raycast(ray,out var hit,1.25f,~0,QueryTriggerInteraction.Collide) &&
+                (hit.collider.GetComponentInParent<PracticePatient>() ||
+                 hit.collider.GetComponentInParent<CrowdBystander>() ||
+                 hit.collider.GetComponentInParent<TreatmentTarget>() ||
+                 hit.collider.GetComponentInParent<TreatmentTool>() ||
+                 hit.collider.GetComponentInParent<ScenarioProp>()) && Camera.main)
+            {
+                var eye=Camera.main.transform;
+                System.Numerics.Vector3 Axis(Vector3 v)=>new System.Numerics.Vector3(v.x,v.y,v.z);
+                if (PanelPoint.PreferReach(Axis(eye.forward),Axis(hit.point-eye.position),Axis(point-eye.position)))
+                {
+                    button=null;
+                    overlay.Hide(index);
+                    return false;
+                }
+            }
+            return true;
         }
         internal void HideCursor(int index) { if (overlay) overlay.Hide(index); }
         bool InHub => room.scenarioId<0 && !session.dashboard;

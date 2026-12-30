@@ -14,7 +14,8 @@ static partial class CareChecks
             var d=new Drill(exam,scenario:3,action:"preserve",seed:seed);
             d.room.TryAction("pressure");
             d.room.TryAction("tourniquet");
-            d.Grab();
+            d.care.Grab(d.tool,d.eye.transform);
+            Expect(!d.care.held && d.care.Portable(),"Old cart kit blocked movement");
             if(!d.room.Visit.recoveryAvailable)
             {
                 ++skipped;
@@ -25,6 +26,10 @@ static partial class CareChecks
             art.transform.rotation=Quaternion.Euler(0,seed*3,0);
             d.eye.transform.position=art.transform.TransformPoint(new Vector3(-.18f,.62f,-.70f));
             d.care.BindRecovery(art);
+            d.care.Grab(d.tool,d.eye.transform);
+            Expect(!d.care.held,"Stock case took control of station");
+            d.tool.StationGrip=true;
+            d.Grab();
             PracticeProcedureQa.Exercise(d.care,d.upper);
             Expect(d.attempt.Has("preserve") && d.care.RecoveryReady && d.attempt.Mistakes==0,
                 "Recovery rehearsal " + seed + " lid=" + art.lid + " packed=" + art.packed + " seal=" + art.bagged);
@@ -41,6 +46,7 @@ static partial class CareChecks
             d.room.TryAction("tourniquet");
             var kit=new RecoveryArt();
             d.care.BindRecovery(kit);
+            d.tool.StationGrip=true;
             d.Grab();
             void Sample(Vector3 spot,bool down,int count=1)
             {

@@ -80,7 +80,7 @@ static partial class CareChecks
         internal void Grab()
         {
             care.Grab(tool, VRInteractionManager.Active ? grip : eye.transform);
-            Expect(care.held == tool && tool.Held && tool.Art.held, "Grip did not attach");
+            Expect(care.held == tool && tool.Held && (tool.StationGrip ? !tool.Art : tool.Art.held), "Grip did not attach");
         }
         internal void Aim(TreatmentTarget site, bool press, bool auxiliary = false, int count = 1)
         {

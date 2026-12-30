@@ -105,6 +105,11 @@ namespace First180.Practice
             Ray ray=click && !MouseLookActive?view.ScreenPointToRay(PracticeInput.Pointer):new Ray(view.transform.position,view.transform.forward);
             bool clickedScenery=click && !MouseLookActive;
             var personal = tools;
+            if (personal && personal.FindBand(ray,view.transform,click || PracticeInput.Down(KeyCode.E)))
+            {
+                targetLabel="E / click  Grip attached band";
+                return;
+            }
             if (personal && personal.PointPocket(ray,click || PracticeInput.Down(KeyCode.E),
                 view.transform,out var pocketLabel))
             {
@@ -118,7 +123,7 @@ namespace First180.Practice
                 {
                     if(PracticeInput.Down(KeyCode.Q))care.Release();
                     var tool=hit.collider.GetComponentInParent<TreatmentTool>();
-                    if(tool && hit.distance<3 && !care.held)
+                    if(tool && hit.distance<3 && !care.held && care.AvailableTool(tool))
                     {
                         targetLabel = "E  Pick up " + tool.name;
                         if(PracticeInput.Down(KeyCode.E)) care.Grab(tool,view.transform);

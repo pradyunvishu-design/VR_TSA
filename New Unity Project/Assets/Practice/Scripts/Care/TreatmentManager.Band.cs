@@ -7,6 +7,38 @@ namespace First180.Practice
     public partial class TreatmentManager
     {
         internal readonly BandPractice band = new BandPractice();
+        TreatmentTool attachedBand;
+        TreatmentTarget attachedSite;
+
+        // Pick up where the wearer is, even after pausing, loss of tracking
+        // or a change between controllers. Never resume through a barrier.
+        internal bool FindBand(Ray ray,Transform hand,bool choose)
+        {
+            if (held || !attachedBand || !attachedBand.Fitted || !attachedBand.Accessible ||
+                !attachedSite || !attachedSite.isActiveAndEnabled || !room || room.Suspended ||
+                !room.EmergencyActive || !band.Attached || band.Phase==BandStep.Complete ||
+                room.encounter.SelectedPatient!=attachedSite.patientId || !hand) return false;
+            var eye=Camera.main;
+            Vector3 target=attachedSite.transform.position;
+            if (!eye || (eye.transform.position-target).sqrMagnitude>2.65f*2.65f ||
+                !Visible(eye.transform.position,attachedSite)) return false;
+            if (Assisted)
+            {
+                var toward=target-ray.origin;
+                float distance=Vector3.Dot(toward,ray.direction);
+                if (!(distance>.025f && distance<2.55f) ||
+                    (toward-ray.direction*distance).sqrMagnitude>.124f*.124f || !Visible(ray.origin,attachedSite))
+                    return false;
+            }
+            else
+            {
+                var glove=hand.GetComponentInChildren<ResponderHand>(true);
+                var pinch=glove && glove.Valid ? glove.Pinch.position : hand.position+hand.forward*.08f;
+                if ((target-pinch).sqrMagnitude>.155f*.155f || !Visible(pinch,attachedSite)) return false;
+            }
+            if (choose) Take(attachedBand,hand,true);
+            return !choose || held==attachedBand;
+        }
         public string BandStage => band.Phase.ToString();
         Vector3 strapStart;
         Quaternion lastTurn;
@@ -45,7 +77,7 @@ namespace First180.Practice
         {
             badBand = 0;
             band.Stop(technical);
-            if (held && held.Art) held.Art.gameObject.SetActive(true);
+            if (held && held.Art) held.Art.gameObject.SetActive(!held.Fitted);
         }
 
         void UseBand(in ToolFrame frame)
@@ -106,6 +138,9 @@ namespace First180.Practice
                     Miss("Locate the arm wound. Choose a point toward the shoulder, avoiding the wound and joint.");
                     break;
                 case BandSignal.Buckled:
+                    attachedBand=held;
+                    attachedSite=site;
+                    held.RemainAt(site.transform);
                     HandleBandGrip();
                     Emit("band.buckle");
                     Pulse(.22f);

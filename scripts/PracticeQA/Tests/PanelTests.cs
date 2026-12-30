@@ -6,6 +6,15 @@ static partial class PulseTests
 {
     static void PersonalPanels()
     {
+        // Left hand crosses the user's midline toward a chest at 60 cm.
+        // Extrapolating the same ray reaches a button on the side panel.
+        var chest=new Vector3(0,-.282f,.6f);
+        var hand=new Vector3(-.18f,-.3f,.25f);
+        var card=hand+4.8f*(chest-hand);
+        Check(PanelPoint.PreferReach(Vector3.Normalize(chest),chest,card),"Foreground chest");
+        Check(!PanelPoint.PreferReach(Vector3.Normalize(card),chest,card),"Intentional button");
+        Check(!PanelPoint.PreferReach(Vector3.Normalize(chest),chest*3,card),"Blocked by distant object");
+        Check(!PanelPoint.PreferReach(Vector3.UnitZ,Vector3.Zero,card),"Missing hit");
         int rays=0;
         foreach(int side in new[]{-1,1})
         foreach(float y in new[]{1.20f,1.60f,1.65f})

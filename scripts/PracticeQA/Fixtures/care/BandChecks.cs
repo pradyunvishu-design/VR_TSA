@@ -15,6 +15,69 @@ static partial class CareChecks
             d.Switch("tourniquet");
             return d;
         }
+        // A partly applied tool stays at the site, independent of the rack.
+        foreach (int scenario in new[]{2,3})
+        foreach (bool certification in new[]{true,false})
+        foreach (int hz in new[]{15,24,30,60,72,90,144})
+        foreach (int mode in new[]{0,1,2,3})
+        {
+            bool direct=mode==1 || mode==2;
+            var d=Set(scenario,certification,mode!=0,hz,assist:mode==3);
+            var grip=mode==0?d.eye.transform:d.grip;
+            var target=d.strap.transform;
+            var spare=new TreatmentTool{actionId="tourniquet"};
+            spare.InitForTest();
+            void Reattach(string phase)
+            {
+                if (mode%2==0) d.care.Interrupt(); else d.care.Release();
+                Expect(!d.care.held && d.care.Portable() && !d.care.Anchored() &&
+                    d.tool.Fitted && d.tool.transform.parent==target,"Lost fitted band at "+phase);
+                d.care.Grab(spare,grip);
+                Expect(!d.care.held,"Unrelated cart grip resumed procedure");
+                Ray Point()=>new(grip.position,(target.position-grip.position).normalized);
+                Vector3 original=d.eye.transform.position;
+                d.eye.transform.position+=Vector3.right*12f;
+                Expect(!d.care.FindBand(Point(),grip,true),"Remotely resumed");
+                d.eye.transform.position=original;
+                if(mode!=0) grip.position=target.position-Vector3.forward*(direct?.08f:.55f);
+                Physics.barrier=new Collider();
+                Expect(!d.care.FindBand(Point(),grip,true),"Resumed through room wall");
+                Physics.barrier=null;
+                if(direct)
+                {
+                    grip.position-=Vector3.forward*.4f;
+                    Expect(!d.care.FindBand(Point(),grip,true),"Remote pinch");
+                    grip.position+=Vector3.forward*.4f;
+                }
+                else Expect(!d.care.FindBand(new Ray(grip.position,Vector3.up),grip,true),"Off-axis regrip");
+                d.room.Suspended=true;
+                Expect(!d.care.FindBand(Point(),grip,true),"Pause regrip");
+                d.room.Suspended=false;
+                Expect(d.care.FindBand(Point(),grip,false) && !d.care.held,"Hover acted");
+                Expect(d.care.FindBand(Point(),grip,true) && d.care.held==d.tool && d.care.BandStage==phase,
+                    "Could not regrip at "+phase+" mode "+mode);
+            }
+            void Feed(bool primary,bool other,float seconds=.08f)
+            {
+                int count=(int)Math.Ceiling(seconds*hz);
+                for(int i=0;i<count;++i)
+                {
+                    d.room.elapsed+=d.dt;
+                    d.care.Use(d.strap,primary,d.dt,other);
+                }
+            }
+            Feed(true,false,.4f);Feed(false,false);Reattach("Pull");
+            Feed(false,false);Feed(false,true,1f);Feed(false,false);Reattach("Turn");
+            Feed(false,false);Feed(true,false,2.25f);Feed(false,false);Reattach("Clip");
+            Feed(false,false);Feed(false,true,.4f);Feed(false,false);Reattach("Time");
+            Feed(false,false);Feed(true,false,.4f);Feed(false,false);
+            d.care.Release();
+            Expect(d.care.BandStage=="Complete" && d.attempt.Has("tourniquet") && d.attempt.Mistakes==0 &&
+                d.attempt.events.Count(e=>e.action=="band_locked")==1 && d.attempt.events.Count(e=>e.action=="band_site")==1,
+                "Regrip changed record or awarded part of a step");
+            Expect(!d.care.FindBand(new Ray(grip.position,(target.position-grip.position).normalized),grip,true),
+                "Reopened completed band");
+        }
         int resolved = 0;
         for (int id=2;id<=3;++id)
         foreach (bool exam in new[]{false,true})

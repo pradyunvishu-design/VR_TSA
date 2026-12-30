@@ -10,7 +10,7 @@ namespace First180.Practice
         RecoveryArt worktop;
         Vector3 pickup, restingParcel;
         float recoveryError;
-        bool HeldRecovery => held && held.actionId=="preserve";
+        bool HeldRecovery => held && held.StationGrip && held.actionId=="preserve";
         public bool RecoveryPacked => recovery.Packed;
         public bool RecoveryReady => recovery.Complete;
         public bool RecoverySealed => recovery.Sealed;

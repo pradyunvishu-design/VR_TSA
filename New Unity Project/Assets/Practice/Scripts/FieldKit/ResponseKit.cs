@@ -37,7 +37,7 @@ namespace First180.Practice
         {
             get
             {
-                foreach (var item in items) if (item && item.Held) return true;
+                foreach (var item in items) if (item && !item.Fitted && item.Held) return true;
                 return false;
             }
         }
@@ -135,7 +135,7 @@ namespace First180.Practice
             bool visible = motion.Fraction > .015f;
             foreach (var item in items)
             {
-                if (!item) continue;
+                if (!item || item.Fitted) continue;
                 if (shown != visible && !item.Held) item.gameObject.SetActive(visible);
                 item.SetAccessible(motion.CanTake);
             }

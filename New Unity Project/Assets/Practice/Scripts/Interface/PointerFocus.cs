@@ -6,6 +6,17 @@ namespace First180.Practice
     // Local plane coordinates in canvas pixels. The front faces -Z.
     internal static class PanelPoint
     {
+        // A near person can project onto a side card from the other hand.
+        // Prefer that foreground target when the headset points at it and
+        // the card contact is substantially farther from the view centre.
+        internal static bool PreferReach(Vector3 forward,Vector3 near,Vector3 card)
+        {
+            if (!(near.LengthSquared()>.0004f && near.LengthSquared()<1.35f*1.35f &&
+                card.LengthSquared()>near.LengthSquared()+.01f)) return false;
+            float alignment=Vector3.Dot(forward,Vector3.Normalize(near));
+            return alignment>.954f && alignment>Vector3.Dot(forward,Vector3.Normalize(card))+.018f;
+        }
+
         internal static bool Hit(Vector3 origin,Vector3 direction,float width,float height,out Vector2 point)
         {
             point=default;

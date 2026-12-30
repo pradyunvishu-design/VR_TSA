@@ -11,6 +11,19 @@ namespace First180.Practice
         {
             room = scene;
             BindTargets();
+            // Keep the stock scene intact. Only the delivered work surface
+            // can operate a package. Shelf actors must not strand the player.
+            foreach (var item in FindObjectsByType<TreatmentTool>())
+                if (item && item.actionId=="preserve" && !item.StationGrip &&
+                    item.gameObject.scene==scene.gameObject.scene)
+                    item.gameObject.SetActive(false);
+            if (scene.TryGetComponent<WorldSignAtlas>(out var signs) && signs.signs!=null)
+            {
+                foreach (var label in signs.signs)
+                    if (label && label.name=="Equipment label" &&
+                        label.text.IndexOf("recovery",System.StringComparison.OrdinalIgnoreCase)>=0)
+                        label.gameObject.SetActive(false);
+            }
             // The old container followed the lead through ordinary work, exposing
             // their identity before onset. Keep its target for older editor exercises.
             foreach (var t in sites)

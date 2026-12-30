@@ -183,6 +183,7 @@ namespace First180.Practice
                 body.Move((travel*moveSpeed*options.Speed+Vector3.up*gravity)*Time.deltaTime);
                 if (layout.Turn!=0) transform.RotateAround(head.transform.position,Vector3.up,layout.Turn*options.Angle);
             }
+            if (heldHand>=0 && (!care || !care.held)) heldHand=-1;
             usingTool[0]=usingTool[1]=false;
             selectedControl=false;
             bool panels=PanelOnly;
@@ -357,6 +358,15 @@ namespace First180.Practice
             {
                 usingTool[index] = true;
                 return;
+            }
+            if (care && !care.held && gripDown)
+            {
+                var pointer=pointers[index]?pointers[index]:hand;
+                if (care.FindBand(new Ray(pointer.position,pointer.forward),hand,true))
+                {
+                    heldHand=index;
+                    return;
+                }
             }
             if (care && !care.held && care.HandPocket(index,hand,grip,gripDown,pointers[index]))
             {
