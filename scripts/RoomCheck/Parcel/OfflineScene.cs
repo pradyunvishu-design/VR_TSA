@@ -287,7 +287,7 @@ namespace First180.Practice
         public static bool MouseDown(int index) => index == 0 && click;
     }
     public class TreatmentTarget : Component { }
-    public class TreatmentTool : Component { public bool Held; }
+    public class TreatmentTool : Component { public bool Held; public Transform Contact => transform; }
     public class TreatmentManager : Component
     {
         public TreatmentTool held;

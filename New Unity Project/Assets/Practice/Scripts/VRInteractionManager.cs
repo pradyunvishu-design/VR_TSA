@@ -18,6 +18,28 @@ namespace First180.Practice
         Material rayMaterial;
         SpatialPanel panelUI;
         readonly SpatialButton[] hovered = new SpatialButton[2];
+        readonly ControllerHands gloves = new ControllerHands();
+        bool watching;
+        void CancelHand(int index)
+        {
+            if (hovered[index]) hovered[index].SetHover(index, false);
+            hovered[index] = null;
+            if (heldHand != index) return;
+            if (care) care.Release();
+            heldHand = -1;
+        }
+        void OnDisable() => ClearControllers();
+
+        void ClearControllers()
+        {
+            if (!watching) return;
+            watching = false;
+            CancelHand(0);
+            CancelHand(1);
+            gloves.Hide(0, leftHand);
+            gloves.Hide(1, rightHand);
+            oldGripL = oldGripR = oldTriggerL = oldTriggerR = oldTeleport = oldPanel = oldMenu = false;
+        }
         void Start()
         {
             room=FindAnyObjectByType<PracticeRoom>();care=room.GetComponent<TreatmentManager>();
@@ -25,6 +47,8 @@ namespace First180.Practice
             targets=FindObjectsByType<TreatmentTarget>();
             rayMaterial = new Material(Resources.Load<Shader>("PracticePanelSurface")) {color = new Color(.2f,.85f,.8f)};
             leftRay=Ray(leftHand);rightRay=Ray(rightHand);
+            gloves.Hide(0, leftHand);
+            gloves.Hide(1, rightHand);
             var subsystems=new List<XRInputSubsystem>();SubsystemManager.GetSubsystems(subsystems);
             foreach(var sub in subsystems)sub.TrySetTrackingOriginMode(TrackingOriginModeFlags.Floor);
         }
@@ -42,9 +66,13 @@ namespace First180.Practice
         }
         void Update()
         {
-            leftHand.gameObject.SetActive(Active);rightHand.gameObject.SetActive(Active);
-            if(!Active || !room || PracticeSession.Get().loading || PracticeSession.Get().testMode)return;
-            Pose(XRNode.Head,head.transform);Pose(XRNode.LeftHand,leftHand);Pose(XRNode.RightHand,rightHand);
+            if (!Active || !room || PracticeSession.Get().loading || PracticeSession.Get().testMode)
+            {
+                if (watching) ClearControllers();
+                return;
+            }
+            watching = true;
+            Pose(XRNode.Head, head.transform);
             var left=InputDevices.GetDeviceAtXRNode(XRNode.LeftHand);var right=InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
             right.TryGetFeatureValue(CommonUsages.secondaryButton,out bool panel);
             if(panel && !oldPanel)panelUI?.Recenter();oldPanel=panel;
@@ -67,7 +95,7 @@ namespace First180.Practice
             if(snapReady && Mathf.Abs(turn.x)>.7f){transform.RotateAround(head.transform.position,Vector3.up,Mathf.Sign(turn.x)*30);snapReady=false;}
             Hand(left,leftHand,leftRay,0,ref oldTriggerL,ref oldGripL,false);
             Hand(right,rightHand,rightRay,1,ref oldTriggerR,ref oldGripR,PanelOnly);
-            if(!PracticeSession.Get().loading && !PanelOnly && teleport && !oldTeleport && Physics.Raycast(leftHand.position,leftHand.forward,out var hit,8,~0,QueryTriggerInteraction.Ignore) && hit.normal.y>.9f && hit.point.y<.5f)
+            if(!PracticeSession.Get().loading && !PanelOnly && teleport && !oldTeleport && gloves.HasTracking(0) && Physics.Raycast(leftHand.position,leftHand.forward,out var hit,8,~0,QueryTriggerInteraction.Ignore) && hit.normal.y>.9f && hit.point.y<.5f)
             {
                 var p=hit.point+Vector3.up*.1f;
                 if(!Physics.CheckCapsule(p+Vector3.up*.35f,p+Vector3.up*1.6f,.23f,~0,QueryTriggerInteraction.Ignore))
@@ -81,10 +109,18 @@ namespace First180.Practice
         {
             device.TryGetFeatureValue(CommonUsages.triggerButton,out bool trigger);
             device.TryGetFeatureValue(CommonUsages.gripButton,out bool grip);
+            if (!gloves.Track(index, device, hand, grip, trigger))
+            {
+                CancelHand(index);
+                oldTrigger = oldGrip = false;
+                return;
+            }
             bool found=Physics.Raycast(hand.position,hand.forward,out var hit,PracticePortal.SelectionRange,~0,QueryTriggerInteraction.Collide);
             line.SetPosition(0,hand.position);
             line.SetPosition(1,found?hit.point:hand.position+hand.forward*6);
             ApplyHand(index, hand, found?hit.collider:null, hit.distance, trigger, trigger&&!oldTrigger, grip, grip&&!oldGrip, panelOnly);
+            gloves.Pose(index, device, heldHand == index && care ? care.held : null, grip, trigger,
+                panelOnly || hovered[index] || (found && hit.distance < 3.2f && !grip && !trigger));
             oldTrigger=trigger;
             oldGrip=grip;
         }
@@ -126,7 +162,7 @@ namespace First180.Practice
                 foreach (var target in targets)
                 {
                     if (!target) continue;
-                    float squared=(care.held.transform.position-target.transform.position).sqrMagnitude;
+                    float squared=(care.held.Contact.position-target.transform.position).sqrMagnitude;
                     if (squared<best){best=squared;nearest=target;}
                 }
                 care.Use(nearest,trigger,Time.deltaTime);

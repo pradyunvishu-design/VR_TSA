@@ -7,7 +7,15 @@ namespace First180.Practice
         public string status="Pick up equipment: E / grip. Return equipment: Q / release grip.";
         public float progress;
         TreatmentTarget current;bool latched;
-        public void Grab(TreatmentTool tool,Transform hand){if(held || !tool || tool.Held)return;held=tool;tool.Grab(hand);progress=0;latched=false;}
+        public void Grab(TreatmentTool tool, Transform hand)
+        {
+            if (held || !tool || !tool.Accessible || !hand) return;
+            tool.Grab(hand);
+            if (!tool.Held) return;
+            held = tool;
+            progress = 0;
+            latched = false;
+        }
         public void Release(){if(held)held.Release();held=null;current=null;progress=0;latched=false;}
         public void Use(TreatmentTarget target,bool pressed,float dt)
         {

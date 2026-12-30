@@ -17,6 +17,7 @@ scenarios = practice / "Scenarios"
 sources += [scenarios / "ScenarioLayer.cs", scenarios / "ScenarioProp.cs"]
 sources.extend((scenarios / "Parcel").glob("*.cs"))
 sources.extend(HERE.glob("*.cs"))
+sources.append(HERE.parent / "ControllerDouble.cs")
 refs = list((NETSDK / "packs/Microsoft.NETCore.App.Ref").glob("*/ref/net8.0/*.dll"))
 output = WORK / "parcel/ParcelChecks.dll"
 compile_cs(output, sources, refs, [], executable=True)

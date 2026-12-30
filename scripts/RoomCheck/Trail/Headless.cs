@@ -302,7 +302,7 @@ namespace First180.Practice
         public void Grab(TreatmentTool tool, Transform hand) => held = tool;
         public void Use(TreatmentTarget target, bool trigger, float dt) { }
     }
-    public class TreatmentTool : Component { public bool Held; }
+    public class TreatmentTool : Component { public bool Held; public Transform Contact => transform; }
     public class TreatmentTarget : Component { }
     public class PracticePortal : Component
     {

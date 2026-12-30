@@ -50,6 +50,7 @@ def anchors():
 def run():
     output = WORK / "trail/TrailChecks.dll"
     sources = list(LAYER.glob("*.cs")) + list(HERE.glob("*.cs"))
+    sources.append(HERE.parent / "ControllerDouble.cs")
     sources += [LAYER.parent / name for name in ("ScenarioLayer.cs", "ScenarioProp.cs")]
     sources += [SCRIPTS / name for name in (*RULES, "PracticeRoom.Layers.cs",
                                            "PracticePlayer.cs", "VRInteractionManager.cs")]
