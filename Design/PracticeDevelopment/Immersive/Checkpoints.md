@@ -801,3 +801,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** Tested six exit paths through the pocket sequence at seven frame rates on desktop, each simulated hand and assisted controls, in both modes. The suite verified repeated disconnects, pause, voluntary release, same-device recovery, a single activation and delayed mastery. The staged 68,047 procedure checks, all five room adapters, 1,916,452 rules assertions and six managed build configurations passed offline.
 
 **Capture next.** With the Editor in Play Mode, pause after the trainer activates, release the grip and resume. Capture the retained-equipment message and the guard coming back to the hand, followed by the event history with just one activation. No Unity or headset capture yet.
+
+## 99 • 2026-12-30 | Survey the desktop camera route
+
+**Change.** [The camera guide](ShowcaseLens/README.md) pairs the gallery, Switchback and Relay Hall approach with three location cutaways. Each camera has measured start and end points in Unity coordinates. The original gallery geometry is unchanged.
+
+**Evidence.** Reimported the project meshes into Blender and repeated the static checks. All 610 sampled poses and 3,682 subject probes cleared, 19 featured head sightlines were unobstructed and ten full-frame 1152 × 648 Blender stills were verified. The selected cast poses approximate the scenes for framing. The guide documents which elements were omitted.
+
+**Capture next.** In Unity, inspect the corresponding Game view at 16:9 and capture the moving cast, actual treatment targets and readable panels. These Blender stills are neither Unity screenshots nor physical headset evidence.
