@@ -19,6 +19,7 @@ namespace First180.Practice
         TrailCareArt layers;
         bool insulated;
         int layerMask;
+        (float radius, float front) trainerOffset;
         public bool ProtectedHand => layers && layers.Valid ? protectedHand : handCover != null && handCover.Visible;
         public bool FingerPads => layers && layers.Valid && (layerMask & 2) != 0;
         public bool WindLayer => layers && layers.Valid && (layerMask & 1) != 0;
@@ -33,8 +34,30 @@ namespace First180.Practice
         public bool PaleFingers => lastCold > .1f;
         public float VisibleReaction => lastFlush;
 
+        // Offsets in metres from the hip/knee midpoint. The fitted tip rests
+        // on the fabric on both mesh levels. Daniel's contact sits slightly
+        // farther forward to preserve the measured controller reach.
+        // Re-measure changed garments with scripts/ClinicalFit/check.py.
+        static (float radius, float front) TrainerOffset(string member, float standingHeight, int scenario, int participant)
+        {
+            var fallback = (.062f * standingHeight, .019f);
+            if (scenario != 0 || participant != 0) return fallback;
+            return member switch
+            {
+                "Amara" => (.0843f, .019f),
+                "Daniel" => (.0845f, .036f),
+                "Ethan" => (.0842f, .019f),
+                "Evelyn" => (.0807f, .019f),
+                "Marcus" => (.0886f, .019f),
+                "Olivia" => (.0716f, .019f),
+                "Sofia" => (.0779f, .019f),
+                _ => fallback
+            };
+        }
+
         void FitTreatmentSockets()
         {
+            trainerOffset = TrainerOffset(character, standingHeight, room.scenarioId, patient.patientId);
             faceSocket = Bone("AssessmentTarget");
             sleeveSocket = Bone("WoundTarget");
             armSocket = Bone("UpperArmTarget");
@@ -86,7 +109,7 @@ namespace First180.Practice
             if (thigh)
             {
                 Vector3 midpoint = (Bone("Thigh_R").position + Bone("Shin_R").position) * .5f;
-                thigh.position = midpoint + outer * (.062f * standingHeight) + forward * .019f;
+                thigh.position = midpoint + outer * trainerOffset.radius + forward * trainerOffset.front;
                 // Keep an anatomically fitted fallback for a collapsed/nonstandard hip rig.
                 if (outer.sqrMagnitude < .01f) thigh.position = thighSocket.position;
             }

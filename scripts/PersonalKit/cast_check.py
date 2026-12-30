@@ -2,6 +2,7 @@
 import argparse
 from collections import Counter
 import json
+import sys
 from pathlib import Path
 import bpy
 import numpy as np
@@ -16,6 +17,9 @@ from rig import BONES,REFERENCE
 from tailoring import skin_matrix
 from surface import texcoords
 from mathutils import Matrix
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from ClinicalFit.offsets import trainer_offset
 
 
 class Layer:
@@ -65,6 +69,9 @@ def evaluate(folder,name,samples,styles,extra):
     actions=sorted(set(bpy.data.actions)-previous,key=lambda a:a.name)
     result={}
     for style in styles:
+        # WardrobePlan assigns the café lead their everyday clothes. The café
+        # apron belongs to staff and the other two uniforms to other scenes.
+        radius,front=trainer_offset(name,CAST[name][1],cafe_lead=style=='Everyday')
         actor_key=name+'_'+style
         points=markers[actor_key]
         belt='Belt_'+actor_key
@@ -86,7 +93,7 @@ def evaluate(folder,name,samples,styles,extra):
             # Account for both the live surface target and the rig's fallback.
             out=unit((np.array(bone['Thigh_R'].head)-np.array(bone['Thigh_L'].head))*(1,1,0))
             middle=(np.array(bone['Thigh_R'].head)+np.array(bone['Shin_R'].head))*.5
-            actual=middle+out*(.062*CAST[name][1])+forward*.019
+            actual=middle+out*radius+forward*front
             for p,gap in [(actual,thigh),(np.asarray(bone['ThighTarget'].head),markers_gap)]:
                 target=(p*1000-origin[:3,3])@origin[:3,:3]
                 gap.append(min(part.find_nearest(target)[-1] for _,part in structures))

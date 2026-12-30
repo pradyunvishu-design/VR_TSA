@@ -809,3 +809,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** Reimported the project meshes into Blender and repeated the static checks. All 610 sampled poses and 3,682 subject probes cleared, 19 featured head sightlines were unobstructed and ten full-frame 1152 × 648 Blender stills were verified. The selected cast poses approximate the scenes for framing. The guide documents which elements were omitted.
 
 **Capture next.** In Unity, inspect the corresponding Game view at 16:9 and capture the moving cast, actual treatment targets and readable panels. These Blender stills are neither Unity screenshots nor physical headset evidence.
+
+## 100 • 2026-12-30 | Put the trainer against the actual garment
+
+**Change.** A café lead now uses a measured offset on the existing thigh axis, including a small forward correction for Daniel. The earlier height estimate left a visible 21–32 mm air gap. Fallback outfits retain the original placement. [Compare the original and corrected contact](ClinicalFit/TrainerContact.jpg).
+
+**Evidence.** Recompiled the production fit and checked 3,318 placements on the two supplied detail levels. The fitted edge overlaps the cloth by 0.08–1.37 mm. All 66,640 centred rays and 28,560 hand centres passed, with the same measured reach at four eye heights. The staged build, rules and contact checks passed. These are Blender and managed probes, without hardware input.
+
+**Capture next.** Select the outer thigh contact in the Unity Scene view during a hold with Olivia or Ethan, then capture the side view of the orange end against the trousers. Verify both mesh levels and a tracked hand. The linked images show reimported Blender assets only.

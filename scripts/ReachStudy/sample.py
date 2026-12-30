@@ -12,6 +12,7 @@ for variable in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "VECLIB_MAXIMUM_THRE
 SCRIPTS = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(SCRIPTS), str(SCRIPTS / "SurveyFit")]
 from SurveyFit.probe import scene
+from ClinicalFit.offsets import trainer_offset
 from FirstContact.check import ADULTS, bend_pose, diner_settings
 from worker import Worker
 from measure import fit
@@ -27,7 +28,7 @@ UP = Vector((0., 0., 1.))
 FRONT = Vector((0., -1., 0.))
 
 
-def landmarks(rig, height, worker=None):
+def landmarks(rig, height, worker=None, *, name, index):
     def p(name):
         return rig.pose.bones[name].head.copy()
 
@@ -36,7 +37,8 @@ def landmarks(rig, height, worker=None):
     front = (FRONT*up.dot(UP) - UP*up.dot(FRONT)).normalized()
     outer = p("Thigh_R") - p("Thigh_L")
     outer.z = 0.
-    thigh = (p("Thigh_R") + p("Shin_R"))*.5 + outer.normalized() * (.062*height) + FRONT*.019
+    radius, forward = trainer_offset(name, height, cafe_lead=index == 0)
+    thigh = (p("Thigh_R") + p("Shin_R"))*.5 + outer.normalized() * radius + FRONT*forward
     sites = {
         "safety": p("AssessmentTarget"),
         "epinephrine": thigh,
@@ -101,7 +103,7 @@ def sample(index):
                         clear_torso(rig, height, "Cold" if index == 4 else None)
                         bpy.context.view_layer.update()
                 row = dict(index=index, name=name, tick=tick, phase=phase, pulse=pulse,
-                           **landmarks(rig, height, worker))
+                           **landmarks(rig, height, worker, name=name, index=index))
                 if index==1 and phase in ("standing","supported"):
                     row["occlusion"] = silhouette(parts["Body_LOD0"],row)
                 yield row
