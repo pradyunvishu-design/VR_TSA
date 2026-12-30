@@ -649,3 +649,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** [Seated access study](CaseAccess/README.md) reports a shared stance for all six items from the desktop and either raised controller across 240 item and eye height combinations in each mode. The older tray reached 120. A 105-angle sweep found no mesh conflicts at the stated tolerance. All 32,818 lifecycle checks, six managed builds and earlier input and procedure tests passed. The test uses sampled rays, without a live headset.
 
 **Capture next.** Set seated eye height and show Response cart → Portable response case → Retracting case insert at half and full opening. Request delivery and capture the same open case at floor level beside a patient. Check that picking up and returning the phone does not catch the moving lid.
+
+## 80 • 2026-12-30 | Make the Editor exercise the nested procedures
+
+**Change.** The Editor verification loop was calling MoveNext without running the nested assessment, phone and airway routines it returned. VerificationSteps now executes those routines, honors frame waits, propagates faults and cleans up cancelled checks. The test session seeds the emergency director as well as the visual random stream. Each isolated Certification case now creates one real practice record under an Editor-only session.
+
+**Evidence.** Regression checks exercise immediate children, nested frame waits, failure, cancellation and unsupported instructions. All 1,910,755 rules and the six managed compile targets passed. This corrects the test harness. A live Editor pass is still required and no earlier check is evidence of a live procedure.
+
+**Capture next.** Run RoutinePlayVerification for Relay Hall in an isolated copy, then capture the Unity Console with the survey, simulated call, airway and single-record assertions and the run seed. If it fails, keep the first failure and full stack trace. Do not rely on a single completion log line.

@@ -45,7 +45,7 @@ namespace First180.Practice.Editor
                 {
                     Application.runInBackground = true;
                     Application.logMessageReceived += RecordRuntimeError;
-                    checks = Exercise();
+                    checks = VerificationSteps.Frames(Exercise());
                     deadline = EditorApplication.timeSinceStartup + 540;
                 }
                 if (runtimeError != null) throw new InvalidOperationException(runtimeError);
@@ -53,12 +53,17 @@ namespace First180.Practice.Editor
                 if (lastFrame == Time.frameCount) return;
                 lastFrame = Time.frameCount;
                 if (checks.MoveNext()) return;
+                if (runtimeError != null) throw new InvalidOperationException(runtimeError);
+                Application.logMessageReceived -= RecordRuntimeError;
                 Debug.Log("PULSE_ROUTINES_PASS");
                 SessionState.SetBool(State, false);
                 EditorApplication.Exit(0);
             }
             catch (Exception error)
             {
+                Application.logMessageReceived -= RecordRuntimeError;
+                try { (checks as IDisposable)?.Dispose(); }
+                catch (Exception cleanup) { Debug.LogException(cleanup); }
                 Debug.LogException(error);
                 SessionState.SetBool(State, false);
                 EditorApplication.Exit(2);
@@ -120,6 +125,7 @@ namespace First180.Practice.Editor
             while (!hub || !hub.Ready || session.loading) yield return null;
             int seed = int.Parse(Argument("-pulseSeed", "1847"));
             UnityEngine.Random.InitState(seed);
+            session.SeedVerification(seed);
             Debug.Log("PULSE_ROUTINE_SEED=" + seed);
             foreach (int id in cases)
             {
@@ -131,11 +137,7 @@ namespace First180.Practice.Editor
                     bool training = visit == 0;
                     session.muted = visit == 2;
                     if (training) session.StartTraining(id);
-                    else
-                    {
-                        session.certification = true;
-                        session.Load(ScenarioCatalog.All[id].scene);
-                    }
+                    else session.VerifySingleCase(id);
                     yield return null;
                     while (session.loading) yield return null;
                     yield return null;
@@ -468,6 +470,8 @@ namespace First180.Practice.Editor
                                 "Protection replaced cold fingers with the fitted dressing");
                     }
                     if (room.Assessment) room.Complete();
+                    Check(session.results.Count == 1 && session.results[0] == room.result && !session.dashboard,
+                        "A single genuine case record, without awarding certification");
                     Check(room.result != null && room.result.completed && room.result.mistakes == 0 &&
                         (room.Assessment || room.result.score == 100) && lead.GetComponent<PatientManager>().stabilized,
                         "Treated and stabilized " + id);

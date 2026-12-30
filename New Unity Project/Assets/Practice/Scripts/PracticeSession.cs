@@ -10,7 +10,30 @@ namespace First180.Practice
     {
         public static PracticeSession Instance { get; private set; }
         public bool certification, dashboard;
-        public readonly EmergencyDirector director = new EmergencyDirector();
+        public EmergencyDirector director { get; private set; } = new EmergencyDirector();
+
+#if UNITY_EDITOR
+        // Isolated Editor checks replay the same visit draws, independent of the
+        // date. This API never ships in a Player and never grants mastery.
+        public void SeedVerification(int seed)
+        {
+            if (!testMode || loading) throw new InvalidOperationException("Set up checks in an idle test session.");
+            director = new EmergencyDirector(seed);
+        }
+
+        public void VerifySingleCase(int id)
+        {
+            if (!testMode || loading || (uint)id>=5u) throw new InvalidOperationException("Invalid test visit.");
+            certification=true;
+            dashboard=false;
+            results.Clear();
+            round=0;
+            order=new int[5];
+            for (int i=0;i<order.Length;i++) order[i]=(id+i)%order.Length;
+            pendingId=id;
+            Load(ScenarioCatalog.All[id].scene);
+        }
+#endif
         bool transitioning;
         internal LobbyConnections loadingHub;
         public bool loading => transitioning || (loadingHub && !loadingHub.Ready);

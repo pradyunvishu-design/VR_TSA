@@ -10,6 +10,7 @@ from compile import DEFAULT_PROJECT, NETSDK, DOTNET, WORK, compile_cs, environme
 from scene_layout import all_floors
 
 RULES = (
+    "../Editor/VerificationSteps.cs",
     "Acoustics/CueDirectory.cs", "Acoustics/SoundPolicy.cs", "Acoustics/RehearsalFoley.cs",
     "Incidents/ActivityCadence.cs", "Incidents/OrientationWalk.cs",
     "Debrief/ReviewBoard.cs", "Debrief/ReviewBoard.Cases.cs",
