@@ -1009,3 +1009,13 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** The [equipment regression](../../../scripts/ConsentStudy/Equipment.cs) failed on the earlier café case. It now includes 108 acknowledgement comparisons across eligible adults, desktop and both hands, with and without tools. All 1,447 equipment checks, 1,710 consent checks, six managed compiles and the portable regression suites passed.
 
 **Capture next.** Compare two consenting adults in separate assessment attempts with the observation card held. Save the desktop equipment line and the headset care panel after each initial check. Their acknowledgement text should match even when the findings differ.
+
+## 125 • 2026-12-30 | Keep the desktop equipment in sight
+
+**Change.** The right panel previously hid the trainer cap. Aligned ROOK with the desktop display, moved the resting grip into the open space, changed the near wrap angle and shortened the responder bar during close-ups. The tools move with the narrower rehearsal lens. Tracked hands keep their controller anchors.
+
+**Evidence.** [The display study](RestView/README.md) checked 4,645 projections. All 130 landscape pickups and 10 guard checks cleared the tested panels. [The winter sweep](TrailGrip/README.md) found zero mesh contacts in 29,736 routine and 53,508 extended samples. The nearest vertex was about 60.8 mm from the lens. [The regenerated click comparison](CafeContact/README.md) uses the final narrow-lens grip. Both detail levels passed 588 site approaches. The six managed compiles, scene checks and regression suites passed.
+
+**Limit.** The largest aiming label can still obscure up to 9.23% of the folded wrap at 16:9 or 15.05% at 4:3 in the projection study. A vertical window can crop more. The camera, audio and fully rendered handoffs still need testing.
+
+**Capture next.** Show the blue cap beside the care card. Repeat with the orange guard, the changing glove at the diner and the tucked wrap at 0.8 m, including a seated side approach. Compare a 16:9 recording with the Mac laptop window.

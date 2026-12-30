@@ -182,21 +182,30 @@ def endpoints(model, query, step, following):
     return rows
 
 
-def paths(model, query):
+def paths(model, query, wide=False):
     rows = []
     for key, pack in model.packs.items():
+        if wide and key != "shelter":
+            continue
         _, goal, obstacles = model.sample(key, "distress", 35, query)
-        for hz, yaw, range_, height in itertools.product(
-            (30, 90), (-45, 0, 45), (0.80, 0.94, 1.08, 1.4), (1.20, 1.65)
-        ):
+        angles = (-60, -45, -30, 0, 30, 45, 60) if wide else (-45, 0, 45)
+        distances = (0.8, 0.9, 1.0, 1.1, 1.2, 1.3) if wide else (0.80, 0.94, 1.08, 1.4)
+        target = np.asarray(model.actor.j("ClothingTarget" if key == "shelter" else "ColdHandTarget"))
+        for hz, yaw, range_, height in itertools.product((30, 90), angles, distances, (1.20, 1.65)):
             angle = math.radians(yaw)
             eye = (range_ * math.sin(angle), height, -range_ * math.cos(angle))
             route = query(model.actor, key, hz, *eye, *pack.tip).reshape(-1, 4, 3)
             n = sum(pack.touches(obstacles, step[0], step[1:]) for step in route)
             gap = min(np.linalg.norm(step[0] - goal) for step in route)
-            row = (model.actor.name, key, hz, yaw, range_, height, len(route), n, round(gap * 1000.0, 2))
+            # The desktop camera looks straight at the socket. Project every
+            # mesh vertex onto that axis, including the short withdrawal.
+            origin = np.asarray(eye) @ AXIS
+            view = (target - origin) / np.linalg.norm(target - origin)
+            depth = (route[:, 0] - origin) @ view + np.min((route[:, 1:] @ view) @ pack.vertices.T, axis=1)
+            nearest = float(np.min(depth))
+            row = (model.actor.name, key, hz, yaw, range_, height, nearest, len(route), n, round(gap * 1000.0, 2))
             rows.append(row)
-            if n or gap > 0.003:
+            if n or gap > 0.003 or nearest <= 0.05:
                 print("PATH", row, flush=True)
     return rows
 
@@ -209,7 +218,7 @@ def run(args):
         in (SCRIPTS / "FieldKit/FieldInstrument.cs").read_text()
     )
     rows = []
-    traces = []
+    traces, extra = [], []
     following = []
     with managed() as query:
         for name in ADULTS:
@@ -218,6 +227,8 @@ def run(args):
                 rows.extend(endpoints(model, query, args.step, following))
                 if not level and not args.no_paths:
                     traces.extend(paths(model, query))
+                    if args.wide:
+                        extra.extend(paths(model, query, wide=True))
                 print("CHECK", name, level, len(rows), len(traces), flush=True)
     for key in ("shelter", "protect"):
         group = [r for r in rows if r[2] == key]
@@ -253,7 +264,12 @@ def run(args):
             max(r[-1] for r in traces),
         )
     assert all(not r[-2] and r[-1] <= 10 for r in rows)
-    assert all(not r[-2] and r[-1] <= 3 for r in traces)
+    if extra:
+        print("Expanded wrap", len(extra), "round trips", sum(r[-3] for r in extra), "samples",
+              sum(r[-2] for r in extra), "overlaps")
+    if traces:
+        print("Nearest vertex in front of the desktop lens, mm", round(min(r[-4] for r in traces + extra) * 1000, 1))
+    assert all(not r[-2] and r[-1] <= 3 and r[-4] > 0.05 for r in traces + extra)
     assert not any(r[1] for r in following)
 
 
@@ -261,4 +277,5 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--step", type=int, default=1)
     p.add_argument("--no-paths", action="store_true")
+    p.add_argument("--wide", action="store_true", help="Include the expanded 60-degree folded wrap sweep")
     run(p.parse_args())

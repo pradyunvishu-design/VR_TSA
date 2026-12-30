@@ -61,6 +61,13 @@ namespace First180.Practice
             }
             var delta = held.Contact.position - (site.transform.position + fit);
             float lift = drape ? .38f : .095f;
+            if (drape)
+            {
+                // Clear the sleeve from oblique approaches. Straight on, leave
+                // room for the full pack between the jacket and the camera.
+                var towardEye = Vector3.ProjectOnPlane(eye.position - person.transform.position, Vector3.up);
+                lift += .11f * Mathf.Clamp01((1f - Vector3.Dot(towardEye.normalized, outward)) / .50f);
+            }
             if (target)
             {
                 layerRetreat = .10f;
@@ -74,8 +81,12 @@ namespace First180.Practice
                 layerRetreat = 0;
                 // At close range the standard desktop grip can reach the sleeve.
                 float range = Vector3.ProjectOnPlane(eye.position - person.transform.position, Vector3.up).magnitude;
-                var tuck = new Vector3(-.046f, .037f, -.16f) * Mathf.Clamp01((1.08f - range) / .28f);
-                held.PresentAt(null, -outward, dt, false, displayOffset: eye.rotation * tuck);
+                var close = drape ? new Vector3(.083f, -.11f, .28f) : new Vector3(.065f, -.137f, .31f);
+                float near = drape ? Mathf.Clamp01((1.32f - range) / .40f) :
+                    Mathf.Clamp01((1.08f - range) / .28f);
+                var tuck = (close - held.DesktopRest) * near;
+                held.PresentAt(null, -outward, dt, false, displayOffset: eye.rotation * tuck,
+                    fold: drape ? near : 0f);
                 return;
             }
             held.PresentAt(site, -outward, dt, false, displayOffset: fit + outward * lift);

@@ -188,9 +188,13 @@ namespace First180.Practice
             var bar=Decision(responder.Latest,visit,(uint)who<room.patientLabels.Length ?
                 room.patientLabels[who]:"",who>=0 && talk.HasConsent(who));
             if (string.IsNullOrEmpty(bar)) return;
-            Box(883,771,685,92,Plate);
-            Line("RESPONDER",906,781,627,28,18,Light,true);
-            Line(bar,906,811,634,41,25,Paper,true);
+            // Keep the lower centre clear when the prop or responder glove
+            // is in the foreground. A diagnosis needs the longer readout.
+            bool hands=responder.Latest.action is TakeAction.Take or TakeAction.ContactFrame;
+            float x=hands ? 1120 : 883;
+            Box(x,771,1568-x,92,Plate);
+            Line("RESPONDER",x+23,781,1510-x,28,18,Light,true);
+            Line(bar,x+23,811,1517-x,41,25,Paper,true);
         }
     }
 }

@@ -47,7 +47,7 @@ namespace UnityEngine
         public GameObject gameObject => transform.gameObject;
         public T[] GetComponentsInChildren<T>(bool inactive) => transform.components.OfType<T>().ToArray();
     }
-    public class Camera : Object { }
+    public class Camera : Object { public float fieldOfView=70f; }
     public class CharacterController : Object
     {
         public float height=1.8f;

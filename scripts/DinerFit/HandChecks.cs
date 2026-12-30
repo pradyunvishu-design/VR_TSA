@@ -80,7 +80,7 @@ static partial class CareChecks
             error = Math.Max(error, gap);
             // Release after every contact, including the last one.
             d.Aim(site, false, false, (hz + 2)/3);
-            Expect(Vector3.Distance(d.tool.transform.localPosition, new(.245f, -.165f, .46f)) < .001f,
+            Expect(Vector3.Distance(d.tool.transform.localPosition, new(.105f, -.170f, .50f)) < .001f,
                 "Released glove did not return home");
         }
         Expect(required > 0 && d.attempt.Has(action) && d.attempt.Mistakes == 0, "Set incomplete");

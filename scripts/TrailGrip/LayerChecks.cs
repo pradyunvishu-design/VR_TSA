@@ -55,7 +55,9 @@ static partial class CareChecks
                 {
                     eye.rotation = Quaternion.LookRotation(t.transform.position-eye.position, Vector3.up);
                     d.Aim(t, false, false, hz/2);
-                    var atRest = range < 1 ? new Vector3(.199f, -.128f, .30f) : new Vector3(.245f, -.165f, .46f);
+                    var atRest = d.tool.actionId == "shelter"
+                        ? range < 1 ? new Vector3(.083f, -.110f, .28f) : new Vector3(.116f, -.221f, .60f)
+                        : range < 1 ? new Vector3(.065f, -.137f, .31f) : new Vector3(.105f, -.170f, .50f);
                     Expect(Vector3.Distance(d.tool.transform.localPosition, atRest) < .001f, "Release missed rest");
                 }
                 void Hold(TreatmentTarget t, bool drape, string stage)

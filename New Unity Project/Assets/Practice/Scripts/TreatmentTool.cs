@@ -9,6 +9,20 @@ namespace First180.Practice
         public float holdSeconds = 2;
         public bool Held { get; private set; }
         public bool Desktop { get; private set; }
+        // Keep the resting mesh between the centre reticle, ROOK and the task panel.
+        // Both pickup and release use the same local pose. XR keeps its physical anchor.
+        Camera heldEye;
+        internal Vector3 DesktopRest
+        {
+            get
+            {
+                if (actionId == "shelter") return new Vector3(.116f, -.221f, .600f);
+                // The tighter rehearsal lens would crop the glove at the bottom.
+                float fov = heldEye ? heldEye.fieldOfView : 70f;
+                float zoom = fov > 0f ? System.Math.Clamp((70f - fov) / 14f, 0f, 1f) : 0f;
+                return new Vector3(.105f, -.170f + .050f * zoom, .500f);
+            }
+        }
         internal bool StationGrip { get; set; }
         internal bool WearableGesture { get; set; }
         internal bool PersonalDevice { get; set; }
@@ -80,14 +94,15 @@ namespace First180.Practice
             Prepare();
             // Save relative to the moving tray, not the place where the scene was first loaded.
             RememberHome();
-            Desktop = hand.GetComponent<Camera>();
+            heldEye = hand.GetComponent<Camera>();
+            Desktop = heldEye;
             Glove = Desktop ? null : hand.GetComponentInChildren<ResponderHand>(true);
             if (Glove && !Glove.Valid) Glove = null;
             Held = true;
             RefreshShapes();
             Transform seat = Glove && Art ? Glove.ToolAnchor : hand;
             transform.SetParent(seat, false);
-            transform.SetLocalPositionAndRotation(Desktop ? new Vector3(.245f, -.165f, .46f) :
+            transform.SetLocalPositionAndRotation(Desktop ? DesktopRest :
                 seat == hand ? Vector3.forward * .13f : Vector3.zero, Quaternion.identity);
             if (Art)
             {
@@ -102,6 +117,7 @@ namespace First180.Practice
             if (!Held) return;
             Held = false;
             Desktop = false;
+            heldEye = null;
             Glove = null;
             if (fitted)
             {

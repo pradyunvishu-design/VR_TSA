@@ -35,7 +35,9 @@ namespace First180.Practice
             scaler = root.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1600, 900);
-            scaler.matchWidthOrHeight = .5f;
+            // Match the centred desktop HUD at both tall and ultrawide aspects.
+            // The world-space card disables this scaler.
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             group = root.GetComponent<CanvasGroup>();
             group.blocksRaycasts = false;
             group.interactable = false;

@@ -130,7 +130,7 @@ namespace UnityEngine
     public class MonoBehaviour:Component {}
     public class Collider:Component { public bool enabled=true; }
     public class BoxCollider:Collider { public Vector3 center,size; public bool isTrigger; }
-    public class Camera:Component {}
+    public class Camera:Component { public float fieldOfView=70f; }
     public class Material:Object {}
     public class Mesh:Object {}
     public class Font:Object {}
