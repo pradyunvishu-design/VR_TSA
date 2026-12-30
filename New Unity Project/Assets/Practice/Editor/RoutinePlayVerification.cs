@@ -374,6 +374,8 @@ namespace First180.Practice.Editor
                             for (int i=0; i<36; ++i) care.Use(target,true,1f/90);
                             care.Use(target,false,1f/90);
                         }
+                        else if (action is "safety" or "monitor")
+                            yield return PracticeSpatialQa.Survey(room,care,Check);
                         else PracticeProcedureQa.Exercise(care, target);
                         care.Release();
                         if (action=="call") yield return PracticeSpatialQa.ConfirmHandset(room,Check);

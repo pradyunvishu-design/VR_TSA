@@ -26,7 +26,11 @@ namespace First180.Practice
         {
             focus.Cancel(index);
             if (room && room.Talk) room.Talk.HideCursor(index);
-            if (care) care.InterruptGrip(index);
+            if (care)
+            {
+                care.CancelSurvey(index);
+                care.InterruptGrip(index);
+            }
             if (hovered[index]) hovered[index].SetHover(index, false);
             hovered[index] = null;
             if (heldHand != index) return;
@@ -158,6 +162,10 @@ namespace First180.Practice
                 hovered[index] = null;
                 line.SetPosition(1, hand.position);
             }
+            if (care && !care.held)
+                care.Scan(new Ray(hand.position,hand.forward),index,
+                    trigger && !grip && !lid && !panelOnly && !hovered[index] &&
+                    !(panelUI && found && panelUI.OwnsSurface(hit.collider)),Time.deltaTime);
             gloves.Pose(index, device, heldHand == index && care ? care.held : null, grip, trigger,
                 panelOnly || hovered[index] || (found && hit.distance < 3.2f && !grip && !trigger), lid || care && care.IsPulling(index) ? "pinch" : support ? care.FreeGesture() : null);
             oldTrigger=trigger;
@@ -170,6 +178,7 @@ namespace First180.Practice
             bool modal=!panelOnly && (menuFrame || (room.Talk && room.Talk.ControlsOpen));
             focus.Update(index,modal,trigger,down,grip,grab);
             if (!modal && !focus.Busy(index)) return false;
+            if (care) care.CancelSurvey(index);
             Vector3 point=hand.position;
             var face=modal && room.Talk?room.Talk.AimMenu(index,hand,out point):null;
             if (hovered[index]!=face)

@@ -6,6 +6,12 @@ This review covers the five U.S. scenarios at revision `8badf1a`. The baseline u
 
 Keep the learner in the role of a first-aid provider responding to an initially responsive adult. Limit each incident to one immediately threatened adult and clearly less urgent bystanders. The exercise does not teach multi-casualty triage, pediatric care, CPR technique, medication dosing or a real medical certification. For a real emergency, contact local emergency services and follow dispatcher instructions. All in-game calls must remain simulated.
 
+## Practice implementation follow-up • 30 December 2026
+
+The current build models the responder as wearing gloves on arrival. A held sweep checks the surroundings once the location has settled. On a selected responsive adult, permission comes from that person through a spoken answer or a nod. A fresh look at both the face and chest is required. A saved observation can inform a decision but never awards a new examination. After bleeding control the player also looks for fresh bleeding at the dressing. These actions draw on the shared first-aid guidance linked below. Only responsive adults are in scope. The current simulated patients are cooperative. Refusal, unwitnessed loss of capacity and other consent pathways still need expert design.
+
+The 20-degree pointer sweep, 0.33 s focus windows, 3.2 m input range and ten-second memory are interaction tolerances for this game. They have no clinical meaning. The test measures what the user aimed at, not what they understood or whether a real hazard was clear. The emergency call can still be started independently of these checks. No live calls or personal medical records are used.
+
 ## Shared actions and stop conditions
 
 | Action | What to simulate and score | Clinical basis |

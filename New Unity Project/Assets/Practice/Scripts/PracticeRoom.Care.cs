@@ -54,7 +54,7 @@ namespace First180.Practice
             observation = Findings(inspected);
             if (!Assessment)
             {
-                feedback = encounter.NextInstruction;
+                feedback = CurrentTrainingInstruction;
                 PresentInstruction();
             }
         }
@@ -94,7 +94,7 @@ namespace First180.Practice
                 RevisingPriority = false;
             }
             feedback = Assessment ? "Assessment recorded." : correct ?
-                "That's right. " + encounter.NextInstruction : "That doesn't fit the observations. Check the signs again.";
+                "That's right. " + CurrentTrainingInstruction : "That doesn't fit the observations. Check the signs again.";
             PresentInstruction(correct?RookGesture.Explain:RookGesture.Correct);
             if (!Assessment && encounter.ReadyForHandoff) Complete();
         }
@@ -112,6 +112,8 @@ namespace First180.Practice
         {
             if (!CanRevise || string.IsNullOrEmpty(action) ||
                 (lastActionId == action && elapsed - lastActionAt < .23f)) return false;
+            if ((action is "monitor" or "safety") &&
+                (!TryGetComponent<TreatmentManager>(out var check) || !check.HasAssessmentProof)) return false;
             var decision = encounter.Evaluate(action);
             if (decision == CareDecision.NotReady || decision == CareDecision.AlreadyDone) return false;
             lastActionId = action;
@@ -124,8 +126,8 @@ namespace First180.Practice
                 if (encounter.SelectedPatient >= 0) observation = Findings(encounter.SelectedPatient);
                 if (!Assessment)
                 {
-                    feedback = action == "water" ? "A drink won't protect this hand. " + encounter.NextInstruction :
-                        "Keep watching for changes. " + encounter.NextInstruction;
+                    feedback = action == "water" ? "A drink won't protect this hand. " + CurrentTrainingInstruction :
+                        "Keep watching for changes. " + CurrentTrainingInstruction;
                     PresentInstruction();
                 }
                 return false;
@@ -159,10 +161,10 @@ namespace First180.Practice
                 if (correct)
                     feedback = encounter.CareComplete && encounter.DiagnosedAs < 0 ?
                         "You've completed the physical care. Now record the condition for handoff." :
-                        Confirmation(action) + " " + encounter.NextInstruction;
+                        Confirmation(action) + " " + CurrentTrainingInstruction;
                 else feedback = (decision == CareDecision.OutOfOrder ?
                     "Check the last step before continuing." : ScenarioCatalog.WhyWrong(action, scenarioId)) +
-                    " " + encounter.NextInstruction;
+                    " " + CurrentTrainingInstruction;
                 PresentInstruction(correct?RookGesture.Explain:RookGesture.Correct);
                 if (encounter.ReadyForHandoff) Complete();
                 else if (encounter.CareComplete) ReviewDiagnosis();

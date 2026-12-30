@@ -42,7 +42,10 @@ namespace First180.Practice
         internal void Repeat()
         {
             if (!isActiveAndEnabled || !session || session.certification || !room || room.Suspended) return;
-            Present(string.IsNullOrEmpty(caption.text) ? room.feedback : caption.text,pending);
+            if (room.EmergencyActive && !room.SelectingPatient && !room.SelectingCondition &&
+                room.encounter?.NextAction is "safety" or "monitor")
+                Present(room.CurrentTrainingInstruction,RookGesture.Attend);
+            else Present(string.IsNullOrEmpty(caption.text) ? room.feedback : caption.text,pending);
         }
 
         void OnDisable()
@@ -57,6 +60,7 @@ namespace First180.Practice
             if (!care || visit==null || !RookGuide.AllowFocus(session.certification,room.EmergencyActive,
                 room.SelectingPatient,room.SelectingCondition,visit.SelectedPatient,visit.NextAction,room.Suspended)) return null;
             string action=visit.NextAction;
+            if (action=="monitor") return null;
             if (action=="epinephrine" && care.HasPersonalDevice && !care.held)
                 return care.PocketOpen ? care.PersonalTrainer.transform : care.ZipTarget;
             var site=care.SiteFor(visit.SelectedPatient,action);

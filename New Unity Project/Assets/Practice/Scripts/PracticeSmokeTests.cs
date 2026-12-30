@@ -70,9 +70,8 @@ namespace First180.Practice
             Check(wrongRoom.inspected==0 && wrongRoom.observation==wrongRoom.Definition.symptoms,"Bystander inspection cannot replace selected patient findings during care");
             var wrongCare=wrongRoom.GetComponent<TreatmentManager>();
             var gloves=FindObjectsByType<TreatmentTool>().First(t=>t.actionId=="safety" && t.Accessible);
-            var assessment=wrongCare.SiteFor(0,"safety");
             wrongCare.Grab(gloves,Camera.main.transform);
-            PracticeProcedureQa.Exercise(wrongCare,assessment);
+            yield return PracticeSpatialQa.Survey(wrongRoom,wrongCare,Check);
             wrongCare.Release();
             Check(wrongRoom.encounter.Has("safety"),"Practice permission before wrong placement");
             if(wrongCare.HasPersonalDevice)
@@ -357,7 +356,15 @@ namespace First180.Practice
                     Check(care.RecoveryStation && care.RecoveryHandle,"Recovery table delivered next to worker");
                     if(care.RecoveryHandle) tool=care.RecoveryHandle;
                 }
-                care.Grab(tool,hand);PracticeProcedureQa.Exercise(care,target);care.Release();
+                if (action is "safety" or "monitor")
+                {
+                    // The user's gloves are already worn. Do not depend on the cart.
+                    yield return PracticeSpatialQa.Survey(room,care,Check);
+                }
+                else
+                {
+                    care.Grab(tool,hand);PracticeProcedureQa.Exercise(care,target);care.Release();
+                }
                 if(action=="call") yield return PracticeSpatialQa.ConfirmHandset(room,Check);
                 if(action=="preserve")
                 {

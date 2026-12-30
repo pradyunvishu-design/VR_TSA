@@ -106,7 +106,7 @@ namespace First180.Practice
             string look=desktopPlayer && desktopPlayer.MouseLookActive?"Mouse   Look    Tab   Menu cursor":"Click floor or Tab   Mouse look";
             string controls=modal?"Personal practice simulation. Times and scores are for this exercise.":
                 look+"     Middle-drag   Sidestep     WASD   Move     Left / Right   Turn     "+
-                (scenarioId<0?"Walk up or E / click   Enter":"E   Inspect / pick up     F   Use     Q   Return tool")+"     Esc   Pause";
+                (scenarioId<0?"Walk up or E / click   Enter":"E   Inspect / pick up    F   Check / use    Q   Return")+"     Esc   Pause";
             Label(28,footer+15,1540,32,controls,smallStyle);
             if(session.loading)
             {
@@ -122,9 +122,15 @@ namespace First180.Practice
         }
         void DrawInteractionHint()
         {
+            if (Talk && Talk.ControlsOpen) return;
             float y=HudHeight*.5f;
             Fill(new Rect(796,y-4,8,8),new Color(.012f,.035f,.045f,.85f));
             Fill(new Rect(798,y-2,4,4),Color.white);
+            if (scenarioId>=0 && TryGetComponent<TreatmentManager>(out var care) && care.Checking && care.progress>0)
+            {
+                Fill(new Rect(749,y+13,102,6),new Color(.012f,.035f,.045f,.85f));
+                Fill(new Rect(750,y+14,100*care.progress,4),accent);
+            }
             if (!desktopPlayer) desktopPlayer=FindAnyObjectByType<PracticePlayer>();
             if(!desktopPlayer || string.IsNullOrEmpty(desktopPlayer.targetLabel)) return;
             string hint=desktopPlayer.targetLabel;
@@ -213,9 +219,9 @@ namespace First180.Practice
             }
             else
             {
-                string heading=showingReassessment?"REASSESSMENT":session.certification?"CASE RECORD":TrainingStepLabel;
+                string heading=showingReassessment?"PATIENT RECORD":session.certification?"CASE RECORD":TrainingStepLabel;
                 Label(1173,257,375,30,heading,panelCaption);
-                string detail=showingReassessment?observation:session.certification?"Your actions are being recorded.":CurrentTrainingInstruction;
+                string detail=showingReassessment?RecordedFinding:session.certification?"Your actions are being recorded.":CurrentTrainingInstruction;
                 Label(1173,301,380,130,detail);
                 Fill(new Rect(1173,448,382,1),new Color(.2f,.35f,.39f));
                 Label(1173,463,375,30,"EQUIPMENT",panelCaption);
@@ -223,10 +229,9 @@ namespace First180.Practice
                 Label(1173,501,380,62,care?care.status:"Loading equipment...",smallStyle);
                 if (Button(1173,566,184,40,"Change patient")) ReviewPatient();
                 if (Button(1365,566,190,40,"Condition")) ReviewDiagnosis();
-                if(Button(1173,612,382,40,showingReassessment?"Back to task":"Reassess patient"))
+                if(Button(1173,612,382,40,showingReassessment?"Back to task":"View patient record"))
                 {
                     showingReassessment=!showingReassessment;
-                    if(showingReassessment) Inspect(encounter.SelectedPatient);
                 }
                 if(session.certification && Button(1173,662,382,46,"Finish this case / hand over")) Complete();
             }
@@ -245,7 +250,8 @@ namespace First180.Practice
             }
         }
         internal string TrainingStepLabel => "TRAINING  /  "+encounter.Step+" OF "+Definition.instructions.Length+" COMPLETE";
-        internal string CurrentTrainingInstruction => encounter.NextInstruction;
+        internal string CurrentTrainingInstruction => encounter.NextAction is "safety" or "monitor" ?
+            ContactInstruction : encounter.NextInstruction;
 
         void DrawResult()
         {

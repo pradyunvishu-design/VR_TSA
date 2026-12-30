@@ -103,7 +103,7 @@ namespace First180.Practice
 
         public void Point(Ray ray, Collider hit, bool pressed, float dt)
         {
-            if (!held) return;
+            if (!held) { Scan(ray,-1,pressed,dt); return; }
             BindTargets();
             controller = -1;
             bool second = nextAux || PracticeInput.Held(KeyCode.R);
@@ -149,6 +149,7 @@ namespace First180.Practice
 
         public void SuspendTouch()
         {
+            StopScan(true);
             StopPouch();
             progress = 0;
             current = null;

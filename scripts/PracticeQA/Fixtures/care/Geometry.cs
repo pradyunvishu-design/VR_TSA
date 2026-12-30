@@ -102,6 +102,8 @@ namespace UnityEngine
     {
         public const int DefaultRaycastLayers = 0;
         public static Collider barrier;
+        public static bool Linecast(Vector3 a,Vector3 b,out RaycastHit hit,int layers,QueryTriggerInteraction interaction)
+        {hit=new(barrier);return barrier;}
         public static bool Raycast(Vector3 from, Vector3 delta, out RaycastHit hit, float range,
             int layers, QueryTriggerInteraction interaction) { hit = new(barrier); return barrier; }
     }
@@ -126,6 +128,7 @@ namespace UnityEngine
         public List<Object> parts = new();
         public T GetComponent<T>() where T:Object => parts.OfType<T>().FirstOrDefault();
         public T GetComponentInChildren<T>(bool includeInactive) where T:Object => GetComponent<T>();
+        public bool IsChildOf(Transform t)=>t==this || parent && parent.IsChildOf(t);
         public void SetParent(Transform p, bool world)
         {
             var pos = position; var rot = rotation;

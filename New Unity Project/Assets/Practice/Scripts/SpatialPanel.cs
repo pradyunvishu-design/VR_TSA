@@ -214,7 +214,7 @@ namespace First180.Practice
             }
             else if(stage=="care")
             {
-                Button("Reassess patient",2,()=>{room.Inspect(room.encounter.SelectedPatient);showingObservation=!showingObservation;});
+                Button("View patient record",2,()=>showingObservation=!showingObservation);
                 Button("Change patient",3,room.ReviewPatient);
                 Button("Review condition",4,room.ReviewDiagnosis);
                 if(session.certification) Button("Finish case and hand over",5,()=>room.Complete());
@@ -254,7 +254,7 @@ namespace First180.Practice
                 case "paused": return "Sound "+(session.muted?"off":"on")+"\nUse either trigger to select. Right B recalls this panel.";
                 case "triage": case "diagnose": return room.SearchFindings;
                 case "care":
-                    string detail=showingObservation?"Reassessment\n"+room.observation:session.certification
+                    string detail=showingObservation?"Patient record\n"+room.RecordedFinding:session.certification
                         ?"Elapsed "+room.elapsed.ToString("0")+" s  /  Limit "+room.Definition.timeLimit+" s"
                         :room.TrainingStepLabel+"\n"+room.CurrentTrainingInstruction;
                     string status=treatment.held?treatment.held.name+"\n"+treatment.status:"Grip to pick up equipment. Hold the trigger at the body target. Release grip to return it.";

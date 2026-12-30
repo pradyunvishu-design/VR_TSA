@@ -21,6 +21,8 @@ namespace First180.Practice
     public class PracticePatient : MonoBehaviour { public int patientId; }
     public class Actor : MonoBehaviour
     {
+        public Transform Head => Bone("Head");
+        public Transform Chest => Bone("Chest");
         public Vector3 Facing => Vector3.back;
         public Vector3 PadNormal => Vector3.back;
         public Vector3 BandNormal => Vector3.back;
@@ -40,12 +42,23 @@ namespace First180.Practice
     {
         public bool ControlsOpen,WaitingForCall;
         public int attempts;
+        public int permissions;
+        public bool HasConsent(int i) => (permissions & (1<<i))!=0;
         public void OpenPhone() { ControlsOpen=true; attempts++; }
     }
     public class PracticeRoom : MonoBehaviour
     {
         public Phone Talk = new();
-        public class Patient { public PatientCourse Course; }
+        public class Patient { public PatientCourse Course; public bool stabilized; }
+        public bool SurroundingsVisible = true, visible = true;
+        public bool SelectingPatient => encounter.SelectedPatient<0;
+        public string Surroundings=>"Sample floor";
+        public string ContactInstruction=>"Check the scene and consent";
+        public string CurrentTrainingInstruction=>encounter.NextInstruction;
+        public string[] patientLabels={"A","C","B"};
+        public bool CanObserve(Transform person)=>visible;
+        public string Findings(int id)=>patientLabels[id];
+        public void ShowObservation(string report){observation=report;}
         public Patient Primary = new();
         public Encounter encounter;
         public VisitPlan Visit;

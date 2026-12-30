@@ -7,6 +7,7 @@ namespace First180.Practice
     internal static class EquipmentDouble
     {
         internal static void Point(this TreatmentManager care, Ray ray, Collider hit, bool pressed, float dt) { }
+        internal static void Scan(this TreatmentManager care, Ray ray, int index, bool pressed, float dt) { }
         internal static void Tracked(this TreatmentManager care, int index, Transform held, Transform other,
             bool trigger, bool assist, float dt) { }
         internal static void Recall(this SpatialPanel panel) => panel.Recenter();
@@ -19,6 +20,7 @@ namespace First180.Practice
         internal static void Interrupt(this TreatmentManager care) => care.Release();
         internal static void SuspendTouch(this TreatmentManager care) { }
         internal static bool TryLid(this TreatmentManager care, int side, Transform hand, bool grip, bool down) => false;
+        internal static void CancelSurvey(this TreatmentManager care, int index) { }
         internal static void InterruptGrip(this TreatmentManager care, int index) { }
     }
 

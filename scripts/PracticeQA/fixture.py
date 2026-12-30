@@ -19,6 +19,7 @@ FIXTURES = {
     "care": ["Encounter", "ScenarioCatalog", "Incidents/CaseMetrics", "TreatmentTarget",
              "TreatmentManager", "TreatmentTool", "Care/ToolFrame", "Care/TreatmentTool.Presentation",
              "Care/TreatmentManager.Contacts", "Care/InjectorPractice", "Care/TreatmentManager.Injector",
+             "Care/VisualCheck", "Care/TreatmentManager.Observation",
              "Care/PracticeProcedureQa", "Incidents/EmergencyDirector", "Cast/CastRoster",
              "Care/AirwayPractice", "Care/TreatmentManager.Airway", "Incidents/PatientCourse",
              "Care/PressurePractice", "Care/TreatmentManager.Pressure",

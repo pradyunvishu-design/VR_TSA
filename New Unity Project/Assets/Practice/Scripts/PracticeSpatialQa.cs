@@ -10,6 +10,39 @@ namespace First180.Practice
     // Uses the live board, room, tools and the same button/grip dispatch as the XR controllers.
     public static class PracticeSpatialQa
     {
+        public static System.Collections.IEnumerator Survey(PracticeRoom room,TreatmentManager care,Action<bool,string> check)
+        {
+            int who=room.encounter.SelectedPatient;
+            bool first=!room.encounter.Has("safety");
+            float deadline=Time.realtimeSinceStartup+4;
+            while(!room.SurroundingsVisible && Time.realtimeSinceStartup<deadline) yield return null;
+            Approach(room.patients[who].transform);
+            if(first && !room.Talk.HasConsent(who))
+                room.Talk.Dispatch(VoiceCommand.RequestConsent,room.Talk.Patient(who));
+            check(room.Talk.HasConsent(who),"Only an actual reply can give permission");
+            const float step=1f/90f;
+            var eye=Camera.main.transform;
+            void Look(Vector3 direction)
+            {
+                for(int i=0;i<37;++i) care.Point(new Ray(eye.position,direction.normalized),null,true,step);
+            }
+            void Release() => care.Point(new Ray(eye.position,eye.forward),null,false,step);
+            if(first)
+            {
+                Look(Quaternion.AngleAxis(30f,Vector3.up)*eye.forward);
+                Look(Quaternion.AngleAxis(-30f,Vector3.up)*eye.forward);
+                Release();
+                check(care.HasSurvey,"Scene sweep reached both sides of the patient");
+            }
+            Look(care.ReferencePoint(who,CheckArea.Face)-eye.position);
+            check(!room.encounter.Has(first?"safety":"monitor"),"One observation does not complete the check");
+            Look(care.ReferencePoint(who,CheckArea.Chest)-eye.position);
+            if (!first && room.encounter.Has("pressure"))
+                Look(care.ReferencePoint(who,CheckArea.Dressing)-eye.position);
+            Release();
+            check(room.encounter.Has(first?"safety":"monitor"),"Live observations completed in order");
+        }
+
         public static System.Collections.IEnumerator ConfirmHandset(PracticeRoom room,Action<bool,string> check)
         {
             var talk=room.Talk;

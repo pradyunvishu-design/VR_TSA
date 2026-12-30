@@ -19,6 +19,7 @@ namespace First180.Practice
             tool.Grab(hand);
             if (!tool.Held) return;
             StopPouch();
+            StopScan();
             held = tool;
             progress = 0;
             current = null;
@@ -47,6 +48,7 @@ namespace First180.Practice
         // Releasing the physical grip stays the responsibility of the controller.
         internal void EndContact()
         {
+            StopScan(true);
             if (!held) return;
             if (held.actionId == "epinephrine") PutDownInjector(false);
             if (IsAirway(held.actionId)) EndAirway(true);
@@ -67,6 +69,7 @@ namespace First180.Practice
 
         void ReturnTool(bool interrupted)
         {
+            StopScan();
             if (held)
             {
                 if (room && room.EmergencyActive && room.result == null)
@@ -147,6 +150,11 @@ namespace First180.Practice
             string action = held.actionId;
             bool secondary = frame.secondary && !previousSecondary;
             previousSecondary = frame.secondary;
+            if (action is "safety" or "monitor")
+            {
+                Scan(frame.pointer,controller,frame.pressed,frame.dt);
+                return;
+            }
             if (action != "call" && room.encounter.SelectedPatient < 0)
             {
                 if (frame.pressed && !room.Assessment)
