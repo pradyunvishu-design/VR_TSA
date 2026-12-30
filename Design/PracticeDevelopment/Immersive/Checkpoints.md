@@ -43,3 +43,13 @@ This log records Codex-assisted work for the team's practice copy. The team's in
 **Evidence.** Checked 34 XR bindings against the pinned package sources, six manifest fixtures, registered loaders, platform-specific options and the Editor's profile API. Added an Input System-only Mac compilation configuration alongside the standalone Android flags. See [platform checks and capture list](Platform/Quest-and-desktop.md). No build, device test or frame-rate claim is made.
 
 **Still to capture.** In the Editor, capture XR Plug-in Management with Android OpenXR, the dedicated Quest profile with its input override, then the desktop settings separately. Test pause, selection, loss of controller tracking, active and absent keyboard/mouse, then verify the merged manifest and actual controller input on the team's hardware. Decide which device will be presented before treating any device checklist as complete.
+
+## 05 • 2026-12-30 | Relay Hall food court and station
+
+**Change.** Extended the venue art layer into the original dining scene. Added separate food counters, hot and cold kitchens, signage, communal tables, platform glazing, a station clock with moving hands, and a passing train. The motion pauses with the exercise. See [venue credits](Places/ArtSources.md) for design influences. The geometry, layout, branding and lighting are Codex-assisted practice work.
+
+**Why.** Give a food hall its own routine. A route probe caught a tray rail intruding on the pickup path. The rail was recessed and the geometry checked again.
+
+**Evidence.** The [historical dining view](../ScenarioRoutines/03-dining-routine.jpg) predates this revision. [Arrival](Evidence/05-Relay/RelayHall-Arrival.png), [table spacing](Evidence/05-Relay/RelayHall-Tables.png), [hot kitchen](Evidence/05-Relay/RelayHall-Grill.png) and [platform](Evidence/05-Relay/RelayHall-Platform.png) are approximate offline art previews. The asset round trip covered 29 meshes and 60,250 triangles with expected orientation, finish assignments and textures. All eight discovery marks, 691 route probes, four seat locations and 135 pram checks passed for the added geometry. This does not test Unity player collisions.
+
+**Still to capture.** In `Dining_ObstructedAirways` Play Mode, expand `Location art → Venue finishes` and select `VenueMotion`. Capture a Game view from the communal tables looking across the server line, then a second view toward the track after the train moves. Check the safety of the route between pass and table with desktop controls and in a headset. Decide whether the passing train competes with the first emergency cue.

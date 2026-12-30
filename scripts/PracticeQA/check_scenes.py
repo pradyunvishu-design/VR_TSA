@@ -134,7 +134,7 @@ def check_scene(path: Path, guids: dict[str, Path]) -> None:
     require(0 <= case_id < len(CASES), f"{path.stem} scenario ID outside catalog")
     scene, _, actions = CASES[case_id]
     require(scene == path.stem, f"{path.stem} scene index mismatch")
-    if case_id == 0:
+    if case_id in (0, 1):
         check_scenery(docs, scene, ["Dining architecture and furnishings", "PULSE simulation enclosure", "South concourse"])
     cfg_guid = GUID.search(room.attr("config"))
     require(cfg_guid and guids[cfg_guid[1]].stem == scene, f"{path.stem} wrong ScriptableObject")

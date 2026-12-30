@@ -16,7 +16,7 @@ namespace First180.Practice
         // In particular, don't touch lobby objects, response tools, collisions or navigation.
         public static void Apply(PracticeRoom room)
         {
-            if (!room || room.scenarioId != 0) return;
+            if (!room || room.scenarioId < 0 || room.scenarioId > 1) return;
             Transform art = null, shell = null;
             Light daylight = null;
             foreach (var root in room.gameObject.scene.GetRootGameObjects())
@@ -31,7 +31,8 @@ namespace First180.Practice
             var south = art.Find(Concourse);
             if (!hall || !bay || !south) return;
 
-            if (!Install(art, "Switchback")) return;
+            bool cafe = room.scenarioId == 0;
+            if (!Install(art, cafe ? "Switchback" : "RelayHall")) return;
             Clad(shell, "Floor", "Left wall", "Right wall", "Rear wall");
             Clad(bay, "West", "East", "Entry", "Rear", "Ceiling");
             Clad(south, "Concourse floor", "Seating strip", "Floor joint", "Threshold inlay",
@@ -40,13 +41,19 @@ namespace First180.Practice
             Clad(hall, "Ceiling", "Ceiling joist", "Pendant drop", "lampSquareCeiling",
                 "Left dado", "Chair rail", "Low window wall", "High window wall", "Window sill",
                 "Window head", "Window glass", "Window jamb", "Transom");
-            Switchback(hall, south);
-            VenueSeats.AddBoundaries(room.scenarioId, art.Find(Group));
+            var finishes = art.Find(Group);
+            if (cafe) Switchback(hall, south);
+            else
+            {
+                RelayHall(hall, south);
+                finishes.gameObject.AddComponent<VenueMotion>().Bind(room);
+            }
+            VenueSeats.AddBoundaries(room.scenarioId, finishes);
             if (daylight)
             {
-                daylight.transform.rotation = Quaternion.Euler(32f, -111f, 0f);
-                daylight.intensity = .70f;
-                daylight.color = new Color(1f, .94f, .84f);
+                daylight.transform.rotation = cafe ? Quaternion.Euler(32f, -111f, 0f) : Quaternion.Euler(54f, -56f, 0f);
+                daylight.intensity = cafe ? .70f : .73f;
+                daylight.color = cafe ? new Color(1f, .94f, .84f) : new Color(.98f, .98f, 1f);
                 daylight.shadowStrength = .76f;
             }
         }
@@ -139,6 +146,20 @@ namespace First180.Practice
                 "Bookcase cheek", "Library shelf", "Book", "Reading island", "Reading island rim",
                 "Periodical", "Open reading copy", "Book gutter", "plantSmall1", "benchCushion",
                 "tableRound", "chairRounded", "chairModernCushion");
+        }
+
+        static void RelayHall(Transform hall, Transform south)
+        {
+            Clad(hall, "Servery backdrop", "Continuous canopy", "RELAY HALL", "Serving hatch",
+                "Tile backsplash", "Pickup counter", "Stainless pass", "Tray rail",
+                "01   /   HOT PLATES", "02   /   SALAD", "pottedPlant", "benchCushion");
+            foreach (Transform cluster in hall)
+                if (cluster.name == "West long table" || cluster.name == "East cross table")
+                    Clad(cluster, "table", "bench");
+            Clad(south, "SOUTH COMMONS", "SOUTH COMMONS panel", "Water station", "Water station worktop",
+                "Dispenser", "Dispensing tap", "Servery wall tile", "Grill service window", "Pass counter",
+                "Tray slide", "GARDEN GRILL", "GARDEN GRILL panel", "bench", "table", "benchCushion",
+                "tableRound", "pottedPlant");
         }
     }
 }

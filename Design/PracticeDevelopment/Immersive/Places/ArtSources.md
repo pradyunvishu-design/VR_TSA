@@ -29,3 +29,16 @@ The following references informed the café’s material palette and lighting. T
 | [Marazzi, literary café by Alessandro Pasinelli Studio](https://www.marazzigroup.com/blog/horeca-cafe-litteraire/) | Glazed ceramic, stone and lower bookshelves separate the reading area from service. |
 | [Azulcer, Sweet Gourmet](https://azulcer.com/project/sweet-gourmet) | Green tile and warm leather can balance a pale counter under pendant lighting. |
 | [Architectural Record, Cafebrería El Péndulo San Ángel by Eduardo Aizenman](https://www.architecturalrecord.com/articles/14150-cafebrer%C3%ADa-el-p%C3%A9ndulo-san-angel-by-eduardo-aizenman) | Slatted ceilings, planting and tall glazing let a large reading hall retain smaller places to sit. |
+
+| [Sketchfab, Small Cafe by dylanheyes](https://sketchfab.com/3d-models/small-cafe-0c4d6d98c48c46e6b71f2914fd049c8e) | A counter close to the entrance gives arriving visitors a clear destination. |
+
+### Relay Hall
+
+The roundel, station signs, neighborhood line map, food stalls, meal menus, illustrated posters, timetable graphics, wall clock, pram and shuttle were made for this practice scene. The route map links to Switchback, the Exchange and North Ridge. The shuttle goes through a short arrival and departure cycle beyond a glass screen. No station maps, train assets or food models were imported for these additions.
+
+| Reference | Design observation |
+| --- | --- |
+| [Mix Interiors, Market Hall West End by FaulknerBrowns](https://www.mixinteriors.com/project/faulknerbrowns-transform-former-department-store-into-uks-biggest-food-hall/) | Place communal tables between stall fronts while preserving a wide circulation aisle. |
+| [Aftonbladet, Seven Dials Market](https://www.aftonbladet.se/resa/a/xPX9yp/har-ar-londons-nya-matmarknad) | Long roof openings bring daylight into a deep hall. |
+| [Sketchfab, Food Court by rmeliana](https://sketchfab.com/3d-models/food-court-aa400a528a874560962f28e7e7bf81a9) | Group seats around shared surfaces and room edges. |
+| [Unity Asset Store, Japanese Izakaya](https://assetstore.unity.com/packages/3d/environments/japanese-izakaya-424872) | Repeating small kitchen objects helps convey service activity. |

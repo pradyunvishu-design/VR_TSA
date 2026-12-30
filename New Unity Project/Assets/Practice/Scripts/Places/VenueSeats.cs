@@ -25,6 +25,14 @@ namespace First180.Practice
                         Seat(-9.29f, .49f, -6.95f, -8.49f, -6.95f, "Waiting for coffee"),
                         Seat(6.92f, .5005f, 4.93f, 7.70f, 4.45f, "Enjoying the view")
                     };
+                case 1:
+                    return new[]
+                    {
+                        Seat(4.29f, .49f, -16.36f, 3.38f, -16.36f, "Eating lunch"),
+                        Seat(2.48f, .49f, -17.30f, 3.38f, -17.30f, "Talking over lunch"),
+                        Seat(-4.41f, .49f, 3.05f, -3.45f, 3.05f, "Waiting for a friend"),
+                        Seat(5.54f, .49f, 5.41f, 5.54f, 4.45f, "Looking over the menu")
+                    };
                 default:
                     return Array.Empty<(Vector3, Vector3, string)>();
             }
@@ -58,6 +66,15 @@ namespace First180.Practice
                 }
                 Solid("Indoor tree", 9.085f, -10.32f, .78f, 1.37f, .78f);
                 Solid("Floor planter", -9.10f, -23.49f, .66f, 1.15f, .66f);
+            }
+            if (id == 1)
+            {
+                Solid("Tray return", -9.23f, -6.42f, .86f, 1.66f, 2.73f);
+                Solid("South drink kiosk", 7.07f, -25.55f, 4.16f, 1.89f, 1.02f);
+                Solid("West market table", -8.14f, -.8f, .78f, .74f, 1.68f);
+                Solid("Platform planter", 8.991f, -8.623f, .59f, 1.21f, .59f);
+                foreach (float x in new[] { 2.48f, 4.29f })
+                    Solid("Family bench", x, -16.9f, .44f, .74f, 1.86f);
             }
         }
     }

@@ -14,7 +14,7 @@ from baker import tracer
 from geometry import ASSETS, TMP, OUT, vec, rotation, Y, ZERO
 from printwork import prepare_fonts
 
-VENUES = ("switchback",)
+VENUES = ("switchback","relay")
 NUMBER = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)"
 PAIR = rf"\(\s*({NUMBER})f?\s*,\s*({NUMBER})f?\s*\)"
 SEATS = (ASSETS/"Scripts/Places/VenueSeats.cs").read_text()
