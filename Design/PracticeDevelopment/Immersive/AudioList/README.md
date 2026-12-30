@@ -1,5 +1,9 @@
 # PULSE · Recording plan for the practice build
 
+[Download the recording workbook](PULSE-Audio.xlsx). Make a personal copy before entering live statuses. **Sessions** shows the first pass, the remaining work and both score regions. **Sounds** filters by setting, team, priority and recording status. **Dialogue** groups the individual performances by voice. A line marked Recorded or Retake stays open until the team accepts it. No practice speech counts as a completed recording.
+
+The [template check](../../../../scripts/AudioList/check_workbook.py) compares every row in the blank workbook to the current CSVs, including the intended captions, timing and filenames. It checks the filters, source links and saved totals. It does not validate audio quality or change a team copy.
+
 Start with [Cues.csv](Cues.csv). Filter by `priority` and then `owner` to split the work. Each row names one sound and gives a recording idea, timing, trigger, variations, Unity destination and a visual cue to check with sound muted. Roles are suggestions. Use the [human dialogue sheet](../DialogueList/README.md) for spoken lines.
 
 ## What to record first

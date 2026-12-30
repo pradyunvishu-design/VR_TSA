@@ -1075,3 +1075,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** [Training handoff](HandoffPrompts/README.md). All 225 simulated visits passed 4,709 checks across all five places. All 75 clean guided attempts earned 100%, and all 30 deliberate attempts to repeat a maneuver after relief still incurred a critical error. The combined headset layout fixture and six managed configurations also passed.
 
 **Capture next.** Finish the guided Relay Hall maneuver. Record the active hand pose, ROOK’s release prompt and then the new check prompt without an extra action. Test Q on the Mac and either grip on a headset. Repeat on the independent path and confirm there is no prompt.
+
+## 133 • 2026-12-30 | Split a recording session between teammates
+
+**Change.** The [audio workbook](AudioList/PULSE-Audio.xlsx) has a session summary, a sound list and dialogue takes. Filter by voice, place or priority. Dropdowns keep recorded but unaccepted takes open. The two stingers and 77 alternate sounds stay outside the 759 core files. The composer has exact frame cut points for one original score. Temporary speech contributes no credit.
+
+**Evidence.** [Template check](../../../scripts/AudioList/check_workbook.py). The tracker matches the 96 sound rows and 665 actor rows. Reopening the workbook in a spreadsheet engine, changing statuses, clearing a filename and restoring all edits produced the expected subtotals. Visual checks of three tabs, formula checks, style and worksheet structure checks passed. Native Excel and Numbers remain untested.
+
+**Capture next.** In a personal copy, accept one P0 recording and confirm the remaining count changes. In Unity show its importer and its actual trigger in context. Listen again with the visuals hidden and record the muted caption alternative. No audio is embedded in this file.

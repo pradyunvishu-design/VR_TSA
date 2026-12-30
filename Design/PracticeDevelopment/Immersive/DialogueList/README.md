@@ -1,6 +1,6 @@
 # PULSE · Human dialogue recording sheet
 
-**Start with [Takes.csv](Takes.csv).** Filter `casting` to your character and start at P0. Read only the `transcript` aloud. The shorter [Cues.csv](Cues.csv) lists each script line once, with its trigger, speaker, delivery notes and recording suggestion. [Music, stingers, ambience, Foley, patient effects and interface sounds](../AudioList/README.md) have their own checklist.
+Use the **Dialogue** tab of the [recording workbook](../AudioList/PULSE-Audio.xlsx) to track human performances. For the source list, **start with [Takes.csv](Takes.csv).** Filter `casting` to your character and start at P0. Read only the `transcript` aloud. The shorter [Cues.csv](Cues.csv) lists each script line once, with its trigger, speaker, delivery notes and recording suggestion. [Music, stingers, ambience, Foley, patient effects and interface sounds](../AudioList/README.md) have their own checklist.
 
 This is a plan for the AI-assisted practice build. No performances, approvals or recording rights are supplied. See the [event review](../EventReview.md) before using any part for a competition. Keep consent, authorship, dates and editing notes with your private session records. Use a working copy for progress, since regenerating the sheets replaces them.
 
