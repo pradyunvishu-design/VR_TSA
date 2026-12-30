@@ -136,6 +136,17 @@ namespace First180.Practice
                 if (partner >= 0) (deck[i], deck[partner]) = (deck[partner], deck[i]);
             }
 
+            // Café seat 1 trades remarks with walkers 6 and 9 across a wider gap
+            // (3.48 m). Repair this after the close pairs so other seats can stay
+            // put. Both walkers fit seat 2 or 3 and only two guests can match.
+            if (scene == 0 && used > 1 && ConversationPartner(deck[1]))
+            {
+                int swap = ConversationPartner(deck[2]) ? 3 : 2;
+                (deck[1], deck[swap]) = (deck[swap], deck[1]);
+            }
+
+            bool ConversationPartner(CastMember guest) => guest == walking[6] || guest == walking[9];
+
             // The named seats lie within three metres of these ordinary
             // lanes. scripts/PerformanceStudy/Seating verifies the source paths.
             bool Nearby(int seat, CastMember guest) => (scene, seat) switch

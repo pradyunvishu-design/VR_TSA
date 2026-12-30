@@ -122,19 +122,14 @@ partial class SmallTalkTests
     static readonly HashSet<string> delivered=new();
     static void Catalogue()
     {
-        int runs=0,same=0;
+        int runs=0;
         foreach(var view in Pairs)
         for(int seed=0;seed<128;seed++)
         {
             var v=new Visit(view,seed,seed%2==0,seed%4<2?1.18f:1.65f);
             v.Step(7f,seed%3==0?90:30);
             runs++;
-            if (v.a.Cast.Member==v.b.Cast.Member)
-            {
-                same++;
-                Require(v.lines.Count==0,"same-face exchange "+view);
-                continue;
-            }
+            Require(v.a.Cast.Member!=v.b.Cast.Member,"matching assigned partners "+view+" draw "+seed);
             Require(v.lines.Count==2,"frozen true pair "+view+" draw "+seed+" got "+v.lines.Count);
             var first=v.lines[0];var last=v.lines[1];
             Require(!first.direct && !last.direct && first.actor!=last.actor,"turns");
@@ -145,7 +140,7 @@ partial class SmallTalkTests
             Require(v.a.Response.Duty==WitnessDuty.None && v.b.Response.Duty==WitnessDuty.None,"changed jobs");
             foreach(var line in v.lines) delivered.Add(line.line.key);
         }
-        Console.WriteLine($"PASS {runs} room/role samples at 30/90 Hz • {same} matching faces kept silent");
+        Console.WriteLine($"PASS {runs} room/role samples at 30/90 Hz • distinct faces for every assigned exchange");
     }
 
     static Sample Bench(int venue=1)=>Pairs.First(p=>p.venue==venue && p.a.slot>12);

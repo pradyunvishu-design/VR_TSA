@@ -945,3 +945,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** Each font pair passed 537 layout states across 720p, 900p and 1080p. The wider bold clock now measures an estimated 178 px in 188 px. All six managed builds, serialized scene checks, rehearsal and portable regression suites passed. Font metrics estimate placement only.
 
 **Capture next.** In a 1920 x 1080 Game view, save the countdown, corrected cap with ROOK expanded, selected response and final board. Inspect the recording at full speed for legibility, occlusion and single-line timing.
+
+## 117 • 2026-12-30 | Give the café's window conversations distinct partners
+
+**Change.** Swapped a seated guest only when a nearby speaking role would use the same face and voice. No change to the lead patient, bystander jobs or random draws. The direct speech check also loads the new rehearsal traces again.
+
+**Evidence.** [The seating study](PerformanceStudy/Seating/README.md) covered 10,000 visits. The café's shortest repeated seat-to-walk distance rose from 3.13 m to 3.84 m. [The dialogue check](SmallTalk/README.md) found 0 matching partners in 2,432 assigned samples, down from 80. Both injected same-face failures stayed silent. All six managed compiles, 3,017,445 portable checks, 10,240 discovery draws and the rehearsal tests passed. Occlusion, lip sync and perceived variety still need observation.
+
+**Capture next.** In Play Mode load café visit 180. Frame the window exchange with the actor names expanded, then look toward the nearby aisle and confirm Olivia and Amara have different models. Record a short clip of the look, first line, pause and reply.

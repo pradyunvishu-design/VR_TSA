@@ -154,7 +154,12 @@ def compare():
         if room == 0:
             assert original.seats[3] == original.walking[4] == "Amara"
             assert current.seats[3] != current.walking[4]
-            assert original.seats[:2] == current.seats[:2]
+            assert original.seats[0] == current.seats[0] == "Sofia"
+            assert current.seats[3] == "Olivia"
+            assert original.seats[1] == original.walking[9] == "Daniel"
+            assert current.seats[1] == "Amara"
+            for _, visit in pairs:
+                assert visit.seats[1] not in (visit.walking[6], visit.walking[9])
         else:
             assert original.seats == current.seats
         # The prior roster is an unconstrained shuffle. A dimension of 24

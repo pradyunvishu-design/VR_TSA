@@ -80,6 +80,18 @@ static partial class PulseTests
                 Check(seats.All(g => g.Adult && g != list[0] && g != list[CastRoster.FamilyHost] && g != list[11]),
                     "Seated roles cannot duplicate the patient or nearest family");
                 Check(seats.SequenceEqual(CastRoster.Seated(scene, seed, list, 4)), "Reproducible seating");
+                if (scene == 0)
+                {
+                    foreach (var second in new[] { false, true })
+                    {
+                        var seatsHere = CastRoster.Seated(scene, seed, list, 4, second);
+                        Check(seatsHere[1] != list[6] && seatsHere[1] != list[9],
+                            "Cafe conversation partners must have distinct faces");
+                        Check(seatsHere[0] != list[9] && seatsHere[3] != list[4] &&
+                            (!second || seatsHere[3] != list[CastRoster.OtherErrand(scene)]),
+                            "Cafe seat swaps must keep other close matches apart");
+                    }
+                }
                 int uniforms = 0;
                 for (int i = 0; i < list.Length; i++)
                 {

@@ -68,6 +68,7 @@ def main():
             "using UnityEngine;\npartial class SmallTalkTests { static readonly Sample[] Pairs={\n"+
             fixture_rows()+"\n}; static readonly (Vector3 x, Vector3 y)[] Lanes={\n"+moving_lanes()+"\n}; }")
         sources=[SCRIPTS/(p+".cs") for p in FIXTURES["talk"]+["Incidents/OrientationWalk"]]
+        sources.append(TALK/"RehearsalTraces.cs")
         for folder in (SOURCE,HERE,work):
             sources.extend(folder.glob("*.cs"))
         dll=work/"SmallTalkTests.dll"

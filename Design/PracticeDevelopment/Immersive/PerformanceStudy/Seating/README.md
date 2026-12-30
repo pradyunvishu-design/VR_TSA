@@ -10,6 +10,8 @@ The panel uses the team’s actual FBXs, visit assignments and garment palette. 
 
 `CastRoster.Seated` keeps the existing shuffle. It checks only the four available adults and swaps a guest when the same model would pass a nearby seat. It prefers an unused eligible guest in a three-seat room or a swap that separates two pairs. The call in `PulseCastStage.Visitors` supplies which counter the peer occupies. Without that information the layout keeps the second counter clear.
 
+At the café, short window conversations can reach 3.48 m. A final seating check also separates the guest in seat 1 from both speakers on those lanes. If that guest matches either speaker, they trade seats with the guest in seat 2 or 3. Both of the walkers can occupy either of those seats without disrupting close pairs. In visit 180 Amara and Daniel change seats away from the east window. Sofia and Olivia remain in the same places. The [conversation study](../../SmallTalk/README.md) covers the replies and the independent duplicate check during play.
+
 On the two work floors `CastRoster.Plan` exchanges the models assigned to walking lanes 5 and 9. Both lanes use adult workwear and carry no prop. Jobs, routes, treatment roles, the supervised family, clothing rules and random draws stay in place. There is no new per-frame work. In the managed fixture, 512 warmed calls for the café averaged 592 bytes per seating assignment both before and after the change.
 
 ## Route check
@@ -18,7 +20,7 @@ The fixture compares the roster in `30778d7` with the current one on identical d
 
 | Room | Prior seat and route | Prior pair of walking routes | New minimum from a seat | New minimum between walks |
 |---|---:|---:|---:|---:|
-| Switchback Coffee | 1,371 | 0 | 3.13 m | 22.83 m |
+| Switchback Coffee | 1,371 | 0 | 3.84 m | 22.83 m |
 | Relay Hall | 778 | 0 | 3.56 m | 19.45 m |
 | Parcel Exchange | 504 | 489 | 3.58 m | 4.01 m |
 | Workshop | 483 | 474 | 3.67 m | 4.01 m |
@@ -40,7 +42,7 @@ python -B "$P/trace.py"
 python -B "$P/Seating/proof.py" --detail
 ```
 
-For full mesh checks run the parent seated and resting probes with the new roster. The earlier reports describe the first samples that covered every role. Different seating assignments can change which visits supply those samples. The comparison above keeps visit 180 separate from the 10,000 draws and verifies that its previously documented active and bench occupants remain in place.
+For full mesh checks run the parent seated and resting probes with the new roster. The earlier reports describe the first samples that covered every role. Different seating assignments can change which visits supply those samples. The comparison above keeps visit 180 separate from the 10,000 draws and verifies its walking roles, the east window and the new conversation seating.
 
 ## Editor checkpoint
 
