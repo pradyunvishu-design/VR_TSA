@@ -10,6 +10,10 @@ namespace First180.Practice
         public Vector3 spawn;
         float vertical, pitch;
         bool ownsCursor;
+        DesktopFocus inputOwner;
+        PracticeRoom room;
+        TreatmentManager tools;
+        CharacterController body;
         public bool MouseLookActive => ownsCursor && Cursor.lockState==CursorLockMode.Locked;
         public string targetLabel="";
         void Start() { spawn=transform.position; }
@@ -21,19 +25,54 @@ namespace First180.Practice
             Cursor.lockState=active ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible=!active;
         }
-        void OnDisable() { SetMouseLook(false); }
-        void OnApplicationFocus(bool focused) { if (!focused) SetMouseLook(false); }
+        void LeaveWorld()
+        {
+            inputOwner.Interrupt();
+            targetLabel="";
+            SetMouseLook(false);
+        }
+        void OnDisable() => LeaveWorld();
+        void OnApplicationFocus(bool focused) { if (!focused) LeaveWorld(); }
+        void OnApplicationPause(bool paused) { if (paused) LeaveWorld(); }
+
+        static bool OtherControlsHeld() =>
+            PracticeInput.MouseHeld(0) || PracticeInput.MouseHeld(1) || PracticeInput.MouseHeld(2) ||
+            PracticeInput.MouseDown(0) || PracticeInput.Down(KeyCode.E) || PracticeInput.Down(KeyCode.Q) ||
+            PracticeInput.Down(KeyCode.Tab) || PracticeInput.Held(KeyCode.Tab) ||
+            PracticeInput.Held(KeyCode.E) || PracticeInput.Held(KeyCode.R) || PracticeInput.Held(KeyCode.Q) ||
+            PracticeInput.Held(KeyCode.W) || PracticeInput.Held(KeyCode.A) ||
+            PracticeInput.Held(KeyCode.S) || PracticeInput.Held(KeyCode.D) ||
+            PracticeInput.Held(KeyCode.UpArrow) || PracticeInput.Held(KeyCode.DownArrow) ||
+            PracticeInput.Held(KeyCode.LeftArrow) || PracticeInput.Held(KeyCode.RightArrow);
         void Update()
         {
-            if(VRInteractionManager.Active || PracticeSession.Get().testMode) { SetMouseLook(false); return; }
-            var room=FindAnyObjectByType<PracticeRoom>();
-            if(room==null || room.Paused || room.result!=null || PracticeSession.Get().dashboard || PracticeSession.Get().loading)
+            var session=PracticeSession.Get();
+            if (VRInteractionManager.Active || session.testMode || !Application.isFocused) { LeaveWorld(); return; }
+            if (!room)
+            {
+                room=FindAnyObjectByType<PracticeRoom>();
+                if (room) tools=room.GetComponent<TreatmentManager>();
+            }
+            if (!room || room.Paused || room.result!=null || session.dashboard || session.loading ||
+                (PracticeInput.Down(KeyCode.Escape) && !(room.Talk && room.Talk.OwnsInput)))
+            {
+                LeaveWorld();
+                return;
+            }
+            bool menu=room.Talk && (room.Talk.OwnsInput || PracticeInput.Down(KeyCode.C) || PracticeInput.Down(KeyCode.T));
+            bool first=!inputOwner.Blocking;
+            if (!inputOwner.AllowsWorld(menu,PracticeInput.Held(KeyCode.F),(!first || menu) && OtherControlsHeld(),
+                !first && tools && tools.CarryingContact()))
             {
                 targetLabel="";
                 SetMouseLook(false);
+                if (tools)
+                {
+                    if (first) tools.EnterOverlay();
+                    tools.OverlayTick(inputOwner.Carry,Time.deltaTime);
+                }
                 return;
             }
-            if (!Application.isFocused) return;
             if (ownsCursor && !MouseLookActive) SetMouseLook(false);
             bool toggle=PracticeInput.Down(KeyCode.Tab);
             if (toggle) SetMouseLook(!MouseLookActive);
@@ -50,7 +89,8 @@ namespace First180.Practice
             }
             Vector3 move=new Vector3((PracticeInput.Held(KeyCode.D)?1:0)-(PracticeInput.Held(KeyCode.A)?1:0),0,
                 (PracticeInput.Held(KeyCode.W)||PracticeInput.Held(KeyCode.UpArrow)?1:0)-(PracticeInput.Held(KeyCode.S)||PracticeInput.Held(KeyCode.DownArrow)?1:0));
-            var controller=GetComponent<CharacterController>();
+            if (!body) body=GetComponent<CharacterController>();
+            var controller=body;
             vertical=controller.isGrounded?-2f:Mathf.Max(-30,vertical-20*Time.deltaTime);
             Vector3 displacement=(transform.TransformDirection(Vector3.ClampMagnitude(move,1))*speed+Vector3.up*vertical)*Time.deltaTime;
             if (strafeDrag && !toggle) displacement+=transform.right*(mouseX*.08f);
@@ -60,7 +100,7 @@ namespace First180.Practice
             bool click=PracticeInput.MouseDown(0) && (MouseLookActive || !room.PointerOverUI(PracticeInput.Pointer));
             Ray ray=click && !MouseLookActive?view.ScreenPointToRay(PracticeInput.Pointer):new Ray(view.transform.position,view.transform.forward);
             bool clickedScenery=click && !MouseLookActive;
-            var personal = room.GetComponent<TreatmentManager>();
+            var personal = tools;
             if (personal && personal.PointPocket(ray,click || PracticeInput.Down(KeyCode.E),
                 view.transform,out var pocketLabel))
             {
@@ -69,7 +109,7 @@ namespace First180.Practice
             }
             if(Physics.Raycast(ray,out RaycastHit hit,50f,~0,QueryTriggerInteraction.Collide))
             {
-                var care=room.GetComponent<TreatmentManager>();
+                var care=tools;
                 if(care)
                 {
                     if(PracticeInput.Down(KeyCode.Q))care.Release();
@@ -116,7 +156,7 @@ namespace First180.Practice
             }
             else
             {
-                var care = room.GetComponent<TreatmentManager>();
+                var care = tools;
                 if (care)
                 {
                     if (PracticeInput.Down(KeyCode.Q)) care.Release();

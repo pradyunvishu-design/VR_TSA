@@ -19,8 +19,17 @@ namespace First180.Practice
         {
             resetConfirm=false;
             Paused=!Paused;
+            if (Paused && Talk) Talk.CancelInput();
             if (Paused && TryGetComponent<TreatmentManager>(out var care)) care.SuspendTouch();
         }
+        // Leaving a window or headset cannot spend the learner's response time.
+        internal void HoldForFocus()
+        {
+            if (!session || session.testMode || session.loading || Paused || result!=null || session.dashboard) return;
+            TogglePause();
+        }
+        void OnApplicationFocus(bool active) { if (!active) HoldForFocus(); }
+        void OnApplicationPause(bool paused) { if (paused) HoldForFocus(); }
         public bool EmergencyActive { get; private set; }
         public bool Suspended => Paused || result != null || (session && session.loading);
         public PatientManager Primary { get; private set; }
@@ -106,9 +115,13 @@ namespace First180.Practice
         {
             if (scenarioId<0 && !Paused && !session.dashboard && !session.loading &&
                 PracticeInput.Down(KeyCode.H)) ToggleGallery();
-            if(PracticeInput.Down(KeyCode.Escape)) TogglePause();
+            if (PracticeInput.Down(KeyCode.Escape) && !session.loading)
+            {
+                if (Talk && Talk.ControlsOpen) Talk.CloseControls();
+                else TogglePause();
+            }
             if(scenarioId<0 || Paused || result!=null || session.loading) return;
-            if (instructor && PracticeInput.Down(KeyCode.H)) RepeatInstruction();
+            if (instructor && PracticeInput.Down(KeyCode.H) && !(Talk && Talk.OwnsInput)) RepeatInstruction();
             if (Layer) Layer.Step(Time.deltaTime);
             if(!EmergencyActive)
             {

@@ -7,6 +7,37 @@ static partial class CareChecks
 {
     static void PressureChecks()
     {
+        foreach(int hz in new[]{15,24,30,60,72,80,90,120,144})
+        foreach(bool exam in new[]{true,false})
+        {
+            var d=new Drill(exam,false,hz,2,"pressure");
+            d.Grab();
+            d.Aim(d.wound,true,false,hz);
+            d.care.EnterOverlay();
+            PracticeInput.auxiliary=true;
+            for (int i=0;i<hz;i++) d.care.OverlayTick(true,d.dt);
+            Expect(d.care.DirectPressure && !d.care.PressureTransferred && d.attempt.Mistakes==0,
+                "A phone call kept existing pressure with no hidden transfer");
+            Expect(d.care.CarryingContact(),"A continuous hold must allow handoff after the menu closes");
+            for (int i=0;i<hz;i++) d.care.OverlayTick(false,d.dt);
+            Expect(!d.care.DirectPressure && d.attempt.Mistakes==1,"Releasing pressure in a menu must be observed");
+            for (int i=0;i<hz;i++) d.care.OverlayTick(true,d.dt);
+            Expect(!d.care.DirectPressure,"A menu cannot begin a new care gesture");
+            d=new Drill(exam,false,hz);
+            d.Grab();
+            d.Uncap();
+            d.Aim(d.thigh,true,false,hz);
+            d.care.EnterOverlay();
+            for (int i=0;i<3*hz;i++) d.care.OverlayTick(true,d.dt);
+            Expect(d.attempt.Has("epinephrine") && d.attempt.Mistakes==0,"Call cannot stop a continuous trainer hold");
+            d.care.OverlayTick(false,d.dt);
+            Expect(d.care.DeviceState=="Guard","Release during conversation");
+            d=new Drill(exam,false,hz);
+            d.Grab();
+            d.care.EnterOverlay();
+            for (int i=0;i<2*hz;++i) d.care.OverlayTick(true,d.dt);
+            Expect(d.care.DeviceState=="Covered" && d.attempt.Mistakes==0,"Dialog cannot activate the trainer");
+        }
         int early=0;
         for (int id=2;id<=3;++id)
         foreach (bool exam in new[]{false,true})

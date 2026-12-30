@@ -11,7 +11,7 @@ namespace UnityEngine
 {
     public sealed class DisallowMultipleComponent:Attribute {}
     public enum KeyCode { C,V,G,T,Backspace,Return,Alpha0=48,Alpha1 }
-    static class Time { public static float time, deltaTime; public static float unscaledTime=>time; }
+    static class Time { public static int frameCount => (int)(time*90); public static float time, deltaTime; public static float unscaledTime=>time; }
     static class Application { public static bool isFocused=true; }
     public class Object
     {

@@ -12,6 +12,8 @@ namespace First180.Practice
         float downTime,noticeUntil;
         string notice="";
         public bool ControlsOpen { get; private set; }
+        int closedFrame=-1;
+        internal bool OwnsInput => ControlsOpen || closedFrame==Time.frameCount;
         internal bool RequestPage { get; private set; }
         public string Recipient => addressed?.name??"Nearby people";
         public bool MicrophoneActive => speech && speech.IsListening;
@@ -136,6 +138,7 @@ namespace First180.Practice
         {
             dial.Close();
             addressed=null;
+            if (ControlsOpen) closedFrame=Time.frameCount;
             ControlsOpen=false;
             if (menu!=null) menu.root.gameObject.SetActive(false);
         }

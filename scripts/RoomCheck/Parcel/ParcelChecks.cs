@@ -137,6 +137,19 @@ static class ParcelChecks
         PracticeSession.Get().loading = true;
         v.Select(first,input);
         PracticeSession.Get().loading = false;
+        if (input==Input.Mouse || input==Input.Keyboard)
+        {
+            v.Select(first,input);
+            Check(v.cues.Count==0,"Input held across the load cannot select");
+            Invoke(v.player,"Update"); // neutral
+            var talk=v.room.Talk=v.room.gameObject.AddComponent<RoomTalk>();
+            talk.ControlsOpen=true;
+            v.Select(first,input);
+            talk.ControlsOpen=false;
+            v.Select(first,input);
+            Check(v.cues.Count==0,"No click-through while talking or on close");
+            Invoke(v.player,"Update"); // neutral
+        }
         Check(v.cues.Count == 0 && v.room.Layer.Age == 0, "inactive or beyond reach");
 
         v.Select(1-first,input);

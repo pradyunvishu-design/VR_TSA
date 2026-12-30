@@ -7,6 +7,9 @@ namespace First180.Practice
     internal static class EquipmentDouble
     {
         internal static void Point(this TreatmentManager care, Ray ray, Collider hit, bool pressed, float dt) { }
+        internal static bool CarryingContact(this TreatmentManager care) => false;
+        internal static void EnterOverlay(this TreatmentManager care) { }
+        internal static void OverlayTick(this TreatmentManager care, bool carry, float dt) { }
         internal static void Scan(this TreatmentManager care, Ray ray, int index, bool pressed, float dt) { }
         internal static void Tracked(this TreatmentManager care, int index, Transform held, Transform other,
             bool trigger, bool assist, float dt) { }
@@ -28,6 +31,7 @@ namespace First180.Practice
     public class RoomTalk : Component
     {
         public bool ControlsOpen;
+        internal bool OwnsInput => ControlsOpen;
         public SpatialButton face;
         public void Reposition() {}
         public void HideCursor(int index) {}

@@ -101,8 +101,33 @@ namespace First180.Practice
             return nearest;
         }
 
+        Ray lastUseRay;
+        bool overlayContact;
+        bool ContinuingContact => held && held.Desktop &&
+            (held.actionId=="pressure" && pressure.Phase is PressurePractice.State.Contact or PressurePractice.State.Pressing ||
+             held.actionId=="epinephrine" && injector.State is InjectorPractice.Phase.Activated or InjectorPractice.Phase.Lift);
+
+        internal bool CarryingContact() => overlayContact && ContinuingContact;
+        internal void EnterOverlay()
+        {
+            overlayContact=ContinuingContact;
+            if (!overlayContact) SuspendTouch();
+            else previousSecondary=nextAux=false;
+        }
+
+        internal void OverlayTick(bool continuousUse,float dt)
+        {
+            if (!overlayContact || !ContinuingContact) { overlayContact=false; return; }
+            // The dialog cannot move a tool, start treatment, or operate a second
+            // control. Re-evaluate visibility and release against the original ray.
+            var target=Aim(lastUseRay,null,2.6f);
+            Operate(new ToolFrame(target,continuousUse,false,dt,true,pointer:lastUseRay));
+        }
+
         public void Point(Ray ray, Collider hit, bool pressed, float dt)
         {
+            overlayContact=false;
+            if (pressed) lastUseRay=ray;
             if (!held) { Scan(ray,-1,pressed,dt); return; }
             BindTargets();
             controller = -1;
@@ -151,6 +176,7 @@ namespace First180.Practice
 
         public void SuspendTouch()
         {
+            overlayContact=false;
             StopScan(true);
             StopPouch();
             progress = 0;
