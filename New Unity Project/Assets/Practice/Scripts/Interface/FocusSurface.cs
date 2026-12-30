@@ -63,6 +63,16 @@ namespace First180.Practice
             return null;
         }
 
+        // Unlike Point, this test has no aiming or cursor side effects.
+        internal static bool Between(RectTransform panel,Vector3 from,Vector3 target)
+        {
+            if (!panel || !panel.gameObject.activeInHierarchy) return false;
+            var a = panel.InverseTransformPoint(from);
+            var b = panel.InverseTransformPoint(target);
+            if (a.z >= 0 || b.z <= 0) return false;
+            return panel.rect.Contains(Vector3.Lerp(a, b, -a.z/(b.z-a.z)));
+        }
+
         internal bool Contains(int index) => isActiveAndEnabled && cursors[index] && cursors[index].gameObject.activeSelf;
         internal void Hide(int index) { if (cursors[index]) cursors[index].gameObject.SetActive(false); }
         void OnDisable() { Hide(0);Hide(1); }

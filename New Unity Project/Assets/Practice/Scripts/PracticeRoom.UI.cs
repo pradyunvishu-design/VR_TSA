@@ -184,7 +184,7 @@ namespace First180.Practice
             Fill(new Rect(1150,103,430,3),accent);
             if(!EmergencyActive)
             {
-                Label(1173,120,375,31,"LOCATION BRIEF",panelCaption);
+                Label(1173,120,375,31,OrientationLabel,panelCaption);
                 Label(1173,168,375,130,LocationBrief);
                 return;
             }

@@ -101,6 +101,7 @@ namespace First180.Practice
             }
             if (stage==PanelMode.Review) { RefreshReview(); return; }
             if (patientIdentity) patientIdentity.text=room.PatientPanelIdentity;
+            if (stage==PanelMode.Arrive && body) body.text=room.LocationBrief;
             if (stage==PanelMode.Triage) RefreshPatients();
             if (stage==PanelMode.Decide) body.text=room.SearchFindings;
             if (stage==PanelMode.Care) RefreshCare();
@@ -141,7 +142,7 @@ namespace First180.Practice
             {
                 case PanelMode.Hub: BuildHub(); break;
                 case PanelMode.Arrive:
-                    Fit("Location",room.LocationBrief,40,185,920,144,31,Paper);
+                    body=Fit("Location",room.LocationBrief,40,185,920,144,31,Paper);
                     ContactRow(355);
                     break;
                 case PanelMode.Triage: BuildPatients();break;
@@ -187,6 +188,8 @@ namespace First180.Practice
             Button("Talk or use phone",40,y,508,78,()=>room.Talk?.ToggleControls());
             Select("Hide panel","Hide   ·   B / Y to recall",560,y,400,78,()=>flow.Fold(),out _);
         }
+        internal bool Covers(Vector3 from,Vector3 subject) => overlay && overlay.isActiveAndEnabled && card!=null &&
+            FocusSurface.Between(card.root,from,subject);
         internal bool OwnsSurface(Collider hit)=>hit && content && hit.transform.IsChildOf(content);
     }
 }

@@ -275,6 +275,17 @@ namespace First180.Practice.Editor
                         "Dispatcher wheeled a loaded trolley along the service lane");
                     Check(Vector3.Distance(lead.transform.position, routine.TreatmentMark) < .04f,
                         "Reached assigned treatment mark " + routine.TreatmentMark + " from " + lead.transform.position);
+                    if (!room.EmergencyActive)
+                    {
+                        var patientPoint = lead.transform.position + Vector3.up * 1.28f;
+                        eye.transform.position = wing ? new Vector3(0,1.65f,-4.55f) : new Vector3(.45f,1.65f,-13.7f);
+                        eye.transform.LookAt(patientPoint);
+                        float arrival = Time.time;
+                        while (Time.time - arrival < room.Visit.reactionSeconds + .3f) yield return null;
+                        Check(!room.EmergencyActive && room.elapsed == 0, "Across the two wings the clock waits for a readable distance");
+                        eye.transform.position = wing ? new Vector3(.45f,1.65f,-13.7f) : new Vector3(0,1.65f,-4.55f);
+                        eye.transform.rotation = Quaternion.LookRotation(eye.transform.position - patientPoint);
+                    }
                     if (training || session.muted)
                     {
                         for (int f = 0; f < 8; f++) yield return null;
@@ -284,10 +295,10 @@ namespace First180.Practice.Editor
                         yield return null;
                         Check(room.Paused && lead.transform.position == still && !room.EmergencyActive, "Pause holds scene");
                         room.TogglePause();
-                        Vector3 subject = lead.transform.position + Vector3.up * 1.28f;
-                        eye.transform.position = subject + Vector3.back * 1.7f;
-                        eye.transform.LookAt(subject);
+                        eye.transform.LookAt(lead.transform.position + Vector3.up * 1.50f);
                     }
+                    else if (room.ArrivalNeedsSight)
+                        eye.transform.LookAt(lead.transform.position + Vector3.up * 1.50f);
                     start = Time.realtimeSinceStartup;
                     while (!room.EmergencyActive) { CheckDeadline(start, "natural onset " + id); yield return null; }
                     Check(room.elapsed < 1f, "Recognition clock starts at perceptible onset");

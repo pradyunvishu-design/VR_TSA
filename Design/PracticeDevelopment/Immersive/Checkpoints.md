@@ -545,3 +545,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** [Room, layout tests and control instructions](ReviewStudio/BoardQA.md). The C# test harness exercised 126 complete, erroneous, partial and expired layouts. An overlap between two summary headings was fixed. The offline geometry and typography tests passed, as did six compiler configurations, 1,897,856 portable rule checks and the staged integration fixtures. Play Mode and headset verification remain open.
 
 **Capture next.** Capture the actual studio from the Game view, a case with an error and its corrections filter, the seated display in Inspector and the return to the five original exhibits. The two labelled offline QA panels use simulated inputs. Keep them separate from human performance records.
+
+## 67 • 2026-12-30 | Let visitors get close enough to notice the incident
+
+**Change.** `OrientationWalk` suggests a neutral route past both wings. `PracticeRoom.Orientation` waits for a nearby view in Training or a nearby sight or sound opportunity in Certification. Visibility checks now account for the cold water dispenser, trail sign, personal panels and ROOK display. Open conversation controls, dictation, teleport previews and a single long frame cannot launch the incident. No player movement or turning is automatic.
+
+**Evidence.** [Original timing problem, route and reproduction](DiscoveryStudy/notes.md). The five-room geometry study checked 41,160 static sight rays and exercised schedules for 10,240 visits. The portable suite passed 1,903,021 checks including repeated scans, sound-only and muted paths, occlusion and a simulated frame hitch. All six managed compilation paths passed. These tests do not measure human attention or real audibility.
+
+**Capture next.** In Play Mode, face a distant customer across the second wing, display the unstarted clock, then walk the visitor loop toward the scene. Repeat on both sides with room sound muted, controls open and ROOK in view. Capture the first visible symptom, and a separate unassisted visit where a localized sound is the first cue.

@@ -20,6 +20,7 @@ namespace First180.Practice
             resetConfirm=leaveConfirm=false;
             handoff.Cancel();
             Paused=!Paused;
+            opportunity=default;
             settingsPage=0;
             if (Paused && Talk) Talk.CancelInput();
             if (Paused && TryGetComponent<TreatmentManager>(out var care)) care.SuspendTouch();
@@ -61,7 +62,6 @@ namespace First180.Practice
         public PulseCastStage CastStage { get; private set; }
         public VisitPlan Visit { get; private set; }
         float readySeconds;
-        float visibleSeconds;
         float observationWait;
         bool promptedToLook;
         void Awake()
@@ -128,27 +128,7 @@ namespace First180.Practice
             if (Layer) Layer.Step(Time.deltaTime);
             if(!EmergencyActive)
             {
-                calmTime -= Time.deltaTime;
-                if (!routine || routine.ReadyForIncident) readySeconds += Time.deltaTime;
-                if (calmTime <= 0f && readySeconds >= Visit.reactionSeconds)
-                {
-                    // A muted certification run also needs a perceptible first cue.
-                    bool needsSight = Visit.RequiresSight(session.CanHearIncident && audioSystem && audioSystem.isActiveAndEnabled);
-                    if (needsSight)
-                    {
-                        var eye = Camera.main;
-                        visibleSeconds = LeadInView(eye) ? visibleSeconds + Time.deltaTime : 0f;
-                        observationWait += Time.deltaTime;
-                        if (instructor && eye && !promptedToLook && observationWait > 5f)
-                        {
-                            Vector3 relative = eye.transform.InverseTransformPoint(patients[0].transform.position);
-                            string direction = relative.z < 0f ? "behind you" : relative.x < 0f ? "to your left" : "to your right";
-                            instructor.Present("Explore the area " + direction + ". Watch how people move and breathe.");
-                            promptedToLook = true;
-                        }
-                    }
-                    if (!needsSight || visibleSeconds >= .15f) BeginEmergency();
-                }
+                WalkOrientation();
                 return;
             }
             elapsed+=Time.deltaTime;
@@ -183,8 +163,8 @@ namespace First180.Practice
         {
             if (!eye || !person) return false;
             var actor=CastStage ? CastStage.ActorFor(person) : null;
-            if (actor && ((actor.Head && Visible(actor.Head.position)) ||
-                (actor.Chest && Visible(actor.Chest.position)))) return true;
+            if (actor && actor.Head && actor.Chest)
+                return Visible(actor.Head.position) || Visible(actor.Chest.position);
             return Visible(person.position+Vector3.up*(onset?1.28f:1.2f));
 
             bool Visible(Vector3 subject)
@@ -195,6 +175,8 @@ namespace First180.Practice
                 if (screen.z<=eye.nearClipPlane) return false;
                 if (onset ? screen.x<.27f || screen.x>.71f || screen.y<.15f || screen.y>.83f :
                     screen.x<0 || screen.x>1 || screen.y<0 || screen.y>1) return false;
+                if (IncidentWindow.Screened(scenarioId,Position3(origin),Position3(subject)) ||
+                    onset && BlockedAtArrival(eye,subject)) return false;
                 return !Physics.Linecast(origin,subject,out var hit,eye.cullingMask,QueryTriggerInteraction.Ignore) ||
                     hit.transform.IsChildOf(person);
             }
@@ -211,7 +193,6 @@ namespace First180.Practice
         }
         public const string SearchPrompt = "Walk up to someone and inspect them to record what you see.";
         public string SearchFindings => string.IsNullOrEmpty(observation) ? SearchPrompt : observation;
-        public string LocationBrief => string.IsNullOrEmpty(observation) ? Definition.normal : observation;
 
         public bool CanObserve(Transform person) => Sight(Camera.main,person,false);
 
@@ -219,12 +200,14 @@ namespace First180.Practice
         {
             if (!bystander || Suspended || !SelectingPatient) return;
             inspected = -1;
+            if (!EmergencyActive) observationLeft = 3.5f;
             observation = CanObserve(bystander.transform) ? bystander.Observation : SearchPrompt;
         }
         public void Inspect(int id)
         {
             if(Suspended || id<0 || id>2 || encounter==null) return;
             if(!SelectingPatient && encounter.SelectedPatient!=id) return;
+            if (!EmergencyActive) observationLeft = 3.5f;
             if (!CanObserve(patients[id].transform))
             {
                 if (SelectingPatient) inspected = CanReview(id) ? id : -1;

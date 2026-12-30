@@ -14,6 +14,7 @@ namespace First180.Practice
         public bool ControlsOpen { get; private set; }
         int closedFrame=-1;
         internal bool OwnsInput => ControlsOpen || closedFrame==Time.frameCount;
+        internal bool BusyAtArrival => OwnsInput || pressed || started || speech && speech.IsBusy;
         internal bool RequestPage { get; private set; }
         public string Recipient => addressed?.name??"Nearby people";
         public bool MicrophoneActive => speech && speech.IsListening;

@@ -114,6 +114,9 @@ namespace First180.Practice
             reposition = true;
         }
 
+        internal bool Covers(Vector3 from,Vector3 point) => canvas && canvas.isActiveAndEnabled && spatial &&
+            FocusSurface.Between(card,from,point);
+
         void LateUpdate()
         {
             if (spatial != VRInteractionManager.Active) Configure(!spatial);
