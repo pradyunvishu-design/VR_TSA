@@ -33,6 +33,13 @@ namespace First180.Practice
                     Check(surface && surface.bounds.size.y<.5f, "Gallery walking surface matches shallow visible geometry: "+piece);
                 }
                 CheckLobbyEnclosure();
+                var hub = FindAnyObjectByType<PracticeRoom>();
+                var cast = hub.CastStage;
+                Check(cast && cast.BoundCount == 5 &&
+                    cast.Actors.Select(v => v.Member.name).Distinct().Count() == 5 &&
+                    cast.Actors.All(v => v.Member.Adult && !v.Anchor.GetComponent<PracticePatient>()) &&
+                    cast.BySlot(4).Seated && cast.BySlot(4).Anchor.Find("Field workbook"),
+                    "Five distinct visitors on the gallery floor and rear bench");
                 var gallery = GameObject.Find("PULSE - TRAINING LOBBY/" + GalleryDesign.Group + "/Gallery");
                 Check(gallery && gallery.GetComponentsInChildren<Collider>(true).Length == 0 &&
                     gallery.GetComponentsInChildren<MeshRenderer>().Length >= 26,

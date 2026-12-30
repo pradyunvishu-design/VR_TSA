@@ -10,10 +10,10 @@ YAW=44
 FIXTURES=(barrier("Training progress",WEST,2.72,.96,-YAW),barrier("Equipment case",EAST,2.72,.96,YAW))
 
 VISITORS={
-    "West": ((-8.07,-1.692),(-8.51,1.841),(-8.123,4.801),(-7.18,6.784)),
+    "West": ((-8.07,-1.692),(-8.51,1.841),(-8.123,4.801),(-8.64,6.4)),
     "East": ((8.753,-2.157),(8.551,1.012),(7.791,4.827)),
-    "Pair A": ((4.961,6.66),),
-    "Pair B": ((5.284,5.612),),
+    "Pair A": ((4.461,6.66),),
+    "Pair B": ((4.784,5.612),),
     "Seated": ((.0,7.4),)
 }
 
@@ -46,12 +46,26 @@ def routes(site):
 
 
 def check(site):
+    import re
+    from survey import ASSETS, SOURCE, SITE, read_scene
+    root = next(f for f in read_scene(SOURCE) if f.path == SITE)
+    assert np.linalg.norm(root.center) < .00001 and np.allclose(root.basis,np.eye(3))
+    code = (ASSETS/"Scripts/Gallery/GalleryVisits.cs").read_text()
+    lane = re.findall(r"new GalleryPoint\(([-.\d]+)f,([-.\d]+)f\)",code)
+    measured = [point for path in VISITORS.values() for point in path]
+    assert np.allclose(np.array(lane,dtype=float),measured), "In-game guest waypoints differ from survey"
     print("Clearance to serialized floor obstacles, live trigger volumes and two optional display footprints")
     for name,points in routes(site):
         nearest,label=site.nearest(points,FIXTURES)
         print(f"{name:32} {nearest:.3f} m from {label}")
         assert nearest>=site.radius+.10
     visitors=[samples(route) for route in VISITORS.values()]
+    # A visitor and a player could both have a clear route but meet at its end.
+    # Retain one metre of centre-line separation along the measured approaches.
+    approaches = [p for label,p in routes(site) if not label.startswith("Visitor ")]
+    checks = [np.linalg.norm(a[:,None]-v[None,:],axis=2).min() for v in visitors for a in approaches]
+    print(f"{len(checks)} player/guest path pairs • minimum separation {min(checks):.3f} m")
+    assert min(checks) > 1.0
     for i,left in enumerate(visitors):
         for right in visitors[i+1:]:
             assert np.linalg.norm(left[:,None]-right[None,:],axis=2).min()>1

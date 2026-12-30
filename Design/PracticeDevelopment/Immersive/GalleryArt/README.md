@@ -27,10 +27,10 @@ A player at station-local z −1.219 m has .739 m between the centre of their ca
 
 | Visitor | World x, z waypoints | Suggested activity |
 | --- | --- | --- |
-| West | (−8.070, −1.692) → (−8.510, 1.841) → (−8.123, 4.801) → (−7.180, 6.784) | Walk towards the café, pause, return by the same path |
+| West | (−8.070, −1.692) → (−8.510, 1.841) → (−8.123, 4.801) → (−8.640, 6.400) | Walk towards the café, pause, return by the same path |
 | East | (8.753, −2.157) → (8.551, 1.012) → (7.791, 4.827) | Pause facing the radio poster |
-| Pair A | (4.961, 6.660) | Face Pair B |
-| Pair B | (5.284, 5.612) | Face Pair A |
+| Pair A | (4.461, 6.660) | Face Pair B |
+| Pair B | (4.784, 5.612) | Face Pair A |
 | Seated | (0, 7.400) | Face +Z on the middle bench at seat-top y .594 m |
 
 The floor level used for the standing and walking anchors is y 0. A seated rig should align its seat contact point with the cushion. Its pelvis or root may be offset. The proposed walks keep the main approach to each portal free.

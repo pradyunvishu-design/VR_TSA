@@ -88,6 +88,14 @@ namespace First180.Practice
             return plan;
         }
 
+        public static CastMember[] Gallery(int seed)
+        {
+            var adults = Array.FindAll(Members, member => member.Adult);
+            Shuffle(adults, new Random(seed));
+            Array.Resize(ref adults, 5);
+            return adults;
+        }
+
         public static CastMember[] Seated(int scene, int seed, CastMember[] walking, int count)
         {
             if (count <= 0) return Array.Empty<CastMember>();

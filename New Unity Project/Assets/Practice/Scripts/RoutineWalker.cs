@@ -33,12 +33,14 @@ namespace First180.Practice
             stride = Mathf.Clamp((Height - .16f) * .82f, .72f, 1.42f);
         }
 
-        public RoutineWalker(Transform actor, Animator animator)
+        public RoutineWalker(Transform actor, Animator animator) : this(actor, animator.transform) { }
+
+        public RoutineWalker(Transform actor, Transform skeleton)
         {
             this.actor = actor;
             initialRotation = actor.rotation;
             var bones = new Dictionary<string, Transform>();
-            foreach (var bone in animator.GetComponentsInChildren<Transform>(true)) bones[bone.name] = bone;
+            foreach (var bone in skeleton.GetComponentsInChildren<Transform>(true)) bones[bone.name] = bone;
             joints = new Transform[jointNames.Length];
             before = new Quaternion[joints.Length];
             for (int i = 0; i < joints.Length; i++) bones.TryGetValue(jointNames[i], out joints[i]);

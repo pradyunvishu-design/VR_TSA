@@ -72,6 +72,8 @@ namespace First180.Practice
         Transform lookAt;
         System.Random random;
 
+        // Visitors without a scene Animator can use distance-driven locomotion on their own rig.
+        internal RoutineWalker GalleryWalk { get; set; }
         public CastMember Member { get; private set; }
         public Transform Anchor { get; private set; }
         public Transform Head => head;
@@ -235,7 +237,9 @@ namespace First180.Practice
             dt = accumulated;
             accumulated = 0f;
             poseWait = !patient && distanceSquared > 144f ? 1f / 24f : 0f;
+            GalleryWalk?.Restore();
             foreach (var link in motion) link.Apply();
+            GalleryWalk?.Pose(false);
             if (Member.Infant)
             {
                 // The supplied sleeping pose is already supine. No walking rig, adult gestures,

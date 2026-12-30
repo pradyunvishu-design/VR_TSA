@@ -28,12 +28,12 @@ namespace First180.Practice
             room = scene;
             seatIndex = seat;
             visitor = actor.Anchor.GetComponent<CrowdBystander>();
-            response = new WitnessResponse(scene.Visit, actor.Slot, actor.Member);
+            if (scene.Visit != null) response = new WitnessResponse(scene.Visit, actor.Slot, actor.Member);
             if (visitor) visitor.Response = response;
             random = new System.Random(unchecked(room.CastStage.RosterSeed * 5 + seat * 8191));
             role = (room.scenarioId, seat) switch
             {
-                (0, 0) => Occupation.Read,
+                (-1, 0) or (0, 0) => Occupation.Read,
                 (0, 1) => Occupation.Coffee,
                 (1, 0) => Occupation.Meal,
                 (1, 1) => Occupation.Chat,
@@ -50,7 +50,8 @@ namespace First180.Practice
                     item = props.Create(2, owner.Anchor, "Lunch", owner.RightHand.position);
                     break;
                 case Occupation.Read:
-                    item = new GameObject(room.scenarioId == 0 ? "Open paperback" : "Lunch menu").transform;
+                    item = new GameObject(room.scenarioId < 0 ? "Field workbook" :
+                        room.scenarioId == 0 ? "Open paperback" : "Lunch menu").transform;
                     item.SetParent(owner.Anchor, false);
                     pages = OpenBook.Create();
                     item.gameObject.AddComponent<MeshFilter>().sharedMesh = pages;
@@ -64,7 +65,7 @@ namespace First180.Practice
 
         bool Observe(float dt)
         {
-            if (!room.EmergencyActive) return false;
+            if (!room.EmergencyActive || response == null) return false;
             Transform lead = room.patients[0].transform;
             Vector3 subject = lead.position + Vector3.up * 1.3f;
             var offset = subject - actor.Head.position;

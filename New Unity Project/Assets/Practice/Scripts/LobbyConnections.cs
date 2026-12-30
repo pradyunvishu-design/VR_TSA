@@ -48,6 +48,8 @@ namespace First180.Practice
             }
             BindGalleryLettering(signs);
             GalleryDesign.Apply(lobby);
+            var hub = FindAnyObjectByType<PracticeRoom>();
+            if (hub && hub.scenarioId < 0) hub.WelcomeVisitors(lobby);
             Ready=true;
         }
         void BindGalleryLettering(List<TextMesh> signs)
