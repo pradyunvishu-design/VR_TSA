@@ -218,6 +218,7 @@ namespace UnityEngine.XR
     public static class XRSettings { public static bool isDeviceActive; }
     public static class CommonUsages
     {
+        public const int primary2DAxisClick=15;
         public const int triggerButton=1,gripButton=2,menuButton=3,primaryButton=4,secondaryButton=5;
         public static Vector3 devicePosition;
         public static Quaternion deviceRotation;
@@ -225,9 +226,9 @@ namespace UnityEngine.XR
     }
     public class InputDevice
     {
-        public bool pressed,gripped;
+        public bool pressed,gripped,stick;
         public bool TryGetFeatureValue(int key,out bool value) { value = key == CommonUsages.triggerButton && pressed ||
-            key == CommonUsages.gripButton && gripped; return true; }
+            key == CommonUsages.gripButton && gripped || key==CommonUsages.primary2DAxisClick && stick; return true; }
         public bool TryGetFeatureValue<T>(T key,out T value) where T : struct { value = default; return false; }
     }
     public static class InputDevices
@@ -259,6 +260,8 @@ namespace First180.Practice
     public class PracticeSession
     {
         internal readonly PracticeOptions options=new();
+        public bool soloController,landingPreview;
+        internal int readyHands,talkHands;
         static readonly PracticeSession instance = new();
         public static PracticeSession Get() => instance;
         public bool loading, dashboard, testMode;

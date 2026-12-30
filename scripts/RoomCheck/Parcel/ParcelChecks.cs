@@ -99,6 +99,7 @@ static class ParcelChecks
             if (XRSettings.isDeviceActive)
             {
                 var hand = InputDevices.GetDeviceAtXRNode(input == Input.Left ? XRNode.LeftHand : XRNode.RightHand);
+                Invoke(xr, "Update"); // tracked and neutral before a fresh press
                 hand.pressed = true;
                 Invoke(xr, "Update");
                 hand.pressed = false;
@@ -287,9 +288,26 @@ static class ParcelChecks
         var stock=tool.gameObject.AddComponent<BoxCollider>();
         void Frame()=>Invoke(v.xr,"Update");
         Physics.next=new RaycastHit{collider=stock,distance=.6f};
+        Frame();
         owner.gripped=true;
         Frame();
         Check(care.held==tool,"Grip test setup");
+        // A long route from the rack may require several moves. The real
+        // dispatch logic owns the gesture. Only the spatial query is stubbed.
+        Physics.next=default;
+        LandingCursor.previews=LandingCursor.releases=LandingCursor.occluded=0;
+        for(int hop=0;hop<3;++hop)
+        {
+            var traveller=hop==1 ? free : owner;
+            traveller.stick=true;
+            for (int frame=0;frame<40;frame++) Frame();
+            Check(PracticeSession.Get().landingPreview && care.held==tool && !care.holding,"In-transit gear");
+            traveller.stick=false;
+            Frame();
+            Check(!PracticeSession.Get().landingPreview && care.held==tool && !care.holding && !v.room.Paused &&
+                LandingCursor.releases==hop+1 && LandingCursor.occluded==0 && LandingCursor.previews>0,"Carry and rearm");
+            Frame();
+        }
         owner.pressed=true;
         Frame();
         care.hasSupport=true;

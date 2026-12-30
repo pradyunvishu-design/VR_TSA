@@ -74,6 +74,7 @@ namespace First180.Practice
         {
             if (!content) return;
             if (room.Talk && room.Talk.ControlsOpen && !room.Suspended) visible=false;
+            if (session.landingPreview && !room.Suspended && !session.dashboard) visible=false;
             if (room.scenarioId<0 && room.GalleryVisible && !session.dashboard && !room.Paused)
                 visible=false;
             if (content.gameObject.activeSelf!=visible)
@@ -250,9 +251,9 @@ namespace First180.Practice
         {
             switch(stage)
             {
-                case "hub": return "Earn 100% in every scenario to unlock certification.\n\nWalk up to a scenario or point and press trigger. Left stick moves, right stick turns. Left X teleports. Right B recalls this panel.";
+                case "hub": return "Earn 100% in every scenario to unlock certification.\n\nWalk up to a scenario or point and press trigger. Move with the left stick, turn with the right. One controller? Move forward or back and tilt sideways to turn. Click either stick to pause. Hold and release to teleport. B or Y recalls the panel.";
                 case "normal": return room.LocationBrief+
-                    "\n\nFace someone. Tap A for conversation or the training phone. Hold A to speak.";
+                    "\n\nFace someone. Tap A or X to talk or use the phone. Hold to speak when enabled. Click a stick for settings.";
                 case "triage": case "diagnose": return room.SearchFindings;
                 case "care":
                     string detail=showingObservation?"Patient record\n"+room.RecordedFinding:session.certification

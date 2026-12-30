@@ -166,6 +166,8 @@ namespace First180.Practice
             layer.Step(.3f);
 
             XRSettings.isDeviceActive = true;
+            InputDevice.left = InputDevice.right = false;
+            Invoke(xr, "Update");
             InputDevice.left = InputDevice.right = true;
             Invoke(xr, "Update");
             Require(clicks == 3, "Simultaneous XR rays");

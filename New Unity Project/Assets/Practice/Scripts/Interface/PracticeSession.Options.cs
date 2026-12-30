@@ -6,7 +6,8 @@ namespace First180.Practice
     {
         const string SettingPrefix="Pulse.Local.Access.1.";
         internal readonly PracticeOptions options=new PracticeOptions();
-        internal bool soloController;
+        internal bool soloController, landingPreview;
+        internal int readyHands, talkHands;
         public bool oneHand => soloController || options.Enabled(Choice.Hands);
         public bool reducedMotion => options.Enabled(Choice.ReducedMotion);
         public bool vibration => options.Enabled(Choice.Vibration);

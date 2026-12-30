@@ -12,7 +12,9 @@ static partial class CareChecks
         {
             var d=new Drill(exam,false,hz,2,"pressure");
             d.Grab();
+            Expect(d.care.Portable(),"Idle supplies must travel from the response cart");
             d.Aim(d.wound,true,false,hz);
+            Expect(!d.care.Portable(),"No transfer while holding pressure");
             d.care.EnterOverlay();
             PracticeInput.auxiliary=true;
             for (int i=0;i<hz;i++) d.care.OverlayTick(true,d.dt);
@@ -25,7 +27,9 @@ static partial class CareChecks
             Expect(!d.care.DirectPressure,"A menu cannot begin a new care gesture");
             d=new Drill(exam,false,hz);
             d.Grab();
+            Expect(d.care.Portable(),"Capped trainer can travel");
             d.Uncap();
+            Expect(!d.care.Portable(),"No teleport with uncapped device");
             d.Aim(d.thigh,true,false,hz);
             d.care.EnterOverlay();
             for (int i=0;i<3*hz;i++) d.care.OverlayTick(true,d.dt);

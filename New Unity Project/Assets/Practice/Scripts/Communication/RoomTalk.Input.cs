@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.XR;
 
 namespace First180.Practice
 {
@@ -9,6 +8,7 @@ namespace First180.Practice
         Listener addressed, locked;
         bool pressed, started, voiceFromXR, atIncident, selectionAtIncident;
         bool waitForNeutral=true;
+        int talkSource;
         float downTime,noticeUntil;
         string notice="";
         public bool ControlsOpen { get; private set; }
@@ -166,13 +166,19 @@ namespace First180.Practice
             bool available=!xr;
             if (xr)
             {
-                var hand=InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
-                if (hand.isValid && hand.TryGetFeatureValue(CommonUsages.primaryButton,out bool button))
+                // The rig sampled these controls after verifying both grip poses.
+                // Anchor speech to one hand until release. The opposite button
+                // cannot silently extend a recording or open a second menu.
+                available=session.readyHands!=0;
+                if (talkSource!=0 && (session.readyHands & talkSource)==0)
                 {
-                    push|=button;
-                    available=true;
+                    if (pressed || voiceFromXR && speech.IsBusy) CancelInput();
+                    talkSource=0;
                 }
-                else if (pressed || voiceFromXR && speech.IsBusy) CancelInput();
+                if (!available && pressed) CancelInput();
+                int down=session.talkHands & session.readyHands;
+                if (!pressed && !waitForNeutral) talkSource=down & -down;
+                push|=pressed && talkSource!=0 ? (down&talkSource)!=0 : down!=0;
             }
             if (PracticeInput.Down(KeyCode.C))
             {
@@ -244,6 +250,7 @@ namespace First180.Practice
             if (!push)
             {
                 pressed=false;
+                if (xr && session.talkHands!=0) waitForNeutral=true;
                 if (started && speech.IsBusy) speech.End();
                 else if (!started && xr)
                 {
@@ -257,6 +264,7 @@ namespace First180.Practice
         {
             waitForNeutral=true;
             pressed=started=false;
+            talkSource=0;
             locked=null;
             if (speech && speech.IsBusy) speech.Cancel();
             if (ControlsOpen) CloseControls();

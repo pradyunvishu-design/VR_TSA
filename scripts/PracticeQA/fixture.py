@@ -8,6 +8,7 @@ from compile import NETSDK, DOTNET, WORK, DEFAULT_PROJECT, compile_cs, environme
 
 HERE = Path(__file__).resolve().parent
 FIXTURES = {
+    "landing": ["InputReview/LandingPolicy", "InputReview/LandingHold","InputReview/LandingCursor"],
     "delivery": ["ScenarioRoutine.Navigation", "Incidents/WitnessResponse", "Incidents/EmergencyDirector",
                  "Incidents/WalkSurface", "Incidents/WalkingMap", "Incidents/RecoveryBerth",
                  "Incidents/DeliveryPoint", "ScenarioCatalog", "Cast/CastRoster"],

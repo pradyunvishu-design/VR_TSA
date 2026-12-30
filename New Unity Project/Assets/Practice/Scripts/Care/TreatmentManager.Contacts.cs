@@ -214,6 +214,18 @@ namespace First180.Practice
             nextAux = false;
         }
 
+        internal bool Portable()
+        {
+            if (Checking || IsPulling(0) || IsPulling(1)) return false;
+            if (!held) return true;
+            if (progress>0 || SupportEngaged || HeldRecovery || BandGrip) return false;
+            if (held.actionId=="pressure" && pressure.Phase is PressurePractice.State.Contact or PressurePractice.State.Pressing)
+                return false;
+            if (held.actionId=="epinephrine")
+                return injector.State==InjectorPractice.Phase.Covered || injector.State==InjectorPractice.Phase.Spent;
+            return true;
+        }
+
         public bool Assisted => !VRInteractionManager.Active || PracticeSession.Get().oneHand;
         public bool UsingSupport() => held && !Assisted &&
             (held.actionId == "epinephrine" && injector.Covered || IsAirway(held.actionId) ||

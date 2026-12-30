@@ -457,3 +457,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** The Editor test route now yields during the live pose change. Managed traces used held presses through that transition, both modes, a too-distant reach, eye and hand inputs, room visibility and nine rates. The 46,914 procedure checks, 1,645,193 rules assertions, six compile configurations, all five room checks and ten scene tests passed. Live sightlines, feel and body reach still need testing. No participant data was used.
 
 **Capture next.** Record Relay Hall from the side with ROOK's wait prompt and the count unchanged. Repeat after releasing and re-aiming. Compare the unassisted region display from behind the diner. At a low dressing, capture a close laptop view tilted with K and compare to the previous camera limit.
+
+## 56 • 2026-12-30 | Move with one controller and preview a clear landing
+
+**Change.** Either controller can work alone. Tilt forward or back to walk and sideways to snap turn. Click either stick to pause or hold for 0.36 s to point at a destination. Release after the ring closes. The ring requires visible supported ground, head clearance, space around people and a fresh check of the last steady point on release. Looking away cancels the move. The nonmodal board and ROOK give way during the hold. A portable tool can travel with an unchanged grip. Treatment, open menus and collisions can block travel. Returning controllers must first come to rest. A button held through an interruption cannot send a voice request.
+
+**Evidence.** Six offline C# configurations without warnings, 1,672,693 rules checks, 354,384 managed landing checks, 46,986 procedure checks, all room dispatch rehearsals and 10 serialized regression cases passed. A three-move carry in each hand used real controller dispatch with a substituted spatial query. The [body reach study](ReachStudy/notes.md) covers 875 sampled Blender poses, 322,700 selector and stance traces and route limits. This is not headset evidence.
+
+**Capture next.** Unity Game and Hierarchy at the parcel rack. Hold an unused dressing, aim down the aisle and capture the teal closed ring, then the crossed marker on the rack. Capture the resulting tool position after release. Repeat with one controller on both sides. Check the panel returns and pressure never starts on its own.

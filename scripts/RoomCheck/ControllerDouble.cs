@@ -7,6 +7,7 @@ namespace First180.Practice
     internal static class EquipmentDouble
     {
         internal static void Point(this TreatmentManager care, Ray ray, Collider hit, bool pressed, float dt) { }
+        internal static bool Portable(this TreatmentManager care) => true;
         internal static bool CarryingContact(this TreatmentManager care) => false;
         internal static void EnterOverlay(this TreatmentManager care) { }
         internal static void OverlayTick(this TreatmentManager care, bool carry, float dt) { }
@@ -38,6 +39,7 @@ namespace First180.Practice
         internal bool OwnsInput => ControlsOpen;
         public SpatialButton face;
         public void Reposition() {}
+        public void CancelInput() { ControlsOpen=false; }
         public void HideCursor(int index) {}
         public SpatialButton AimMenu(int index,Transform hand,out Vector3 end)
         { end=hand.position+hand.forward; return face; }
@@ -50,6 +52,21 @@ namespace First180.Practice
         public void Restore(Transform head,CharacterController cc) { }
         public bool Follow(Transform head,CharacterController cc,float height,out bool changed)
         { changed=false; return true; }
+    }
+
+    internal sealed class LandingCursor
+    {
+        internal LandingCursor(PracticeRoom room,Camera head,CharacterController body) { }
+        internal static int previews, releases, occluded;
+        internal bool Show(Transform hand,LineRenderer pointer,bool release)
+        {
+            if (!PracticeSession.Get().landingPreview) occluded++;
+            if (release) releases++;
+            else previews++;
+            return release;
+        }
+        internal void Dispose() { }
+        internal void Cancel() { }
     }
 
     internal sealed class ControllerHands

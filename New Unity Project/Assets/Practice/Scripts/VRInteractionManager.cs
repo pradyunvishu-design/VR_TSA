@@ -3,6 +3,7 @@ using UnityEngine.XR;
 
 namespace First180.Practice
 {
+    [DefaultExecutionOrder(-65)]
     [RequireComponent(typeof(CharacterController))]
     public class VRInteractionManager : MonoBehaviour
     {
@@ -10,7 +11,10 @@ namespace First180.Practice
         public Transform leftHand,rightHand;
         public float moveSpeed=1.8f;
         public static bool Active=>XRSettings.isDeviceActive;
-        bool snapReady=true,oldTriggerL,oldTriggerR,oldGripL,oldGripR,oldTeleport,oldPanel,oldMenu;
+        bool oldTriggerL,oldTriggerR,oldGripL,oldGripR;
+        readonly ControllerLayout layout=new ControllerLayout();
+        PracticeSession inputs;
+        LandingCursor landing;
         int heldHand=-1;float gravity;
         TreatmentManager care;PracticeRoom room;
         readonly bool[] usingTool = new bool[2];
@@ -66,7 +70,14 @@ namespace First180.Practice
             CancelHand(1);
             gloves.Hide(0, leftHand);
             gloves.Hide(1, rightHand);
-            oldGripL = oldGripR = oldTriggerL = oldTriggerR = oldTeleport = oldPanel = oldMenu = false;
+            oldGripL = oldGripR = oldTriggerL = oldTriggerR = false;
+            layout.Reset();
+            landing?.Cancel();
+            if (inputs!=null)
+            {
+                inputs.readyHands=inputs.talkHands=0;
+                inputs.soloController=inputs.landingPreview=false;
+            }
         }
         void Start()
         {
@@ -77,8 +88,9 @@ namespace First180.Practice
             gloves.Hide(0, leftHand);
             gloves.Hide(1, rightHand);
             body=GetComponent<CharacterController>();
+            landing=new LandingCursor(room,head,body);
         }
-        void OnDestroy() { if (rayMaterial) Destroy(rayMaterial); }
+        void OnDestroy() { landing?.Dispose(); if (rayMaterial) Destroy(rayMaterial); }
         LineRenderer Ray(Transform hand)
         {
             var line=hand.gameObject.AddComponent<LineRenderer>();line.positionCount=2;line.startWidth=.007f;line.endWidth=.003f;
@@ -97,6 +109,7 @@ namespace First180.Practice
                 return;
             }
             if (!watching && care && care.held) care.Interrupt();
+            inputs=session;
             watching=true;
             if (!Application.isFocused || !origin.Follow(head.transform,body,session.options.EyeHeight,out bool changed))
             {
@@ -117,72 +130,117 @@ namespace First180.Practice
             if (!headTracked && room.Paused) panelUI?.Recenter();
             waitingForHead=0;
             headTracked=true;
-            var left=InputDevices.GetDeviceAtXRNode(XRNode.LeftHand);var right=InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
-            right.TryGetFeatureValue(CommonUsages.secondaryButton,out bool panel);
-            menuFrame=room.Talk && room.Talk.ControlsOpen && !PanelOnly;
-            if (panel && !oldPanel && (heldHand != 1 || PanelOnly))
+            var left=InputDevices.GetDeviceAtXRNode(XRNode.LeftHand);
+            var right=InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
+            var firstHand=ReadHand(left,leftHand,0);
+            var secondHand=ReadHand(right,rightHand,1);
+            menuFrame=room.Talk && room.Talk.OwnsInput && !PanelOnly;
+            var options=session.options;
+            layout.Poll(firstHand,secondHand,Time.deltaTime,menuFrame || PanelOnly,
+                options.Enabled(Choice.Hands),heldHand,!focus.Busy(0) && !focus.Busy(1) && (!care || care.Portable()),
+                !options.Enabled(Choice.Travel));
+            if (layout.Lost)
+            {
+                SuspendInput();
+                return;
+            }
+            session.readyHands=layout.Ready;
+            session.talkHands=layout.Talk;
+            session.soloController=layout.Solo;
+            if (layout.Ready==0)
+            {
+                gloves.Hide(0,leftHand);
+                gloves.Hide(1,rightHand);
+                waitingForHands+=Time.deltaTime;
+                if (waitingForHands>.45f) room.HoldForFocus();
+                return;
+            }
+            waitingForHands=0;
+            if (layout.Pause)
+            {
+                if (menuFrame) room.Talk.CancelInput();
+                room.TogglePause();
+                panelUI?.RefreshPanel(true);
+                panelUI?.Recenter();
+            }
+            else if (layout.Recall)
             {
                 if (menuFrame) room.Talk.Reposition();
                 else panelUI?.Recall();
             }
-            oldPanel = panel;
-            left.TryGetFeatureValue(CommonUsages.menuButton,out bool menu);
-            if(menu && !oldMenu){room.TogglePause();panelUI?.RefreshPanel(true);panelUI?.Recenter();}oldMenu=menu;
-            left.TryGetFeatureValue(CommonUsages.primaryButton,out bool teleport);
-            if (PanelOnly)
+            if (!PanelOnly)
             {
-                Hand(left,leftHand,leftRay,0,ref oldTriggerL,ref oldGripL,true);
-                Hand(right,rightHand,rightRay,1,ref oldTriggerR,ref oldGripR,true);
-                oldTeleport=teleport;
-                return;
+                body.height=Mathf.Clamp(head.transform.localPosition.y+.10f,1,2.2f);
+                body.center=new Vector3(head.transform.localPosition.x,body.height/2,head.transform.localPosition.z);
+                Vector3 forward=Vector3.ProjectOnPlane(head.transform.forward,Vector3.up).normalized;
+                gravity=body.isGrounded?-1:Mathf.Max(-20,gravity+Physics.gravity.y*Time.deltaTime);
+                var travel=forward*layout.Forward+Vector3.Cross(Vector3.up,forward)*layout.Across;
+                body.Move((travel*moveSpeed*options.Speed+Vector3.up*gravity)*Time.deltaTime);
+                if (layout.Turn!=0) transform.RotateAround(head.transform.position,Vector3.up,layout.Turn*options.Angle);
             }
-            var cc=body;
-            cc.height=Mathf.Clamp(head.transform.localPosition.y+.10f,1,2.2f);
-            cc.center=new Vector3(head.transform.localPosition.x,cc.height/2,head.transform.localPosition.z);
-            left.TryGetFeatureValue(CommonUsages.primary2DAxis,out Vector2 move);right.TryGetFeatureValue(CommonUsages.primary2DAxis,out Vector2 turn);
-            var options=PracticeSession.Get().options;
-            if (options.Enabled(Choice.Travel) || menuFrame) move=default;
-            if (menuFrame) turn=default;
-            Vector3 forward=Vector3.ProjectOnPlane(head.transform.forward,Vector3.up).normalized;
-            gravity=cc.isGrounded?-1:Mathf.Max(-20,gravity+Physics.gravity.y*Time.deltaTime);
-            cc.Move((Vector3.ClampMagnitude(forward*move.y+Vector3.Cross(Vector3.up,forward)*move.x,1)*moveSpeed*options.Speed+Vector3.up*gravity)*Time.deltaTime);
-            if(Mathf.Abs(turn.x)<.3f)snapReady=true;
-            if(snapReady && Mathf.Abs(turn.x)>.7f){transform.RotateAround(head.transform.position,Vector3.up,Mathf.Sign(turn.x)*options.Angle);snapReady=false;}
-            usingTool[0] = usingTool[1] = false;
-            Hand(left,leftHand,leftRay,0,ref oldTriggerL,ref oldGripL,false);
-            Hand(right,rightHand,rightRay,1,ref oldTriggerR,ref oldGripR,PanelOnly);
+            usingTool[0]=usingTool[1]=false;
+            bool panels=PanelOnly;
+            // Nonmodal geometry must be gone before raycasts on the first
+            // aim frame. Show the board again only after removing the ring.
+            if (layout.TravelSide >= 0 && !panels && !menuFrame && !session.landingPreview)
+            {
+                session.landingPreview=true;
+                panelUI?.RefreshPanel(true);
+            }
+            Hand(left,leftHand,leftRay,0,ref oldTriggerL,ref oldGripL,panels);
+            Hand(right,rightHand,rightRay,1,ref oldTriggerR,ref oldGripR,panels || PanelOnly);
             // Only sample a two-hand gesture after both controller poses have reached this frame.
             if (care && care.held && heldHand >= 0 && usingTool[heldHand] && !PanelOnly)
             {
                 bool first = heldHand == 0;
-                Transform other = gloves.HasTracking(1 - heldHand) ? (first ? rightHand : leftHand) : null;
-                var activeDevice = first ? left : right;
-                activeDevice.TryGetFeatureValue(CommonUsages.secondaryButton,out bool operate);
-                bool support = care.Assisted ? operate && !menuFrame :
+                Transform other = layout.Usable(1-heldHand) ? (first ? rightHand : leftHand) : null;
+                bool support = care.Assisted ? layout.Operate(heldHand) && !menuFrame :
                     other && !focus.Captured(1-heldHand) && (first ? oldTriggerR : oldTriggerL);
                 care.Tracked(heldHand, first ? leftHand : rightHand, other, first ? oldTriggerL : oldTriggerR,
                     support, Time.deltaTime);
             }
-            if(!PracticeSession.Get().loading && !PanelOnly && !menuFrame && teleport && !oldTeleport && gloves.HasTracking(0) && Physics.Raycast(leftHand.position,leftHand.forward,out var hit,8,~0,QueryTriggerInteraction.Ignore) && hit.normal.y>.9f && hit.point.y<.5f)
+            if (layout.TravelSide<0 || menuFrame || PanelOnly || session.loading || care && !care.Portable() ||
+                (room.Talk && room.Talk.OwnsInput)) landing.Cancel();
+            else
             {
-                var p=hit.point+Vector3.up*.1f;
-                if(!Physics.CheckCapsule(p+Vector3.up*.35f,p+Vector3.up*1.6f,.23f,~0,QueryTriggerInteraction.Ignore))
-                {cc.enabled=false;transform.position+=p-new Vector3(head.transform.position.x,transform.position.y,head.transform.position.z);cc.enabled=true;}
+                bool useLeft=layout.TravelSide==0;
+                if (landing.Show(useLeft?leftHand:rightHand,useLeft?leftRay:rightRay,layout.Land))
+                    gravity=0;
             }
-            oldTeleport=teleport;
+            if (session.landingPreview && (!layout.Aim || menuFrame || PanelOnly || session.loading))
+            {
+                session.landingPreview=false;
+                if (!session.loading) panelUI?.RefreshPanel(true);
+            }
         }
+
+        float waitingForHands;
+        HandInput ReadHand(InputDevice device,Transform hand,int index)
+        {
+            device.TryGetFeatureValue(CommonUsages.triggerButton,out bool trigger);
+            device.TryGetFeatureValue(CommonUsages.gripButton,out bool grip);
+            if (!gloves.Track(index,device,hand,grip,trigger,origin.Offset)) return default;
+            device.TryGetFeatureValue(CommonUsages.primaryButton,out bool lower);
+            device.TryGetFeatureValue(CommonUsages.secondaryButton,out bool upper);
+            device.TryGetFeatureValue(CommonUsages.menuButton,out bool menu);
+            device.TryGetFeatureValue(CommonUsages.primary2DAxisClick,out bool stick);
+            device.TryGetFeatureValue(CommonUsages.primary2DAxis,out Vector2 axis);
+            return new HandInput(true,trigger,grip,lower,upper,menu,stick,axis.x,axis.y);
+        }
+
         bool PanelOnly => room.Paused || room.result!=null || PracticeSession.Get().dashboard;
 
         void Hand(InputDevice device,Transform hand,LineRenderer line,int index,ref bool oldTrigger,ref bool oldGrip,bool panelOnly)
         {
-            device.TryGetFeatureValue(CommonUsages.triggerButton,out bool trigger);
-            device.TryGetFeatureValue(CommonUsages.gripButton,out bool grip);
-            if (!gloves.Track(index, device, hand, grip, trigger, origin.Offset))
+            if (!layout.Usable(index))
             {
                 CancelHand(index);
-                oldTrigger = oldGrip = false;
+                oldTrigger=oldGrip=false;
+                line.SetPosition(0,hand.position);
+                line.SetPosition(1,hand.position);
                 return;
             }
+            bool trigger=layout[index].trigger, grip=layout[index].grip;
             if (HandleModal(hand,line,index,trigger,trigger&&!oldTrigger,grip,grip&&!oldGrip,panelOnly))
             {
                 gloves.Pose(index,device,heldHand==index && care?care.held:null,grip,trigger,true,null);

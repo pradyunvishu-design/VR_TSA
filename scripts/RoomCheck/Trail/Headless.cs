@@ -199,6 +199,7 @@ namespace UnityEngine
     }
     public static class Debug { public static void LogWarning(string s, Object obj) { } }
     public static class Time { public static float deltaTime => 1f/60; }
+    public sealed class DefaultExecutionOrder : System.Attribute { public DefaultExecutionOrder(int value) { } }
     public static class Application { public static bool isFocused => true; }
     public enum KeyCode { I,K,R,C,T,Escape, Tab, LeftArrow, RightArrow, A, D, W, UpArrow, S, DownArrow, Q, E, F }
     public enum CursorLockMode { None, Locked }
@@ -221,6 +222,7 @@ namespace UnityEngine.XR
     public class XRInputSubsystem { public void TrySetTrackingOriginMode(TrackingOriginModeFlags mode) { } }
     public static class CommonUsages
     {
+        public const int primary2DAxisClick=15;
         public static readonly Vector3 devicePosition = Vector3.zero;
         public static readonly Quaternion deviceRotation = default;
         public const int secondaryButton = 2, menuButton = 3,
@@ -258,6 +260,8 @@ namespace First180.Practice
     public class PracticeSession
     {
         internal readonly PracticeOptions options=new();
+        public bool soloController,landingPreview;
+        internal int readyHands,talkHands;
         static readonly PracticeSession session = new();
         public static PracticeSession Get() => session;
         public bool loading, testMode, dashboard;

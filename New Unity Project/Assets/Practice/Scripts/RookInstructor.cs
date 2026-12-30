@@ -117,7 +117,7 @@ namespace First180.Practice
         void LateUpdate()
         {
             if (spatial != VRInteractionManager.Active) Configure(!spatial);
-            bool visible = !session.certification && !session.loading && !session.dashboard
+            bool visible = !session.certification && !session.loading && !session.dashboard && !session.landingPreview
                 && (!room.Talk || !room.Talk.ControlsOpen)
                 && !room.Paused && elapsed < duration;
             canvas.enabled = visible;

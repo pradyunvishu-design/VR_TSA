@@ -10,6 +10,7 @@ from compile import DEFAULT_PROJECT, NETSDK, DOTNET, WORK, compile_cs, environme
 from scene_layout import all_floors
 
 RULES = (
+    "Hands/ControllerLayout.cs", "InputReview/LandingHold.cs",
     "Interface/PracticeOptions.cs",
     "Interface/DesktopFocus.cs",
     "Care/VisualCheck.cs",
