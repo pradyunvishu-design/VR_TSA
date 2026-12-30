@@ -118,6 +118,7 @@ namespace First180.Practice
 
         internal bool Covers(Vector3 from,Vector3 point) => canvas && canvas.isActiveAndEnabled && spatial &&
             FocusSurface.Between(card,from,point);
+        internal RectTransform CaptionObstacle => canvas && canvas.isActiveAndEnabled && spatial ? card : null;
 
         void LateUpdate()
         {

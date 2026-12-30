@@ -1035,3 +1035,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** All pages inspected. The [package checker](../../../scripts/PracticeReport/README.md) verified 16 bookmarks, 25 placed images, 54 link annotations and 61 ZIP entries. The 36 historical files match the old archive byte for byte. All 11 native Mac windows match their capture hashes. Nine additional plates are labeled as studies. Repeated PDF generation gave the same SHA-256. No voices, recordings or credentials were added.
 
 **Capture next.** Keep original Unity windows for each case and the matching Hierarchy, plus the learner’s actual debrief. Record the revision, hardware, action and result. Retain the separate Blender and earlier Windows labels when new evidence arrives.
+
+## 128 • 2026-12-30 | Keep the reply clear of the patient card
+
+**Change.** Headset captions use the visible patient panel and silent coach card to choose an open position. Words remain stationary during ordinary head turns. Recalled panels can trigger a new placement. While aiming a landing, replies move above the horizon and stay clear of the floor preview.
+
+**Evidence.** [Panel study and reproduction](SpeechPanel/README.md). Prior examples covered up to 55.77% of the caption panel. All 287,820 regular placements, 20 travel returns and the 0.55 and 0.80 m forward tests cleared both eyes in the managed study. An extreme 1.15 m approach still obscured part of the caption in 56 of 10,950 eye samples, up to 67.55%. Recalling the panel cleared all 32 affected poses. Six managed configurations compiled. These are projected areas, not comfort or reading measurements.
+
+**Capture next.** Use the headset with ROOK and the case card visible. Trigger a reply while seated. Record a cancelled and completed teleport and step close enough to fill the view. Recall the panel with B or Y on a free controller and check both eyes.

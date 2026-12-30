@@ -151,17 +151,17 @@ namespace First180.Practice
             }
             if (subtitles==null)
             {
-                subtitles=new PulseSurface(transform,"Conversation captions",Vector3.zero,.00134f,744,152);
+                subtitles=new PulseSurface(transform,"Conversation captions",Vector3.zero,CaptionScale,CaptionWidth,CaptionHeight);
                 speaker=subtitles.Print("Speaker","",22,5,696,42,26,Mint,true);
                 line=subtitles.Print("Words","",22,45,696,99,28,Paper,false,TextAnchor.UpperLeft,true);
                 FocusSurface.Mount(subtitles,false);
                 subtitles.root.gameObject.SetActive(false);
             }
-            if (lastText==message && lastTitle==heading && subtitles.root.gameObject.activeSelf) return;
+            bool fresh=lastText!=message || lastTitle!=heading || !subtitles.root.gameObject.activeSelf;
+            PositionCaption(fresh);
+            if (!fresh) return;
             lastText=line.text=message;
             lastTitle=speaker.text=heading;
-            var gaze=eye.rotation;
-            subtitles.root.SetPositionAndRotation(eye.position+gaze*new Vector3(0,-.474f,1.51f),gaze);
             subtitles.root.gameObject.SetActive(true);
         }
     }

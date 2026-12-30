@@ -190,6 +190,7 @@ namespace First180.Practice
         }
         internal bool Covers(Vector3 from,Vector3 subject) => overlay && overlay.isActiveAndEnabled && card!=null &&
             FocusSurface.Between(card.root,from,subject);
+        internal RectTransform CaptionObstacle => overlay && overlay.isActiveAndEnabled ? card?.root : null;
         internal bool OwnsSurface(Collider hit)=>hit && content && hit.transform.IsChildOf(content);
     }
 }
