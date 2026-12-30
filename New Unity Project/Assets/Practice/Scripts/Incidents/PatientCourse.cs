@@ -15,7 +15,13 @@ namespace First180.Practice
         readonly bool bleed;
         float answerDelay;
         bool active, effective, pressure, sheltered, protectedFingers, missed;
-        public bool PressureMaintained => pressure;
+        bool pressureContact;
+        public bool PressureMaintained => pressure || pressureContact;
+        public void DirectContact(bool steady)
+        {
+            if (!active || !bleed || Escalated || pressure || BleedingControlled) return;
+            pressureContact = steady;
+        }
         public bool Sheltered => sheltered;
         public bool Protected => protectedFingers;
         public bool BleedingControlled { get; private set; }
@@ -79,6 +85,7 @@ namespace First180.Practice
                     Respond(.65f);
                     break;
                 case "pressure" when bleed:
+                    pressureContact = false;
                     pressure = true;
                     if (id == 2 && visit.earlyResolution)
                     {
@@ -135,14 +142,14 @@ namespace First180.Practice
             {
                 float intensity = id switch
                 {
-                    0 => 1.35f, 1 => 1.82f, 2 => pressure ? .40f : 1.33f,
-                    3 => pressure ? .51f : 1.57f, _ => sheltered ? .06f : .70f + visit.weather * .25f
+                    0 => 1.35f, 1 => 1.82f, 2 => PressureMaintained ? .40f : 1.33f,
+                    3 => PressureMaintained ? .51f : 1.57f, _ => sheltered ? .06f : .70f + visit.weather * .25f
                 };
                 // Training retains the critical warning while giving time to retry.
                 float floor = visit.certification ? 0f : 25f;
                 Stability = Math.Max(floor, Stability - visit.lossRate * intensity * dt);
                 if (bleed && !BleedingControlled)
-                    BloodLoss = Math.Min(1f, BloodLoss + (pressure ? .00068f : id == 3 ? .0044f : .0036f) * dt);
+                    BloodLoss = Math.Min(1f, BloodLoss + (PressureMaintained ? .00068f : id == 3 ? .0044f : .0036f) * dt);
                 if (id == 4 && !sheltered)
                     Exposure = Math.Min(1f, Exposure + dt * (.0016f + visit.weather * .0012f));
             }

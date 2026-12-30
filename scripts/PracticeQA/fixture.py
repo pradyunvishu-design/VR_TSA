@@ -13,7 +13,8 @@ FIXTURES = {
              "TreatmentManager", "TreatmentTool", "Care/ToolFrame", "Care/TreatmentTool.Presentation",
              "Care/TreatmentManager.Contacts", "Care/InjectorPractice", "Care/TreatmentManager.Injector",
              "Care/PracticeProcedureQa", "Incidents/EmergencyDirector", "Cast/CastRoster",
-             "Care/AirwayPractice", "Care/TreatmentManager.Airway"],
+             "Care/AirwayPractice", "Care/TreatmentManager.Airway", "Incidents/PatientCourse",
+             "Care/PressurePractice", "Care/TreatmentManager.Pressure"],
 }
 
 

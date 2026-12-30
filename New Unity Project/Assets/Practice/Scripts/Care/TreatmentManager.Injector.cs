@@ -151,6 +151,8 @@ namespace First180.Practice
                 case Signal.Activated:
                     injectionSite = frame.target;
                     lastInjectorAxis = frame.axis;
+                    room.encounter.Note("intervention-start",room.elapsed,
+                        "Trainer activated at outer thigh",ActionKind.Milestone);
                     Note("trainer_click", "Trainer activated at outer thigh");
                     Emit("trainer.activate");
                     Pulse(.58f, .086f);

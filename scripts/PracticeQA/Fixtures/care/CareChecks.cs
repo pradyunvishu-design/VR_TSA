@@ -21,7 +21,7 @@ static partial class CareChecks
         internal readonly PracticeRoom room = new();
         internal readonly Transform grip = new(), other = new();
         internal readonly Camera eye = new();
-        internal readonly TreatmentTarget thigh, upper, stranger, scapula, belly;
+        internal readonly TreatmentTarget thigh, upper, stranger, scapula, belly, wound, strap;
         internal Encounter attempt => room.encounter;
         internal readonly float dt;
         internal readonly int rate;
@@ -50,6 +50,8 @@ static partial class CareChecks
             eye.transform.parts.Add(eye);
             room.Visit = EmergencyDirector.Rehearse(scenario,cert,seed);
             room.encounter = new Encounter(scenario,cert,room.Visit.CreateDefinition(180));
+            room.Primary.Course = new PatientCourse(room.Visit);
+            room.Primary.Course.Begin();
             room.patients[0].transform.position = new Vector3(0,0,1.05f);
             if (chosen >= 0) attempt.ChoosePatient(chosen,0);
             if (safe) attempt.Perform("safety",0);
@@ -61,6 +63,8 @@ static partial class CareChecks
             stranger = Place(new(.32f,1.25f,1.15f),1,"epinephrine");
             scapula = Place(new(0,1.37f,1.22f),0,"backblows");
             belly = Place(new(0,1.03f,.88f),0,"thrusts");
+            wound = Place(new(-.32f,1.01f,.77f),0,"pressure");
+            strap = Place(new(-.34f,1.28f,.92f),0,"tourniquet");
             care.transform.parts.Add(room);
             tool = new TreatmentTool { name = "Trainer", actionId = action };
             tool.InitForTest();
@@ -145,6 +149,7 @@ static partial class CareChecks
     {
         InjectorChecks();
         AirwayChecks();
+        PressureChecks();
         Console.WriteLine("PASS " + checks + " procedure routing checks using managed scene doubles");
     }
 }

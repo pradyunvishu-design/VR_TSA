@@ -193,6 +193,8 @@ namespace First180.Practice
             int required = abdominal ? room.Visit.thrusts : room.Visit.backBlows;
             string motion = abdominal ? "Abdominal thrust" : "Back blow";
             Emit(abdominal ? "care.thrust" : "care.back");
+            if (!abdominal && drill.Count == 1)
+                room.encounter.Note("intervention-start",room.elapsed,"First supported back contact",ActionKind.Milestone);
             Note((abdominal ? "thrust:" : "back:") + drill.Count, motion + " " + drill.Count);
             if (drill.Count >= required)
             {

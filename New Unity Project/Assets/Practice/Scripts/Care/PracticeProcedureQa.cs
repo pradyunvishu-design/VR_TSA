@@ -27,6 +27,11 @@ namespace First180.Practice
                     Sample();
                     Sample(false, true);
                     break;
+                case "pressure":
+                    Hold(.72f);
+                    Sample(true,true);
+                    Hold(.43f);
+                    break;
                 case "backblows":
                 case "thrusts":
                     Sample(false, true);

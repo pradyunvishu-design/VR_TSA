@@ -297,6 +297,7 @@ namespace First180.Practice
     public class CrowdBystander : Component { }
     public class TreatmentManager : Component
     {
+        public bool Assisted => false;
         public TreatmentTool held;
         public void Release() => held = null;
         public void Grab(TreatmentTool tool, Transform hand) => held = tool;

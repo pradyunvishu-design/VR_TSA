@@ -76,7 +76,8 @@ namespace First180.Practice
             Pose(XRNode.Head, head.transform);
             var left=InputDevices.GetDeviceAtXRNode(XRNode.LeftHand);var right=InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
             right.TryGetFeatureValue(CommonUsages.secondaryButton,out bool panel);
-            if(panel && !oldPanel)panelUI?.Recenter();oldPanel=panel;
+            if (panel && !oldPanel && (heldHand != 1 || PanelOnly)) panelUI?.Recenter();
+            oldPanel = panel;
             left.TryGetFeatureValue(CommonUsages.menuButton,out bool menu);
             if(menu && !oldMenu){room.TogglePause();panelUI?.RefreshPanel(true);panelUI?.Recenter();}oldMenu=menu;
             left.TryGetFeatureValue(CommonUsages.primaryButton,out bool teleport);
@@ -102,8 +103,11 @@ namespace First180.Practice
             {
                 bool first = heldHand == 0;
                 Transform other = gloves.HasTracking(1 - heldHand) ? (first ? rightHand : leftHand) : null;
+                var activeDevice = first ? left : right;
+                activeDevice.TryGetFeatureValue(CommonUsages.secondaryButton,out bool operate);
+                bool support = care.Assisted ? operate : other && (first ? oldTriggerR : oldTriggerL);
                 care.Tracked(heldHand, first ? leftHand : rightHand, other, first ? oldTriggerL : oldTriggerR,
-                    other && (first ? oldTriggerR : oldTriggerL), Time.deltaTime);
+                    support, Time.deltaTime);
             }
             if(!PracticeSession.Get().loading && !PanelOnly && teleport && !oldTeleport && gloves.HasTracking(0) && Physics.Raycast(leftHand.position,leftHand.forward,out var hit,8,~0,QueryTriggerInteraction.Ignore) && hit.normal.y>.9f && hit.point.y<.5f)
             {

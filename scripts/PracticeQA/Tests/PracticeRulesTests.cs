@@ -25,6 +25,7 @@ static partial class PulseTests
         Kit();
         Injector();
         Airway();
+        Pressure();
         Console.WriteLine($"PASS {checks:N0} assertions on the production C# rules. No Unity engine was run.");
     }
 

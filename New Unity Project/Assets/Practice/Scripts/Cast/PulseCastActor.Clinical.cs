@@ -48,6 +48,15 @@ namespace First180.Practice
             if (room.scenarioId == 2 || room.scenarioId == 3)
             {
                 armCover = new PulseDressing(Anchor, shader, fabric, radius, "Covered injury");
+                if (room.Visit.earlyResolution)
+                {
+                    securedPad = FieldInstrument.Create("pressure_applied",Anchor);
+                    if (securedPad)
+                    {
+                        securedPad.FitArm(SleeveRadius + .002f);
+                        securedPad.gameObject.SetActive(false);
+                    }
+                }
                 controlBand = new PulseDressing(Anchor, shader, new Color(.16f, .19f, .21f), radius + .01f,
                     "Secured trainer strap");
             }
@@ -95,11 +104,9 @@ namespace First180.Practice
                 Vector3 end = elbow + line * (workshop ? .51f : .62f);
                 float mark = condition.bleedingControlled ? .17f :
                     Mathf.Clamp(.46f + condition.bloodLoss * 2f + Mathf.Sin(localSeconds * 4f) * .07f, .34f, 1f);
-                armCover.Place(true, root, end, forward, underPressure ? mark * .55f : mark);
-                if (wound) wound.position = (root + end) * .5f + forward * .067f;
-                Vector3 bicep = elbow - rightUpperArm.position;
-                controlBand.Place(bandSecured, rightUpperArm.position + bicep * .43f,
-                    rightUpperArm.position + bicep * .59f, forward);
+                bool held = condition.Course != null && condition.Course.PressureMaintained;
+                armCover.Place(true, root, end, forward, held ? mark * .55f : mark);
+                PositionBleedingSites(root,end,forward);
             }
             if (handCover != null)
             {

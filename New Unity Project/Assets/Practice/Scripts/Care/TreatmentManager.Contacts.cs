@@ -34,6 +34,7 @@ namespace First180.Practice
             var actor = room.CastStage ? room.CastStage.ActorFor(person) : null;
             Vector3 forward = actor ? actor.Facing : -person.forward;
             if (site.Accepts("backblows")) return -forward;
+            if (actor && site.Accepts("pressure") && actor.PadNormal.sqrMagnitude > .5f) return actor.PadNormal;
             if (site.Accepts("epinephrine"))
             {
                 var a = actor ? actor.Bone("Thigh_R") : null;
@@ -136,8 +137,9 @@ namespace First180.Practice
 
         public bool Assisted => !VRInteractionManager.Active || PracticeSession.Get().oneHand;
         public bool UsingSupport() => held && !Assisted &&
-            (held.actionId == "epinephrine" && injector.Covered || IsAirway(held.actionId));
-        public string FreeGesture() => UsingSupport() ? IsAirway(held.actionId) ? "press" : "pinch" : null;
+            (held.actionId == "epinephrine" && injector.Covered || IsAirway(held.actionId) ||
+                held.actionId == "pressure" && !PressureTransferred);
+        public string FreeGesture() => UsingSupport() ? held.actionId == "epinephrine" ? "pinch" : "press" : null;
 
         public void SuspendTouch()
         {
@@ -145,6 +147,7 @@ namespace First180.Practice
             current = null;
             previousSecondary = nextAux = false;
             if (held && IsAirway(held.actionId)) EndAirway(true);
+            if (held && held.actionId == "pressure") EndPressure(true);
             if (held && held.actionId == "epinephrine")
             {
                 guardView = 0;

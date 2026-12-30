@@ -22,6 +22,7 @@ namespace First180.Practice
     public class Actor : MonoBehaviour
     {
         public Vector3 Facing => Vector3.back;
+        public Vector3 PadNormal => Vector3.back;
         public float DinerBend;
         public Vector3 DinerFront => Facing;
         public Vector3 DinerBrace => new Vector3(0,1.23f,.83f);
@@ -35,6 +36,8 @@ namespace First180.Practice
     }
     public class PracticeRoom : MonoBehaviour
     {
+        public class Patient { public PatientCourse Course; }
+        public Patient Primary = new();
         public Encounter encounter;
         public VisitPlan Visit;
         public bool SupportDiner;
@@ -58,6 +61,7 @@ namespace First180.Practice
         public bool TryAction(string action)
         {
             bool ok = encounter.Perform(action,elapsed);
+            if (ok) Primary.Course.Apply(action);
             feedback = Assessment ? "Action recorded." : ok ? "Accepted." : "Rejected.";
             return ok;
         }
