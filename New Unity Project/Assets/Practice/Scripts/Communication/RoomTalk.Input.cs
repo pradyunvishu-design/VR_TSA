@@ -85,7 +85,9 @@ namespace First180.Practice
             if (desktop && !VRInteractionManager.Active) desktop.ReleaseView();
             addressed=subject;
             selectionAtIncident=room.EmergencyActive;
-            RequestPage=addressed==null || !addressed.person;
+            // Start from conversational context alone. A different tab for a
+            // witness would identify the potential patients before any signs.
+            RequestPage=addressed==null;
             ControlsOpen=true;
             PositionMenu();
         }

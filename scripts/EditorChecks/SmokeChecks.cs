@@ -260,6 +260,7 @@ partial class SmokeChecks
             !Directory.Exists("cache") && !Directory.Exists("other"),"Use the isolated test launcher");
         Directory.CreateDirectory("Design/PracticeDevelopment");
         DesktopChecks.Verify();
+        OrientationChecks.Verify();
         ReportPaths();
         AnchorsAndRecovery();
         new SmokeChecks().StartAndLoad();

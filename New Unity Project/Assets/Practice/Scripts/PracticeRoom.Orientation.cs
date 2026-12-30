@@ -69,6 +69,9 @@ namespace First180.Practice
                     if (observationLeft <= 0) observation = "";
                 }
             }
+            // Keep the neutral bearings live while an unseen assessed incident
+            // develops. Never restart an event or count down an opening twice.
+            if (EmergencyActive) return;
             calmTime -= dt;
             if (!routine || routine.ReadyForIncident) readySeconds += dt;
             if (calmTime > 0 || readySeconds < ActivityCadence.MinimumActivity(scenarioId, Visit.reactionSeconds)) return;

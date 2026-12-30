@@ -137,11 +137,15 @@ namespace First180.Practice
             if(scenarioId<0 || Paused || result!=null || session.loading) return;
             if (!session.Presenting && instructor && PracticeInput.Down(KeyCode.H) && !(Talk && Talk.OwnsInput)) RepeatInstruction();
             if (Layer) Layer.Step(Time.deltaTime);
-            if(!EmergencyActive)
-            {
-                WalkOrientation();
-                return;
-            }
+            TickVisit();
+        }
+        void TickVisit()
+        {
+            bool ongoing=EmergencyActive;
+            if (!CaseOpen) WalkOrientation();
+            // The first frame of the incident is still time zero. A hidden
+            // incident must continue to age while the visitor finds the person.
+            if (!ongoing) return;
             elapsed+=Time.deltaTime;
             if(session.certification && elapsed>=Definition.timeLimit) Complete(true);
         }

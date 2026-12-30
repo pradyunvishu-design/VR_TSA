@@ -164,8 +164,37 @@ static class ExchangeTraces
         }
     }
 
+    static void NeutralOptions()
+    {
+        foreach(int venue in Enumerable.Range(0,5))
+        foreach(bool exam in new[]{false,true})
+        foreach(int seed in Enumerable.Range(0,10))
+        {
+            var x=new Example(venue,seed,exam);
+            var t=x.chat;
+            foreach(bool started in new[]{false,true})
+            {
+                if(started) x.Incident();
+                foreach(var actor in new[]{x.lead,t.Patient(1),t.Patient(2),x.helper,null})
+                {
+                    t.OpenControls(actor);
+                    bool unaddressed=actor==null;
+                    Check(t.ControlsOpen && t.RequestPage==unaddressed,"Opening page reveals room role");
+                    Check(t.Choices.SequenceEqual(unaddressed?Exchange.Requests:Exchange.Questions),
+                        "All addressed listeners need the same initial choices");
+                    t.SwitchPage();
+                    Check(t.RequestPage!=unaddressed,"Both command pages available");
+                    t.CloseControls();
+                    t.Frame(.016f);
+                }
+            }
+            t.TearDown();
+        }
+    }
+
     static void Main()
     {
+        NeutralOptions();
         ChangeOfState();
         CallerTiming();
         foreach(int scene in Enumerable.Range(0,5))
@@ -243,7 +272,7 @@ static class ExchangeTraces
             right.isValid=false;
             left.isValid=true;
             left.down=true;t.Frame(.01f);left.down=false;t.Frame(.11f);
-            Check(t.ControlsOpen && t.RequestPage && t.Speech.count==0,"Left-only tap opens options");
+            Check(t.ControlsOpen && !t.RequestPage && t.Speech.count==0,"Left-only tap opens options");
             left.down=true;t.Frame(.01f);left.down=false;t.Frame(.1f);
             Check(!t.ControlsOpen,"Left-only tap can close");
             foreach (int side in new[]{1,2})
@@ -277,7 +306,8 @@ static class ExchangeTraces
             right.down=false;t.Frame(.03f);
             t.CloseControls();
             right.down=true;t.Frame(.01f);right.down=false;t.Frame(.11f);
-            Check(t.ControlsOpen && t.RequestPage && t.Speech.count==0,"short XR tap opens options");
+            Check(t.ControlsOpen && !t.RequestPage && t.Speech.count==0,"short XR tap opens options");
+            t.SwitchPage();
             int option=Array.IndexOf(t.Choices,V.WitnessAccount);
             Check(option>=0 && t.Pick(option) && !t.ControlsOpen,"manual witness account");
             xr.scene.Routine.Finish(xr.bystander,true);
@@ -335,6 +365,6 @@ static class ExchangeTraces
                 e.detail.Contains("no please")),"transcript was saved");
             t.TearDown();
         }
-        Console.WriteLine("PASS "+assertions+" checks · 210 simulated visits, 440 timed caller exchanges, keyboard, XR controls, text callbacks and caller interruption");
+        Console.WriteLine("PASS "+assertions+" checks · 210 simulated visits, 100 conversation comparisons, 440 timed caller exchanges, keyboard, XR controls, text callbacks and caller interruption");
     }
 }

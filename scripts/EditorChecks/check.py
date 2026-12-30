@@ -23,6 +23,8 @@ def between(text, first, after):
 def methods():
     root = qa.DEFAULT_PROJECT / "Assets/Practice"
     ui = (root / "Scripts/PracticeRoom.UI.cs").read_text()
+    orientation = (root / "Scripts/PracticeRoom.Orientation.cs").read_text()
+    room = (root / "Scripts/PracticeRoom.cs").read_text()
     smoke = (root / "Scripts/PracticeSmokeTests.cs").read_text()
     spatial = (root / "Scripts/PracticeSpatialQa.cs").read_text()
     routine = (root / "Editor/RoutinePlayVerification.cs").read_text()
@@ -41,7 +43,12 @@ def methods():
     return "\n".join([
         "using System; using System.Collections; using System.Collections.Generic;",
         "using System.IO; using System.Linq; using UnityEngine;",
+        "using Flat=System.Numerics.Vector2; using First180.Practice;",
         between(spatial, "public partial class PracticeSession", "// Uses the live board"),
+        "partial class OrientationChecks {",
+        between(room, "void TickVisit()", "public void BeginEmergency()"),
+        between(orientation, "void WalkOrientation()", "bool BlockedAtArrival("),
+        "}",
         "partial class DesktopChecks {",
         between(ui, "bool Button(float", "void OnGUI()"),
         "void Paint(){",
@@ -68,7 +75,9 @@ def main():
         source.write_text(methods(), encoding="utf-8")
         refs = list((qa.NETSDK / "packs/Microsoft.NETCore.App.Ref").glob("*/ref/net8.0/*.dll"))
         target = work / "SmokeChecks.dll"
-        qa.compile_cs(target, [source, HERE / "SmokeChecks.cs", HERE / "DesktopChecks.cs"], refs, [], executable=True)
+        walk = qa.DEFAULT_PROJECT / "Assets/Practice/Scripts/Incidents/OrientationWalk.cs"
+        qa.compile_cs(target, [source, HERE / "SmokeChecks.cs", HERE / "DesktopChecks.cs",
+                               HERE / "OrientationChecks.cs", walk], refs, [], executable=True)
         target.with_suffix(".runtimeconfig.json").write_text(json.dumps({"runtimeOptions": {
             "tfm": "net8.0", "framework": {"name": "Microsoft.NETCore.App", "version": "8.0.0"}}}))
         subprocess.run([str(qa.DOTNET), str(target)], cwd=work, env=qa.environment(), check=True)

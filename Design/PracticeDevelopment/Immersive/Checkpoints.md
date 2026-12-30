@@ -785,3 +785,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** The new isolated fixture passed 240 exit and reset checks across each round, result screens and both device flags, including repeated portal collisions, resume, contact bounce and timeout. Rebuilding caught a stale reference in the VR panel. The replacement compiled in all six managed configurations without warnings. Rules, care, 504 desktop clicks and 2,688 rehearsal trials passed offline.
 
 **Capture next.** In Unity Play Mode, click a certification return portal with multiple rounds completed. Show the “Confirm leave” warning, resume and retain the same round. Repeat with both grips and with a walked crossing in a headset. No Editor or headset capture yet.
+
+## 97 • 2026-12-30 | Let visible or audible changes drive discovery
+
+**Change.** Facing any person opens the same Questions page. Use Requests to ask for assistance, or open the menu while facing empty space to reach Requests first. This prevents the initial tab from revealing who may need assessment. The neutral visitor route continues to respond to movement while an incident goes unnoticed, without resetting the actual onset or patient clock.
+
+**Evidence.** The new role-blind comparison failed on the old menu and passed after the fix. 131,972 conversation checks, 35 moving orientation tests, 10,240 discovery visits, 1,463 dialogue routes and the staged rules and care suites passed offline. All six managed targets compiled without warnings.
+
+**Capture next.** Show the same opening page when addressing two different people before onset and then capture a scored visit where the walking directions update despite an off-camera cue. The card should change after the first check. No Editor image was captured.
