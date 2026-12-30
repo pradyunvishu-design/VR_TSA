@@ -113,6 +113,7 @@ namespace First180.Practice
                     Reach(rightUpperArm, rightForearm, rightHand, goal, outward, w * .88f);
                     break;
                 case VenueActivity.Startle:
+                    if (PoseRestingHands(right, w)) break;
                     goal = chest.position + right * .10f + front * .18f + up * .11f;
                     Reach(rightUpperArm, rightForearm, rightHand, goal, outward, w);
                     chest.rotation = Quaternion.AngleAxis(-6f * w, lean) * chest.rotation;
@@ -137,6 +138,7 @@ namespace First180.Practice
             chest.rotation = Quaternion.AngleAxis(6f + sway * 90f, Vector3.Cross(Vector3.up, front)) * chest.rotation;
             SeatLeg("Thigh_L", "Shin_L", "Foot_L", -right, tuckFeet ? .124f : .25f);
             SeatLeg("Thigh_R", "Shin_R", "Foot_R", right, tuckFeet ? .110f : .224f);
+            if (PoseRestingHands(right)) return;
             Reach(rightUpperArm, rightForearm, rightHand,
                 hips.position + front * .275f + right * .16f + Vector3.up * .085f, right - Vector3.up, .9f);
             Reach(Bone("UpperArm_L"), Bone("Forearm_L"), leftHand,

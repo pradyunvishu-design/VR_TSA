@@ -16,7 +16,7 @@ Both panels show the same six cameras, visit 180 and frame numbers. Each image u
 
 ## Implementation
 
-- `Assets/Practice/Scripts/Cast/SeatedVisitor.cs` retains the existing schedules, interruptions, accessories and fallback. The gallery and unrelated resting guests keep their original path.
+- `Assets/Practice/Scripts/Cast/SeatedVisitor.cs` retains the existing schedules, interruptions, accessories and fallback. The gallery keeps its original path. The separate [resting fit](Resting/README.md) covers the other 13 seats in all five rooms.
 - `PulseCastActor.Seated.cs` drives the two hand targets from one prop pose and shares forearm rotation with the wrist. The fitted heights are 740 and 720 mm in the café and 790 and 760 mm in the dining room. Changes to either mesh or table height require another fit check.
 - `PulseCastActor.Motion.cs` lets the guest at the café window tuck both feet in one leg pass. The profile accounts for 13–32 mm of cushion compression without moving the anchor or furniture.
 - The solver uses the existing arm markers and reach math. It follows the actor’s distance throttle and keeps the last grip when a pose is skipped. Reduced motion softens the chat gesture. A spoken reply or nod cancels the current lift. It can start again on the next scheduled activity.
@@ -25,7 +25,7 @@ Both panels show the same six cameras, visit 180 and frame numbers. Each image u
 
 The managed probe runs the production visitor schedule, motion, face and contact code against measured rig marks at 60 Hz. It records six seconds per assignment using actual seeded rosters. The test compares the original visitor in commit `dc8b914` with the new visitor and tests both horizontal import orientations. The fixture uses a managed transform substitute and omits live camera tracking, Unity physics and rendering.
 
-- All seven adult models were tested at all 18 seats. The 6,643 recorded poses across the 13 unaffected seats were identical in both traces.
+- All seven adult models were tested at all 18 seats. The first fit preserved all 6,643 recorded poses across the 13 resting seats. The subsequent lap fit preserved all 2,555 recorded poses from the five active seats.
 - The five active seats produced 12,600 consecutive managed frames per orientation. The largest one-frame step was 18.4 mm for a prop and 4.42° for a hand or elbow. Sixteen tests per orientation covered replies, nods, reaction interrupts, reduced motion, pause, throttling, missing marks and recovery.
 - Each near and far mesh pass measures the first and every fifth frame of the active seats, plus five frames per unaffected assignment. The geometry probe compares triangles against artwork near the actual seat. It permits normal contact with cushions and the floor. A contact count represents sampled poses, so one sustained overlap can count more than once.
 - The interruption check reimports an additional 416 near-mesh frames. No hand, face, accessory or tabletop intersections were detected in these frames.

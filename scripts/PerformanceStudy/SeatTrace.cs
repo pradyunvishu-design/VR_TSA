@@ -179,6 +179,8 @@ namespace First180.Practice
 
         partial void Inspect(int frame);
         static partial void Verify(string folder, string hand);
+        static partial void VerifyRest(PulseCastActor[] actors, int[] keep, StreamWriter samples);
+        static partial void SummarizeRest();
 
         internal static void Main(string[] args)
         {
@@ -202,6 +204,7 @@ namespace First180.Practice
                 }
             }
             using var file = new StreamWriter(Path.Combine(folder, args[1]));
+            using var reactions = args.Length > 3 ? new StreamWriter(Path.Combine(folder, args[3])) : null;
             for (int venue = 0; venue < 5; venue++)
             {
                 var seats = VenueSeats.For(venue);
@@ -224,12 +227,14 @@ namespace First180.Practice
                         foreach (int k in keep) actors[k].Inspect(frame);
                         if (frame == 1 || frame % 5 == 0) foreach (int k in keep) actors[k].Print(file, frame);
                     }
+                    VerifyRest(actors, keep, reactions);
                 }
                 if (seen.Count != seats.Length * 7)
                     throw new InvalidOperationException($"Venue {venue} did not cover all seven adults per seat.");
                 Console.WriteLine($"Room {venue} observed {seen.Count} seated variants.");
             }
             Verify(folder, args[2]);
+            SummarizeRest();
         }
     }
 }

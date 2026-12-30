@@ -15,19 +15,25 @@ def checked_report(name, size):
 
 
 def untouched():
-    # Ignore the body pose of the five intentionally changed tasks.
-    # All other guests, all schedules and all anchors must be preserved.
-    with (OUT / "baseline-seated.tsv").open() as baseline, (OUT / "seated.tsv").open() as fitted:
-        unaffected = 0
-        for a, b in zip(baseline, fitted, strict=True):
+    # Two disjoint milestones. Preserve all schedules and anchors, then
+    # compare all joints on the seats outside each change.
+    with (
+        (OUT / "baseline-seated.tsv").open() as baseline,
+        (OUT / "first-fit.tsv").open() as fitted,
+        (OUT / "seated.tsv").open() as current,
+    ):
+        unaffected = carried = 0
+        for a, b, c in zip(baseline, fitted, current, strict=True):
             old = a.split()
-            new = b.split()
-            assert old[:19] == new[:19], (old[:7], new[:7])
+            assert old[:19] == b.split()[:19] == c.split()[:19], old[:7]
             if (int(old[0]), int(old[2])) not in ACTIVE:
                 assert a == b, old[:7]
                 unaffected += 1
-    assert unaffected == 13 * 7 * 73
-    print(f"{unaffected} untouched seat samples were identical across the two traces.")
+            else:
+                assert b == c, old[:7]
+                carried += 1
+    assert unaffected == 13 * 7 * 73 and carried == 5 * 7 * 73
+    print(f"First fit preserved {unaffected} resting poses. Lap fit preserved {carried} active poses.")
 
 
 def total(rows, key):

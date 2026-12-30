@@ -609,3 +609,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** The first review links 367 files, 71 source records, 44 Unity dependencies and 18 toolchain items. All 11 inventory checks passed. The staged report matched its inputs, including GUID and source fingerprints. The audit never loads private audio or treats a free download as permission.
 
 **Capture next.** Unity Project window, select a source mesh from Resources → PulseCast with the Model importer visible. Show the matching GUID and source entry beside it. The four CSV files are review documents and carry no claim of being Editor screenshots.
+
+## 75 • 2026-12-30 | Let seated guests rest their hands naturally
+
+**Change.** Thirteen bench and desk positions now use a resting arm pose fitted to each adult, including jacket cuffs. The reaction pose lifts clear of the furniture. The other five seats keep their cup, meal, book and conversation actions. The lobby, children, patients and master Blender files are unchanged.
+
+**Evidence.** [Before and after](PerformanceStudy/Resting/Resting.jpg) shows the project FBXs in Blender with approximate lighting. [Reproduction notes](PerformanceStudy/Resting/README.md) cover both horizontal orientations and detail levels. All 4,732 measured poses passed the clearance checks. The 2,555 earlier active seat samples remained identical. All six managed build targets and clinical fixtures passed again. Full finger articulation is limited by the original rig.
+
+**Capture next.** In the North Ridge scene, watch a seated visitor in the shelter. Keep their lap, cuffs and bench visible in Game view. Capture a second frame as the guest reacts to a nearby sound. Select PulseCastActor in the Inspector to document the live animation. No Editor image was available.

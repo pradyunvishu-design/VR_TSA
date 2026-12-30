@@ -54,16 +54,7 @@ def geometry():
         public static float SmoothStep(float a,float b,float t){ t=Clamp01(t); return Lerp(a,b,t*t*(3-2*t)); }
         public static float MoveTowards(float x,float y,float dt)=>Math.Abs(y-x)<=dt?y:x+Math.Sign(y-x)*dt;
         public const float Deg2Rad =""",
-        "public bool activeInHierarchy = true;": """public bool activeInHierarchy = true;
-        public Transform transform;
-        public GameObject(){}
-        public GameObject(string label){transform=new Transform();transform.gameObject=this;transform.label=label;}
-        public T AddComponent<T>() where T:MonoBehaviour,new() {
-            T item=new T{transform=transform}; transform.parts.Add(item);return item;
-        }""",
         "public GameObject gameObject = new();": """public GameObject gameObject = new();
-        public Transform(){gameObject.transform=this;}
-        public string label;
         public void SetPositionAndRotation(Vector3 p,Quaternion r){position=p;rotation=r;}""",
         "public static List<Object> scene = new();": """public static void Destroy(Object x){}
         public static List<Object> scene = new();""",
@@ -119,7 +110,7 @@ def build(name, sources, args=()):
     subprocess.run([str(DOTNET), str(dll), str(OUT), *args], env=env, cwd=ROOT, check=True)
 
 
-def seated(mirror=False, baseline=False):
+def seated(mirror=False, baseline=False, first_fit=False):
     OUT.mkdir(parents=True, exist_ok=True)
     shared = OUT / "ActorMethods.cs"
     faces = (SCRIPTS / "Cast/PulseCastActor.cs").read_text()
@@ -150,18 +141,30 @@ def seated(mirror=False, baseline=False):
         "Cast/OpenBook",
     ]
     folder = SCRIPTS / "Cast"
-    sources = [folder / "SeatedVisitor.cs", folder / "PulseCastActor.Seated.cs", HERE / "Checks.cs"]
-    if baseline:
-        base = "dc8b914fc97daa46f4fec8b3424d2fba20596225"
-        src = SCRIPTS / "Cast/SeatedVisitor.cs"
+    sources = [folder / "PulseCastActor.Seated.cs", folder / "PulseCastActor.Resting.cs"]
+    hand = "mirror" if mirror else "normal"
+    overlays = []
+    if baseline or first_fit:
+        # Replay the archived visitor registrations. Neither version opts into
+        # the later lap fit. This keeps the earlier contact study reproducible.
+        base = (
+            "dc8b914fc97daa46f4fec8b3424d2fba20596225"
+            if baseline
+            else "30778d7eb7f46c45be44e481f48d28125ae16c4d"
+        )
+        src = folder / "SeatedVisitor.cs"
         original = OUT / "LegacyVisitor.cs"
         original.write_bytes(
             subprocess.check_output(
                 ["git", "show", base + ":" + src.relative_to(ROOT).as_posix()], cwd=ROOT
             )
         )
-        sources = [original]
-    output = "baseline-seated.tsv" if baseline else "mirror-seated.tsv" if mirror else "seated.tsv"
+        sources.append(original)
+        output = "baseline-seated.tsv" if baseline else "first-fit.tsv"
+    else:
+        sources.extend([folder / "SeatedVisitor.cs", HERE / "Checks.cs", HERE / "Resting/Overlay.cs"])
+        output = "mirror-seated.tsv" if mirror else "seated.tsv"
+        overlays = [hand + "-startle.tsv"]
     build(
         "SeatTrace",
         [
@@ -173,7 +176,7 @@ def seated(mirror=False, baseline=False):
             *[SCRIPTS / (k + ".cs") for k in cls],
             *sources,
         ],
-        [output + ".partial", "mirror" if mirror else "normal"],
+        [output + ".partial", hand, *overlays],
     )
 
     (OUT / (output + ".partial")).replace(OUT / output)
@@ -186,4 +189,7 @@ if __name__ == "__main__":
     variant = parser.add_mutually_exclusive_group()
     variant.add_argument("--mirror", action="store_true")
     variant.add_argument("--baseline", action="store_true")
-    seated(**vars(parser.parse_args()))
+    args = parser.parse_args()
+    seated(**vars(args))
+    if args.baseline:
+        seated(first_fit=True)

@@ -41,6 +41,7 @@ namespace First180.Practice
                 _ => Occupation.Rest
             };
             if (!props) { role = Occupation.Rest; return; }
+            if (role == Occupation.Rest && scene.scenarioId >= 0) actor.RestHands();
             switch (role)
             {
                 case Occupation.Coffee:
