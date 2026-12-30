@@ -633,3 +633,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** The [gauge detail](Rooms/Trail/Dial-checked.png) is an offline model preview. The changed pixels are confined to the lettering. The FBX reimport, 81 selection rays, 1,032 route samples, eight landing marks, 256 visit plans, twelve source tests and seven serialized scene connections passed.
 
 **Capture next.** At the exposed lookout, approach the wind meter from the signposted side. Capture its reset button at seated height before pressing, then display the moving gauge in Game view. Use the [view coordinates](Rooms/Trail/Handoff.md) for a matched shot.
+
+## 78 • 2026-12-30 | Plan the recording session and map sound placement
+
+**Change.** [Cues.csv](AudioList/Cues.csv) gives the team filenames, ownership, recording direction, timing and destination for 96 non-dialogue cues and 77 optional alternate takes. Thirty measured origins share 13 textures. The runtime lookup, rehearsal effects, breath selection, beat clock, occlusion rules and two music regions are ready for the playback integration. The only music slot is a single original master from the team.
+
+**Evidence.** Every key and variant matched the recording list. The [placement study](Acoustics/SpatialAtlas.md) located each source within 0.50 mm of its intended surface. At most two local zones overlapped in the survey. The six managed builds and 1,910,744 portable rule checks passed, including silence during obstruction, recording-only music, clip level bounds and clocks across pauses. No final WAVs were supplied.
+
+**Capture next.** Select CueDirectory and SoundSpots in Unity’s Project window. Actual volume, spatial direction and caption timing require the playback checks in a later milestone. Use the sheet as the team’s recording brief.
