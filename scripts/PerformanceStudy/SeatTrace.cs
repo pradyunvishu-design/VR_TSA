@@ -214,7 +214,8 @@ namespace First180.Practice
                 {
                     int seed = attempt == 0 ? 180 : deck.Next();
                     var room = new PracticeRoom { Visit = EmergencyDirector.Rehearse(venue, true, seed) };
-                    var roster = CastRoster.Seated(venue, room.RosterSeed, room.Visit.cast, seats.Length);
+                    var roster = CastRoster.Seated(venue, room.RosterSeed, room.Visit.cast, seats.Length,
+                        peerAtSecondCounter: room.Visit.firstCounter);
                     var keep = Enumerable.Range(0, seats.Length).Where(k => seen.Add((k, roster[k].name))).ToArray();
                     if (keep.Length == 0) continue;
                     var actors = seats.Select((s, k) => new PulseCastActor(room, roster[k], k, s.seat, s.face)).ToArray();

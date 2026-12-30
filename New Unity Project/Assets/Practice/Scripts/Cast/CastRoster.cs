@@ -80,9 +80,11 @@ namespace First180.Practice
             {
                 // No minors on loading or fabrication floors, even in the visitor lanes.
                 plan[3 - peer] = adults[5];
-                plan[5] = adults[1];
+                // A second appearance of the peer at the east windows stays
+                // clear of their possible errand at the southern counter.
+                plan[5] = adults[2];
                 plan[FamilyGuest] = adults[6];
-                plan[9] = adults[2];
+                plan[9] = adults[1];
                 plan[10] = adults[4];
             }
             return plan;
@@ -96,7 +98,8 @@ namespace First180.Practice
             return adults;
         }
 
-        public static CastMember[] Seated(int scene, int seed, CastMember[] walking, int count)
+        public static CastMember[] Seated(int scene, int seed, CastMember[] walking, int count,
+            bool peerAtSecondCounter = true)
         {
             if (count <= 0) return Array.Empty<CastMember>();
             if (walking == null || walking.Length < WalkingCount)
@@ -107,10 +110,43 @@ namespace First180.Practice
                 m != walking[FamilyHost] && m != walking[11]);
             var random = new Random(unchecked(seed + 7919 * (scene + 1)));
             Shuffle(deck, random);
+            SeparateMatches(deck, walking, scene, count, peerAtSecondCounter);
             var seated = new CastMember[count];
             for (int i = 0; i < count; ++i)
                 seated[i] = deck[i % deck.Length];
             return seated;
+        }
+
+        static void SeparateMatches(CastMember[] deck, CastMember[] walking, int scene, int count,
+            bool peerAtSecondCounter)
+        {
+            // Repair only nearby duplicates. Prefer an unused guest or a swap
+            // that resolves two conflicts. No additional draws affect the visit.
+            int used = Math.Min(count, deck.Length);
+            for (int i = 0; i < used; ++i)
+            {
+                if (!Nearby(i, deck[i])) continue;
+                int partner = -1;
+                for (int j = deck.Length - 1; j >= 0; --j)
+                {
+                    if (Nearby(i, deck[j]) || (j < used && Nearby(j, deck[i]))) continue;
+                    if (j >= used || Nearby(j, deck[j])) { partner = j; break; }
+                    if (partner < 0) partner = j;
+                }
+                if (partner >= 0) (deck[i], deck[partner]) = (deck[partner], deck[i]);
+            }
+
+            // The named seats lie within three metres of these ordinary
+            // lanes. scripts/PerformanceStudy/Seating verifies the source paths.
+            bool Nearby(int seat, CastMember guest) => (scene, seat) switch
+            {
+                (0, 0) or (1, 0) or (4, 2) => guest == walking[9],
+                (2, 2) or (3, 1) or (4, 0) => guest == walking[10],
+                (0, 3) => guest == walking[4] || (peerAtSecondCounter && guest == walking[OtherErrand(scene)]),
+                (1, 2) => guest == walking[OtherErrand(scene)],
+                (1, 3) => peerAtSecondCounter && guest == walking[OtherErrand(scene)],
+                _ => false
+            };
         }
 
         static CastMember[] Shuffle(CastMember[] deck, Random random)

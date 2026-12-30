@@ -657,3 +657,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** Regression checks exercise immediate children, nested frame waits, failure, cancellation and unsupported instructions. All 1,910,755 rules and the six managed compile targets passed. This corrects the test harness. A live Editor pass is still required and no earlier check is evidence of a live procedure.
 
 **Capture next.** Run RoutinePlayVerification for Relay Hall in an isolated copy, then capture the Unity Console with the survey, simulated call, airway and single-record assertions and the run seed. If it fails, keep the first failure and full stack trace. Do not rely on a single completion log line.
+
+## 81 • 2026-12-30 | Give each face room
+
+**Change.** `CastRoster` repairs near duplicates without rerolling the people who need help. The assigned service counter now informs the seating pass. Workshop and parcel visitors trade two walking lanes. [East window comparison and validation](PerformanceStudy/Seating/README.md).
+
+**Evidence.** Across 10,000 seeded normal visits, no matching seated and walking pair came within 3 m, and no pair of matching walking paths came within 4 m. This geometric check excludes emergency detours. All seven adult models still appear at every seat across the sample. The separate still is an offline Blender FBX comparison. Six managed compilations, the staged scenes, rules and interaction checks passed.
+
+**Capture next.** In Unity Play Mode, use café visit 180. In Scene view face the east window with Seated guests and the approaching walker expanded. Capture Olivia at the table and Amara in the aisle. Follow the two longer routes through the parcel handoff and the workshop aisle to check sight lines.

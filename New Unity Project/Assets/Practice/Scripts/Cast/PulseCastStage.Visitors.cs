@@ -45,7 +45,8 @@ namespace First180.Practice
             if (!finishes || !finishes.gameObject.activeInHierarchy) return;
             var group = new GameObject("Seated guests").transform;
             group.SetParent(room.transform, false);
-            var guests = CastRoster.Seated(room.scenarioId, RosterSeed, plan, seats.Length);
+            var guests = CastRoster.Seated(room.scenarioId, RosterSeed, plan, seats.Length,
+                peerAtSecondCounter: room.Visit?.firstCounter ?? true);
             var art = Resources.Load<RoutineProps>("RoutineProps");
             for (int i = 0; i < seats.Length; i++)
             {

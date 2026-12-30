@@ -74,7 +74,8 @@ namespace First180.Practice
                 {
                     var room = new PracticeRoom { Visit = EmergencyDirector.Rehearse(v, true, 180) };
                     var seats = VenueSeats.For(v);
-                    var who = CastRoster.Seated(v, room.RosterSeed, room.Visit.cast, seats.Length)[s];
+                    var who = CastRoster.Seated(v, room.RosterSeed, room.Visit.cast, seats.Length,
+                        peerAtSecondCounter: room.Visit.firstCounter)[s];
                     var a = new PulseCastActor(room, who, s, seats[s].seat, seats[s].face);
                     var tool = (Transform)Prop.GetValue(a.guest);
                     a.Act(task, 3.7f);
