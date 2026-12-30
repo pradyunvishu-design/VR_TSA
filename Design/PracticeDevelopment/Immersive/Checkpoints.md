@@ -127,3 +127,11 @@ This log records Codex-assisted work for the team's practice copy. The team's in
 **Evidence.** [35 Blender renders and outfit matrix](Cast/Wardrobe.md) and [fit and export checks](Cast/WardrobeChecks.md) cover 25 combinations in 11 FBX files with a shared atlas. The offline checks scanned 17,349 clothing poses and 16,741 body poses. All 36 exported asset hashes match the staged build. Six compiler configurations, 48 shader stages and 611,141 offline assertions passed. A follow-up motion review flagged wrist intersections in older neutral animation clips. None of these checks establishes Unity playback.
 
 **Capture next.** In Unity Play mode, expand PulseCastStage, select a worker's CloseClothing and capture the Scene view and SkinnedMeshRenderer. Then select the actor's LODGroup and capture the transition in the Game view. Repeat for café staff and a hiker as described in the outfit matrix. Editor captures are pending.
+
+## 15 • 2026-12-30 | Switchback service and spill
+
+**Change.** Optional ticket printing and collection, a second espresso cycle, cup lifts and the impact of the dropped mug connect the ordinary café routine to the emergency. The order is optional. Clinical actions, timing and evaluation stay with the shared room.
+
+**Evidence.** [Café checks, Foley and views](Rooms/Cafe/Checkpoint.md). The integrated layer passed 9,794 assertions over 384 simulated runs, the six offline compiler configurations and the seven-scene check. Reimported geometry passed all 48 rays and 288 route assignments. These [ticket](Rooms/Cafe/Switchback-Ticket.png), [extraction](Rooms/Cafe/Switchback-Shot.png), [table](Rooms/Cafe/Switchback-Window.png) and [splash](Rooms/Cafe/Switchback-Spill.png) views show the actual assets staged outside Unity. The café artist's original tests used a separate base revision.
+
+**Capture next.** In Play mode frame the till with CafeActivity and Order ticket selected, then the patient's dropped cup at impact and 0.83 seconds later. Verify both controller triggers, desktop use and that an interrupted pour never blocks care. No Unity screenshot yet.
