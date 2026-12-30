@@ -54,7 +54,10 @@ static partial class CareChecks
             {
                 if (!tracked) return care.PointPocket(To(point),press,hand,out _);
                 hand.position=point.position-Vector3.forward*(full?.08f:.41f);
-                return care.HandPocket(side,hand,press,press);
+                var pointer=new Transform{position=hand.position};
+                if (full) pointer.rotation=Quaternion.Euler(0,32,0);
+                else hand.rotation=Quaternion.Euler(0,-32,0);
+                return care.HandPocket(side,hand,press,press,pointer);
             }
             void Wait(int n)
             {

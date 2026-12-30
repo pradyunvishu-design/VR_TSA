@@ -180,7 +180,20 @@ namespace First180.Practice
                 var inspect=Button(panel,"Inspect patient "+(char)('A'+slot));
                 Approach(room.patients[room.PatientInSlot(slot)].transform);
                 panel.RefreshPanel(true);
-                if(inspect) rig.ApplyHand(1,rig.rightHand,inspect.GetComponent<Collider>(),1,true,true,false,false,false);
+                if (inspect)
+                {
+                    var site=(RectTransform)inspect.transform;
+                    var from=Camera.main.transform.position;
+                    var saved=Camera.main.transform.rotation;
+                    // A user can recall the side board at the patient's side.
+                    panel.Recenter();
+                    var centre=site.TransformPoint(site.rect.center);
+                    check(panel.SideControl(0,new Ray(from,centre-from),out var pressed,out var at) &&
+                        pressed==inspect && Vector3.Distance(centre,at)<.005f && Camera.main.transform.rotation==saved,
+                        "Live bedside card uses its own plane without rotating the user");
+                    panel.HideCursor(0);
+                    rig.ApplyHand(1,rig.rightHand,inspect.GetComponent<Collider>(),1,true,true,false,false,false);
+                }
                 check(inspect && room.inspected==room.PatientInSlot(slot) && prioritize && prioritize.Available,
                       "Spatial inspection selects the displayed A/B/C slot "+slot);
                 string expected="PATIENT "+(char)('A'+slot)+"  /  INSPECTED";

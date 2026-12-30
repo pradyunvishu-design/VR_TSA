@@ -63,6 +63,7 @@ namespace First180.Practice
             return null;
         }
 
+        internal bool Contains(int index) => isActiveAndEnabled && cursors[index] && cursors[index].gameObject.activeSelf;
         internal void Hide(int index) { if (cursors[index]) cursors[index].gameObject.SetActive(false); }
         void OnDisable() { Hide(0);Hide(1); }
         void OnDestroy() { if (ink) Destroy(ink); }

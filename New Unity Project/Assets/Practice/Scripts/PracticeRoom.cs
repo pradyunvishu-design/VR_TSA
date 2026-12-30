@@ -18,6 +18,7 @@ namespace First180.Practice
         public void TogglePause()
         {
             resetConfirm=leaveConfirm=false;
+            handoff.Cancel();
             Paused=!Paused;
             settingsPage=0;
             if (Paused && Talk) Talk.CancelInput();

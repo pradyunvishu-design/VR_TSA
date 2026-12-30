@@ -46,6 +46,7 @@ static class ParcelChecks
             room.CastStage = room.gameObject.AddComponent<PulseCastStage>();
             room.CastStage.clerk = new GameObject("Clerk").AddComponent<PulseCastActor>();
             room.gameObject.AddComponent<TreatmentManager>();
+            room.gameObject.AddComponent<SpatialPanel>();
             trolley = new GameObject("Loading lane parcel trolley",room.transform).transform;
             trolley.position = new Vector3(.88f,0,2.4f);
 
@@ -343,8 +344,54 @@ static class ParcelChecks
         XRSettings.isDeviceActive=false;
     }
 
+    static void SideCards()
+    {
+        var v=new Visit(91,false);
+        XRSettings.isDeviceActive=true;
+        var left=InputDevices.GetDeviceAtXRNode(XRNode.LeftHand);
+        var right=InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
+        var care=v.room.GetComponent<TreatmentManager>();
+        var tool=new GameObject("Cabinet tool").AddComponent<TreatmentTool>();
+        var other=tool.gameObject.AddComponent<BoxCollider>();
+        void Frame()=>Invoke(v.xr,"Update");
+        Physics.next=new RaycastHit{collider=other,distance=.42f};
+        int count=0;
+        var card=new GameObject("Control on the far side of a table").AddComponent<SpatialButton>();
+        card.onSelect=()=>count++;
+        EquipmentDouble.sideFace=card;
+        Frame();
+        left.pressed=right.pressed=true;
+        Frame();
+        Check(count==1,"Simultaneous triggers advanced two cards");
+        Frame();
+        Check(count==1,"Held trigger repeated");
+        left.pressed=right.pressed=false;
+        Frame();
+        right.gripped=true;
+        Frame();
+        EquipmentDouble.sideFace=null;
+        Frame();
+        Check(!care.held,"UI grip leaked onto tool");
+        right.gripped=false;Frame();
+        right.gripped=true;Frame();
+        Check(care.held==tool,"Deliberate regrip failed");
+        right.pressed=true;Frame();
+        EquipmentDouble.sideFace=card;
+        Frame();
+        Check(care.held && care.holding && count==1,"Card interrupted an in-progress hold");
+        right.pressed=false;Frame();
+        right.pressed=true;Frame();
+        Check(count==2 && care.held==tool,"Holding hand could not select a side card");
+        right.gripped=right.pressed=false;Frame();
+        Check(!care.held,"Tool stuck after UI release");
+        EquipmentDouble.sideFace=null;
+        XRSettings.isDeviceActive=false;
+        Physics.next=default;
+    }
+
     static void Main()
     {
+        SideCards();
         PersonalControls(0);
         PersonalControls(1);
         foreach (bool art in new[] { true,false })

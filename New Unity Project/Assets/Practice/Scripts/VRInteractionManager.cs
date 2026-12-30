@@ -25,7 +25,7 @@ namespace First180.Practice
         SpatialPanel panelUI;
         readonly SpatialButton[] hovered = new SpatialButton[2];
         readonly ControllerHands gloves = new ControllerHands();
-        bool watching,menuFrame,headTracked;
+        bool watching,menuFrame,headTracked,selectedControl;
         readonly HeadTracking origin=new HeadTracking();
         CharacterController body;
         float waitingForHead;
@@ -184,6 +184,7 @@ namespace First180.Practice
                 if (layout.Turn!=0) transform.RotateAround(head.transform.position,Vector3.up,layout.Turn*options.Angle);
             }
             usingTool[0]=usingTool[1]=false;
+            selectedControl=false;
             bool panels=PanelOnly;
             // Nonmodal geometry must be gone before raycasts on the first
             // aim frame. Show the board again only after removing the ring.
@@ -285,13 +286,21 @@ namespace First180.Practice
             bool grip,bool grab,bool panelOnly)
         {
             bool personal=panelOnly && panelUI && panelUI.PersonalControl();
-            bool modal=personal || !panelOnly && (menuFrame || (room.Talk && room.Talk.ControlsOpen));
+            bool conversation=!panelOnly && (menuFrame || (room.Talk && room.Talk.ControlsOpen));
+            Vector3 point=hand.position;
+            Ray ray=new Ray(hand.position,hand.forward);
+            SpatialButton face=null;
+            // A world gesture already in progress can cross a side card.
+            // Only fresh presses on visible controls become UI actions.
+            bool side=!panelOnly && !conversation && panelUI && (!trigger || down || focus.Captured(index)) &&
+                panelUI.SideControl(index,ray,out face,out point);
+            if (!personal && !side && panelUI) panelUI.HideCursor(index);
+            bool modal=personal || conversation || side;
             focus.Update(index,modal,trigger,down,grip,grab);
             if (!modal && !focus.Busy(index)) return false;
             if (care) care.CancelSurvey(index);
-            Vector3 point=hand.position;
-            var face=personal ? panelUI.PointControl(index,new Ray(hand.position,hand.forward),out point) :
-                modal && room.Talk?room.Talk.AimMenu(index,hand,out point):null;
+            if (personal) face=panelUI.PointControl(index,ray,out point);
+            else if (conversation && room.Talk) face=room.Talk.AimMenu(index,hand,out point);
             if (hovered[index]!=face)
             {
                 if (hovered[index]) hovered[index].SetHover(index,false);
@@ -305,7 +314,11 @@ namespace First180.Practice
                 if (!grip) { care.Release(); heldHand=-1; }
                 else if (!panelOnly && !focus.Captured(index)) usingTool[index]=true;
             }
-            if (face && down) face.Invoke();
+            if (face && down && !selectedControl)
+            {
+                selectedControl=true;
+                face.Invoke();
+            }
             return true;
         }
 
@@ -345,7 +358,7 @@ namespace First180.Practice
                 usingTool[index] = true;
                 return;
             }
-            if (care && !care.held && care.HandPocket(index,hand,grip,gripDown))
+            if (care && !care.held && care.HandPocket(index,hand,grip,gripDown,pointers[index]))
             {
                 if (care.held) heldHand=index;
                 return;

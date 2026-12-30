@@ -242,7 +242,7 @@ namespace First180.Practice
                 {
                     showingReassessment=!showingReassessment;
                 }
-                if(session.certification && Button(1173,662,382,46,"Finish this case / hand over")) Complete();
+                if(session.certification && Button(1173,662,382,46,HandoffLabel)) RequestHandoff();
             }
             if(session.certification) Label(1173,724,375,48,feedback,smallStyle);
             else if (Button(1173,724,382,46,"H    Repeat ROOK guidance")) RepeatInstruction();
@@ -258,7 +258,7 @@ namespace First180.Practice
                 return "PATIENT "+patientLabels[id]+(!SelectingPatient?"  /  SELECTED":"  /  INSPECTED");
             }
         }
-        internal string TrainingStepLabel => "TRAINING  /  "+encounter.Step+" OF "+Definition.instructions.Length+" COMPLETE";
+        internal string TrainingStepLabel => "TRAINING  /  "+encounter.Step+" OF "+encounter.RequiredSteps+" COMPLETE";
         internal string CurrentTrainingInstruction => encounter.NextAction is "safety" or "monitor" ?
             ContactInstruction : encounter.NextInstruction;
 

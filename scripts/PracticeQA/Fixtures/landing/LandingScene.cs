@@ -46,6 +46,7 @@ namespace UnityEngine
     }
     public class GameObject:Object
     {
+        public bool activeInHierarchy=true;
         public GameObject(string label){name=label;}
         public T AddComponent<T>() where T:new()=>new T();
     }
@@ -112,7 +113,7 @@ namespace UnityEngine
         internal static bool saturated,full,removeFloor;
         public static void Reset(int id,float floorLevel)
         {
-            floor.name=id<0?"Inset Floor":id==4?"Shelter deck":"Floor";
+            floor.name=id<0?"Inset Floor":id==4?(floorLevel>.1f?"Shelter deck":"Packed snow walking surface"):"Floor";
             extra=null;
             normal=Vector3.up;
             y=floorLevel;
@@ -153,7 +154,9 @@ namespace UnityEngine
 }
 namespace First180.Practice
 {
-    public class PracticeRoom:Component { public int scenarioId; }
+    public class PracticeRoom:Component { public int scenarioId;public PulseCastStage CastStage; }
+    public class PulseCastStage:Component { public readonly List<PulseCastActor> Actors=new(); }
+    public class PulseCastActor:Component { public Transform Anchor=>transform; }
     public class PracticePatient:Component {}
     public class CrowdBystander:Component {}
     public class PracticePortal:Component {}

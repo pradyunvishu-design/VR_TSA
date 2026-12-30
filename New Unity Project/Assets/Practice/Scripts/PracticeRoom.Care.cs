@@ -5,6 +5,17 @@ namespace First180.Practice
     public partial class PracticeRoom
     {
         bool diagnosisDeferred;
+        Handoff handoff;
+        internal string HandoffLabel => handoff.Ready(elapsed) ? "Confirm handoff" : "Finish case and hand over";
+        internal void RequestHandoff()
+        {
+            if (!Assessment || !CanRevise || SelectingPatient || SelectingCondition)
+            {
+                handoff.Cancel();
+                return;
+            }
+            if (handoff.Confirm(elapsed)) Complete();
+        }
         public bool CanRevise => encounter != null && EmergencyActive && !Suspended;
         public bool Assessment => session && session.certification;
         public event System.Action<string, bool> ActionCommitted;
@@ -30,6 +41,7 @@ namespace First180.Practice
         public void ReviewPatient()
         {
             if (!CanRevise || encounter.SelectedPatient < 0) return;
+            handoff.Cancel();
             RevisingPriority = true;
             RevisingDiagnosis = false;
             inspected = -1;
@@ -39,6 +51,7 @@ namespace First180.Practice
         public void ReviewDiagnosis()
         {
             if (!CanRevise || encounter.SelectedPatient < 0) return;
+            handoff.Cancel();
             RevisingDiagnosis = true;
             RevisingPriority = false;
             inspected = encounter.SelectedPatient;
@@ -48,6 +61,7 @@ namespace First180.Practice
         public void ReturnToCare()
         {
             if (!CanRevise || encounter.SelectedPatient < 0) return;
+            handoff.Cancel();
             RevisingDiagnosis = RevisingPriority = false;
             diagnosisDeferred = true;
             inspected = encounter.SelectedPatient;

@@ -16,8 +16,9 @@ namespace First180.Practice
 
         internal bool PersonalControl()
         {
-            if (!room || !content || !room.Paused) return false;
-            if (stage!="paused" || !overlay || !overlay.isActiveAndEnabled) RefreshPanel(true);
+            if (!room || !content || !room.Paused && room.result==null && !session.dashboard) return false;
+            if (stage!=(room.Paused?PanelMode.Paused:session.dashboard?PanelMode.Review:PanelMode.Recorded)
+                || !overlay || !overlay.isActiveAndEnabled) RefreshPanel(true);
             return overlay && overlay.isActiveAndEnabled;
         }
 
@@ -25,6 +26,15 @@ namespace First180.Practice
         {
             point=ray.origin;
             return PersonalControl() ? overlay.Point(index,ray,out point) : null;
+        }
+        internal bool SideControl(int index,Ray ray,out SpatialButton button,out Vector3 point)
+        {
+            point=ray.origin;
+            button=null;
+            if (!overlay || !overlay.isActiveAndEnabled || flow.Personal || room.Suspended || session.dashboard ||
+                session.landingPreview || room.Talk && room.Talk.OwnsInput) return false;
+            button=overlay.Point(index,ray,out point);
+            return overlay.Contains(index);
         }
         internal void HideCursor(int index) { if (overlay) overlay.Hide(index); }
         bool InHub => room.scenarioId<0 && !session.dashboard;

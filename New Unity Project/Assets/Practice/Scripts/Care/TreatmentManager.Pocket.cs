@@ -95,11 +95,14 @@ namespace First180.Practice
             return true;
         }
 
-        public bool HandPocket(int index,Transform hand,bool grip,bool down)
+        public bool HandPocket(int index,Transform hand,bool grip,bool down,Transform pointer=null)
         {
             if (!hand || !PocketAllowed) { StopPouch(index); return false; }
             if (Assisted)
-                return down && PointPocket(new Ray(hand.position,hand.forward),true,hand,out _);
+            {
+                if (!pointer) pointer=hand;
+                return down && PointPocket(new Ray(pointer.position,pointer.forward),true,hand,out _);
+            }
 
             if (!down && zip.Hand!=index) return false;
             var glove=hand.GetComponentInChildren<ResponderHand>(true);

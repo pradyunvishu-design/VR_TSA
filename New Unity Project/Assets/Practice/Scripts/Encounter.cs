@@ -58,6 +58,7 @@ namespace First180.Practice
         bool inaccessible;
         bool Skip(int i) => inaccessible && definition.actions[i] == "preserve";
         int Required => done.Length - (inaccessible ? 1 : 0);
+        public int RequiredSteps => Required;
         public bool CareComplete => Step == Required;
         public bool RecoveryRequired => definition.id == 3 && !inaccessible &&
             Array.IndexOf(definition.actions,"preserve") >= 0 && !Has("preserve");
