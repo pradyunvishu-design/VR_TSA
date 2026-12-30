@@ -7,7 +7,7 @@ namespace First180.Practice
     public enum VoiceCommand
     {
         None, CallForHelp, FetchKit, MeetResponders, MakeSpace, WitnessAccount, CheckResponse,
-        AskAllergies, AskMedication, AskPain, AskBreathing, Reassure, RequestConsent, VoiceCancel
+        AskAllergies, AskMedication, AskPain, AskBreathing, Reassure, RequestConsent, VoiceCancel, AskChoking
     }
 
     /// <summary>One US English utterance, one intent. No audio, transcript storage, targeting or scoring.</summary>
@@ -29,6 +29,7 @@ namespace First180.Practice
             VoiceCommand.AskMedication => "Do you take any medication?",
             VoiceCommand.AskPain => "Where does it hurt?",
             VoiceCommand.AskBreathing => "Can you breathe?",
+            VoiceCommand.AskChoking => "Are you choking?",
             VoiceCommand.Reassure => "I'm here with you",
             VoiceCommand.RequestConsent => "May I help you?",
             VoiceCommand.VoiceCancel => "Cancel",
@@ -150,6 +151,8 @@ namespace First180.Practice
                 "are you short of breath", "can you breathe okay", "are you able to breathe",
                 "how is your breathing", "how's your breathing", "are you having difficulty breathing",
                 "are you having any trouble breathing", "are you having a hard time breathing");
+            Add(VoiceCommand.AskChoking, "are you choking on something", "did something get stuck",
+                "is there something stuck in your throat");
             Add(VoiceCommand.Reassure, "i am here with you", "i'm right here", "i am right here",
                 "i'm here to help", "i am here to help", "i'm here to help you", "i am here to help you",
                 "i'll stay with you", "i will stay with you", "i'm going to stay with you",

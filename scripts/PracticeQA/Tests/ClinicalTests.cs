@@ -44,6 +44,14 @@ static partial class PulseTests
             Check(parallel.Perform("safety", 2f), "Can recover after safety error");
             Check(parallel.Perform(parallel.definition.actions[2], 3f), "Never wait for call to finish before care");
             Check(parallel.NextAction == "call" && parallel.Perform("call", 3.1f), "Parallel call accepted");
+            var waiting = new Encounter(id, true);
+            waiting.ChoosePatient(0,0);
+            waiting.Diagnose(id,1f);
+            foreach(string action in waiting.definition.actions)
+                if (action!="call") Check(waiting.Perform(action,3),"Care during call · "+action);
+            Check(waiting.Has("monitor") && !waiting.ReadyForHandoff && waiting.NextAction=="call",
+                "Reassessment may finish while the call is pending");
+            Check(waiting.Perform("call",4) && waiting.ReadyForHandoff,"Call confirmation still required");
             var fail = new Encounter(id, true);
             Check(!fail.ChoosePatient(1, 1) && !fail.Diagnose((id + 1) % 5, 2), "Incorrect priority and condition");
             Check(!fail.Perform("pressure", 3) && fail.LastDecision == CareDecision.WrongPatient,

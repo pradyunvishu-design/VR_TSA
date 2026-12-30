@@ -44,6 +44,8 @@ static partial class PulseTests
         Expect(VoiceCommand.AskBreathing, "Can you breathe?", "Are you breathing okay?", "Can you breathe normally?",
             "Are you having trouble breathing?", "How’s your breathing?", "Are you short of breath?",
             "Is it hard to breathe?", "Are you having any trouble breathing?");
+        Expect(VoiceCommand.AskChoking, "Are you choking?", "Are you choking on something?",
+            "Is there something stuck in your throat?");
         Expect(VoiceCommand.Reassure, "I’m here with you.", "I'm here to help.", "I'll stay with you",
             "I am here to help", "I will stay with you", "I am staying with you", "I'm right here with you");
         Expect(VoiceCommand.RequestConsent, "May I help you?", "Can I help?", "Is it okay if I help?",

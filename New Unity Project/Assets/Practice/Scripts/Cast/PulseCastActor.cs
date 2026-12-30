@@ -253,6 +253,7 @@ namespace First180.Practice
             AnimateActivity(dt);
             ClearTorso();
             if (patient) UpdateClinicalPresentation();
+            Acknowledge();
             if (routine) routine.AlignCastProp(this);
         }
 
@@ -284,7 +285,7 @@ namespace First180.Practice
             blinkRemaining -= dt;
             if (blinkRemaining < 0f) blinkRemaining = Range(2.2f, 6.8f);
             float blink = blinkRemaining > .19f ? 0f : Mathf.Sin(blinkRemaining / .19f * Mathf.PI);
-            float talkingGoal = IsTalking && !distressed
+            float talkingGoal = IsTalking && (!distressed || PatientAnswer)
                 ? .18f + .55f * Mathf.Abs(Mathf.Sin(localSeconds * 12.7f + phase) * Mathf.Cos(localSeconds * 5.3f))
                 : distressed && room.scenarioId == 0 ? .18f + .08f * sway : 0f;
             talking = Mathf.Lerp(talking, talkingGoal, 1f - Mathf.Exp(-21f * dt));

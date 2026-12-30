@@ -195,8 +195,8 @@ namespace First180.Practice
             for (int i = 0; i < index; i++)
             {
                 if (done[i] || Skip(i)) continue;
-                if (action == "monitor") return CareDecision.Recheck;
                 if (definition.actions[i] == "call") continue;
+                if (action == "monitor") return CareDecision.Recheck;
                 return CareDecision.OutOfOrder;
             }
             return CareDecision.Recorded;

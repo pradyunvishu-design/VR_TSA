@@ -118,6 +118,7 @@ namespace First180.Practice
         {
             if (spatial != VRInteractionManager.Active) Configure(!spatial);
             bool visible = !session.certification && !session.loading && !session.dashboard
+                && (!room.Talk || !room.Talk.ControlsOpen)
                 && !room.Paused && elapsed < duration;
             canvas.enabled = visible;
             CompanionTick(visible);

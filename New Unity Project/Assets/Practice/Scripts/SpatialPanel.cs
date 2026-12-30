@@ -179,6 +179,10 @@ namespace First180.Practice
                 for(int i=0;i<5;i++){int id=i;Button(ScenarioCatalog.All[i].title+"   "+session.best[i]+"%",i,()=>session.StartTraining(id));}
                 Button(session.CanCertify?"Start certification":"Certification locked",5,()=>session.StartCertification(),session.CanCertify);
             }
+            else if(stage=="normal")
+            {
+                Button("Talk and training phone",4,()=>room.Talk?.ToggleControls());
+            }
             else if(stage=="triage")
             {
                 for(int slot=0;slot<3;slot++)
@@ -188,6 +192,7 @@ namespace First180.Practice
                 }
                 prioritize=Button("Prioritize inspected patient",3,()=>room.ChoosePatient(room.inspected),room.inspected>=0);
                 if(room.RevisingPriority) Button("Keep current selection",4,room.ReturnToCare);
+                Button("Talk and training phone",5,()=>room.Talk?.ToggleControls());
             }
             else if(stage=="diagnose")
             {
@@ -231,7 +236,8 @@ namespace First180.Practice
             switch(stage)
             {
                 case "hub": return "Earn 100% in every scenario to unlock certification.\n\nWalk up to a scenario or point and press trigger. Left stick moves, right stick turns. Left X teleports. Right B recalls this panel.";
-                case "normal": return room.LocationBrief;
+                case "normal": return room.LocationBrief+
+                    "\n\nFace someone. Tap A for conversation or the training phone. Hold A to speak.";
                 case "paused": return "Sound "+(session.muted?"off":"on")+"\nUse either trigger to select. Right B recalls this panel.";
                 case "triage": case "diagnose": return room.SearchFindings;
                 case "care":

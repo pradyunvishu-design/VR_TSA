@@ -299,7 +299,27 @@ namespace First180.Practice
         IEnumerator CompleteCase(int id)
         {
             var room=FindAnyObjectByType<PracticeRoom>();Check(room!=null && room.scenarioId==id,"Scene loaded "+id);if(!room)yield break;
-            room.BeginEmergency();PracticeSpatialQa.Approach(room.patients[0].transform);room.Inspect(0);room.ChoosePatient(0);room.Diagnose(id);
+            room.BeginEmergency();PracticeSpatialQa.Approach(room.patients[0].transform);
+            var talk=room.Talk;
+            if(talk)
+            {
+                Check(!talk.MicrophoneActive,"Microphone inactive on entry");
+                var patient=talk.Patient(0);
+                talk.OpenControls(patient);
+                Check(talk.ControlsOpen && !talk.RequestPage &&
+                    talk.Pick(Array.IndexOf(talk.Choices,VoiceCommand.RequestConsent)) &&
+                    talk.HasConsent(0) && !talk.HasConsent(1) && room.encounter.SelectedPatient<0,
+                    "Ask the observed patient without committing a priority");
+                Check(id!=1 || (room.Primary && !room.Primary.CanSpeak && talk.Caption.Contains("nod")),
+                    "A fully obstructed diner gives a silent answer");
+                talk.OpenPhone();
+                talk.Keypad(1); talk.Keypad(11);
+                Check(talk.dial.Wrong && !talk.WaitingForCall && !room.encounter.Has("call"),
+                    "A mistyped practice number cannot award credit");
+                talk.CloseControls();
+            }
+            else Check(false,"Conversation channels installed");
+            room.Inspect(0);room.ChoosePatient(0);room.Diagnose(id);
             var care=room.GetComponent<TreatmentManager>();var hand=Camera.main.transform;
             foreach(string action in room.Definition.actions)
             {

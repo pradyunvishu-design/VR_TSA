@@ -1,0 +1,70 @@
+using UnityEngine;
+
+namespace First180.Practice
+{
+    public partial class PracticeRoom
+    {
+        void DrawConversation()
+        {
+            if (!Talk || Suspended) return;
+            if (!Talk.ControlsOpen)
+            {
+                string value=Talk.Status;
+                bool showing=!string.IsNullOrWhiteSpace(value);
+                if (showing || Talk.CaptionsVisible)
+                {
+                    Panel(new Rect(479,99,650,123));
+                    Label(501,105,602,30,showing?"PULSE":Talk.Speaker,panelCaption);
+                    Label(501,137,606,78,showing?value:Talk.Caption,textStyle);
+                }
+                Panel(new Rect(28,193,430,59));
+                if (Button(35,200,214,45,"C   Talk    /    Hold V")) Talk.ToggleControls();
+                if (Button(255,200,196,45,"T   Training phone")) Talk.OpenPhone();
+                return;
+            }
+            // Keyboard shortcuts and clicks call the same listener-bound actions as speech.
+            float x=28;
+            Panel(new Rect(x,193,430,458));
+            Fill(new Rect(x,193,430,3),accent);
+            Label(x+18,202,283,36,Talk.dial.Open?"SIMULATION ONLY":Talk.Recipient,panelCaption);
+            if (Button(x+300,202,115,36,"C   Close"))
+            {
+                Talk.CloseControls();
+                return;
+            }
+            if (!Talk.dial.Open)
+            {
+                var choices=Talk.Choices;
+                for(int i=0;i<choices.Length;i++)
+                    if (Button(x+14,248+48*i,402,43,(i+1)+"    "+CommandGrammar.Text(choices[i])))
+                    {
+                        Talk.Pick(i);
+                        return;
+                    }
+                if (Button(x+14,592,198,44,Talk.RequestPage?"G   Questions":"G   Requests")) Talk.SwitchPage();
+                if (Button(x+218,592,198,44,"T   Training phone")) Talk.OpenPhone();
+                return;
+            }
+            if (Talk.dial.Page==PracticeDial.Mode.ShareLocation)
+            {
+                Label(x+25,268,370,63,"Where is the emergency?",titleStyle);
+                Label(x+25,336,370,62,Definition.location,textStyle);
+                if (Button(x+18,463,393,68,"Enter   Share location in simulation")) Talk.Keypad(11);
+            }
+            else
+            {
+                Label(x+22,248,384,49,Talk.DialLabel,titleStyle);
+                for(int i=0;i<12;i++)
+                {
+                    int key=RoomTalk.KeyAt(i);
+                    if (Button(x+16+(i%3)*134,315+(i/3)*65,129,57,RoomTalk.PadText(key)))
+                    {
+                        Talk.Keypad(key);
+                        return;
+                    }
+                }
+            }
+            Label(x+21,576,389,54,"This practice phone cannot place real calls.",smallStyle);
+        }
+    }
+}

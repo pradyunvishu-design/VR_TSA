@@ -13,6 +13,7 @@ namespace First180.Practice
         public bool MouseLookActive => ownsCursor && Cursor.lockState==CursorLockMode.Locked;
         public string targetLabel="";
         void Start() { spawn=transform.position; }
+        public void ReleaseView() => SetMouseLook(false);
         void SetMouseLook(bool active)
         {
             if (!active && !ownsCursor) return;

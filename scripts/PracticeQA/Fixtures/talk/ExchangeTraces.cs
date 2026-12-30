@@ -1,0 +1,188 @@
+using System;
+using System.Linq;
+using First180.Practice;
+using UnityEngine;
+using UnityEngine.XR;
+using World=UnityEngine.Object;
+using V=First180.Practice.VoiceCommand;
+using Duty=First180.Practice.WitnessDuty;
+
+static class ExchangeTraces
+{
+    static int assertions;
+    static void Check(bool condition,string label)
+    {
+        if (!condition) throw new Exception("Talk · "+label);
+        assertions++;
+    }
+    sealed class Example
+    {
+        internal PracticeRoom scene=new();
+        internal RoomTalk chat=new();
+        internal TreatmentManager tools=new();
+        internal CrowdBystander bystander;
+        internal RoomTalk.Listener lead,helper;
+        public Example(int venue,int seed,bool certification)
+        {
+            World.entities.Clear();
+            Time.time=1;
+            VRInteractionManager.Active=false;
+            InputDevices.right=new();
+            PracticeSession.instance=new();
+            Physics.aim=Physics.block=null;
+            Camera.main.transform.position=new(0,1.55f,0);
+            World.entities.Add(tools);
+            scene.scenarioId=venue;
+            var plan=scene.Visit=EmergencyDirector.Rehearse(venue,certification,seed);
+            scene.encounter=new Encounter(venue,certification,plan.CreateDefinition(180));
+            scene.Primary=new PatientCourse(plan);
+            for(int i=0;i<3;i++)
+            {
+                var x=scene.patients[i];
+                x.transform.position=new Vector3(i,0,1.1f);
+                var actor=scene.CastStage.roles[x.transform]=new(){Member=plan.cast[i]};
+                actor.Head.position=x.transform.position+Vector3.up*1.63f;
+            }
+            int slot=plan.helperSlot;
+            bystander=new() {Cast=new(){Member=plan.cast[slot]},Response=new WitnessResponse(plan,slot)};
+            bystander.transform.position=new Vector3(-1,0,1.3f);
+            bystander.Cast.Head.position=bystander.transform.position+Vector3.up*1.55f;
+            World.entities.Add(bystander);
+            chat.Install(scene);
+            lead=chat.Patient(0);
+            helper=chat.For(bystander.transform);
+            chat.Frame(.016f);
+        }
+        internal void Incident()
+        {
+            scene.EmergencyActive=true;
+            scene.Primary.Begin();
+            bystander.Response.Notice(3,true,true);
+        }
+        internal void Key(KeyCode key)
+        {
+            PracticeInput.key=key;
+            chat.Frame(.016f);
+            PracticeInput.key=null;
+            chat.Frame(.016f);
+        }
+        internal void RequireOneCall()
+        {
+            Check(scene.encounter.events.Count(e=>e.action=="call")==1 &&
+                scene.encounter.Has("call") && scene.encounter.Mistakes==0,"one connected call only");
+        }
+    }
+
+    static void Main()
+    {
+        foreach(int scene in Enumerable.Range(0,5))
+        foreach(bool cert in new[]{false,true})
+        foreach(int seed in new[]{0,1,44,93,574,1207,-99})
+        {
+            var test=new Example(scene,seed,cert);
+            var t=test.chat;
+            int heard=0;
+            t.Line+=(actor,anchor,line,direct)=>heard++;
+            Check(!t.MicrophoneActive && t.Speech.count==0,"no automatic microphone");
+            Check(!t.Dispatch(V.CallForHelp,test.helper),"request before onset");
+            test.Incident();
+            Physics.aim=test.lead.anchor;
+            Check(t.Look()==test.lead && t.Dispatch(V.RequestConsent,test.lead),"prompt");
+            Check(t.HasConsent(0) && !t.HasConsent(1) && test.scene.inspected==0,"consent bound");
+            Check(test.scene.encounter.SelectedPatient<0 && test.scene.encounter.Step==0,"unscored conversation");
+            Check(scene==1?heard==0 && test.lead.actor.last.gesture==ReplyGesture.Nod:heard==1,
+                "voice response allowed");
+            Physics.block=new();
+            Check(t.Look()==null && !t.Dispatch(V.AskPain,test.lead),"solid occlusion");
+            Physics.block=null;
+            Check(t.Dispatch(V.CallForHelp,test.lead) && t.WaitingForCall &&
+                test.bystander.Response.Duty==Duty.Call,"nearest available adult");
+            Check(!t.Dispatch(V.CallForHelp,test.helper) && !test.scene.encounter.Has("call"),"wait for confirmation");
+            test.scene.Suspended=true;
+            t.Frame(3);
+            Check(!test.scene.encounter.Has("call"),"suspend pending call");
+            test.scene.Suspended=false;
+            t.Frame(3);
+            Check(!t.Dispatch(V.CallForHelp,null),"completed call cannot repeat");
+            test.RequireOneCall();
+            test.scene.Routine.Finish(test.bystander,true);
+            test.tools.route=false;
+            Check(!t.Dispatch(V.FetchKit,test.helper) && test.bystander.Response.Duty==Duty.None,"route failed");
+            t.Frame(.6f);
+            test.tools.route=true;
+            Check(t.Dispatch(V.FetchKit,test.helper) && test.bystander.Response.Duty==Duty.CollectKit,"kit delivery");
+            Check(!t.Dispatch(V.MeetResponders,test.helper),"helper busy");
+            test.scene.Routine.Finish(test.bystander,false);
+            t.Frame(.6f);
+            Check(t.Dispatch(V.MeetResponders,test.helper),"meet responders");
+            test.scene.Routine.Finish(test.bystander,true);
+            Check(t.Dispatch(V.MakeSpace,test.helper),"clear space");
+            t.TearDown();
+
+            var second=new Example(scene,seed,cert);
+            second.Incident();
+            t=second.chat;
+            second.helper.actor.Head.position=new(0,1.5f,24);
+            Check(!t.Dispatch(V.CallForHelp,null),"far witness does not hear");
+            second.Key(KeyCode.T);
+            Check(t.ControlsOpen && t.dial.Open,"phone accessible without helper");
+            second.Key(KeyCode.Alpha1);
+            second.Key(KeyCode.Return);
+            Check(t.dial.Wrong && !second.scene.encounter.Has("call"),"wrong number");
+            second.Key(KeyCode.Alpha1+8);
+            second.Key(KeyCode.Alpha1);
+            second.Key(KeyCode.Alpha1);
+            second.Key(KeyCode.Return);
+            Check(t.dial.Page==PracticeDial.Mode.ShareLocation,"simulated dispatcher");
+            second.Key(KeyCode.Return);
+            Check(!t.ControlsOpen && t.WaitingForCall && !second.scene.encounter.Has("call"),"dispatch requests verified");
+            t.Frame(3f);
+            second.RequireOneCall();
+            t.TearDown();
+
+            var xr=new Example(scene,seed,cert);
+            xr.Incident();
+            t=xr.chat;
+            VRInteractionManager.Active=true;
+            var right=InputDevices.right;
+            Physics.aim=xr.helper.anchor;
+            right.down=true;t.Frame(.01f);right.down=false;t.Frame(.11f);
+            Check(t.ControlsOpen && t.RequestPage && t.Speech.count==0,"short XR tap opens options");
+            int option=Array.IndexOf(t.Choices,V.WitnessAccount);
+            Check(option>=0 && t.Pick(option) && !t.ControlsOpen,"manual witness account");
+            xr.scene.Routine.Finish(xr.bystander,true);
+            Physics.aim=xr.lead.anchor;
+            right.down=true;t.Frame(.01f);t.Frame(.36f);
+            Check(t.MicrophoneActive && !t.ControlsOpen,"held button starts voice");
+            t.OpenControls(xr.lead);
+            t.Speech.Inject("may I help");
+            Check(!t.HasConsent(0) && !t.MicrophoneActive,"manual cancels pending result");
+            right.down=false;t.Frame(.1f);
+            t.CloseControls();
+            right.down=true;t.Frame(.01f);t.Frame(.4f);
+            Physics.aim=xr.helper.anchor;
+            t.Speech.Inject("may I help");
+            Check(!t.HasConsent(0),"changed target");
+            right.down=false;t.Frame(.15f);right.down=true;t.Frame(.02f);t.Frame(.31f);
+            right.isValid=false;t.Frame(.1f);
+            Check(!t.MicrophoneActive,"tracking loss");
+            VRInteractionManager.Active=false;
+            Physics.aim=xr.lead.anchor;
+            xr.Key(KeyCode.V);
+            t.Speech.Inject("no please do not call nine one one");
+            Check(!t.WaitingForCall,"negated request");
+            xr.Key(KeyCode.V);
+            t.Speech.Inject("May I help you?");
+            Check(t.HasConsent(0),"spoken consent request");
+            xr.Key(KeyCode.V);
+            t.Speech.Inject("Someone please call nine one one");
+            Check(t.WaitingForCall,"spoken errand");
+            t.Frame(3f);
+            xr.RequireOneCall();
+            Check(!xr.scene.encounter.events.Any(e=>e.detail.Contains("Someone please") ||
+                e.detail.Contains("no please")),"transcript was saved");
+            t.TearDown();
+        }
+        Console.WriteLine("PASS "+assertions+" checks · 210 simulated visits, keyboard, XR controls, text callbacks and caller interruption");
+    }
+}

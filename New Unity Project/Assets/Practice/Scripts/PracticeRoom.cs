@@ -25,6 +25,7 @@ namespace First180.Practice
         public bool Suspended => Paused || result != null || (session && session.loading);
         public PatientManager Primary { get; private set; }
         public ScenarioRoutine Routine => routine;
+        public RoomTalk Talk { get; private set; }
         public bool RevisingPriority { get; private set; }
         public bool RevisingDiagnosis { get; private set; }
         public bool SelectingPatient => encounter != null && (encounter.SelectedPatient < 0 || RevisingPriority);
@@ -97,6 +98,8 @@ namespace First180.Practice
                     care.FitPersonalGear(this);
                     if (scenarioId == 3) care.PrepareWorkshop(this);
                 }
+                Talk=gameObject.AddComponent<RoomTalk>();
+                Talk.Install(this);
             }
             if(incidentRoot) incidentRoot.SetActive(false);
         }

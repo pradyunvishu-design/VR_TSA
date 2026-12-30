@@ -17,6 +17,7 @@ namespace First180.Practice
         public bool muted;
         public bool oneHand;
         public bool reducedMotion;
+        public bool voiceInput=true, captions=true;
         public bool vibration = true;
         [NonSerialized] public bool testMode;
         public int pendingId=-1, round;

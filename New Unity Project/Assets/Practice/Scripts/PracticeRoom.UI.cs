@@ -117,7 +117,7 @@ namespace First180.Practice
             if(Paused) { DrawPause();return; }
             resetConfirm=false;
             if(session.dashboard) { DrawDashboard();return; }
-            if(scenarioId<0) DrawHub(); else DrawCase();
+            if(scenarioId<0) DrawHub(); else { DrawCase();DrawConversation(); }
             if(!modal) DrawInteractionHint();
         }
         void DrawInteractionHint()

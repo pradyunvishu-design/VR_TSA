@@ -8,6 +8,10 @@ from compile import NETSDK, DOTNET, WORK, DEFAULT_PROJECT, compile_cs, environme
 
 HERE = Path(__file__).resolve().parent
 FIXTURES = {
+    "talk": ["Encounter", "ScenarioCatalog", "Incidents/CaseMetrics", "Incidents/EmergencyDirector",
+             "Incidents/WitnessResponse", "Incidents/PatientCourse", "Cast/CastRoster",
+             "Communication/RoomTalk", "Communication/RoomTalk.Input", "Communication/CommandGrammar",
+             "Communication/Exchange", "Communication/PracticeDial"],
     "controllers": ["Hands/ControllerHands", "TreatmentTool"],
     "care": ["Encounter", "ScenarioCatalog", "Incidents/CaseMetrics", "TreatmentTarget",
              "TreatmentManager", "TreatmentTool", "Care/ToolFrame", "Care/TreatmentTool.Presentation",
