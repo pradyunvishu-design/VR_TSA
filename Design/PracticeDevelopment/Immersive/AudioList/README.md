@@ -1,6 +1,6 @@
 # PULSE · Recording plan for the practice build
 
-Start with [Cues.csv](Cues.csv). Filter by `priority` and then `owner` to split the work. Each row names one sound and gives a recording idea, timing, trigger, variations, Unity destination and a visual cue to check with sound muted. Roles are suggestions. Keep spoken lines on the separate dialogue sheet.
+Start with [Cues.csv](Cues.csv). Filter by `priority` and then `owner` to split the work. Each row names one sound and gives a recording idea, timing, trigger, variations, Unity destination and a visual cue to check with sound muted. Roles are suggestions. Use the [human dialogue sheet](../DialogueList/README.md) for spoken lines.
 
 ## What to record first
 

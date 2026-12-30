@@ -22,7 +22,7 @@ namespace First180.Practice
         public static PracticeSession active;
         public static PracticeSession Get()=>active;
     }
-    public class RoomTalk:MonoBehaviour { public bool ShowingCaption; }
+    public partial class RoomTalk:MonoBehaviour { public bool ShowingCaption; }
     public class VisitPlan { public int seed=77; }
     public class PracticeRoom:MonoBehaviour
     {
@@ -259,6 +259,7 @@ namespace First180.Practice
             studio.Open(); Check(studio.spots==null,"quiet studio"); studio.OnDestroy();
             Build(0).Overrides();
             NavigationChecks();
+            DialogueChecks();
             Console.WriteLine($"PASS {pass:N0} sound routing checks on the actual mixer logic with audio source and geometry doubles");
         }
     }

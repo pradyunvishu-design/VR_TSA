@@ -51,6 +51,7 @@ namespace UnityEngine
     public class MonoBehaviour:Object
     {
         public bool enabled=true;
+        public bool isActiveAndEnabled=>enabled && gameObject.activeInHierarchy;
         public GameObject gameObject;
         public Transform transform=>gameObject.transform;
         public T GetComponent<T>() where T:MonoBehaviour=>gameObject.GetComponent<T>();
@@ -81,6 +82,8 @@ namespace UnityEngine
         public Transform Find(string name)=>children.FirstOrDefault(t=>t.gameObject.name==name);
     }
     public enum AudioRolloffMode {Linear}
+    public enum AudioClipLoadType { DecompressOnLoad,CompressedInMemory,Streaming }
+    public static class Application { public static string dataPath; }
     public enum AudioDataLoadState {Loaded,Failed,Loading,Unloaded}
     public class AudioSource:MonoBehaviour
     {
@@ -110,6 +113,13 @@ namespace UnityEngine
     {
         public int samples,channels,frequency;
         public AudioDataLoadState loadState;
+        public AudioClipLoadType loadType;
+        public bool GetData(float[] dest,int start)
+        {
+            if (data==null) return false;
+            Array.Copy(data,start,dest,0,dest.Length);
+            return true;
+        }
         public float length=>(float)samples/frequency;
         public float[] data;
         public static AudioClip Create(string name,int count,int channels,int rate,bool stream)=>

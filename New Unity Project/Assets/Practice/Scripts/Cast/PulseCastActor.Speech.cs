@@ -17,6 +17,7 @@ namespace First180.Practice
         float[] speechLevels;
         internal int SpeechToken { get; private set; }
         static bool SpeechReduced => PracticeSession.Instance && PracticeSession.Instance.reducedMotion;
+        internal bool VoiceAllowed => CanVoice;
         bool CanVoice => Member != null && !Member.Infant && (!condition || condition.CanSpeak) &&
             !(patient && patient.patientId == 0 && room && room.EmergencyActive && room.scenarioId == 1 &&
                 (!condition || condition.Course == null));

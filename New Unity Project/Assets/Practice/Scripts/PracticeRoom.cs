@@ -119,6 +119,7 @@ namespace First180.Practice
                 VenueWayfinding.Apply(this);
                 Talk=gameObject.AddComponent<RoomTalk>();
                 Talk.Install(this);
+                if (audioSystem) audioSystem.Connect(Talk);
             }
             if(incidentRoot) incidentRoot.SetActive(false);
         }

@@ -10,6 +10,8 @@ HERE = Path(__file__).resolve().parent
 FIXTURES = {
     "sound": ["PracticeAudio", "Acoustics/PracticeAudio.Places", "Acoustics/ClipShelf",
               "Acoustics/PracticeAudio.Interface", "Acoustics/PracticeSession.Sound",
+              "Acoustics/PracticeAudio.Dialogue", "Acoustics/DialogueShelf",
+              "Acoustics/VoiceEnvelope","Acoustics/EditorTake",
               "Acoustics/SoundSpots", "Acoustics/SoundPolicy", "Acoustics/CueDirectory",
               "Acoustics/RoomBus", "Acoustics/RehearsalFoley", "Interface/PracticeOptions"],
     "landing": ["InputReview/LandingPolicy", "InputReview/LandingHold","InputReview/LandingCursor"],
@@ -43,7 +45,7 @@ def run(project, name):
     refs = list((NETSDK / "packs/Microsoft.NETCore.App.Ref").glob("*/ref/net8.0/*.dll"))
     out = WORK / "fixtures" / name / (name + ".dll")
     out.parent.mkdir(exist_ok=True, parents=True)
-    flags = ["PULSE_TESTS"] + (["UNITY_EDITOR"] if name == "care" else [])
+    flags = ["PULSE_TESTS"] + (["UNITY_EDITOR"] if name in ("care","sound") else [])
     if name=="controllers":
         flags.append("ENABLE_INPUT_SYSTEM")
     if name == "delivery":

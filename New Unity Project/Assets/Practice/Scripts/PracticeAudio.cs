@@ -256,6 +256,7 @@ namespace First180.Practice
                 room.LocalCue-=AtPoint;
                 room.ActionCommitted-=ActionSound;
             }
+            LeaveDialogue();
             LeaveAudio();
             shelf.Dispose();
         }

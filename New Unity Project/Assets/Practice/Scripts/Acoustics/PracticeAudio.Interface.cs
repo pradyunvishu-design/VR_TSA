@@ -33,6 +33,7 @@ namespace First180.Practice
         void LateUpdate()
         {
             if (!session || !room) return;
+            UpdateVoice(Mathf.Clamp(Time.unscaledDeltaTime,0f,.2f));
             if (tap!=null)
             {
                 if (!session.loading) ButtonSound(tap,.24f);

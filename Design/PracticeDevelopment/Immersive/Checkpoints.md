@@ -721,3 +721,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** 1,569 caption assertions cover hidden, active and stale sounds, all five rooms, replies and status precedence. Six managed compiles, 128,972 conversation checks, 29,043 ambient checks and all prior suites passed.
 
 **Capture next.** Mute room sounds in the access panel and let a Relay Hall incident start in view. Capture “A chair scrapes sharply across the floor.” Follow with a witness reply to confirm which words appear on the desktop and the floating caption panel.
+
+## 89 • 2026-12-30 | Give the voice to the right person
+
+**Change.** `PracticeAudio.Dialogue` binds each reply to one eligible adult, follows their head, suspends with the visit and passes a measured amplitude envelope to the jaw. [Recording guide](DialogueList/README.md) · [95 active lines and two held definitions](DialogueList/Cues.csv) · [665 possible performer paths](DialogueList/Takes.csv). The loader prefers team recordings. Private temporary speech stays outside Assets and Git, with file access compiled only for the Editor.
+
+**Evidence.** All 1,463 expected combinations of location, actor, key and words dispatched through the managed fixture. 2,698 sound checks covered silence, interruptions, failed reads, corrupt headers, pause and cache ownership. The six target assemblies contain the team loader and only the two Editor configurations contain preview support. 284,975 face rhythm checks passed. Offline tests cannot confirm the actual import, headset mix or microphone permissions.
+
+**Capture next.** In a private Unity Editor rehearsal, frame a speaking adult and show Venue sound → Conversation in the AudioSource Inspector. Record a reply interrupted by the microphone, then a silent diner responding nonverbally. For submission evidence use only eligible team performances.
