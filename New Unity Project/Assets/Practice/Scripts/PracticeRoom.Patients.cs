@@ -20,13 +20,13 @@ namespace First180.Practice
             int otherAdult = scenarioId == 1 || scenarioId == 2 ? 1 : 2;
             var alternate = patients[otherAdult].GetComponent<CasePatientAnimation>();
             if (!lead || !alternate) return;
-            bool swap = lastCastSwap.TryGetValue(scenarioId, out bool previous) ? !previous : Random.value < .5f;
+            bool swap = session.Presenting ? (Visit.seed&1)!=0 : lastCastSwap.TryGetValue(scenarioId, out bool previous) ? !previous : Random.value < .5f;
             if (swap && !lead.ExchangeAppearance(alternate))
             {
                 Debug.LogError("Eligible adult cast could not be bound to the case skeleton.", this);
                 return;
             }
-            lastCastSwap[scenarioId] = swap;
+            if (!session.Presenting) lastCastSwap[scenarioId] = swap;
         }
 
         // Pairs of floor marks for the left, middle and right aisles as seen from the entrance.

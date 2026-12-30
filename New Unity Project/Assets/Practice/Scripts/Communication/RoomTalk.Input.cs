@@ -13,6 +13,12 @@ namespace First180.Practice
         string notice="";
         public bool ControlsOpen { get; private set; }
         int closedFrame=-1;
+        bool scripted;
+        internal void UseScriptedControls()
+        {
+            scripted=true;
+            waitForNeutral=false;
+        }
         internal bool OwnsInput => ControlsOpen || closedFrame==Time.frameCount;
         internal bool BusyAtArrival => OwnsInput || pressed || started || speech && speech.IsBusy;
         internal bool RequestPage { get; private set; }
@@ -169,7 +175,7 @@ namespace First180.Practice
             if (ControlsOpen && selectionAtIncident!=room.EmergencyActive) CloseControls();
             CallTick(Time.deltaTime);
             if (!CanCommunicate) { CancelInput(); return; }
-            if (!session.testMode) PollControls();
+            if (!scripted && !session.testMode) PollControls();
             TickSmallTalk(Time.deltaTime);
             RefreshTranscript();
         }

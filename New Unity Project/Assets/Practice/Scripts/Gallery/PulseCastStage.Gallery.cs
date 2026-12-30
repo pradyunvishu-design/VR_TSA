@@ -19,7 +19,9 @@ namespace First180.Practice
                 if (x.position.sqrMagnitude > .00001f || Quaternion.Angle(x.rotation, Quaternion.identity) > .05f ||
                     (x.lossyScale - Vector3.one).sqrMagnitude > .00001f) return;
                 CastStage = gameObject.AddComponent<PulseCastStage>();
-                CastStage.Invite(this, x, PracticeSession.Get().testMode ? 180 : System.Environment.TickCount);
+                var session=PracticeSession.Get();
+                CastStage.Invite(this, x, session.testMode || session.Presenting && !session.OutOfTake ?
+                    180 : System.Environment.TickCount);
                 return;
             }
         }

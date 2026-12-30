@@ -37,6 +37,7 @@ namespace First180.Practice
 
         internal void Adjust(Choice key,int direction)
         {
+            if (Presenting) return;
             int before=options.Read(key);
             int value=options.Cycle(key,direction);
             if (value==before) return;
@@ -45,6 +46,7 @@ namespace First180.Practice
         }
         internal void ToggleMute()
         {
+            if (Presenting) return;
             muted=!muted;
             SaveSetting("Mute",muted?1:0);
         }

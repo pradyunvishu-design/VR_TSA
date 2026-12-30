@@ -73,7 +73,7 @@ namespace First180.Practice
 
         void BuildReview()
         {
-            review ??= new ReviewBoard(session.results, session.certification);
+            review ??= new ReviewBoard(session.VisibleResults, session.certification, session.Presenting);
             string notice = string.IsNullOrEmpty(session.exportStatus) ? "" :
                 session.exportStatus.StartsWith("Export failed", System.StringComparison.Ordinal) ?
                 "Report unavailable. Try saving again." : "Report saved on this device.";

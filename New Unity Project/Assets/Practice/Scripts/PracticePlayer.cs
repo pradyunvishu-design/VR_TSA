@@ -48,7 +48,7 @@ namespace First180.Practice
         void Update()
         {
             var session=PracticeSession.Get();
-            if (VRInteractionManager.Active || session.testMode || !Application.isFocused) { LeaveWorld(); return; }
+            if (VRInteractionManager.Active || session.testMode || session.Presenting || !Application.isFocused) { LeaveWorld(); return; }
             if (!room)
             {
                 room=FindAnyObjectByType<PracticeRoom>();

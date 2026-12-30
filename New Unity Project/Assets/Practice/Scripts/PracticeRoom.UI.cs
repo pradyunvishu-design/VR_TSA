@@ -78,7 +78,7 @@ namespace First180.Practice
         }
         void OnGUI()
         {
-            if(session==null || VRInteractionManager.Active) return;
+            if(session==null || session.Presenting || VRInteractionManager.Active) return;
             if(session.dashboard && TryGetComponent<SpatialPanel>(out var world) && world.DesktopReport) return;
             Styles();
             if(Event.current.type==EventType.Repaint) drawnPanels.Clear();

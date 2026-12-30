@@ -753,3 +753,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** The isolated smoke harness covered partial and interrupted writes, unrelated files, nested failure, cancellation and score restoration. The six compile targets and all prior managed checks passed. This tests the verification code, not a live play session.
 
 **Capture next.** In an open Editor, show the verification log and report path for a successful run. Restore the gallery and confirm the learner's original mastery and report are unchanged.
+
+## 93 • 2026-12-30 | Protect learner profiles during a recorded rehearsal
+
+**Change.** A separate session now owns the scripted visits and read-only review board. It rejects a second driver, ignores training credit, preserves the last report, blocks settings and microphone input and waits for the return scene before releasing controls. The review identifies its automated origin. This checkpoint adds the session boundaries. The playback controls come later.
+
+**Evidence.** All six managed targets compiled from a clean index snapshot with no warnings. The rehearsal fixture made 3,362 checks across full runs, cancellation and a missing scene at each of eleven cuts with both locked and unlocked profiles. Room adapters for all five scenes, 128,972 conversation checks, 126 board layouts and 1,916,452 rules assertions passed offline. These checks use simulated device and scene calls.
+
+**Capture next.** In Unity Play Mode, show the Gallery training record, the separate automated board and the same training record after Escape. Also test disconnecting and reconnecting a controller. No Editor screenshot was taken.

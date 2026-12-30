@@ -106,7 +106,7 @@ namespace First180.Practice
         void Update()
         {
             var session=PracticeSession.Get();
-            if (!Active || !room || session.loading || session.testMode)
+            if (!Active || !room || session.loading || session.testMode || session.Presenting)
             {
                 if (watching)
                 {

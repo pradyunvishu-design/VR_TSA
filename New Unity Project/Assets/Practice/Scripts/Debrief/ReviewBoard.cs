@@ -29,7 +29,7 @@ namespace First180.Practice
         internal readonly ReviewTotals totals;
         readonly IReadOnlyList<CaseResult> cases;
         readonly IncidentReview[] reviews;
-        readonly bool certification;
+        readonly bool certification, recording;
         int page, filter, sheet;
         bool timeline, guide;
         internal int CurrentCase => page;
@@ -41,7 +41,7 @@ namespace First180.Practice
         IncidentReview Active => reviews[page - 1];
         static readonly string[] Names = { "Highlights", "Corrections", "Full log" };
 
-        internal ReviewBoard(IReadOnlyList<CaseResult> results, bool assessment)
+        internal ReviewBoard(IReadOnlyList<CaseResult> results, bool assessment, bool rehearsal=false)
         {
             // A new board is built only at handoff. Ignore an incomplete entry without
             // allowing it to count as a successful five-case assessment.
@@ -52,6 +52,7 @@ namespace First180.Practice
                     if (r != null && (uint)r.scenario < (uint)ScenarioCatalog.All.Length &&
                         shown.Count < ScenarioCatalog.All.Length) shown.Add(r);
             certification = assessment;
+            recording = rehearsal;
             cases = shown;
             reviews = new IncidentReview[shown.Count];
             for (int i = 0; i < shown.Count; i++) reviews[i] = new IncidentReview(shown[i]);
@@ -97,7 +98,8 @@ namespace First180.Practice
             items.Clear();
             Block("Top edge", 0, 0, Width, 7, Accent);
             items.Add(new BoardItem { name = "PULSE", face = BoardFace.Brand, x = 48, y = 36, w = 170, h = 47 });
-            string chapter = !certification ? "TRAINING REVIEW" : guide ? "SCORING" :
+            string chapter = recording ? "AUTOMATED REHEARSAL" :
+                !certification ? "TRAINING REVIEW" : guide ? "SCORING" :
                 timeline ? "INCIDENT TIMELINE" : page == 0 ? "PRACTICE ASSESSMENT" : "CASE REVIEW";
             Write("Chapter", chapter, 267, 32, 865, 53, 30, Muted, true);
             Write("Section", page == 0 ? "DEBRIEF   /   " + cases.Count + " RECORDED" :
@@ -125,6 +127,11 @@ namespace First180.Practice
 
         void Key(string name, string label, int x, int y, int w, int h, BoardTap tap, int index = 0, bool main = false)
         {
+            if (recording)
+            {
+                Write(name,label,x,y,w,h,32,Text,true);
+                return;
+            }
             items.Add(new BoardItem { name = name, value = label, x = x, y = y, w = w, h = h,
                 size = 32, bold = true, face = BoardFace.Action, ink = main ? Accent : Button, command = tap, index = index });
         }
@@ -154,7 +161,8 @@ namespace First180.Practice
         {
             var t = totals;
             Write("Assessment result", Result, 48, 130, 820, 83, 63, t.practicePass ? Accent : Attention, true);
-            string scope = !certification || t.practicePass ? "Practice only. No medical credential is issued." :
+            string scope = recording ? "Simulated responses only. No learner credit or medical qualification." :
+                !certification || t.practicePass ? "Practice only. No medical credential is issued." :
                 !t.assessmentComplete ? "Complete five different cases for a result." :
                 t.timeouts > 0 ? "Review the timed-out cases and their missed steps." :
                 t.critical > 0 ? "Check the incident timelines for critical errors." :
@@ -211,6 +219,12 @@ namespace First180.Practice
         void Footer(string status)
         {
             Block("Footer rule", 48, 927, 1724, 2, Fine);
+            if (recording)
+            {
+                Write("Source", "Four cases ran in preparation. Relay Hall ran during the presentation.",
+                    48,949,1724,85,31,Muted);
+                return;
+            }
             if (page == 0 && !guide)
                 Key("How scoring works", "How scoring works", 48, 949, 397, 85, BoardTap.ScoreGuide);
             else Key("Back to summary", "Summary", 48, 949, 305, 85, BoardTap.Case);

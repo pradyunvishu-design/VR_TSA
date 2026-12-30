@@ -59,10 +59,10 @@ namespace First180.Practice
             LoadSettings();
             for(int i=0;i<5;i++) best[i]=Mathf.Clamp(PlayerPrefs.GetInt(PrefPrefix+i,0),0,100);
         }
-        public bool CanCertify => PracticeRules.CanCertify(best);
+        public bool CanCertify => !Presenting && PracticeRules.CanCertify(best);
         public void StartTraining(int id)
         {
-            if(loading || id<0 || id>=5) return;
+            if(Presenting || loading || id<0 || id>=5) return;
             certification=false;dashboard=false;results.Clear();exportStatus="";pendingId=id;
             Load(ScenarioCatalog.All[id].scene);
         }
@@ -76,6 +76,12 @@ namespace First180.Practice
         }
         public void Record(CaseResult result)
         {
+            if (Presenting)
+            {
+                if (!exiting && !recording.Receive(result))
+                    throw new InvalidOperationException("The recording rejected an unrelated or duplicate result.");
+                return;
+            }
             if (result == null || result.scenario < 0 || result.scenario >= best.Length || dashboard) return;
             if (certification && (order == null || round >= order.Length || results.Count != round ||
                 order[round] != result.scenario || results.Exists(x => x.scenario == result.scenario))) return;
@@ -92,7 +98,7 @@ namespace First180.Practice
         }
         public void Next()
         {
-            if (loading || dashboard || results.Count == 0 || (certification && results.Count != round + 1)) return;
+            if (Presenting || loading || dashboard || results.Count == 0 || (certification && results.Count != round + 1)) return;
             if(certification && ++round<5)
             {
                 pendingId=order[round];Load(ScenarioCatalog.All[pendingId].scene);
@@ -101,24 +107,27 @@ namespace First180.Practice
         }
         public void BackToHub()
         {
-            if(loading) return;
+            if(Presenting || loading) return;
             certification=false;dashboard=false;pendingId=-1;Load(ScenarioCatalog.Hub);
         }
         public void Load(string scene)
         {
-            if(loading) return;
+            if(Presenting || loading) return;
             StartCoroutine(LoadAsync(scene));
         }
         System.Collections.IEnumerator LoadAsync(string scene)
         {
             transitioning=true;
-            TravelSound();
-            float latest=Time.realtimeSinceStartup+.16f;
-            yield return null;
-            while (uiSounds && uiSounds.ScoreFading && Time.realtimeSinceStartup<latest) yield return null;
-            var operation=SceneManager.LoadSceneAsync(scene);
-            if(operation!=null) while(!operation.isDone) yield return null;
-            transitioning=false;
+            try
+            {
+                TravelSound();
+                float latest=Time.realtimeSinceStartup+.16f;
+                yield return null;
+                while (uiSounds && uiSounds.ScoreFading && Time.realtimeSinceStartup<latest) yield return null;
+                var operation=SceneManager.LoadSceneAsync(scene);
+                if(operation!=null) while(!operation.isDone) yield return null;
+            }
+            finally { transitioning=false; }
         }
         [Serializable] class Report
         {
@@ -129,7 +138,7 @@ namespace First180.Practice
         }
         public void Export()
         {
-            if(testMode)return;
+            if(Presenting || testMode)return;
             try
             {
                 string path=Path.Combine(Application.persistentDataPath,"First180Practice");
@@ -139,6 +148,7 @@ namespace First180.Practice
         }
         internal string WriteReport(string directory)
         {
+            if (Presenting) throw new InvalidOperationException("A demonstration cannot export a learner report.");
             Directory.CreateDirectory(directory);
             var report=new Report
             {
@@ -157,6 +167,7 @@ namespace First180.Practice
         }
         public void ResetTraining()
         {
+            if (Presenting) return;
             for(int i=0;i<5;i++) { best[i]=0; if (!testMode) PlayerPrefs.DeleteKey(PrefPrefix+i); }
             if (!testMode) PlayerPrefs.Save();
         }

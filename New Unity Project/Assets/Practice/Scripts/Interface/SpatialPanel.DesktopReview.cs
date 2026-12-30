@@ -43,7 +43,7 @@ namespace First180.Practice
             var eye = Camera.main;
             if (!eye) return;
             FrameDesktop(eye);
-            if (session.testMode || !Application.isFocused)
+            if (session.testMode || session.Presenting || !Application.isFocused)
             {
                 ClearHover();
                 return;

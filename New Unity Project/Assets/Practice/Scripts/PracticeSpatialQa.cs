@@ -16,7 +16,7 @@ namespace First180.Practice
             Action restore;
             public VerificationScope(PracticeSession session)
             {
-                if (!session || session.testMode)
+                if (!session || session.testMode || session.Presenting)
                     throw new InvalidOperationException("Another verification session is active or the session is missing.");
                 var originalBest=session.best;
                 var originalOrder=session.order;

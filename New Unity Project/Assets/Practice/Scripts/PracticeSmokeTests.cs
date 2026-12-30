@@ -75,7 +75,7 @@ namespace First180.Practice
         {
             DontDestroyOnLoad(gameObject);
             var session=PracticeSession.Get();
-            if (!session || session.testMode || session.certification || session.dashboard)
+            if (!session || session.testMode || session.Presenting || session.certification || session.dashboard)
             {
                 Debug.LogError("PRACTICE_RUNTIME_SMOKE=FAIL (requires one idle session)");
                 Destroy(gameObject);

@@ -59,6 +59,7 @@ namespace First180.Practice
         {
             if (!Available || !isActiveAndEnabled || action==null) return;
             var session=PracticeSession.Instance;
+            if (session && session.Presenting) return;
             if (session && session.uiSounds) session.uiSounds.SelectSound();
             action.Invoke();
         }

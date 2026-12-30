@@ -33,7 +33,7 @@ namespace First180.Practice
         // Leaving a window or headset cannot spend the learner's response time.
         internal void HoldForFocus()
         {
-            if (!session || session.testMode || session.loading || Paused || result!=null || session.dashboard) return;
+            if (!session || session.testMode || session.Presenting || session.loading || Paused || result!=null || session.dashboard) return;
             TogglePause();
         }
         void OnApplicationFocus(bool active) { if (!active) HoldForFocus(); }
@@ -86,10 +86,11 @@ namespace First180.Practice
                 var bounds = config ? new IncidentBounds(config.onsetSeconds.x, config.onsetSeconds.y,
                     config.deteriorationPerSecond.x, config.deteriorationPerSecond.y, config.allowEarlyResponseVariant)
                     : IncidentBounds.Standard;
-                Visit = session.director.Next(scenarioId, session.certification, bounds);
+                Visit = session.DrawVisit(scenarioId, bounds);
                 runtimeDefinition = Visit.CreateDefinition(config ? config.certificationSeconds : 180f);
                 earlyResponse = Visit.earlyResolution;
                 encounter = new Encounter(scenarioId, session.certification, Definition);
+                session.RegisterVisit(Visit,encounter);
                 calmTime = Visit.openingSeconds;
                 foreach(var p in patients)
                 {
@@ -119,21 +120,22 @@ namespace First180.Practice
                 VenueWayfinding.Apply(this);
                 Talk=gameObject.AddComponent<RoomTalk>();
                 Talk.Install(this);
+                if (session.Presenting) Talk.UseScriptedControls();
                 if (audioSystem) audioSystem.Connect(Talk);
             }
             if(incidentRoot) incidentRoot.SetActive(false);
         }
         void Update()
         {
-            if (scenarioId<0 && !Paused && !session.dashboard && !session.loading &&
+            if (!session.Presenting && scenarioId<0 && !Paused && !session.dashboard && !session.loading &&
                 PracticeInput.Down(KeyCode.H)) ToggleGallery();
-            if (PracticeInput.Down(KeyCode.Escape) && !session.loading)
+            if (!session.Presenting && PracticeInput.Down(KeyCode.Escape) && !session.loading)
             {
                 if (Talk && Talk.ControlsOpen) Talk.CloseControls();
                 else TogglePause();
             }
             if(scenarioId<0 || Paused || result!=null || session.loading) return;
-            if (instructor && PracticeInput.Down(KeyCode.H) && !(Talk && Talk.OwnsInput)) RepeatInstruction();
+            if (!session.Presenting && instructor && PracticeInput.Down(KeyCode.H) && !(Talk && Talk.OwnsInput)) RepeatInstruction();
             if (Layer) Layer.Step(Time.deltaTime);
             if(!EmergencyActive)
             {

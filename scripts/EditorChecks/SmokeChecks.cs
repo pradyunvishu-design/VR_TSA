@@ -33,6 +33,7 @@ public partial class PracticeSession : Handle
     public static readonly PracticeSession Live=new PracticeSession();
     public static PracticeSession Get()=>Live;
     public bool testMode, certification, dashboard, muted, loading;
+    public bool Presenting { get; set; }
     public int pendingId=-1, round;
     public string exportStatus="prior";
     public int[] best={96,99,0,100,55}, order={1,2,3,4,0};

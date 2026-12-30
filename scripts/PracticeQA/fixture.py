@@ -8,6 +8,11 @@ from compile import NETSDK, DOTNET, WORK, DEFAULT_PROJECT, compile_cs, environme
 
 HERE = Path(__file__).resolve().parent
 FIXTURES = {
+    "recording": ["Showcase/RecordingRun","Showcase/PracticeSession.Recording","PracticeSession",
+                  "Interface/PracticeOptions","Interface/PracticeSession.Options",
+                  "Debrief/ReviewBook","Debrief/ReviewBoard","Debrief/ReviewBoard.Cases","Encounter",
+                  "ScenarioCatalog","AnalyticsManager","Incidents/CaseMetrics","Incidents/EmergencyDirector",
+                  "Cast/CastRoster","Incidents/PatientCourse","Incidents/WitnessResponse"],
     "sound": ["PracticeAudio", "Acoustics/PracticeAudio.Places", "Acoustics/ClipShelf",
               "Acoustics/PracticeAudio.Interface", "Acoustics/PracticeSession.Sound",
               "Acoustics/PracticeAudio.Dialogue", "Acoustics/DialogueShelf",
