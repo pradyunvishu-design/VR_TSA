@@ -433,3 +433,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** Validation covered legal values, default restoration, traversal, input ranges and text-length limits. Six managed compile configurations, 661 unique asset GUIDs, all room fixtures, 2,730 conversation checks and 1,645,193 rules assertions passed. A controller double needed a fallback endpoint. The opt-in Editor check now targets the Resume rectangle via the same panel plane. A full launch and saved round trip still need Unity.
 
 **Capture next.** In the hub press Esc and show the Access page before enabling voice. In a case stand near the south wall, face it, pause and inspect Spatial decision panel → Personal settings. Capture Game with the selected control and the Hierarchy. Repeat seated and standing. Resume, change rooms, reopen and compare the stored preference without changing scores.
+
+## 53 • 2026-12-30 | Witnesses use the handset
+
+**Change.** A witness asked to call can now take out the team's practice phone, glance at it, raise it to the ear and put it away. Each adult has a wrist and ear fit. A change of duty clears the phone, and the visible call state follows the existing simulated connection. The prop never awards points, dials a number or removes a tool from the learner's kit.
+
+**Evidence.** The [Blender reimport sequence](PhoneFit/README.md) shows the lift, hold and release. The first draw path intersected the apron or jacket cuff in some poses. Adjusting the arc and wrist turn cleared the sampled contacts in 7,672 poses. The final source passed 100,217 managed lifecycle checks, six compile configurations and the existing procedure and conversation tests. Real skin and prop motion still need Unity.
+
+**Capture next.** In North Ridge ask a witness to call. Frame the witness's right hand in Scene view with the phone selected in the Hierarchy. Show the screen during dialing, after simulated connection and once the task ends. Repeat in Switchback with an apron. Verify the user's kit is unchanged.

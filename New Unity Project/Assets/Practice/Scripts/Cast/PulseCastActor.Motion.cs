@@ -23,6 +23,7 @@ namespace First180.Practice
 
         public void Act(VenueActivity next, float seconds, Transform target = null)
         {
+            if (next != VenueActivity.Phone) StowWitnessPhone();
             if (activity != next || localSeconds >= activityEnd)
             {
                 activityStart = localSeconds;
@@ -36,6 +37,7 @@ namespace First180.Practice
 
         public void EndActivity()
         {
+            StowWitnessPhone();
             activityEnd = localSeconds;
             speakUntil = localSeconds;
         }
@@ -77,6 +79,7 @@ namespace First180.Practice
             switch (activity)
             {
                 case VenueActivity.Phone:
+                    if (AnimateWitnessPhone(t)) break;
                     goal = head.position + right * .109f + up * .008f + front * .034f;
                     Reach(rightUpperArm, rightForearm, rightHand, goal, front * .4f + outward, w);
                     break;

@@ -227,6 +227,7 @@ namespace First180.Practice
 
         void LateUpdate()
         {
+            CheckWitnessPhone();
             if (motion == null || !room || room.Paused) return;
             float dt = Time.deltaTime;
             localSeconds += dt;
@@ -258,6 +259,7 @@ namespace First180.Practice
             Acknowledge();
             if (routine) routine.AlignCastProp(this);
             AlignVenueProp(dt);
+            AlignWitnessPhone();
         }
 
         void Express(float dt)
