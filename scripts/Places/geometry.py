@@ -15,7 +15,7 @@ TMP.mkdir(parents=True, exist_ok=True)
 
 # Correspond to the display-space finishes in VenueSurface.shader.
 MATTE, OAK, STONE, CLOTH, GLAZE, STEEL, PAINT, ENAMEL, PRINT, SIGN, LENS, PLANK, TILE = range(13)
-CONCRETE, CLADDING = 13, 14
+CONCRETE, CLADDING, SNOW_TRAIL = 13, 14, 15
 X, Y, Z = np.eye(3, dtype=np.float32)
 ZERO = np.zeros(3, np.float32)
 FRONT, EAST, SOUTH, WEST = (0, -1), (1, 0), (0, 1), (-1, 0)

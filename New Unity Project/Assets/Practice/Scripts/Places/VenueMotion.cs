@@ -10,6 +10,7 @@ namespace First180.Practice
         MovingPart train, hours, minutes, sweep;
         MovingPart[] bridge, east;
         MovingPart upper, forearm, probe, northRotor, southRotor;
+        MovingPart gondola;
 
         internal void Bind(PracticeRoom owner)
         {
@@ -32,6 +33,7 @@ namespace First180.Practice
                     case "Robot probe": probe = new MovingPart(part.transform); break;
                     case "Rotor North": northRotor = new MovingPart(part.transform); break;
                     case "Rotor South": southRotor = new MovingPart(part.transform); break;
+                    case "Gondola 04": gondola = new MovingPart(part.transform); break;
                     default:
                         if (bridge == null) break;
                         var name = part.name;
@@ -48,7 +50,7 @@ namespace First180.Practice
 
         void Update()
         {
-            if (!room || room.Paused || room.result != null) return;
+            if (!room || room.Suspended) return;
             seconds += Time.deltaTime;
             switch (room.scenarioId)
             {
@@ -59,7 +61,17 @@ namespace First180.Practice
                     Belt(east, Vector3.forward, 1.63f, 0f, .47f);
                     break;
                 case 3: InspectionCycle(); break;
+                case 4: CableCar(); break;
             }
+        }
+
+        void CableCar()
+        {
+            // Pause for three seconds in each loading dock. The carriage follows the
+            // sag of the two cables in ridge.py and stays level through both reversals.
+            float leg = Mathf.PingPong(seconds + 12f, 24f);
+            float x = Mathf.SmoothStep(-19.275f, 19.275f, (leg - 1.5f) / 21f);
+            gondola.Move(new Vector3(x, .00381f * x * x, 0f));
         }
 
         void Belt(MovingPart[] parts, Vector3 axis, float spacing, float start, float speed)

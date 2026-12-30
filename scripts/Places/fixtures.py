@@ -101,7 +101,7 @@ def framed(d, pos, w, h, plate, yaw=0, edge=WALNUT):
         d.sign((0,0,-.038), w,h,plate, finish=PRINT, mapped=True)
 
 
-def existing_carts(d):
+def existing_carts(d,overhead=True):
     # Only for checking sightlines and baking the contacts of the original fixed stations.
     # These groups are excluded from the FBX. All live carts, tools and scripts stay in Unity.
     for x,z in ((-5.35,-3.35),(-2.95,-18)):
@@ -113,10 +113,11 @@ def existing_carts(d):
                 for j in (-1,1):
                     d.rod((1.09*i,.098,.82*j),(1.09*i,.815,.82*j),.035,"aab9bb", STEEL)
                     d.rod((1.09*i-.03,.11,.82*j),(1.09*i+.03,.11,.82*j),.10,INK)
-    with d.at("Proxy Equipment sign", (-5.35,2.96,-3.27)):
-        d.box(ZERO, (3.22,.64,.10), "21343e", ENAMEL)
-        for x in (-1.21,1.21):
-            d.rod((x,.29,0),(x,1.92,0),.015,INK)
+    if overhead:
+        with d.at("Proxy Equipment sign", (-5.35,2.96,-3.27)):
+            d.box(ZERO, (3.22,.64,.10), "21343e", ENAMEL)
+            for x in (-1.21,1.21):
+                d.rod((x,.29,0),(x,1.92,0),.015,INK)
     with d.at("Proxy Existing return portal"):
         d.box((8.04,1.3,-5), (1.8,2.6,.16), "347579", ENAMEL)
 

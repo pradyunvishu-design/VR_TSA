@@ -52,6 +52,18 @@ class TestSceneGuard(unittest.TestCase):
         self.assert_rejected(self.text.replace("m_Name: South concourse", "m_Name: East concourse"),
                              "venue anchor")
 
+    def test_wind_ribbon_move(self):
+        self.path = self.path.with_name("Trail_Frostbite.unity")
+        self.text = self.path.read_text()
+        self.assert_rejected(self.text.replace("{x: 3.15, y: 0.64, z: -26.12}", "{x: 3.25, y: 0.64, z: -26.12}"),
+                             "wind mount Lookout rail post")
+
+    def test_wind_emitter_missing(self):
+        self.path = self.path.with_name("Trail_Frostbite.unity")
+        self.text = self.path.read_text()
+        self.assert_rejected(self.text.replace("m_Name: Drifting snow outside shelter", "m_Name: Gust", 1),
+                             "east and west snow")
+
     def test_missing_socket(self):
         self.assert_rejected(self.text.replace("  - epinephrine\n", "  - water\n"), "missing targets")
 

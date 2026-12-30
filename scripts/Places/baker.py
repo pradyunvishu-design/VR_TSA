@@ -57,7 +57,7 @@ class LightBaker:
         self.rng = np.random.default_rng(27183)
         triangles, refs = design.triangles()
         # A moving carton must not leave a permanent baked silhouette on the belt or walls.
-        static = np.fromiter((not face.piece.startswith(("Loop ", "Rotor ", "Robot ")) for face, _ in refs),
+        static = np.fromiter((not face.piece.startswith(("Loop ", "Rotor ", "Robot ", "Gondola ")) for face, _ in refs),
                              dtype=bool, count=len(refs))
         self.world = tracer(triangles[static])
 

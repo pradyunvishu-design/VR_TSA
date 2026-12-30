@@ -100,6 +100,22 @@ def check_scenery(docs: dict[str, Document], name: str, groups: list[str]) -> No
             require(len(found) == 1, f"{name} missing or duplicate venue anchor {group}")
             above = found[0]
     require("Venue finishes" not in children, f"{name} venue installed twice")
+    if name == "Trail_Frostbite":
+        # These path markers repeat along the course. The ribbon hooks pick two by location.
+        anchors = {names[k]: k for k in nodes if parent[k] == art[0]}
+        for label, position in [("Lookout rail post", (3.15, .64, -26.12)),
+                                ("Waypost", (-9.7, .59, -14.67)), ("Junction post", (0, .77, -18))]:
+            points = [tuple(map(float, re.findall(r"[xyz]: ([0-9.eE+-]+)", node.attr("m_LocalPosition"))))
+                      for key, node in nodes.items()
+                      if names[key] == label and parent[key] == anchors["South concourse"]]
+            require(sum(1 for point in points if len(point) == 3 and
+                        all(abs(v - p) < .001 for v, p in zip(point, position))) == 1,
+                    f"{name} moved or ambiguous wind mount {label}")
+        emitters = {doc.ref("m_GameObject") for doc in docs.values() if doc.kind == 198}
+        snow = [node for key, node in nodes.items() if names[key] == "Drifting snow outside shelter" and
+                parent[key] == anchors["North Ridge winter refuge"] and node.ref("m_GameObject") in emitters]
+        sides = [float(re.search(r"x: ([-0-9.]+)", node.attr("m_LocalPosition"))[1]) for node in snow]
+        require(len(sides) == 2 and min(sides) < 0 < max(sides), f"{name} needs east and west snow emitters")
 
 
 def check_scene(path: Path, guids: dict[str, Path]) -> None:
@@ -145,6 +161,8 @@ def check_scene(path: Path, guids: dict[str, Path]) -> None:
     elif case_id == 3:
         check_scenery(docs, scene, ["Fitting benches | vice and hand tools", "Guarded drilling cell | machine isolation",
                                    "PULSE simulation enclosure", "South concourse"])
+    elif case_id == 4:
+        check_scenery(docs, scene, ["North Ridge winter refuge", "South concourse/Junction post"])
     cfg_guid = GUID.search(room.attr("config"))
     require(cfg_guid and guids[cfg_guid[1]].stem == scene, f"{path.stem} wrong ScriptableObject")
     config = guids[cfg_guid[1]].read_text()

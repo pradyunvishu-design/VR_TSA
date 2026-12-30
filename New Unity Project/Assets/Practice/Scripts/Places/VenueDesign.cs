@@ -13,12 +13,14 @@ namespace First180.Practice
         const string Dining = "Dining architecture and furnishings";
         const string Fitting = "Fitting benches | vice and hand tools";
         const string Drilling = "Guarded drilling cell | machine isolation";
+        const string Refuge = "North Ridge winter refuge";
         static readonly (string model, float pitch, float yaw, float intensity, Color color)[] Profiles =
         {
             ("Switchback", 32f, -111f, .70f, new Color(1f, .94f, .84f)),
             ("RelayHall", 54f, -56f, .73f, new Color(.98f, .98f, 1f)),
             ("ParcelExchange", 38.3f, -157.1f, .72f, new Color(.99f, .96f, .91f)),
-            ("Fabrication", 25.2f, -61.3f, .79f, new Color(1f, .94f, .82f))
+            ("Fabrication", 25.2f, -61.3f, .79f, new Color(1f, .94f, .82f)),
+            ("NorthRidge", 32.25f, -43.1f, .86f, new Color(1f, .94f, .84f))
         };
 
         // Keep the original scene fully playable if imported into a project without the art pack.
@@ -38,15 +40,17 @@ namespace First180.Practice
             if (!art || !shell || art.Find(Group)) return;
             var hall = art.Find(Dining);
             var bay = art.Find(Bay);
+            var refuge = art.Find(Refuge);
             var south = art.Find(Concourse);
-            if (!bay || !south || (id <= 1 && !hall)) return;
+            if (!south || (id <= 1 && !hall)) return;
+            if (id == 4 ? !refuge : !bay) return;
             if (id == 2 && !bay.Find("Road rescue hall")) return;
             if (id == 3 && (!art.Find(Fitting) || !art.Find(Drilling))) return;
 
             var profile = Profiles[id];
             if (!Install(art, profile.model)) return;
             Clad(shell, "Floor", "Left wall", "Right wall", "Rear wall");
-            Clad(bay, "West", "East", "Entry", "Rear", "Ceiling");
+            if (bay) Clad(bay, "West", "East", "Entry", "Rear", "Ceiling");
             if (id == 2 || id == 3)
             {
                 // Glazing moves to the side of the dispatch / inspection rooms in these two bays.
@@ -78,9 +82,15 @@ namespace First180.Practice
                 case 1: RelayHall(hall, south); break;
                 case 2: ParcelExchange(art, bay, south); break;
                 case 3: Fabrication(art, south); break;
+                case 4:
+                    NorthRidge(refuge, south);
+                    finishes.gameObject.AddComponent<VenueWeather>().Bind(room, refuge);
+                    break;
             }
             if (id != 0) finishes.gameObject.AddComponent<VenueMotion>().Bind(room);
-            VenueSeats.AddBoundaries(id, finishes);
+            // The imported artwork may require a mirror or a unit conversion. The measured
+            // world-space furniture footprints belong to the original, unscaled scene root.
+            VenueSeats.AddBoundaries(id, art);
             if (daylight)
             {
                 daylight.transform.rotation = Quaternion.Euler(profile.pitch, profile.yaw, 0f);
@@ -224,6 +234,16 @@ namespace First180.Practice
             foreach (Transform item in south)
                 if (item.name == "metal_tool_chest" && item.localPosition.z < -25f)
                     item.localRotation = Quaternion.Euler(0, 180f, 0);
+        }
+
+        static void NorthRidge(Transform refuge, Transform south)
+        {
+            // Leave the stepped deck, shelter bounds, wind mix, light, tools and snow emitters intact.
+            Clad(refuge, "Timber rescue shelter", "Snow-covered Kenney firs and glacial boulders",
+                "Snowpack and forked foot trail", "Sawtooth skyline", "Refuge gable sign");
+            Clad(south, "Waypost", "Waypost blaze", "Boundary rope", "Lookout rail post",
+                "Lookout rail", "Lower rail", "Junction post", "REFUGE", "REFUGE panel",
+                "OVERLOOK", "OVERLOOK panel", "NORTH RIDGE LOOKOUT", "NORTH RIDGE LOOKOUT panel", "bench");
         }
     }
 }

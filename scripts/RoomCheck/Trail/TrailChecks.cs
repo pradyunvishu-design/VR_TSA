@@ -63,6 +63,7 @@ namespace First180.Practice
         static PracticeRoom Mount(int seed, bool certification, bool missingPack = false)
         {
             var art = GameObject.Art = new GameObject("Location art");
+            if (!missingPack) new GameObject("Venue finishes", art.transform).AddComponent<VenueWeather>();
             var trail = new GameObject("South concourse", art.transform);
             Place("Junction post", trail.transform, new(0,.77f,-18), new(.16f,1.54f,.16f));
             Place("Lookout rail post", trail.transform, new(3.15f,.64f,-26.12f), new(.16f,1.28f,.16f));
@@ -142,7 +143,12 @@ namespace First180.Practice
             PracticeInput.press = true;
             Invoke(desktop, "Update");
             Require(clicks == 1, "Duplicate selection");
+            var snow = GameObject.Art.transform.Find("Venue finishes").GetComponent<VenueWeather>();
+            var weather = new RidgeWind(room.Visit.seed, room.Visit.weather);
+            Require(snow.samples == 1 && snow.speed == weather.Speed, "First weather sample");
             layer.Step(.105f);
+            weather.Sample(.105f);
+            Require(snow.samples == 2 && snow.speed == weather.Speed, "Drift follows the dial");
             Require(Math.Abs(button.localPosition.z + .203f) < .00001f, "Plunger depression");
             room.Paused = true;
             layer.Step(50f);
@@ -152,6 +158,7 @@ namespace First180.Practice
             layer.Step(50f);
             Require(layer.Age == .105f && !prop.Use(.5f), "Loading");
             PracticeSession.Get().loading = false;
+            Require(snow.samples == 2 && snow.speed == weather.Speed, "No gust updates during pause or loading");
             layer.Step(.15f);
             Invoke(desktop, "Update");
             Require(clicks == 2 && button.localPosition.z == -.222f, "Keyboard route or spring return");

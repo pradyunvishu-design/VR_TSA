@@ -47,6 +47,14 @@ namespace First180.Practice
                         Seat(-1.061f, .495f, -24.672f, -1.061f, -25.611f, "Checking a bracket"),
                         Seat(1.061f, .495f, -24.672f, 1.061f, -25.611f, "Comparing the plans")
                     };
+                case 4:
+                    return new[]
+                    {
+                        Seat(-6.6f, .496f, -25.27f, -6.6f, -24.27f, "Resting at the lookout"),
+                        Seat(6.6f, .496f, -25.27f, 6.6f, -24.27f, "Checking the trail"),
+                        Seat(9.04f, .496f, -15.78f, 8.04f, -15.78f, "Waiting for a hiker"),
+                        Seat(6.617f, .496f, 8.612f, 6.617f, 7.612f, "Taking a break")
+                    };
                 default:
                     return Array.Empty<(Vector3, Vector3, string)>();
             }
@@ -129,6 +137,29 @@ namespace First180.Practice
                     Solid("Locker bank", 7.39f * side, 8.28f, 2.701f, 1.832f, .566f);
                     Solid("Loading rail", 4.359f * side, 8.101f, 3.062f, 1.063f, .168f);
                 }
+            }
+            if (id == 4)
+            {
+                foreach (var spot in For(id))
+                {
+                    var point = spot.seat - spot.face * .066f;
+                    Solid("Rest bench", point.x, point.z, 2.48f, .932f, .651f, spot.face.x == 0f ? 0 : 90);
+                }
+                Solid("Stove rail", -6.983f, 4.75f, .796f, 1.027f, .902f);
+                Solid("Wood store", -8.026f, 5.339f, .782f, 1.677f, 2.255f);
+                Solid("Ski return", 8.796f, 4.173f, .732f, 2.536f, 3.117f);
+                Solid("Sled rack", -8.933f, -8.726f, .528f, 1.855f, 2.391f);
+                Solid("Ridge map", -8.795f, -16.064f, .265f, 2.304f, 1.466f);
+                Solid("Rail", 0, -26.12f, 19.058f, 1.168f, .179f);
+                void Spruce(float x, float z) => Solid("Spruce bank", x, z, 1.53f, 1.53f, 1.64f);
+                Spruce(-8.67f, -5.92f);
+                Spruce(8.719f, -9.231f);
+                Spruce(8.747f, -20.622f);
+                Spruce(-8.584f, -23.69f);
+                Spruce(-9.197f, -12.91f);
+                Spruce(.387f, 8.444f);
+                Spruce(2.131f, 8.89f);
+                Spruce(-8.213f, 8.137f);
             }
         }
     }

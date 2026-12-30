@@ -15,6 +15,7 @@ namespace First180.Practice
         BoxCollider buttonShape;
         ScenarioProp reset;
         RidgeWind wind;
+        VenueWeather weather;
         float releaseAt, fallTime;
         Vector3 release, landing;
         Quaternion rest;
@@ -26,7 +27,13 @@ namespace First180.Practice
             var finish = Resources.Load<Material>(Instrument + " Finish");
             Transform post = null;
             foreach (var root in Room.gameObject.scene.GetRootGameObjects())
-                if (root.name == "Location art") post = root.transform.Find("South concourse/Junction post");
+            {
+                if (root.name != "Location art") continue;
+                post = root.transform.Find("South concourse/Junction post");
+                var finishes = root.transform.Find("Venue finishes");
+                if (finishes) weather = finishes.GetComponent<VenueWeather>();
+                break;
+            }
 
             if (!post || !model || !finish || !finish.shader || !finish.shader.isSupported)
             {
@@ -129,6 +136,8 @@ namespace First180.Practice
 
         void PoseInstrument()
         {
+            // Use the same visit, gust and paused clock for the gauge and drifting snow.
+            if (weather) weather.SetSpeed(wind.Speed);
             cups.localRotation = Quaternion.AngleAxis(wind.CupAngle, Vector3.up);
             needle.localRotation = Quaternion.AngleAxis(120f - wind.Speed * 4f, Vector3.forward);
             marker.localRotation = Quaternion.AngleAxis(120f - wind.Marker * 4f, Vector3.forward);

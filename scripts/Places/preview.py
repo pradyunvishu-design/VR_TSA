@@ -76,7 +76,11 @@ class Preview:
         match = finish == 14
         rib = np.abs(np.remainder(uv[match, :1]*6,1)-.5)
         c[match] *= 1+grain[match,2:3]*.66 + .096*(rib<.095) - .18*((rib>.096)&(rib<.156))
-        lettering = (finish == 8) | (finish == 9)
+        letter_snow = finish == 15
+        if letter_snow.any():
+            snow = sample(self.grain,uv[letter_snow]*vec((39.5,39.5)))[:,2:3]-.5
+            c[letter_snow]*=1+snow*.86
+        lettering = (finish == 8) | (finish == 9) | letter_snow
         if lettering.any():
             c[lettering] *= sample(self.print, uv[lettering], False)
         mapped = light[:, 0] > 0
@@ -88,11 +92,11 @@ class Preview:
         rim = np.maximum(0, 1-incidence)**3
         sun = np.clip(refl@self.design.sun, 0, 1)[:, None]**46
         sky = np.clip((refl[:, 1:2]+.18)/.83, 0, 1)
-        shine = vec([0, .055, .09, 0, .17, .38, 0, .20, .025, 0, 0, .08, .22, .13, .21])[finish, None]
+        shine = vec([0, .055, .09, 0, .17, .38, 0, .20, .025, 0, 0, .08, .22, .13, .21, .115])[finish, None]
         c += shine*(rim*(.16+.42*sky)+.07*sky+.7*sun)
         distance = hit["tfar"][keep, None]
-        fog = np.exp(-(distance*.007)**2)
-        color[keep] = c*fog + vec((.66, .76, .81))*(1-fog)
+        fog = np.exp(-(distance*getattr(self.design,"fog_density",.007))**2)
+        color[keep] = c*fog + getattr(self.design,"fog_color",vec((.66, .76, .81)))*(1-fog)
         if self.glass:
             pane = self.glass.run(starts, directions, output=1)
             visible = (pane["primID"] >= 0) & (pane["tfar"] < hit["tfar"])

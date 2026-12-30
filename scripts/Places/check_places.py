@@ -15,7 +15,7 @@ from baker import tracer
 from geometry import ASSETS, TMP, OUT, vec, rotation, Y, ZERO
 from printwork import prepare_fonts
 
-VENUES = ("switchback","relay","parcel","fabrication")
+VENUES = ("switchback","relay","parcel","fabrication","ridge")
 NUMBER = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)"
 PAIR = rf"\(\s*({NUMBER})f?\s*,\s*({NUMBER})f?\s*\)"
 SEATS = (ASSETS/"Scripts/Places/VenueSeats.cs").read_text()
@@ -285,6 +285,57 @@ def workshop_clearance(design):
     print(f"  360 inspection poses, minimum gauge clearance {gap:.3f} m, two fan discs and four worktop anchors pass")
 
 
+def ridge_clearance(design):
+    """Check the original accessible deck, wind instrument mounts and the moving tram."""
+    runtime=(ASSETS/"Scripts/Places/VenueMotion.cs").read_text()
+    assert 'case "Gondola 04"' in runtime
+    assert 'Mathf.SmoothStep(-19.275f, 19.275f, (leg - 1.5f) / 21f)' in runtime
+    assert 'new Vector3(x, .00381f * x * x, 0f)' in runtime
+    tri,links=design.triangles()
+    static=np.fromiter((face.piece!="Gondola 04" for face,_ in links),bool)
+    scene=tracer(tri[static])
+    # Sample the uninterrupted 2 m wide route from the threshold to the rear tea bench.
+    deck=vec([(x,.215,z) for x in np.linspace(-6,-4,21) for z in np.linspace(1.101,5.62,48)])
+    rise=hits(scene,deck,-Y)["tfar"]
+    assert np.max(abs(rise-.015))<.0003
+    headroom=hits(scene,deck)["tfar"].min()
+    assert headroom>2.04, "Check headroom at the shelter"
+    print(f"  {len(deck)} shelter deck checks, 20 cm step, {headroom+.015:.2f} m minimum overhead")
+
+    # Leave the gauge and cup rotation clear on the existing 160 mm square post.
+    mount=vec([(x,.951,-18-z) for x in np.linspace(-.331,.331,28) for z in np.linspace(.084,.248,9)])
+    gap=hits(scene,mount)["tfar"].min()-(1.3525-.951)
+    assert gap>.035, f"Wind gauge conflicts with the sign at {gap:.3f} m"
+    rotor=vec([(r*np.cos(a),1.964,-18+r*np.sin(a)) for a in np.linspace(0,2*np.pi,120)
+               for r in np.linspace(.039,.345,13)])
+    assert hits(scene,rotor)["tfar"].min()>.181
+    dial=vec([[.181,1.046,-18.244]])
+    for y in (1.2,1.5,1.72,1.91):
+        for x in (-.58,.181,.85):
+            arrow=vec((x,y,-19.482))-dial[0]
+            assert hits(scene,dial,arrow)["tfar"][0]>1, "Wind reset blocked"
+    # A dropped mitten must have room to land at all candidate lead positions.
+    drops=vec([spot+vec((.4,.024,-.39)) for spot in patient_marks(4)])
+    assert np.max(hits(scene,drops,-Y)["tfar"])<.025
+    assert np.min(hits(scene,drops)["tfar"])>.75
+    print(f"  {len(mount)} gauge probes, {gap*1000:.0f} mm upper gap, {len(rotor)} rotation probes, 12 views, 8 mitten drops")
+
+    # The gondola hangs from its moving grips. Test an expanded box around the whole cabin,
+    # below the hanger, for rock, tree and station clearance. Check both landing decks too.
+    cabin=tri[~static].reshape(-1,3)
+    low,high=cabin.min(axis=0),cabin.max(axis=0)
+    x=np.linspace(-19.275,19.275,391)
+    points=vec([(at+dx,low[1]+.00381*at*at-.02,z)
+                for at in x for dx in np.linspace(low[0]-.015,high[0]+.015,15)
+                for z in np.linspace(low[2]-.015,high[2]+.015,11)])
+    distance=hits(scene,points)["tfar"]
+    assert distance.min()>2.34, "Check the tram body for collision with the valley or landing platform"
+    cable=vec([(at,5.8+.00381*at*at,z) for at in x for z in (-37.24,-37.46)])
+    offset=hits(scene,cable)["tfar"]
+    assert np.max(abs(offset-.49))<.006, "Check the carrier and cable alignment"
+    print(f"  {len(x)} tram positions, {len(points)} body probes, {len(cable)} cable probes")
+
+
 def asset_check(design,directory):
     import bpy
     model = directory/(design.name+".fbx")
@@ -338,5 +389,7 @@ if __name__=="__main__":
         belt_clearance(design)
     if args.venue=="fabrication":
         workshop_clearance(design)
+    if args.venue=="ridge":
+        ridge_clearance(design)
     if not args.geometry_only:
         asset_check(design,TMP if args.scratch else OUT)

@@ -261,6 +261,12 @@ namespace First180.Practice
         public static PracticeSession Get() => session;
         public bool loading, testMode, dashboard;
     }
+    public class VenueWeather : Component
+    {
+        public int samples;
+        public float speed;
+        public void SetSpeed(float value) { speed = value; samples++; }
+    }
     public enum VenueActivity { Idle, Reading }
     public class PulseCastActor : Component
     {

@@ -120,6 +120,14 @@ Shader "PULSE/Places/Daylit surfaces"
                     shine = .21h;
                 }
 
+                else if (finish == 15)
+                {
+                    // Authored snow compression and footprints, with fine grain near the viewer.
+                    half fine = tex2Dgrad(_Grain, uv*39.5, dx*39.5, dy*39.5).b - .5h;
+                    c *= tex2Dgrad(_Print, uv, dx, dy).rgb * (1 + .86h*fine);
+                    shine = .115h;
+                }
+
                 // Large planes are lightmapped. Small props have irradiance baked into the vertex tint.
                 if (i.uv.z > 0)
                     c *= 1.5h * tex2Dgrad(_Bounce, i.uv.zw, lx, ly).rgb;

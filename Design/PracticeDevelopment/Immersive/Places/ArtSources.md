@@ -65,3 +65,18 @@ This room reuses the project’s CC0 Poly Haven [Drill Press 01 by Viktor](https
 | [ArchDaily, Tool Workshop Building by Marsino Arquitectura](https://www.archdaily.com/223309/tool-workshop-building-marsino-arquitectos-asociados) | Place an inspection area beside the work floor and leave clearance above machinery. |
 | [Sketchfab, Workbench and cabinets by The Third Dimension](https://sketchfab.com/3d-models/pro-garage-workbench-cabinets-tool-wall-3d-d65d5ab46eff4effa98cda534ea1389c) | A tool wall and a task light make a workstation identifiable across a large room. |
 | [Unity Asset Store, Industrial Robotic Arm](https://assetstore.unity.com/packages/3d/props/industrial/industrial-robotic-arm-99094) | A visible base and two articulated links make the motion easier to follow. |
+
+
+### North Ridge
+
+The walking surface carries nine hand-routed trails with paired shoe prints and compacted snow. The fir branches, talus, two glacial ridgelines, lookout deck, suspended cable car, skis, sleds and gabled refuge use custom geometry. The new winter map, stamped route number and painted wayfinding are original artwork for this practice build. The tea flasks carry the Switchback mark. The sign bracket is the same fictional part drawn in the workshop.
+
+The older [Alpine asset credits](../../../../New%20Unity%20Project/Assets/Practice/Art/Alpine/Credits.txt) record the original refuge, procedural snow and Kenney vegetation. The new venue retains the original snow sprite, scene lights, shelter wind and collision boundaries. The earlier forest remains available as a fallback. The wind instrument, mitten and ribbons belong to the separate Trail interaction layer.
+
+| Reference | Design observation |
+| --- | --- |
+| [ArchDaily, A Frame Ski Lodge by Måns Tham Arkitektkontor](https://www.archdaily.com/1005446/a-frame-ski-lodge-mans-tham-arkitektkontor) | A deep pitched roof gives a shelter a strong silhouette in snow. |
+| [ArchDaily, Hammerfest Hiking Cabins by SPINN Arkitekter](https://www.archdaily.com/909952/hammerfest-hiking-cabins-spinn-arkitekter) | Timber, sheltered openings and framed views make a small room feel warm. |
+| [Sketchfab, Snow Pine Tree by Stuffin3D.com](https://sketchfab.com/3d-models/snow-pine-tree-stylized-low-poly-free-cc0-c109ffb4f11244baaabc87289407ae88) | Keep patches of dark foliage visible below each snow-laden branch. |
+| [Sketchfab, Snowy North American Chalet by ARTEL_3D_STUDIO](https://sketchfab.com/3d-models/snowy-north-american-chalet-cabin-low-poly-44ed4093f2904361898b9cbc3dcc1aa9) | Contrasting fascias and snow caps help distinguish a cabin from the tree line. |
+| [Unity Asset Store, POLYGON Alpine Mountain by Synty](https://assetstore.unity.com/packages/3d/environments/landscapes/polygon-alpine-mountain-nature-biomes-3d-environment-art-by-synt-271620) | Vary the density of trees and break up white ground with rock and worn paths. |
