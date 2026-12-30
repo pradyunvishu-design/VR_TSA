@@ -1,5 +1,9 @@
 # PULSE scenario routines
 
+[Illustrated practice report](PULSE-development-report.pdf) · [Report and complete capture archive](../ExpandedVenues/PULSE-documentation-and-screenshots.zip) · [Original Windows report](Archive/PULSE-Windows-2026-11-26.pdf)
+
+## Windows baseline • 26 November 2026
+
 These are camera captures from live Windows Unity Editor Play Mode, run in the background. Each pair shows an ordinary activity followed by an emergency on a separate visit with a different adult. The camera frames the scene for documentation. The learner HUD is outside these images.
 
 [View all ten frames together](Overview.jpg) · [First café pilot capture](Cafe-pilot.jpg) · [Dispatcher pushing a loaded parcel trolley](Service-road-trolley.jpg)

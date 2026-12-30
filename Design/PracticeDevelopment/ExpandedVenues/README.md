@@ -1,8 +1,10 @@
 # Exploring the expanded PULSE scenarios
 
-[Download the three-page development report](../ScenarioRoutines/PULSE-development-report.pdf) · [Download the report and all 29 captioned screenshots](PULSE-documentation-and-screenshots.zip)
+[Illustrated practice report](../ScenarioRoutines/PULSE-development-report.pdf) · [Report and complete capture archive](PULSE-documentation-and-screenshots.zip) · [Current project guide](../Immersive/StartHere.md)
 
-The ZIP includes ten Play Mode captures from the expansion and nineteen captures from earlier milestones. Each set has its own captions and test records.
+The December archive includes the previous 29 Windows images, their captions and their test records. It also contains 11 Mac Blender windows and nine separate offline studies. [Original Windows package](Archive/PULSE-Windows-2026-11-26.zip)
+
+## Windows baseline • 26 November 2026
 
 Players arrive in the new public area. Each scenario contains twelve team characters: two adults perform ordinary jobs and can become the priority patient, a third character has a clinical assessment, and nine other people can be approached and checked. Local activities include reading a ridge map, carrying food, inspecting tools and moving parcels. Clothing colors vary independently of the incident.
 

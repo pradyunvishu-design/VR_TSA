@@ -1,4 +1,8 @@
-# FIRST180 Unity practice development
+# PULSE Unity practice development
+
+**30 December 2026** · [Current checkpoint log](Immersive/Checkpoints.md) · [Open the practice branch](Immersive/StartHere.md) · [Mac Blender screenshots](Immersive/BlenderScreens/README.md) · [Development report](ScenarioRoutines/PULSE-development-report.pdf)
+
+## Earlier Windows work under the FIRST180 name
 
 This is an AI-assisted personal learning project, not a competition entry or medical qualification. Procedural original geometry is used; no Sketchfab assets were downloaded or purchased.
 
@@ -11,7 +15,7 @@ This is an AI-assisted personal learning project, not a competition entry or med
 - Added isolated practice session, encounter scoring and desktop movement scaffolding. These systems require further interaction and headset validation before being called complete.
 - Unity batch generation exited successfully with `PRACTICE_ENVIRONMENTS_BUILT=5`. No script compiler errors in the first build.
 - Original lobby SHA256 after generation: `20C490AA566238B8107A2073ACDB4C76F121303317FA6B5ECCE5B04465D6A0D5`.
-- Actual Editor screenshot: `C:/Users/kanag/Pictures/Screenshots/FIRST180-01-cafe-editor.png` (Scene and Hierarchy).
+- Actual Editor screenshot: `%USERPROFILE%/Pictures/Screenshots/FIRST180-01-cafe-editor.png` (Scene and Hierarchy).
 
 ## Checkpoint 2 — Modular patient and equipment systems
 
@@ -19,7 +23,7 @@ This is an AI-assisted personal learning project, not a competition entry or med
 - Added OpenXR package 1.16.1, XR Management 4.5.3, PC loader, Oculus Touch and Valve Index profiles. Retained legacy desktop input alongside the new input backend.
 - Added tracked controllers, equipment gripping, held-tool contact, controller rays, snap turns, locomotion and floor teleport. Headset behavior is not hardware-verified.
 - Scene upgrade completed for six scenes. Fixed an obsolete legacy camera API found by the compiler; subsequent script import and scene upgrade completed.
-- Actual full Editor screenshot: `C:/Users/kanag/Pictures/Screenshots/FIRST180-02-patient-inspector.png`. Shows patient state fields in the Inspector and the equipment group in the Hierarchy; does not prove end-to-end treatment behavior.
+- Actual full Editor screenshot: `%USERPROFILE%/Pictures/Screenshots/FIRST180-02-patient-inspector.png`. Shows patient state fields in the Inspector and the equipment group in the Hierarchy; does not prove end-to-end treatment behavior.
 
 ## References consulted
 

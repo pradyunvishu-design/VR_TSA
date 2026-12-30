@@ -1027,3 +1027,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** [Source and reimport check](ParcelRhythm/README.md). Across 8,192 simulated visits the prior gate allowed 6,029 carts to keep moving at onset and 5,668 restarts. The new gate had zero in both categories. Combining 11,520 potential stops preserved all 163 previously reachable frontal approaches, 160 helper routes and every tested alternate crossing. The static sweep leaves at least 95 mm to fixed artwork. All six managed configurations and serialized scene checks passed.
 
 **Capture next.** In Unity Play Mode frame the two end turns, then interrupt a turn. Save the stopped cart and the responding helper together in Scene and Game views. Cross on foot and with teleport. Record whether a crowd blocks the alternate lane. No live measurement yet.
+
+## 127 • 2026-12-30 | Keep the screenshots and the conclusions together
+
+**Change.** The [16-page report](../ScenarioRoutines/PULSE-development-report.pdf) and [capture archive](../ExpandedVenues/PULSE-documentation-and-screenshots.zip) pair each Windows baseline with the Mac Blender work and connect measured problems to live tests. The [team guide](StartHere.md) opens the correct review branch in a separate clone. The original November report and archive remain under their own Archive folders.
+
+**Evidence.** All pages inspected. The [package checker](../../../scripts/PracticeReport/README.md) verified 16 bookmarks, 25 placed images, 54 link annotations and 61 ZIP entries. The 36 historical files match the old archive byte for byte. All 11 native Mac windows match their capture hashes. Nine additional plates are labeled as studies. Repeated PDF generation gave the same SHA-256. No voices, recordings or credentials were added.
+
+**Capture next.** Keep original Unity windows for each case and the matching Hierarchy, plus the learner’s actual debrief. Record the revision, hardware, action and result. Retain the separate Blender and earlier Windows labels when new evidence arrives.

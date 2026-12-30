@@ -1,0 +1,3 @@
+# Preserve PDF stream lengths and ZIP checksums on checkouts that convert line endings.
+*.pdf binary
+*.zip binary
