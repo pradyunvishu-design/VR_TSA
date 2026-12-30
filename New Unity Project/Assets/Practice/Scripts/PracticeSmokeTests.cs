@@ -253,7 +253,8 @@ namespace First180.Practice
             for (int i = 0; i <= 10; i++)
             {
                 float angle = Mathf.Lerp(startAngle, azimuth, i / 10f);
-                waypoints.Add(centre + Quaternion.Euler(0, angle, 0) * Vector3.forward * 6.5f);
+                // Keep the test capsule inside the progress and equipment stations.
+                waypoints.Add(centre + Quaternion.Euler(0, angle, 0) * Vector3.forward * 6f);
             }
             waypoints.Add(approach);
             foreach (var waypoint in waypoints)

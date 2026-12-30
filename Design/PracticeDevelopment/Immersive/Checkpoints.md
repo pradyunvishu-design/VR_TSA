@@ -705,3 +705,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** 29,043 new checks reached all 43 literal lines and rejected all 80 same-character trials. Replaying the same 1,344 movement samples with the dwell check gave 778 answered exchanges from 780 starts, compared with 765 of 1,084 using poses alone. The Blender probe cleared 399 paths. Six staged configurations and the existing suites passed. Playback and natural delivery still need a listening pass.
 
 **Capture next.** Follow the venue-specific coordinates in the guide. Include both speakers and the caption in Game view. Ask a question mid-exchange, then start a new case. Verify the chatter ends when the incident begins.
+
+## 87 • 2026-12-30 | Rehearse the route and check the time
+
+**Change.** Adjusted only the automated gallery test path to pass inside the stations. Added a read-only [recording study](ShowcaseStudy/README.md) to compare openings, time real assisted procedure code against a simulated clock and check camera positions. No lobby geometry changed.
+
+**Evidence.** The new 6 m test arc hits the right trigger first on all five routes and leaves at least 155 mm beyond the capsule. The study ran 40,960 opening estimates, 2,688 assisted trials including two training corrections and 40 static mark checks. The six staged configurations and prior checks passed. Timing excludes real scene loading and is not a recording.
+
+**Capture next.** Run the gallery smoke path in Unity and record the controller passing the progress console with Gizmos on. Check the selected café and Relay Hall camera angles in Game view with the full cast visible.
