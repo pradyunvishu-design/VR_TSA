@@ -865,3 +865,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** [Three before and after pairs in Blender](WorkerFit/PressureHandoff.jpg) · [Measurements](WorkerFit/README.md). The isolated transfer test reproduced the duplicate on 480 of 480 baseline cases and zero of 480 with the fix. It retained all 45 early resolutions. The integrated hand, camera and care fixtures and six staged compile configurations passed.
 
 **Capture next.** In Play Mode retain the grip after transfer. Capture the inactive held visual beside the visible assisting palm in Hierarchy and Game view. Repeat after early resolution and verify the next pickup restores the item.
+
+## 107 • 2026-12-30 | Protect the learner during a failed rehearsal exit
+
+**Change.** A completed asynchronous load and a ready lobby owner are both required to restore normal play. A missing or rejected scene leaves the practice report isolated and permits a return retry. Camera movement and scene selection remain disabled during replacement.
+
+**Evidence.** All 3,373 recording-session assertions and 240 controls and progress checks passed. The new tests simulate both an absent load operation and a thrown error during recovery, followed by a delayed additive gallery, and verify that no score or preference was written. All six staged managed compilation targets passed.
+
+**Capture next.** In an isolated Play Mode session, cancel during a transition. Capture the loading state followed by the interactive gallery with the original training marks. Do not remove a shared scene to reproduce the injected test failure.

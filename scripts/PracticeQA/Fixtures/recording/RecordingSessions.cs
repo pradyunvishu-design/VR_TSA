@@ -127,8 +127,40 @@ namespace First180.Practice
                 PlayerPrefs.Writes==0 && Dice.state.index==2049,"No rewards or other leaked state");
         }
 
+        static void LostGallery()
+        {
+            var session=new PracticeSession {loadingHub=new LobbyConnections{Ready=true}};
+            var run=new RecordingRun();
+            Check(session.ReserveRecording(run) && session.LoadPart(run),"Setup missing return");
+            Check(!session.RestoreRecordingSession() && session.Presenting,"Cannot restore in preparation");
+            SceneManager.returnNull=true;
+            session.EndMissing();
+            Check(!session.LastLoadComplete && !session.LoadPart(run),"A null scene never advanced");
+            Check(session.ReturnFromRecording() && !session.RestoreRecordingSession(),"Keep lock during replacement");
+            session.EndMissing();
+            Check(!session.RestoreRecordingSession() && session.Presenting,"Rejected gallery never unlocks");
+            session.Record(new Encounter(0,false).Finish(84,true));
+            Check(session.results.Count==0 && PlayerPrefs.Writes==0,"Leftover scene received credit");
+            SceneManager.returnNull=false;
+            SceneManager.fail=true;
+            Check(session.ReturnFromRecording(),"First retry");
+            try { session.EndLoad(); throw new Exception("Expected missing scene"); }
+            catch(InvalidOperationException ex) when (ex.Message=="Simulated missing scene") {}
+            SceneManager.fail=false;
+            Check(!session.RestoreRecordingSession() && session.ReturnFromRecording(),"Exception still recoverable");
+            session.loadingHub=null;
+            session.EndLoad();
+            Check(!session.RestoreRecordingSession() && session.Presenting,"Missing lobby owner");
+            session.loadingHub=new LobbyConnections();
+            Check(!session.RestoreRecordingSession() && session.loading,"Additive load is not ready");
+            session.loadingHub.Ready=true;
+            Check(session.RestoreRecordingSession() && !session.Presenting && !session.RestoreRecordingSession(),
+                "Only a confirmed return can restore normal play, once");
+        }
+
         static void Main()
         {
+            LostGallery();
             foreach(bool unlocked in new[]{false,true})
             {
                 Exercise(unlocked,-1,-1);

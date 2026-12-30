@@ -28,6 +28,11 @@ namespace UnityEngine
             if (job!=null || !run.MoveNext()) throw new InvalidOperationException("Overlapping load or missing wait");
             job=run;
         }
+        public void EndMissing()
+        {
+            if (job==null || job.MoveNext()) throw new Exception("Expected a rejected scene");
+            job=null;
+        }
         public void EndLoad()
         {
             try
@@ -63,13 +68,14 @@ namespace UnityEngine.SceneManagement
 {
     public static class SceneManager
     {
-        public static bool fail;
+        public static bool fail, returnNull;
         public static string latest;
         public sealed class Operation { public bool isDone; }
         public static Operation current;
         public static Operation LoadSceneAsync(string name)
         {
             if (fail) throw new InvalidOperationException("Simulated missing scene");
+            if (returnNull) return null;
             latest=name;
             return current=new Operation();
         }

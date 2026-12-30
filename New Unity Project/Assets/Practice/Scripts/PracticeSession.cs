@@ -35,6 +35,7 @@ namespace First180.Practice
         }
 #endif
         bool transitioning;
+        internal bool LastLoadComplete { get; private set; }
         internal LobbyConnections loadingHub;
         public bool loading => transitioning || (loadingHub && !loadingHub.Ready);
         [NonSerialized] public bool testMode;
@@ -118,6 +119,7 @@ namespace First180.Practice
         System.Collections.IEnumerator LoadAsync(string scene)
         {
             transitioning=true;
+            LastLoadComplete=false;
             try
             {
                 TravelSound();
@@ -125,7 +127,9 @@ namespace First180.Practice
                 yield return null;
                 while (uiSounds && uiSounds.ScoreFading && Time.realtimeSinceStartup<latest) yield return null;
                 var operation=SceneManager.LoadSceneAsync(scene);
-                if(operation!=null) while(!operation.isDone) yield return null;
+                if (operation==null) yield break;
+                while (!operation.isDone) yield return null;
+                LastLoadComplete=true;
             }
             finally { transitioning=false; }
         }

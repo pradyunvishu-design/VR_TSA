@@ -29,7 +29,7 @@ namespace First180.Practice
         internal bool LoadPart(RecordingRun run)
         {
             if (!Presenting || exiting || !ReferenceEquals(recording,run) || loading ||
-                VRInteractionManager.Active || !run.Advance()) return false;
+                VRInteractionManager.Active || run.Started && !LastLoadComplete || !run.Advance()) return false;
             var part=run.Part;
             certification=part.Assessment;
             dashboard=part.kind==RecordingKind.Results;
@@ -58,7 +58,9 @@ namespace First180.Practice
         // replaced. Cancellation during async loading is handled by the driver.
         internal bool ReturnFromRecording()
         {
-            if (!Presenting || exiting || loading) return false;
+            // A failed return can be tried again. Do not re-enable writes in
+            // a leftover rehearsal room, even if the gallery is missing.
+            if (!Presenting || loading || exiting && LastLoadComplete) return false;
             exiting=true;
             certification=dashboard=false;
             pendingId=-1;
@@ -66,14 +68,16 @@ namespace First180.Practice
             return true;
         }
 
-        internal void RestoreRecordingSession()
+        internal bool RestoreRecordingSession()
         {
-            if (!Presenting) return;
+            if (!Presenting || !exiting || loading || !LastLoadComplete || !loadingHub || !loadingHub.Ready)
+                return false;
             certification=dashboard=exiting=false;
             round=homeRound;
             pendingId=homeId;
             UnityEngine.Random.state=homeRandom;
             recording=null;
+            return true;
         }
     }
 }
