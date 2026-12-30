@@ -141,13 +141,19 @@ static partial class CareChecks
             d.grip.rotation = Quaternion.Euler(0,90,0);
             d.Xr(true,false,hz,0,false);
             d.Xr(false,false,1,0,false);
+            Expect(d.care.DeviceState=="Covered" && !d.tool.Art.detached, "A stray trigger removed the cap");
+            d.Xr(false,true,1,0,false);
+            d.Xr(false,false,hz,0,false);
             Expect(!d.care.UsingSupport() && d.care.DeviceState=="Ready", "One-hand cap");
             d.grip.rotation = Quaternion.identity;
             d.Xr(true,false,hz*3+1,0,false);
             d.Xr(false,false,1,0,false);
             d.grip.rotation = Quaternion.Euler(0,90,0);
             d.Xr(true,false,1,0,false);
-            Expect(d.attempt.Has("epinephrine") && InputDevices.pair.All(d=>d.pulses==0), "One-hand guard");
+            Expect(d.care.DeviceState=="Guard" && !d.attempt.events.Any(e=>e.action=="guard_check"),"A missed trigger awarded guard inspection");
+            d.Xr(false,true,1,0,false);
+            Expect(d.attempt.Has("epinephrine") && d.attempt.events.Count(e=>e.action=="guard_check")==1 &&
+                InputDevices.pair.All(d=>d.pulses==0), "One-hand guard");
         }
     }
 }

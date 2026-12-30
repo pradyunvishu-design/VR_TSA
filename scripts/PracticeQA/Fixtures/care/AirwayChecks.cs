@@ -16,6 +16,7 @@ static partial class CareChecks
             d.Grab();
             var plan = d.room.Visit;
             variants.Add($"{plan.backBlows}/{plan.thrusts}");
+            d.eye.transform.position = new(.62f,1.55f,1.32f);
             PracticeProcedureQa.Exercise(d.care,d.scapula);
             Expect(d.care.SimulatedBackBlows == plan.backBlows && d.attempt.Has("backblows") &&
                 !d.room.SupportDiner, "Back blow set count or release");
@@ -23,6 +24,7 @@ static partial class CareChecks
             {
                 Expect(!d.room.sounds.Contains("patient.relief"), "First set false relief");
                 d.Switch("thrusts");
+                d.eye.transform.position = new(.01f,1.23f,1.78f);
                 PracticeProcedureQa.Exercise(d.care,d.belly);
                 Expect(d.care.SimulatedThrusts == plan.thrusts && d.attempt.Has("thrusts"),"Thrust count");
             }
@@ -32,6 +34,43 @@ static partial class CareChecks
             Expect(!exam || d.room.coaching==0,"Coaching an exam");
         }
         Expect(variants.Count==10,"All relief variants expected");
+
+        foreach (bool exam in new[]{false,true})
+        foreach (bool hand in new[]{false,true})
+        foreach (bool abdominal in new[]{false,true})
+        foreach (int rate in new[]{15,24,30,60,72,80,90,120,144})
+        {
+            var d = new Drill(exam,hand,rate,1,abdominal?"thrusts":"backblows",assist:hand);
+            if (abdominal) Expect(d.attempt.Perform("backblows",0),"Prerequisite");
+            d.Grab();
+            var site=abdominal ? d.belly : d.scapula;
+            void Sample(bool main,bool brace,int frames=1)
+            {
+                if (!hand) { d.Aim(site,main,brace,frames); return; }
+                d.grip.position=d.eye.transform.position-.11f*Vector3.up;
+                d.grip.rotation=Quaternion.LookRotation(site.transform.position-d.grip.position,Vector3.up);
+                d.Xr(main,brace,frames,0,false);
+            }
+            void Motion()
+            {
+                Sample(false,true);
+                Sample(false,false);
+                Sample(true,false,rate/2);
+                Sample(false,false,rate/3);
+            }
+            d.eye.transform.position = new(.55f,1.23f,.24f);
+            Motion();
+            Expect(d.care.SimulatedBackBlows==0 && d.care.SimulatedThrusts==0 &&
+                !d.care.SupportEngaged && d.attempt.Mistakes==1,"Front stance cannot brace or score");
+            d.eye.transform.position = new(.71f,1.20f,1.83f);
+            Motion();
+            Expect(d.care.SimulatedBackBlows+d.care.SimulatedThrusts==1 && d.attempt.Mistakes==1,
+                "One supported action seated behind the patient");
+            d.eye.transform.position = new(.55f,1.23f,.24f);
+            Sample(false,false);
+            Expect(!d.care.SupportEngaged,"Lost stance must release support");
+            Expect(!exam || d.room.coaching==0,"No coached stance in assessment");
+        }
 
         foreach (int hz in new[] { 15,30,72,90,144 })
         {

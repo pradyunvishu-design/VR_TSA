@@ -32,7 +32,7 @@ namespace First180.Practice
             if (held.actionId == "epinephrine" && !room.Assessment && room.EmergencyActive &&
                 room.encounter.Has("safety") && room.encounter.SelectedPatient == 0 && injector.Covered)
                 Report(held.Desktop ? "Confirm the patient's device. Press R to pull the safety top straight off." :
-                    Assisted ? "Aim away from people and use the trigger to remove the blue safety top." :
+                    Assisted ? "Confirm the patient’s device. Press the upper face button to remove the blue safety top." :
                     "Pinch the blue safety top with your free trigger and draw it straight away from the barrel.");
             if (IsAirway(held.actionId)) AirwayPrep();
             if (held.actionId == "tourniquet") HandleBandGrip();

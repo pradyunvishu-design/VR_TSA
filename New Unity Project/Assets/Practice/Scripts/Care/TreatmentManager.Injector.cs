@@ -179,11 +179,11 @@ namespace First180.Practice
                     SeatTrainer();
                     if (held.Desktop) held.PresentAt(null, Vector3.forward, .1f, true);
                     Note("trainer_lift", "Lifted trainer after three seconds");
-                    Report("Inspect the extended orange guard from the side. Use R on desktop.");
+                    Report("Inspect the orange guard from the side. Use R or the upper face button with assisted controls.");
                     break;
                 case Signal.Released:
                     Note("guard_check", "Orange guard inspected from the side");
-                    Report("Guard checked. " + room.encounter.NextInstruction);
+                    Report("Guard checked. " + room.CurrentTrainingInstruction);
                     progress = 0;
                     break;
             }

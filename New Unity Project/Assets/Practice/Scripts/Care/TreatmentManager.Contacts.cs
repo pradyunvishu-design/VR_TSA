@@ -134,7 +134,9 @@ namespace First180.Practice
                 Near(tip, held.Gesture ? .142f : .113f);
             Vector3 pinch = helperGlove ? helperGlove.Pinch.position : other ? other.position + other.forward * .08f : default;
             Vector3 support = helperGlove ? helperGlove.Palm.position : pinch;
-            bool operate = nextAux || assistButton || (assist && trigger && !contact);
+            // An interrupted aim, even for one frame, must never uncap an injector,
+            // operate a buckle or change the patient's support.
+            bool operate = nextAux || assistButton;
             Operate(new ToolFrame(contact, trigger, operate, dt, assist, index,
                 tip, axis, hand.rotation, other, pinch, support, new Ray(hand.position,hand.forward)));
             nextAux = false;

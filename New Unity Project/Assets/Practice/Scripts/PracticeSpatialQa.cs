@@ -73,6 +73,17 @@ namespace First180.Practice
             eye.LookAt(subject);
             Physics.SyncTransforms();
         }
+        internal static void AirwayPosition(PracticeRoom room,bool abdominal)
+        {
+            var person=room.patients[0].transform;
+            var actor=room.CastStage ? room.CastStage.ActorFor(person) : null;
+            var forward=actor ? actor.Facing : -person.forward;
+            var eye=Camera.main.transform;
+            var offset=abdominal ? -.85f*forward : -.47f*forward + .78f*Vector3.Cross(Vector3.up,forward);
+            eye.position=person.position+offset+Vector3.up*1.52f;
+            eye.LookAt(person.position+Vector3.up*1.08f);
+            Physics.SyncTransforms();
+        }
         public static bool OpenPersonalDevice(TreatmentManager care)
         {
             if (!care || !care.HasPersonalDevice || !care.ZipTarget) return false;

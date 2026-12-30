@@ -32,10 +32,10 @@ namespace First180.Practice
             if (room.encounter.Has("backblows") && (room.Visit.thrusts == 0 || room.encounter.Has("thrusts")))
                 Report("Stop the maneuvers. Reassess breathing and responsiveness.");
             else if (held.actionId == "backblows")
-                Report(Assisted ? "Use R or trigger away from the body to support and lean them forward. Aim between the shoulder blades." :
+                Report(Assisted ? "Stand to one side, slightly behind. Press R or the upper face button to support them. Aim between the shoulder blades." :
                     "Move to one side, a little behind. Support across the chest with your free palm and trigger. Use small rehearsal motions.");
             else
-                Report(Assisted ? "From behind, aim just above the navel. Use R or trigger away from them to brace. Press and release separately." :
+                Report(Assisted ? "From behind, aim just above the navel. Use R or the upper face button to brace. Press and release separately." :
                     "Stand behind. Form a fist above the navel, below the breastbone. Cover with the other hand, keeping controllers apart.");
         }
 
@@ -56,12 +56,15 @@ namespace First180.Practice
             Vector3 inward = abdominal ? -forward : actor ? actor.DinerFront : forward;
             Vector3 up = abdominal ? Vector3.up : Vector3.Cross(inward,right).normalized;
             var eye = Camera.main;
-            bool stance = true;
-            if (eye && !frame.assisted)
+            bool stance = false;
+            if (eye)
             {
                 var offset = Vector3.ProjectOnPlane(eye.transform.position - patient.position, Vector3.up);
                 float behind = Vector3.Dot(offset.normalized,-forward);
-                stance = offset.sqrMagnitude < 1.65f * 1.65f &&
+                float reach = frame.assisted ? 2.5f : 1.65f;
+                // Ignore eye height. Seated and standing responders approach the
+                // same side, with more reach when pointing than in direct contact.
+                stance = offset.sqrMagnitude > .12f*.12f && offset.sqrMagnitude < reach * reach &&
                     (abdominal ? behind > .4f : behind > -.12f && behind < .96f);
             }
 
@@ -99,7 +102,14 @@ namespace First180.Practice
 
             if (frame.assisted)
             {
-                if (auxiliaryDown)
+                if (!stance)
+                {
+                    SupportEngaged=false;
+                    if (auxiliaryDown && !room.Assessment)
+                        Report(abdominal ? "Move behind the person before bracing." :
+                            "Move to the side, a little behind the person, before giving support.");
+                }
+                else if (auxiliaryDown)
                 {
                     SupportEngaged = !SupportEngaged;
                     if (SupportEngaged)
