@@ -142,9 +142,9 @@ namespace First180.Practice
                         WitnessReaction.AskAround when !w.carried => VenueActivity.Talking,
                         _ => VenueActivity.Listening
                     };
-                    w.face.Act(reaction, 1.15f, focalPoint);
+                    w.face.Act(reaction, 1.15f, response.Localized ? focalPoint : null);
                 }
-                if (!w.trolley && !w.stationed && (near || response.Response == WitnessReaction.MakeRoom))
+                if (response.Localized && !w.trolley && !w.stationed && (near || response.Response == WitnessReaction.MakeRoom))
                     YieldRoom(w, Lead.position, .7f);
                 WitnessReacted?.Invoke(w.role);
             }
@@ -152,7 +152,7 @@ namespace First180.Practice
                 sceneTime < w.nextAction || response.Duty != WitnessDuty.None) return;
             if (w.noticed)
             {
-                Transform look = focalPoint;
+                Transform look = response.Localized && !w.atPost ? focalPoint : viewer;
                 if (response.Response == WitnessReaction.StayWithFamily &&
                     (w.slot == CastRoster.FamilyHost || w.slot == CastRoster.FamilyGuest))
                 {

@@ -177,16 +177,16 @@ namespace First180.Practice
             return true;
         }
 
-        bool Drop(Vector3 at, bool arrived)
+        bool Drop(Vector3 at, DeliveryPoint plan, bool arrived)
         {
             Assigned = false;
             if (!motion.SetDown()) return false;
             handle.enabled = true;
-            Vector3 forward = room.patients[0].transform.position - at;
+            Vector3 forward = new Vector3(plan.Spot.x, at.y, plan.Spot.z) - at;
             forward.y = 0;
             // Local -Z is the handle. On delivery the handle faces the care area.
             var facing = forward.sqrMagnitude < .001f ? berthRotation : Quaternion.LookRotation(-forward);
-            if (arrived && TryLanding(at, facing, out var ground))
+            if (arrived && TryLanding(at, facing, plan, out var ground))
             {
                 Delivered = true;
                 transform.SetPositionAndRotation(ground, facing);
@@ -201,10 +201,9 @@ namespace First180.Practice
             return Delivered;
         }
 
-        bool TryLanding(Vector3 here, Quaternion facing, out Vector3 ground)
+        bool TryLanding(Vector3 here, Quaternion facing, DeliveryPoint plan, out Vector3 ground)
         {
             const int mask = Physics.DefaultRaycastLayers;
-            Vector3 patient = room.patients[0].transform.position;
             var half = new Vector3(.35f, .29f, .34f);
             for (int i = 0; i <= 16; ++i)
             {
@@ -212,7 +211,7 @@ namespace First180.Practice
                 float radius = i == 0 ? 0 : i <= 8 ? .42f : .78f;
                 Vector3 offset = new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * radius;
                 Vector3 probe = here + offset;
-                if ((Vector3.ProjectOnPlane(patient - probe, Vector3.up)).sqrMagnitude < .94f * .94f) continue;
+                if (!plan.KeepsSpace(new GroundPoint(probe.x,probe.z))) continue;
                 if (!Physics.Raycast(probe + Vector3.up * .55f, Vector3.down, out var hit, 1f, mask,
                         QueryTriggerInteraction.Ignore) || hit.normal.y < .96f || Mathf.Abs(hit.point.y) > .28f) continue;
                 Vector3 centre = hit.point + Vector3.up * .31f + facing * Vector3.forward * .09f;

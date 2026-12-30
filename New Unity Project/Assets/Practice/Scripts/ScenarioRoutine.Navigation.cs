@@ -8,14 +8,16 @@ namespace First180.Practice
         enum ContactState { Normal, ApproachingSupplies, Loading, BringingKit, Delivering, ToDoor, WaitingAtDoor }
         Witness runner;
         Func<bool> lift;
-        Func<Vector3, bool, bool> putDown;
+        Func<Vector3, DeliveryPoint, bool, bool> putDown;
+        DeliveryPoint delivery;
+        Vector3 destination;
         Transform supplyCase;
 
         // Resolve both legs before accepting the errand. A helper must never make an
         // unreachable bag, or one already in the player's hand, disappear.
-        public bool RequestKit(CrowdBystander target, Transform supplies, Func<bool> take, Func<Vector3, bool, bool> drop)
+        internal bool RequestKit(CrowdBystander target, Transform supplies, Func<bool> take, Func<Vector3, DeliveryPoint, bool, bool> drop)
         {
-            if (!supplies || take == null || drop == null || navigation == null ||
+            if (!supplies || !viewer || take == null || drop == null || navigation == null ||
                 !CanAssist(target, WitnessDuty.CollectKit)) return false;
             var w = Person(target);
             var offset = w.walker.Position - supplies.position;
@@ -23,10 +25,19 @@ namespace First180.Practice
             if (!navigation.TryApproach(w.walker.Position, shelf, offset, .86f, w.path) &&
                 !navigation.TryApproach(w.walker.Position, shelf, offset, 1.03f, w.path)) return false;
             var from = w.path[w.path.Count - 1];
-            // Prefer the opposite side to the learner. Leave an open working circle.
-            Vector3 side = viewer ? Lead.position - viewer.position : from - Lead.position;
-            if (!navigation.TryApproach(from, Lead.position, side, 1.64f, w.homePath)) return false;
+            // Freeze the meeting point when asked. A later choice cannot redirect a
+            // helper across the building or reveal who actually needs treatment.
+            GroundPoint Floor(Vector3 p) => new GroundPoint(p.x,p.z);
+            int chosen = room.encounter.SelectedPatient;
+            GroundPoint? selected = (uint)chosen < (uint)room.patients.Length && room.patients[chosen] ?
+                Floor(room.patients[chosen].transform.position) : null;
+            var plan = new DeliveryPoint(Floor(viewer.position),Floor(from),selected);
+            var meet = new Vector3(plan.Spot.x,from.y,plan.Spot.z);
+            var side = new Vector3(plan.Approach.x,0,plan.Approach.z);
+            if (!navigation.TryApproach(from, meet, side, DeliveryPoint.Radius, w.homePath)) return false;
             if (!w.response.Start(WitnessDuty.CollectKit)) return false;
+            delivery = plan;
+            destination = meet;
             runner = w;
             lift = take;
             putDown = drop;
@@ -72,7 +83,7 @@ namespace First180.Practice
             {
                 if (w.delivered)
                 {
-                    var candidate = casePoint + w.walker.Facing * .56f;
+                    var candidate = casePoint + w.walker.Facing * DeliveryPoint.Reach;
                     if (navigation.Straight(casePoint, candidate)) casePoint = candidate;
                     w.delivered = null;
                 }
@@ -86,15 +97,18 @@ namespace First180.Practice
             // walking directly back to the old lane through a wall.
             if (w.stage != ContactState.Normal)
             {
-                w.stationed = true;
-                w.first = w.second = w.walker.Position;
+                // Sitting or fixed staff status is an authored mobility limit. A
+                // standing runner can accept a second assignment from this new post.
+                w.atPost = true;
+                w.resume = Vector3.zero;
+                w.blockedTime = 0;
             }
             w.stage = ContactState.Normal;
-            w.yielding = false;
+            w.yielding = w.returning = false;
             w.path.Clear();
             w.homePath.Clear();
             w.nextAction = sceneTime + 1.2f;
-            if (callback != null) success = callback(casePoint, success);
+            if (callback != null) success = callback(casePoint, delivery, success);
             DutyFinished?.Invoke(w.role, duty, success);
         }
 
@@ -105,7 +119,7 @@ namespace First180.Practice
             {
                 bool loading = w.stage == ContactState.Loading;
                 w.walker.Rest(dt);
-                w.walker.Face((loading ? supplyCase.position : Lead.position) - w.walker.Position, dt);
+                w.walker.Face((loading ? supplyCase.position : destination) - w.walker.Position, dt);
                 if ((w.decisionDelay -= dt) > 0f) return;
                 if (!loading) { CompleteWalk(w, true); return; }
                 if ((supplyCase.position - w.walker.Position).sqrMagnitude > 3.3f || !lift())
@@ -274,7 +288,8 @@ namespace First180.Practice
                 w.walker.Rest(dt);
                 if (!w.stationed && !w.trolley)
                 {
-                    bool attendingPlayer = w.response.Duty == WitnessDuty.Answer || w.response.Duty == WitnessDuty.ClearSpace;
+                    bool attendingPlayer = !w.response.Localized || w.atPost ||
+                        w.response.Duty == WitnessDuty.Answer || w.response.Duty == WitnessDuty.ClearSpace;
                     w.walker.Face((attendingPlayer && viewer ? viewer.position : Lead.position) - w.walker.Position, dt);
                     if (viewer && sceneTime >= w.yieldCooldown && !attendingPlayer &&
                         Flat(viewer.position - w.walker.Position).sqrMagnitude < .86f)
@@ -285,7 +300,7 @@ namespace First180.Practice
                 }
                 return;
             }
-            if (w.stationed) { w.walker.Rest(dt); return; }
+            if (w.stationed || w.atPost) { w.walker.Rest(dt); return; }
             if (w.remaining > 0f)
             {
                 w.remaining -= dt;

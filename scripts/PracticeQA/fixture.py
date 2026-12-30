@@ -8,6 +8,9 @@ from compile import NETSDK, DOTNET, WORK, DEFAULT_PROJECT, compile_cs, environme
 
 HERE = Path(__file__).resolve().parent
 FIXTURES = {
+    "delivery": ["ScenarioRoutine.Navigation", "Incidents/WitnessResponse", "Incidents/EmergencyDirector",
+                 "Incidents/WalkSurface", "Incidents/WalkingMap", "Incidents/RecoveryBerth",
+                 "Incidents/DeliveryPoint", "ScenarioCatalog", "Cast/CastRoster"],
     "talk": ["Encounter", "ScenarioCatalog", "Incidents/CaseMetrics", "Incidents/EmergencyDirector",
              "Incidents/WitnessResponse", "Incidents/PatientCourse", "Cast/CastRoster",
              "Communication/RoomTalk", "Communication/RoomTalk.Input", "Communication/CommandGrammar",
@@ -34,6 +37,24 @@ def run(project, name):
     out = WORK / "fixtures" / name / (name + ".dll")
     out.parent.mkdir(exist_ok=True, parents=True)
     flags = ["PULSE_TESTS"] + (["UNITY_EDITOR"] if name == "care" else [])
+    if name == "delivery":
+        # Keep the real approach planner and eligibility code. Replace the scene
+        # collider collector with a controlled floor and the animation rig with a walker.
+        root = project / "Assets/Practice/Scripts"
+        nav = (root / "Incidents/VenueNavigation.cs").read_text()
+        behavior = (root / "ScenarioRoutine.Reactions.cs").read_text()
+        routine = (root / "ScenarioRoutine.cs").read_text()
+        adapter = out.parent / "Routing.cs"
+        adapter.write_text(
+            nav[:nav.index("        internal VenueNavigation(PracticeRoom room)")]
+            + nav[nav.index("        static GroundPoint Point("):]
+            + "\nnamespace First180.Practice { public sealed partial class ScenarioRoutine {\n"
+            + "#pragma warning disable 0649 // Only the gameplay attributes required for the fixture are assigned.\n"
+            + routine[routine.index("        sealed class Witness"):routine.index("        Witness AddWitness(")]
+            + "#pragma warning restore 0649\n"
+            + behavior[behavior.index("        Witness Person("):behavior.index("        public bool AssignDuty(")]
+            + "\n}}\n")
+        sources.extend([HERE / "Fixtures/care/Geometry.cs", adapter])
     compile_cs(out, sources, refs, flags, executable=True)
     out.with_suffix(".runtimeconfig.json").write_text(json.dumps({
         "runtimeOptions": {"tfm": "net8.0", "framework": {"name": "Microsoft.NETCore.App", "version": "8.0.0"}}

@@ -9,11 +9,16 @@ using Matrix = System.Numerics.Matrix4x4;
 
 namespace UnityEngine
 {
-    public readonly struct Vector3
+    public struct Vector3
     {
-        public readonly float x;
-        public readonly float y;
-        public readonly float z;
+        public float x;
+        public float y;
+        public float z;
+        public static bool operator ==(Vector3 a, Vector3 b) => (a-b).sqrMagnitude<1e-10f;
+        public static bool operator !=(Vector3 a, Vector3 b) => !(a==b);
+        public override bool Equals(object obj) => obj is Vector3 p && p.v.Equals(v);
+        public override int GetHashCode() => v.GetHashCode();
+        public void Normalize() { this=normalized; }
         public Vector3(float x, float y, float z) { this.x = x; this.y = y; this.z = z; }
         public static Vector3 forward => new(0,0,1);
         public static Vector3 back => new(0,0,-1);
@@ -49,6 +54,8 @@ namespace UnityEngine
         internal Q q => new(x,y,z,w);
         static Quaternion From(Q a) => new(a.X,a.Y,a.Z,a.W);
         public static Quaternion identity => new(0,0,0,1);
+        public static Quaternion AngleAxis(float angle, Vector3 axis) =>
+            From(Q.CreateFromAxisAngle(axis.normalized.v,angle*Mathf.Deg2Rad));
         public static Quaternion Inverse(Quaternion a) => From(Q.Inverse(a.q));
         public static Quaternion operator *(Quaternion a, Quaternion b) => From(a.q*b.q);
         public static Vector3 operator *(Quaternion a, Vector3 v) => Vector3.From(V.Transform(v.v, a.q));

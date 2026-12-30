@@ -243,7 +243,7 @@ namespace First180.Practice
             public WitnessResponse response;
             public readonly List<Vector3> path = new List<Vector3>();
             public readonly List<Vector3> homePath = new List<Vector3>();
-            public bool returning, yielding, stationed;
+            public bool returning, yielding, stationed, atPost;
             public Vector3 resume, detour;
             public float nextAction, blockedTime, decisionDelay, lastStep, yieldCooldown;
             public ContactState stage;

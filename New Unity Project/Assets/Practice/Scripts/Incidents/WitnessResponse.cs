@@ -14,6 +14,7 @@ namespace First180.Practice
         bool noticed;
         public bool SawOnset { get; private set; }
         public bool HeardIncident { get; private set; }
+        public bool Localized { get; private set; }
         public bool Aware => noticed;
         public WitnessPhase Phase { get; private set; }
         public WitnessDuty Duty { get; private set; }
@@ -56,6 +57,7 @@ namespace First180.Practice
             SawOnset = inSight && atOnset && distance < 9f;
             HeardIncident = atOnset && distance <= plan.attentionRange;
             if (!HeardIncident && !SawOnset && !(inSight && distance < 4.75f) && !machineryStop) return;
+            Localized = HeardIncident || SawOnset || inSight && distance < 4.75f;
             noticed = true;
             Change(WitnessPhase.Orienting);
         }
