@@ -160,6 +160,7 @@ namespace First180.Practice
 
         static void Main()
         {
+            RecordingDirector.Scenarios(Check);
             LostGallery();
             foreach(bool unlocked in new[]{false,true})
             {

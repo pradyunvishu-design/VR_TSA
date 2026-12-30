@@ -56,11 +56,14 @@ namespace First180.Practice
 
         // Keep normal input and writes blocked until the last scene has been
         // replaced. Cancellation during async loading is handled by the driver.
-        internal bool ReturnFromRecording()
+        internal bool LoadingScene=>transitioning || loadingHub && loadingHub.Adding;
+
+        internal bool ReturnFromRecording(bool replaceUnbound=false)
         {
             // A failed return can be tried again. Do not re-enable writes in
             // a leftover rehearsal room, even if the gallery is missing.
-            if (!Presenting || loading || exiting && LastLoadComplete) return false;
+            if (!Presenting || LoadingScene || loading && !replaceUnbound ||
+                exiting && LastLoadComplete && loadingHub && loadingHub.Ready) return false;
             exiting=true;
             certification=dashboard=false;
             pendingId=-1;

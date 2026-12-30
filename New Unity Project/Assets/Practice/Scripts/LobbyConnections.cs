@@ -9,6 +9,8 @@ namespace First180.Practice
     public class LobbyConnections : MonoBehaviour
     {
         public bool Ready { get; private set; }
+        AsyncOperation adding;
+        internal bool Adding=>adding!=null && !adding.isDone;
         [Tooltip("Preview single-layer Editor photographs instead of the paired room views.")]
         public bool useScenePhotos;
         readonly Renderer[] panes = new Renderer[5];
@@ -66,7 +68,8 @@ namespace First180.Practice
                 Ready = true;
                 yield break;
             }
-            yield return SceneManager.LoadSceneAsync(lobbyName, LoadSceneMode.Additive);
+            adding=SceneManager.LoadSceneAsync(lobbyName,LoadSceneMode.Additive);
+            yield return adding;
             var lobby=SceneManager.GetSceneByName(lobbyName);
             var signs=new List<TextMesh>();
             foreach(var root in lobby.GetRootGameObjects())

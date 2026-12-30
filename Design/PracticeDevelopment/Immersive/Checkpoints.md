@@ -881,3 +881,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** 100 synthetic full timelines covered ten frame rates, five simulated load durations and both regular and delayed care. All twelve camera paths and the candidate’s 3,013,349 portable assertions passed. These timed tests do not measure the Mac’s load time.
 
 **Capture next.** Record the count-in, gallery first frame, assessment handoff and last frame of analytics. Compare the displayed elapsed and excess time to the actual recorded duration.
+
+## 109 • 2026-12-30 | Drive the real scenes through one protected session
+
+**Change.** Added a desktop playback controller that loads the existing rooms, waits for their own incident signals and invokes the shared response sequence. The normal review studio owns the final lens. Escape, focus loss, a headset or a camera switch end the rehearsal. The loader now distinguishes an unfinished additive load from a missing lobby owner. The visible menu and captions are the next step.
+
+**Evidence.** All 26 controller exercises passed, including cancellation during every scene load, a failed return, a missing or unready gallery, an active XR display, slow timing and an intentionally blocked procedure. The controller tests use stand-ins for care and scene loading. The separate care fixtures exercised 264 full sequences. The six staged compile configurations and full offline suite passed.
+
+**Capture next.** Show the persistent Practice Session with the director selected in Hierarchy. Record a cancellation in the middle of the café visit, then show the original scores on return and the absence of a director in the normal hub.
