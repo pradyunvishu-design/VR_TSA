@@ -87,6 +87,7 @@ namespace First180.Practice
         {
             if (session.certification || string.IsNullOrWhiteSpace(message)) return;
             caption.text = message.StartsWith("ROOK: ") ? message.Substring(6) : message;
+            TrackCheckCue(cue);
             title.text = cue switch
             {
                 RookGesture.Correct => "ROOK    /    TRY AGAIN",
@@ -98,6 +99,49 @@ namespace First180.Practice
             elapsed = 0;
             duration = Mathf.Clamp(3f + caption.text.Length / 13f, 6, 30);
             reposition = true;
+        }
+
+        // Rebind the check part of a confirmation, correction or replay when
+        // the control changes. Unrelated advice (e.g. guard inspection) wins.
+        TreatmentManager checkOwner;
+        string checkStep, checkTool, checkSuffix;
+        RookGesture checkGesture;
+        bool checkInVR;
+
+        void TrackCheckCue(RookGesture gesture)
+        {
+            checkOwner = null;
+            if (!room || room.encounter?.SelectedPatient != 0 ||
+                room.encounter.NextAction is not ("safety" or "monitor")) return;
+            string suffix = room.ContactInstruction;
+            if (suffix.Length == 0 || !caption.text.EndsWith(suffix, System.StringComparison.Ordinal)) return;
+            checkOwner = room.GetComponent<TreatmentManager>();
+            if (!checkOwner) return;
+            checkStep = room.encounter.NextAction;
+            checkTool = checkOwner.held ? checkOwner.held.actionId : null;
+            checkInVR = VRInteractionManager.Active;
+            checkSuffix = suffix;
+            checkGesture = gesture;
+        }
+
+        void RefreshCheckCue()
+        {
+            if (!checkOwner || room.Suspended) return;
+            if (session.certification || !room.EmergencyActive || room.encounter?.NextAction != checkStep ||
+                room.encounter.SelectedPatient != 0 || room.RevisingPriority || room.RevisingDiagnosis)
+            {
+                checkOwner = null;
+                return;
+            }
+            string tool = checkOwner.held ? checkOwner.held.actionId : null;
+            if (tool == checkTool && checkInVR == VRInteractionManager.Active) return;
+            checkTool = tool;
+            checkInVR = VRInteractionManager.Active;
+            string next = room.ContactInstruction;
+            if (next == checkSuffix) return;
+            if (room.feedback?.EndsWith(checkSuffix, System.StringComparison.Ordinal) == true)
+                room.feedback = room.feedback.Substring(0, room.feedback.Length - checkSuffix.Length) + next;
+            Present(caption.text.Substring(0, caption.text.Length - checkSuffix.Length) + next, checkGesture);
         }
 
         void Configure(bool useSpatial)
@@ -123,6 +167,7 @@ namespace First180.Practice
         void LateUpdate()
         {
             if (spatial != VRInteractionManager.Active) Configure(!spatial);
+            RefreshCheckCue();
             bool visible = !session.certification && !session.loading && !session.dashboard && !session.landingPreview
                 && (!room.Talk || !room.Talk.ControlsOpen)
                 && !room.Suspended && elapsed < duration;

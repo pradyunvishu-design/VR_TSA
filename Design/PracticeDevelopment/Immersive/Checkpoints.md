@@ -1067,3 +1067,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** [Workshop study](WorkshopRhythm/README.md). A reach of at most 0.983 m could never reach the original fixtures 1.354 m and 1.971 m away. Across 8,192 controlled visits requests for that unsupported animation fell from 23,874 to zero. The 45 landmark rays, 56 observer rays, 1,536 sightlines through glass and 192 interruptions passed. The shared checks and six managed compiles passed.
 
 **Capture next.** In Unity look toward the technician from X -0.25, Z 2.77, then through the inspection pane from X 5.12, Z -3.50. Compare seated and standing eye heights. Record a turn interrupted by the incident and verify the watchful pause gives way to a response. No live capture yet.
+
+## 132 • 2026-12-30 | Release the hand pose before another check
+
+**Change.** With a virtual hand or tool still selected, the previous Training instruction could make a correct response register as another thrust in Relay Hall. ROOK now says how to free the hand for the current input device. Releasing it refreshes only the relevant part of the card, including after a replay. Questions, safety checks, diagnosis, unassisted scoring and deliberate repeat penalties are unchanged.
+
+**Evidence.** [Training handoff](HandoffPrompts/README.md). All 225 simulated visits passed 4,709 checks across all five places. All 75 clean guided attempts earned 100%, and all 30 deliberate attempts to repeat a maneuver after relief still incurred a critical error. The combined headset layout fixture and six managed configurations also passed.
+
+**Capture next.** Finish the guided Relay Hall maneuver. Record the active hand pose, ROOK’s release prompt and then the new check prompt without an extra action. Test Q on the Mac and either grip on a headset. Repeat on the independent path and confirm there is no prompt.

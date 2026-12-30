@@ -48,6 +48,14 @@ namespace First180.Practice
                 bool vr=VRInteractionManager.Active;
                 TryGetComponent<TreatmentManager>(out var care);
                 bool holding=care && care.held && (care.held.actionId is "safety" or "monitor");
+                // A hand pose still owns the grip even though the palm looks empty.
+                // The other controller can support a procedure, but cannot start a scan.
+                if (care && care.held && !holding)
+                {
+                    bool pose=care.held.actionId is "backblows" or "thrusts" or "rub" or "loosen";
+                    string release=vr ? "Release the grip button" : "Press Q";
+                    return release+(pose ? " to end the hand pose before checking." : " to free your hands before checking.");
+                }
                 string hold=vr ? holding?"Hold the trigger":"Hold a free trigger" : holding?"Hold F":"Hold F with empty hands";
                 bool monitor=encounter.Has("safety");
                 if (care && !care.HasSurvey)
