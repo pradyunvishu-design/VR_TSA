@@ -94,7 +94,19 @@ static partial class CareChecks
             d = new Drill(exam,false,hz,action:"call",chosen:-1,safe:false);
             d.Grab();
             for (int i=0; i<3*hz; ++i) d.care.Use(i%2==0? d.thigh:null,true,d.dt);
-            Expect(d.attempt.Has("call") && d.tool.Art.phone, "Phone hold reset on gaze change");
+            Expect(!d.attempt.Has("call") && !d.tool.Art.phone && d.room.Talk.ControlsOpen &&
+                d.room.Talk.attempts==1,"A phone hold must open the keypad only once");
+            d.room.Talk.ControlsOpen=false;
+            d.care.Use(null,true,d.dt);
+            Expect(d.room.Talk.attempts==1 && !d.attempt.Has("call"),"No reopening until released");
+            d.care.Use(null,false,d.dt);
+            d.care.Use(null,true,d.dt);
+            Expect(d.room.Talk.attempts==2 && !d.attempt.Has("call"),"Deliberate retry");
+            d.room.TryAction("call");
+            d.room.Talk.ControlsOpen=false;
+            d.care.Use(null,false,d.dt);
+            d.care.Use(null,true,d.dt);
+            Expect(d.tool.Art.phone && d.room.Talk.attempts==2,"Already connected indicator");
 
             for (int side=0; side<2; ++side)
             {

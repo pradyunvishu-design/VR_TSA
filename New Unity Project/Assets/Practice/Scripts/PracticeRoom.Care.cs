@@ -136,6 +136,8 @@ namespace First180.Practice
             if (Primary) Primary.Apply(action, correct);
             ActionCommitted?.Invoke(action, correct);
             if (result != null) return correct;
+            if (correct && action=="call" && TryGetComponent<TreatmentManager>(out var phone) && phone.held &&
+                phone.held.actionId=="call" && phone.held.Art) phone.held.Art.SetCallActive(true);
             if (correct && action == "shelter") LeaveExposure();
             if (correct && action == "tourniquet" && scenarioId == 3)
             {

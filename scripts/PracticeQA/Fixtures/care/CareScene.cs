@@ -36,8 +36,15 @@ namespace First180.Practice
         public Actor actor = new();
         public Actor ActorFor(Transform person) => actor;
     }
+    public class Phone : MonoBehaviour
+    {
+        public bool ControlsOpen,WaitingForCall;
+        public int attempts;
+        public void OpenPhone() { ControlsOpen=true; attempts++; }
+    }
     public class PracticeRoom : MonoBehaviour
     {
+        public Phone Talk = new();
         public class Patient { public PatientCourse Course; }
         public Patient Primary = new();
         public Encounter encounter;

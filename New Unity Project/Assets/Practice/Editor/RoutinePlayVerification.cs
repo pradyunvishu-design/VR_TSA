@@ -376,6 +376,7 @@ namespace First180.Practice.Editor
                         }
                         else PracticeProcedureQa.Exercise(care, target);
                         care.Release();
+                        if (action=="call") yield return PracticeSpatialQa.ConfirmHandset(room,Check);
                         if (action == "preserve")
                         {
                             Check(care.RecoverySealed && care.RecoveryPacked && care.RecoveryReady, "Packed for handoff");

@@ -113,7 +113,8 @@ namespace First180.Practice
         public string Status=>"Listening";
         public void SetPhrases(string[] values){if(values.Length<600)throw new Exception("Empty grammar");}
         public void Cancel()=>IsBusy=false;
-        public void Begin(){IsBusy=true;count++;StatusChanged?.Invoke(Status);}
+        public bool denied;
+        public bool Begin(){count++;if (denied) return false;IsBusy=true;StatusChanged?.Invoke(Status);return true;}
         public void End(){}
         public void Inject(string text){if(IsBusy){IsBusy=false;FinalTranscript?.Invoke(text);}}
     }

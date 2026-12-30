@@ -10,6 +10,23 @@ namespace First180.Practice
     // Uses the live board, room, tools and the same button/grip dispatch as the XR controllers.
     public static class PracticeSpatialQa
     {
+        public static System.Collections.IEnumerator ConfirmHandset(PracticeRoom room,Action<bool,string> check)
+        {
+            var talk=room.Talk;
+            check(talk && talk.ControlsOpen && talk.dial.Open && !room.encounter.Has("call"),
+                "Taking the handset only opens the local practice keypad");
+            if (!talk || !talk.dial.Open) yield break;
+            talk.Keypad(9); talk.Keypad(1); talk.Keypad(1); talk.Keypad(11);
+            check(talk.dial.Page==PracticeDial.Mode.ShareLocation && !room.encounter.Has("call"),
+                "The simulation requires location confirmation");
+            talk.Keypad(11);
+            check(!talk.ControlsOpen && talk.WaitingForCall && !room.encounter.Has("call"),
+                "Connecting is not the same as connected");
+            float deadline=Time.realtimeSinceStartup+6;
+            while(!room.encounter.Has("call") && Time.realtimeSinceStartup<deadline) yield return null;
+            check(room.encounter.Has("call"),"One confirmed simulated call");
+        }
+
         public static void TriggerInspect(RaycastHit hit)
         {
             var rig = Object.FindAnyObjectByType<VRInteractionManager>();

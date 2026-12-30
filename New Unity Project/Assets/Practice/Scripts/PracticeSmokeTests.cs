@@ -358,6 +358,7 @@ namespace First180.Practice
                     if(care.RecoveryHandle) tool=care.RecoveryHandle;
                 }
                 care.Grab(tool,hand);PracticeProcedureQa.Exercise(care,target);care.Release();
+                if(action=="call") yield return PracticeSpatialQa.ConfirmHandset(room,Check);
                 if(action=="preserve")
                 {
                     Check(care.RecoveryReady && care.RecoveryPacked,"Separate sealed compartment and closed lid");

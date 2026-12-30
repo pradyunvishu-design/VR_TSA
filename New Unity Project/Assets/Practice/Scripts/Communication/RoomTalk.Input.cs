@@ -8,6 +8,7 @@ namespace First180.Practice
         PulseSpeechInput speech;
         Listener addressed, locked;
         bool pressed, started, voiceFromXR, atIncident, selectionAtIncident;
+        bool waitForNeutral=true;
         float downTime,noticeUntil;
         string notice="";
         public bool ControlsOpen { get; private set; }
@@ -159,14 +160,16 @@ namespace First180.Practice
         {
             bool xr=VRInteractionManager.Active;
             bool push=PracticeInput.Held(KeyCode.V);
+            bool available=!xr;
             if (xr)
             {
                 var hand=InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
-                if (!hand.isValid || !hand.TryGetFeatureValue(CommonUsages.primaryButton,out push))
+                if (hand.isValid && hand.TryGetFeatureValue(CommonUsages.primaryButton,out bool button))
                 {
-                    if (pressed || (voiceFromXR && speech.IsBusy)) CancelInput();
-                    return;
+                    push|=button;
+                    available=true;
                 }
+                else if (pressed || voiceFromXR && speech.IsBusy) CancelInput();
             }
             if (PracticeInput.Down(KeyCode.C))
             {
@@ -193,6 +196,12 @@ namespace First180.Practice
                 for(int i=0;i<Choices.Length;i++)
                     if (PracticeInput.Down(KeyCode.Alpha1+i)) { Pick(i); return; }
             }
+            if (!available) return;
+            if (waitForNeutral)
+            {
+                if (!push) waitForNeutral=false;
+                return;
+            }
             if (push && !pressed)
             {
                 if (speech.IsBusy) speech.Cancel();
@@ -216,7 +225,12 @@ namespace First180.Practice
                 if (session.voiceInput)
                 {
                     notice="";
-                    speech.Begin();
+                    if (!speech.Begin())
+                    {
+                        string reason=speech.Status;
+                        OpenControls(locked);
+                        Notify(string.IsNullOrEmpty(reason) ? "Use the conversation controls." : reason);
+                    }
                 }
                 else
                 {
@@ -228,7 +242,7 @@ namespace First180.Practice
             {
                 pressed=false;
                 if (started && speech.IsBusy) speech.End();
-                else if (xr)
+                else if (!started && xr)
                 {
                     if (ControlsOpen) CloseControls(); else OpenControls(locked);
                 }
@@ -238,6 +252,7 @@ namespace First180.Practice
 
         internal void CancelInput()
         {
+            waitForNeutral=true;
             pressed=started=false;
             locked=null;
             if (speech && speech.IsBusy) speech.Cancel();

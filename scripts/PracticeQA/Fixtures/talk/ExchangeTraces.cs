@@ -166,6 +166,28 @@ static class ExchangeTraces
             right.down=false;t.Frame(.15f);right.down=true;t.Frame(.02f);t.Frame(.31f);
             right.isValid=false;t.Frame(.1f);
             Check(!t.MicrophoneActive,"tracking loss");
+            xr.Key(KeyCode.C);
+            Check(t.ControlsOpen,"Keyboard should remain available during tracking loss");
+            t.CloseControls();
+            right.isValid=true;
+            t.Frame(.51f);
+            Check(!t.MicrophoneActive && !t.ControlsOpen,"A held control across reconnection cannot start speech");
+            right.down=false;t.Frame(.01f);
+            foreach(bool unavailable in new[]{true,false})
+            {
+                PracticeSession.instance.voiceInput=!unavailable;
+                t.Speech.denied=!unavailable;
+                right.down=true; t.Frame(.01f); t.Frame(.42f);
+                right.down=false;t.Frame(.05f);
+                Check(t.ControlsOpen && !t.MicrophoneActive,"Unavailable speech leaves alternative controls open");
+                t.CloseControls();
+            }
+            t.Speech.denied=false;
+            right.down=true;t.Frame(.01f);t.Frame(.32f);
+            t.CancelInput();
+            t.Frame(.5f);t.Frame(.5f);
+            Check(!t.MicrophoneActive && !t.ControlsOpen,"Holding through a focus change cannot restart input");
+            right.down=false;t.Frame(.10f);
             VRInteractionManager.Active=false;
             Physics.aim=xr.lead.anchor;
             xr.Key(KeyCode.V);

@@ -25,6 +25,7 @@ namespace First180.Practice
             latched = previousSecondary = nextAux = false;
             controller = -1;
             SeatTrainer();
+            if (held.actionId=="call" && held.Art) held.Art.SetCallActive(room.encounter!=null && room.encounter.Has("call"));
             if (held.PersonalDevice) Note("owner_confirmed","Patient's own trainer taken from personal pouch");
             status = held.name + (held.Desktop ? "    F  use    R  operate    Q  return" : "    Trigger  use    Grip  hold");
             if (held.actionId == "epinephrine" && !room.Assessment && room.EmergencyActive &&
@@ -152,6 +153,24 @@ namespace First180.Practice
                     status = "Check the person and choose who needs help first.";
                 return;
             }
+            if (action == "call")
+            {
+                // A handset, the personal shortcut and the wrist all open the same
+                // local simulation. Holding a prop can never award a connected call.
+                if (!frame.pressed) { latched=false; progress=0; return; }
+                if (latched) return;
+                latched=true;
+                if (room.encounter.Has("call"))
+                {
+                    if (held.Art) held.Art.SetCallActive(true);
+                    status="Training line connected.";
+                    return;
+                }
+                if (!room.Talk) { status="Training phone unavailable."; return; }
+                if (!room.Talk.ControlsOpen) room.Talk.OpenPhone();
+                status=room.Talk.WaitingForCall?"Training line connecting…":"Simulation handset";
+                return;
+            }
             if (action == "epinephrine")
             {
                 UseInjector(frame, secondary);
@@ -195,9 +214,8 @@ namespace First180.Practice
                 return;
             }
             if (latched) return;
-            bool phone = action == "call";
-            var target = phone ? null : frame.target;
-            if (!phone && (!target || target.patientId != room.encounter.SelectedPatient))
+            var target = frame.target;
+            if (!target || target.patientId != room.encounter.SelectedPatient)
             {
                 progress = 0;
                 current = null;
@@ -214,12 +232,12 @@ namespace First180.Practice
             if (progress < .99999f) return;
             latched = true;
             progress = 0;
-            if (!phone && !target.Accepts(action))
+            if (!target.Accepts(action))
             {
                 Miss("Check the placement of " + held.name.ToLowerInvariant() + ".");
                 return;
             }
-            if (Commit(action) && phone && held.Art) held.Art.SetCallActive(true);
+            Commit(action);
         }
 
         void OnDisable() => Interrupt();

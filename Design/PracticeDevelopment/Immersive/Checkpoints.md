@@ -377,3 +377,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** All six managed compiles passed. 400 new checks covered unsampled patients, unrelated records and invalid slots. The full rules run reached 811,268 assertions. The opt-in Editor routine also turns around and tries to select someone before and after actually inspecting them. It remains queued for Unity.
 
 **Capture next.** In Play mode, face a patient and inspect them, then turn away. Show **Review patient** and **Last check** in the decision panel. Choose that person and capture their letter next to the recorded finding. Verify an unseen patient still cannot be prioritized.
+
+## 46 • 2026-12-30 | One simulated call path and a manual fallback
+
+**Change.** Holding a cart phone previously awarded immediate call credit. It now opens the same offline keypad as the personal shortcut. An entered number, venue confirmation and simulated connection are distinct events. The handset shows connection only after success. When voice is switched off or fails to begin, releasing the talk button leaves manual choices on screen. Restoring focus with the button held cannot start the microphone.
+
+**Evidence.** 31,882 procedure assertions and 2,730 checks across 210 simulated conversations passed, including held input, manual fallback, no automatic redial, connectivity and controller loss. Six compile configurations and 811,268 rules assertions passed. The opt-in Editor practice run now enters digits, confirms the venue and waits for the connection via the same local controls. Microphone access and real input hardware remain untested.
+
+**Capture next.** Select a phone from the response kit in Play mode. Capture the simulation keypad and the uncredited call in the event log, then the confirmed connection with the named location. Switch voice input off. Hold and release the conversation button to show that the menu is still visible. All numbers remain local to this exercise.
