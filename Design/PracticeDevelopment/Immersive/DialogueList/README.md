@@ -4,6 +4,8 @@
 
 This is a plan for the AI-assisted practice build. No performances, approvals or recording rights are supplied. See the [event review](../EventReview.md) before using any part for a competition. Keep consent, authorship, dates and editing notes with your private session records. Use a working copy for progress, since regenerating the sheets replaces them.
 
+See the [listening review and delivery checker](Listening.md) for the separate local rehearsal, the takes that need a hearing check and the difference between preview and player audio. The human recording sheet remains unfilled.
+
 ## Session order
 
 | Pass | Lines per voice | Files across seven voices | Approx. speech per voice | What to focus on |

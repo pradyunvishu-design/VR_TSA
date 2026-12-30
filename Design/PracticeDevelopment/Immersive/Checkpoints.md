@@ -977,3 +977,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** The [consent regression](../../../scripts/ConsentStudy/check.py) passed 1,710 checks across 180 exchanges plus 1,050 equipment checks in 90 additional visits. It covers agreement by gesture or voice, wrong subjects, repeats, revision, warnings, caller handoff and a silent assessment. Reintroducing the missing callback failed the targeted check. All six managed compiles, portable suites, 43 everyday lines and 1,463 dialogue routes passed.
 
 **Capture next.** In Training, finish the scene survey, ask for permission, close the talk panel and keep the equipment visible. Capture ROOK and the current care instruction together. Delegate a call and capture the connected state. Repeat the handoff without ROOK in assessment.
+
+## 121 • 2026-12-30 | Verify the local speech preview and team delivery paths
+
+**Change.** Added a [read-only delivery check and listening notes](DialogueList/Listening.md). The team can check partial sessions before import. The Mac-only rehearsal contains one temporary synthesized take per adult and active line. The human recording log is unchanged.
+
+**Evidence.** All 665 distinct local takes decoded. The real mixer logic passed 3,363 checks with simulated sources. The privacy and legacy archive checks passed. Four local tests exercise both bit depths and reject faulty deliveries. Sixty transcript differences were reviewed by listening. A human listening check is still needed, especially for the failed kit handoff. No generated takes or credentials are in this commit.
+
+**Capture next.** In Editor Play Mode capture an adult speaking with a matching caption and the Conversation source visible in the Audio Profiler. Pause, resume, interrupt with a direct question and then repeat muted. Test a standalone player separately with the team's own recordings.
