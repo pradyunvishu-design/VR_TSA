@@ -14,15 +14,119 @@ namespace First180.Practice
     {
         public bool documentCorrection;
         readonly List<string> checks=new List<string>();bool failed;
+        readonly Stack<IEnumerator> pending=new Stack<IEnumerator>();
+        PracticeSession.VerificationScope isolation;
         void Check(bool value,string message){if(!value){failed=true;Debug.LogError("SMOKE_FAILED="+message);}checks.Add((value?"PASS ":"FAIL ")+message);}
+        void Require(bool value,string message)
+        {
+            if (!value) throw new InvalidOperationException("Required for smoke test: "+message);
+            Check(value,message);
+        }
+
+        // Own nested checks so their exceptions go through the same failure and
+        // cleanup path. Give real waits, including fixed updates, back to Unity.
+        bool Advance(out object wait)
+        {
+            wait=null;
+            while (pending.Count>0)
+            {
+                var step=pending.Peek();
+                if (!step.MoveNext())
+                {
+                    (pending.Pop() as IDisposable)?.Dispose();
+                    continue;
+                }
+                var current=step.Current;
+                if (current is IEnumerator nested)
+                {
+                    if (pending.Count>32) throw new InvalidOperationException("Recursive smoke check");
+                    pending.Push(nested);
+                    continue;
+                }
+                wait=current;
+                return true;
+            }
+            return false;
+        }
+
+        void Restore()
+        {
+            while (pending.Count>0)
+            {
+                try { (pending.Pop() as IDisposable)?.Dispose(); }
+                catch (Exception error) { Check(false,"Smoke cleanup failed: "+error.Message); }
+            }
+            isolation?.Dispose();
+            isolation=null;
+        }
+
+        void OnDisable() => Interrupt();
+
+        void Interrupt()
+        {
+            if (isolation==null) return;
+            Check(false,"Smoke test interrupted");
+            Restore();
+            Debug.LogError("PRACTICE_RUNTIME_SMOKE=FAIL (interrupted)");
+            if (UnityEditor.EditorApplication.isPlaying) UnityEditor.EditorApplication.isPlaying=false;
+        }
+
         IEnumerator Start()
         {
-            DontDestroyOnLoad(gameObject);var session=PracticeSession.Get();session.testMode=true;session.best=new int[5];
-            while(session.loading) yield return null;
-            if(FindAnyObjectByType<PracticeRoom>().scenarioId<0)
+            DontDestroyOnLoad(gameObject);
+            var session=PracticeSession.Get();
+            if (!session || session.testMode || session.certification || session.dashboard)
+            {
+                Debug.LogError("PRACTICE_RUNTIME_SMOKE=FAIL (requires one idle session)");
+                Destroy(gameObject);
+                yield break;
+            }
+            var priorBest=session.best;
+            isolation=new PracticeSession.VerificationScope(session);
+            bool finished=false;
+            try
+            {
+                Application.runInBackground=true;
+                pending.Push(Exercise(session,priorBest));
+                while (isolation!=null)
+                {
+                    object wait;
+                    try { if (!Advance(out wait)) break; }
+                    catch (Exception error)
+                    {
+                        Check(false,"Smoke test aborted: "+error.Message);
+                        Debug.LogException(error);
+                        break;
+                    }
+                    yield return wait;
+                }
+                if (isolation==null) yield break;
+                finished=true;
+            }
+            finally
+            {
+                if (finished) Restore();
+                else Interrupt();
+            }
+            try
+            {
+                File.WriteAllText(Path.GetFullPath(Path.Combine(Application.dataPath,"../../Design/PracticeDevelopment/runtime-verification.txt")),"UTC: "+DateTime.UtcNow.ToString("o")+"\n"+string.Join("\n",checks)+"\nHardware VR and manual controller gestures not tested.\n");
+            }
+            catch (Exception error) { Check(false,"Could not write smoke results: "+error.Message); }
+            Debug.Log("PRACTICE_RUNTIME_SMOKE="+(failed?"FAIL":"PASS"));Destroy(gameObject);UnityEditor.EditorApplication.isPlaying=false;
+        }
+
+        IEnumerator Exercise(PracticeSession session,int[] priorBest)
+        {
+            yield return WaitForLoad(session);
+            var initial=FindAnyObjectByType<PracticeRoom>();
+            Require(initial && initial.scenarioId<0 && !initial.Paused && !session.dashboard,"Open, unpaused training hub");
             {
                 Physics.SyncTransforms();
-                var signs=FindAnyObjectByType<LobbyConnections>().GetComponent<WorldSignAtlas>().signs;
+                var lobbyLinks=FindAnyObjectByType<LobbyConnections>();
+                var atlas=lobbyLinks ? lobbyLinks.GetComponent<WorldSignAtlas>() : null;
+                Require(lobbyLinks && lobbyLinks.Ready && atlas && atlas.signs!=null,"Ready gallery and sign atlas");
+                var signs=atlas.signs;
                 Check(signs.Length>0 && signs.All(s=>s.font &&
                     s.GetComponent<MeshRenderer>().sharedMaterial.shader.name=="FIRST180/World lettering"),
                     "Gallery signs respect depth behind menus and use a valid font atlas");
@@ -33,7 +137,7 @@ namespace First180.Practice
                     Check(surface && surface.bounds.size.y<.5f, "Gallery walking surface matches shallow visible geometry: "+piece);
                 }
                 CheckLobbyEnclosure();
-                var hub = FindAnyObjectByType<PracticeRoom>();
+                var hub = initial;
                 var cast = hub.CastStage;
                 Check(cast && cast.BoundCount == 5 &&
                     cast.Actors.Select(v => v.Member.name).Distinct().Count() == 5 &&
@@ -50,7 +154,10 @@ namespace First180.Practice
                     gallery.transform.parent.parent.Cast<Transform>().Count(t => t.name == GalleryDesign.Group) == 1,
                     "The gallery mount is idempotent");
                 yield return GalleryChecks.Run(hub, Check);
-                foreach(var portal in FindObjectsByType<PracticePortal>().Where(p=>!p.certification && !p.returnToHub))
+                var entries=FindObjectsByType<PracticePortal>().Where(p=>!p.certification && !p.returnToHub).ToArray();
+                Require(entries.Select(p=>p.scenarioId).OrderBy(id=>id).SequenceEqual(Enumerable.Range(0,5)),
+                    "All five distinct gallery exhibits are available for ray checks");
+                foreach(var portal in entries)
                 {
                     var exhibitFace=portal.transform.Find("Glass Face");
                     var eye=portal.transform.TransformPoint(new Vector3(0,1.65f,-3));
@@ -59,7 +166,7 @@ namespace First180.Practice
                         && hit.collider.GetComponentInParent<PracticePortal>()==portal,"World ray selects visible gallery exhibit "+portal.label);
                 }
             }
-            Check(!session.StartCertification(),"Certification locked without mastery");
+            Require(!session.StartCertification(),"Certification locked without mastery");
             session.StartTraining(0);yield return LoadFinished();
             var wrongRoom=FindAnyObjectByType<PracticeRoom>();
             yield return ResponseKitChecks.Run(wrongRoom, Check);
@@ -69,15 +176,19 @@ namespace First180.Practice
             wrongRoom.Inspect(2);
             Check(wrongRoom.inspected==0 && wrongRoom.observation==wrongRoom.Definition.symptoms,"Bystander inspection cannot replace selected patient findings during care");
             var wrongCare=wrongRoom.GetComponent<TreatmentManager>();
-            var gloves=FindObjectsByType<TreatmentTool>().First(t=>t.actionId=="safety" && t.Accessible);
+            var gloves=FindObjectsByType<TreatmentTool>().FirstOrDefault(t=>t.actionId=="safety" && t.Accessible);
+            if (!gloves) throw new InvalidOperationException("Missing accessible gloves for the placement check.");
             wrongCare.Grab(gloves,Camera.main.transform);
+            Require(wrongCare.held==gloves && gloves.Held,"Placement test begins with the safety equipment in hand");
             yield return PracticeSpatialQa.Survey(wrongRoom,wrongCare,Check);
             wrongCare.Release();
             Check(wrongRoom.encounter.Has("safety"),"Practice permission before wrong placement");
             if(wrongCare.HasPersonalDevice)
                 Check(PracticeSpatialQa.OpenPersonalDevice(wrongCare),"Owner's pouch opens after permission");
-            var wrongTool=FindObjectsByType<TreatmentTool>().First(t=>t.actionId=="epinephrine" && t.Accessible);
-            var wrongTarget=FindObjectsByType<TreatmentTarget>().First(t=>t.patientId==0 && t.Accepts("monitor"));
+            var wrongTool=FindObjectsByType<TreatmentTool>().FirstOrDefault(t=>t.actionId=="epinephrine" && t.Accessible);
+            var wrongTarget=FindObjectsByType<TreatmentTarget>().FirstOrDefault(t=>t.patientId==0 && t.Accepts("monitor"));
+            if (!wrongTool || !wrongTarget)
+                throw new InvalidOperationException("The placement check requires the trainer and patient's observation site.");
             wrongCare.Grab(wrongTool,Camera.main.transform);
             wrongRoom.RepeatInstruction();
             yield return null;
@@ -85,7 +196,16 @@ namespace First180.Practice
             Check(lesson && lesson.TryGetComponent<UnityEngine.UI.RawImage>(out var frame) && frame.isActiveAndEnabled &&
                 !frame.raycastTarget && RookLessons.TryFrame("epinephrine",0,out var cap,out var sample) &&
                 frame.texture == cap && frame.uvRect == sample,"Training shows how to grip this device");
-            PracticeProcedureQa.Exercise(wrongCare,wrongTarget);wrongCare.Release();
+            Require(wrongCare.held==wrongTool && wrongTool.Held && !wrongTarget.Accepts("epinephrine"),
+                "The placement test uses the held trainer and a different body site");
+            // Exercise drives the complete gesture synchronously. Compare before the
+            // next game tick so time spent documenting ROOK cannot look like harm.
+            var primary=wrongRoom.Primary;
+            float before=primary.Course.Stability;
+            PracticeProcedureQa.Exercise(wrongCare,wrongTarget);
+            wrongCare.Release();
+            Check(primary.Course.Stability==before && primary.stability==before && !primary.treated,
+                "Wrong placement does not change patient stability or activate the trainer");
             yield return null;
             var instructor=wrongRoom.GetComponent<RookInstructor>();
             var robot=wrongRoom.GetComponent<PracticeAudio>().robot;
@@ -107,8 +227,6 @@ namespace First180.Practice
                 yield return new WaitForSeconds(7);
             }
             Check(wrongRoom.encounter.Mistakes==1 && wrongRoom.encounter.Step==1 && !wrongRoom.encounter.Has("epinephrine"),"Wrong anatomical placement penalized without advancing");
-            Check(Mathf.Approximately(wrongRoom.Primary.stability,wrongRoom.Visit.stability) ||
-                wrongRoom.Primary.stability>wrongRoom.Visit.stability-1,"A tracking or placement error is not a medical injury");
             wrongRoom.Complete(true);Check(wrongRoom.result.score<100 && wrongRoom.result.criticalMistakes==0,"Technique error prevents mastery without counting as harm");
             for(int i=0;i<5;i++)
             {
@@ -116,8 +234,11 @@ namespace First180.Practice
                 yield return CompleteCase(i);
                 Check(session.best[i]==100,"Perfect equipment-based training saves transient mastery: "+i);
             }
-            Check(session.CanCertify,"Five100% training results unlock certification");
-            Check(session.StartCertification(),"Certification starts after mastery");
+            Check(session.CanCertify,"Five perfect training results unlock certification");
+            if (!session.CanCertify) yield break;
+            bool started=session.StartCertification();
+            Check(started,"Certification starts after mastery");
+            if (!started) yield break;
             int[] seen=new int[5];
             for(int round=0;round<5;round++)
             {
@@ -194,7 +315,9 @@ namespace First180.Practice
                 yield return LoadFinished();
                 Check(SceneManager.GetActiveScene().name==ScenarioCatalog.Hub,"Return entrance opens hub "+id);
             }
-            Check(session.StartCertification(),"Mastery permits a second certification attempt");
+            started=session.StartCertification();
+            Check(started,"Mastery permits a second certification attempt");
+            if (!started) yield break;
             for (int round=0;round<5;round++)
             {
                 yield return LoadFinished();
@@ -211,13 +334,10 @@ namespace First180.Practice
             Check(session.dashboard && session.results.Count==5 && !AnalyticsManager.Passed(session.results)
                 && session.results[0].mistakes==2 && session.results[0].priority==0,"Failed certification reports missed priority, diagnosis and timeouts");
             if(documentCorrection) { Debug.Log("CAPTURE_FAILED_CERTIFICATION_NOW");yield return new WaitForSeconds(10); }
-            // Never leave fabricated mastery in memory after testing.
-            for(int i=0;i<5;i++)session.best[i]=PlayerPrefs.GetInt(PracticeSession.PrefPrefix+i,0);
+            // Re-enter the hub with the actual learner's training record.
+            session.best=(int[])priorBest.Clone();
             session.BackToHub();yield return LoadFinished();yield return new WaitForSeconds(3);
             Check(SceneManager.GetActiveScene().name==ScenarioCatalog.Hub,"Returning to lobby remains stable without movement");
-            session.testMode=false;
-            File.WriteAllText(Path.GetFullPath(Path.Combine(Application.dataPath,"../../Design/PracticeDevelopment/runtime-verification.txt")),"UTC: "+DateTime.UtcNow.ToString("o")+"\n"+string.Join("\n",checks)+"\nHardware VR and manual controller gestures not tested.\n");
-            Debug.Log("PRACTICE_RUNTIME_SMOKE="+(failed?"FAIL":"PASS"));Destroy(gameObject);UnityEditor.EditorApplication.isPlaying=false;
         }
         void CheckLobbyEnclosure()
         {
@@ -296,32 +416,75 @@ namespace First180.Practice
             }
         }
         [Serializable] class SavedReport { public string mode; public CaseResult[] cases; public int[] trainingBest; public ReviewTotals totals; }
-        void CheckReport(PracticeSession session)
+        static string TemporaryReport(string cache,Func<string,string> write)
         {
-            string directory=Path.Combine(Application.temporaryCachePath,"FIRST180-QA-"+Guid.NewGuid().ToString("N"));
+            if (string.IsNullOrWhiteSpace(cache) || !Path.IsPathRooted(cache))
+                throw new IOException("The smoke test needs a temporary cache directory.");
+            string directory=Path.Combine(Path.GetFullPath(cache),"FIRST180-QA-"+Guid.NewGuid().ToString("N"));
+            if (File.Exists(directory) || Directory.Exists(directory))
+                throw new IOException("Refusing to reuse an existing report directory.");
+            string[] candidates={
+                Path.Combine(directory,"latest-certification.json"),
+                Path.Combine(directory,"in-progress-certification.json"),
+                Path.Combine(directory,"latest-training.json")
+            };
+            bool Linked(string path)=>(File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0;
+            Directory.CreateDirectory(directory);
+            if (Linked(directory) || Directory.EnumerateFileSystemEntries(directory).Any())
+                throw new IOException("Expected a private empty report directory.");
             try
             {
-                string file=session.WriteReport(directory);
-                var report=JsonUtility.FromJson<SavedReport>(File.ReadAllText(file));
-                Check(report.totals!=null && report.totals.practicePass && report.totals.assessmentComplete &&
-                    report.totals.caseCount==5 && report.totals.stabilized==5 && report.totals.interventions==5 &&
-                    report.totals.correct==session.results.Sum(r=>r.correctActions) && report.totals.incorrect==0,
-                    "Export includes the totals shown on the review board");
-                Check(report.mode=="Certification" && report.cases.Length==5 && report.trainingBest.SequenceEqual(session.best)
-                    && report.cases.Select(c=>c.scenario).SequenceEqual(session.results.Select(c=>c.scenario))
-                    && report.cases.All(c=>c.events.Count>0 && c.patientStabilized),"Analytics export round-trips all five cases and action histories");
+                string file=write(directory);
+                if (file!=candidates[0] || Linked(directory) || Linked(file))
+                    throw new InvalidDataException("Expected a complete five-case report in the private test directory.");
+                return File.ReadAllText(file);
             }
             finally
             {
-                string reportFile=Path.Combine(directory,"latest-certification.json");
-                if(File.Exists(reportFile)) File.Delete(reportFile);
-                if(Directory.Exists(directory)) Directory.Delete(directory);
+                // A partial run or an interrupted write can leave a different file.
+                // Never delete a returned path or recursively remove unknown contents.
+                if (Directory.Exists(directory) && !Linked(directory))
+                {
+                    foreach (var candidate in candidates)
+                        if (File.Exists(candidate) && !Linked(candidate)) File.Delete(candidate);
+                    if (!Directory.EnumerateFileSystemEntries(directory).Any()) Directory.Delete(directory);
+                }
             }
         }
-        IEnumerator LoadFinished(){yield return null;while(PracticeSession.Get().loading)yield return null;yield return new WaitForSeconds(.3f);}
+        void CheckReport(PracticeSession session)
+        {
+            var text=TemporaryReport(Application.temporaryCachePath,session.WriteReport);
+            var report=JsonUtility.FromJson<SavedReport>(text);
+            Check(report?.totals!=null && report.totals.practicePass && report.totals.assessmentComplete &&
+                report.totals.caseCount==5 && report.totals.stabilized==5 && report.totals.interventions==5 &&
+                report.totals.correct==session.results.Sum(r=>r.correctActions) && report.totals.incorrect==0,
+                "Export includes the totals shown on the review board");
+            Check(report!=null && report.mode=="Certification" && report.cases?.Length==5 &&
+                report.trainingBest!=null && report.trainingBest.SequenceEqual(session.best) &&
+                report.cases.All(c=>c!=null && c.events?.Count>0 && c.patientStabilized) &&
+                report.cases.Select(c=>c.scenario).SequenceEqual(session.results.Select(c=>c.scenario)),
+                "Analytics export round-trips all five cases and action histories");
+        }
+        IEnumerator WaitForLoad(PracticeSession session)
+        {
+            float deadline=Time.realtimeSinceStartup+60f;
+            while(session.loading)
+            {
+                if (Time.realtimeSinceStartup>deadline)
+                    throw new TimeoutException("Scene did not finish loading. Pending scenario "+session.pendingId);
+                yield return null;
+            }
+        }
+        IEnumerator LoadFinished()
+        {
+            yield return null;
+            yield return WaitForLoad(PracticeSession.Get());
+            yield return new WaitForSeconds(.3f);
+        }
         IEnumerator CompleteCase(int id)
         {
-            var room=FindAnyObjectByType<PracticeRoom>();Check(room!=null && room.scenarioId==id,"Scene loaded "+id);if(!room)yield break;
+            var room=FindAnyObjectByType<PracticeRoom>();
+            Require(room && room.scenarioId==id,"Scene loaded "+id);
             room.BeginEmergency();PracticeSpatialQa.Approach(room.patients[0].transform);
             var talk=room.Talk;
             if(talk)
@@ -348,21 +511,16 @@ namespace First180.Practice
             {
                 if(action=="epinephrine" && care.HasPersonalDevice)
                     Check(PracticeSpatialQa.OpenPersonalDevice(care),"Owner can release personal device");
-                var tool=FindObjectsByType<TreatmentTool>().FirstOrDefault(t=>t.actionId==action && t.Accessible);
+                var tool=action=="preserve" ? PracticeSpatialQa.RequiredRecoveryTool(room,care) :
+                    FindObjectsByType<TreatmentTool>().FirstOrDefault(t=>t.actionId==action && t.Accessible);
                 var target=FindObjectsByType<TreatmentTarget>().FirstOrDefault(t=>t.patientId==0 && t.Accepts(action));
-                Check(tool!=null && (target!=null || action=="call"),"Equipment and contact target for "+action);
-                if(!tool)continue;
+                Require(tool && (target || action=="call"),"Equipment and contact target for "+action+" in room "+id);
                 if(action=="monitor")
                 {
                     float deadline=Time.time+5f;
                     while (!room.Primary.stabilized && Time.time<deadline) yield return null;
                 }
-                if(action=="preserve")
-                {
-                    PracticeSpatialQa.AtRecoveryTable(care);
-                    Check(care.RecoveryStation && care.RecoveryHandle,"Recovery table delivered next to worker");
-                    if(care.RecoveryHandle) tool=care.RecoveryHandle;
-                }
+                if(action=="preserve") PracticeSpatialQa.AtRecoveryTable(care);
                 if (action is "safety" or "monitor")
                 {
                     // The user's gloves are already worn. Do not depend on the cart.

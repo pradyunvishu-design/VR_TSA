@@ -7,6 +7,62 @@ using Object = UnityEngine.Object;
 
 namespace First180.Practice
 {
+    public partial class PracticeSession
+    {
+        // Both Editor harnesses own an independent session while exercising the
+        // actual load/record methods. Dispose also runs when a nested check fails.
+        public sealed class VerificationScope : IDisposable
+        {
+            Action restore;
+            public VerificationScope(PracticeSession session)
+            {
+                if (!session || session.testMode)
+                    throw new InvalidOperationException("Another verification session is active or the session is missing.");
+                var originalBest=session.best;
+                var originalOrder=session.order;
+                var originalResults=session.results.ToArray();
+                var originalDirector=session.director;
+                var status=session.exportStatus;
+                int pending=session.pendingId, round=session.round;
+                bool exam=session.certification, dashboard=session.dashboard, mute=session.muted;
+                float scale=Time.timeScale;
+                bool background=Application.runInBackground;
+                var random=UnityEngine.Random.state;
+                restore=() =>
+                {
+                    Time.timeScale=scale;
+                    Application.runInBackground=background;
+                    UnityEngine.Random.state=random;
+                    if (!session) return;
+                    session.best=originalBest;
+                    session.order=originalOrder;
+                    session.results.Clear();
+                    session.results.AddRange(originalResults);
+                    session.director=originalDirector;
+                    session.pendingId=pending;
+                    session.round=round;
+                    session.certification=exam;
+                    session.dashboard=dashboard;
+                    session.muted=mute;
+                    session.exportStatus=status;
+                    session.testMode=false;
+                };
+                var freshDirector=new EmergencyDirector();
+                session.best=new int[5];
+                session.testMode=true;
+                session.director=freshDirector;
+                session.order=null;
+                session.results.Clear();
+            }
+
+            public void Dispose()
+            {
+                restore?.Invoke();
+                restore=null;
+            }
+        }
+    }
+
     // Uses the live board, room, tools and the same button/grip dispatch as the XR controllers.
     public static class PracticeSpatialQa
     {
@@ -114,6 +170,23 @@ namespace First180.Practice
             return care.PocketOpen && care.PersonalTrainer.Accessible;
         }
 
+        // The scenario can safely end without a delivered package in ordinary
+        // play. A test explicitly exercising packing must still fail if it was skipped.
+        public static TreatmentTool RequiredRecoveryTool(PracticeRoom room,TreatmentManager care)
+        {
+            if (!room.encounter.Has("tourniquet"))
+                throw new InvalidOperationException("Workshop packing requires a secured band before delivery.");
+            if (!room.encounter.RecoveryRequired)
+                throw new InvalidOperationException(room.encounter.events.Exists(e=>e.action=="recovery_unavailable")
+                    ? "Workshop packing was blocked. No safe placement was available for the recovery table."
+                    : "Workshop packing was requested outside the recovery branch.");
+            var tool=care.RecoveryHandle;
+            if (!care.RecoveryStation || !care.RecoveryStation.Valid || !tool || !tool.StationGrip ||
+                tool.actionId!="preserve" || !care.AvailableTool(tool))
+                throw new InvalidOperationException("Workshop packing requires a valid delivered table and an accessible station handle.");
+            return tool;
+        }
+
         public static void AtRecoveryTable(TreatmentManager care)
         {
             if (!care || !care.RecoveryStation) return;
@@ -122,6 +195,15 @@ namespace First180.Practice
             eye.position=seat.TransformPoint(new Vector3(-.187f,.645f,-.68f));
             eye.LookAt(seat.TransformPoint(new Vector3(-.187f,.075f,0)));
             Physics.SyncTransforms();
+        }
+
+        static bool AttachedTo(TreatmentTool item,Transform hand)
+        {
+            if (!hand || !item || !item.Held) return false;
+            var glove=hand.GetComponentInChildren<ResponderHand>(true);
+            if (!glove || !glove.Valid || !item.Art) return item.transform.parent==hand;
+            return item.Glove==glove && glove.ToolAnchor && glove.ToolAnchor.IsChildOf(hand) &&
+                item.transform.parent==glove.ToolAnchor;
         }
 
         public static void CheckHandRow(PracticeRoom room, TreatmentManager care, Action<bool,string> check)
@@ -140,8 +222,7 @@ namespace First180.Practice
                 key.Invoke();
                 check(!care.held,"Trigger alone cannot equip the rehearsal hand");
                 var hand=i%2==0 ? rig.leftHand : rig.rightHand;
-                check(panel.GripPose(key,hand) && care.held && care.held.Gesture &&
-                      (care.held.transform.parent==hand || care.held.transform.IsChildOf(hand)),
+                check(panel.GripPose(key,hand) && care.held && care.held.Gesture && AttachedTo(care.held,hand),
                       "Pose is attached to the selected physical hand");
                 var held=care.held;
                 care.Release();
@@ -157,13 +238,17 @@ namespace First180.Practice
             var panel=room.GetComponent<SpatialPanel>();
             var care=room.GetComponent<TreatmentManager>();
             var tools=Object.FindObjectsByType<TreatmentTool>().Where(t=>t.Accessible).ToArray();
+            if (!rig || !rig.leftHand || !rig.rightHand || !panel || !care || tools.Length<2)
+                throw new InvalidOperationException("The two-hand check needs both controller anchors, a panel and two accessible tools.");
             var first=tools[0];
             var firstCollider=first.GetComponentInChildren<Collider>();
             var secondCollider=tools[1].GetComponentInChildren<Collider>();
+            if (!firstCollider || !secondCollider)
+                throw new InvalidOperationException("The two-hand check requires two equipment colliders.");
 
             rig.ApplyHand(0,rig.leftHand,firstCollider,1,false,false,true,true,false);
             rig.ApplyHand(1,rig.rightHand,secondCollider,1,false,false,true,true,false);
-            check(care.held==first && first.transform.parent==rig.leftHand,"Opposite grip keeps the original hand and equipment");
+            check(care.held==first && AttachedTo(first,rig.leftHand),"Opposite grip keeps the original hand and equipment");
             rig.ApplyHand(0,rig.leftHand,null,0,false,false,false,false,false);
             check(!care.held && !first.Held,"Original hand can return its tool after the other hand tries to grab");
             for (int index=0;index<2;index++)
@@ -184,7 +269,8 @@ namespace First180.Practice
                 }
                 check(resume && resume.Available,"Pause has a selectable spatial Resume button");
                 if(resume) rig.ApplyHand(index,hand,resume.GetComponent<Collider>(),1,true,true,true,false,true);
-                check(!room.Paused && care.held==first,"Paused hand "+index+" selects Resume while still gripping equipment");
+                check(!room.Paused && care.held==first && AttachedTo(first,hand),
+                    "Paused hand "+index+" selects Resume while still gripping equipment");
                 if(room.Paused) room.TogglePause();
                 rig.ApplyHand(index,hand,null,0,false,false,false,false,false);
                 rig.ApplyHand(index,hand,firstCollider,1,false,false,true,true,true);

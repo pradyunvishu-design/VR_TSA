@@ -43,7 +43,6 @@ namespace First180.Practice.Editor
             {
                 if (checks == null)
                 {
-                    Application.runInBackground = true;
                     Application.logMessageReceived += RecordRuntimeError;
                     checks = VerificationSteps.Frames(Exercise());
                     deadline = EditorApplication.timeSinceStartup + 540;
@@ -119,10 +118,17 @@ namespace First180.Practice.Editor
             int[] cases = choice == "all" ? new[] { 0, 1, 2, 3, 4 } : new[] { int.Parse(choice) };
             string output = Argument("-pulseEvidenceDir", "");
             var session = PracticeSession.Get();
-            session.testMode = true;
+            using var isolated = new PracticeSession.VerificationScope(session);
+            Application.runInBackground = true;
             Time.timeScale = 2f;
+            float hubStarted = Time.realtimeSinceStartup;
             var hub = Object.FindAnyObjectByType<LobbyConnections>();
-            while (!hub || !hub.Ready || session.loading) yield return null;
+            while (!hub || !hub.Ready || session.loading)
+            {
+                CheckDeadline(hubStarted, "Training hub and gallery did not finish loading");
+                yield return null;
+                if (!hub) hub = Object.FindAnyObjectByType<LobbyConnections>();
+            }
             int seed = int.Parse(Argument("-pulseSeed", "1847"));
             UnityEngine.Random.InitState(seed);
             session.SeedVerification(seed);
@@ -418,8 +424,10 @@ namespace First180.Practice.Editor
                             Check(care.HasPersonalDevice && !care.PersonalTrainer.Accessible, "Waist pouch hides trainer");
                             Check(PracticeSpatialQa.OpenPersonalDevice(care), "Pouch opened by aiming at the zipper");
                         }
-                        var tool = Object.FindObjectsByType<TreatmentTool>().Where(t => t.actionId == action && t.Accessible)
-                            .OrderBy(t => (t.transform.position - routine.TreatmentMark).sqrMagnitude).First();
+                        var tool = action=="preserve" ? PracticeSpatialQa.RequiredRecoveryTool(room,care) :
+                            Object.FindObjectsByType<TreatmentTool>().Where(t => t.actionId == action && t.Accessible)
+                                .OrderBy(t => (t.transform.position - routine.TreatmentMark).sqrMagnitude).FirstOrDefault();
+                        Check(tool, $"Accessible equipment for {action}, room {id}, visit {visit}");
                         if (wing) Check(Vector3.Distance(tool.transform.position, routine.TreatmentMark) < 11f,
                             "Local response cart stocks " + action);
                         var target = Object.FindObjectsByType<TreatmentTarget>().FirstOrDefault(t => t.patientId == 0 && t.Accepts(action));
@@ -431,9 +439,6 @@ namespace First180.Practice.Editor
                         }
                         if (action == "preserve")
                         {
-                            Check(care.RecoveryStation && care.RecoveryStation.Valid && care.RecoveryHandle,
-                                "Folding station beside controlled worker");
-                            tool = care.RecoveryHandle;
                             PracticeSpatialQa.AtRecoveryTable(care);
                         }
                         care.Grab(tool, eye.transform);

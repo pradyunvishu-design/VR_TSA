@@ -745,3 +745,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** 4,106 additional managed checks covered failed inputs, unrelated and duplicate reports, wrong mode or room, successful and failed verdicts, and cuts at nine host frame rates. A deliberate slow-run trial reports the overrun. All six staged compiles and previous checks passed. No footage was recorded.
 
 **Capture next.** Once the driver is enabled, compare the recording run’s four preparation records, the excluded café coaching case and its fifth assessment in the review scene. Verify the learner's original records and mastery after exiting.
+
+## 92 • 2026-12-30 | Let a failed rehearsal fail safely
+
+**Change.** Both Editor verification paths take a private session snapshot. Smoke tests check the hub before beginning, stop on missing prerequisites or a stalled load, distinguish real controller hand mounts and report blocked recovery clearly. The wrong-site test measures the action itself before waiting. Report checks use a new private directory per run.
+
+**Evidence.** The isolated smoke harness covered partial and interrupted writes, unrelated files, nested failure, cancellation and score restoration. The six compile targets and all prior managed checks passed. This tests the verification code, not a live play session.
+
+**Capture next.** In an open Editor, show the verification log and report path for a successful run. Restore the gallery and confirm the learner's original mastery and report are unchanged.
