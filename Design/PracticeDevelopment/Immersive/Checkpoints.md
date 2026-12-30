@@ -151,3 +151,11 @@ This log records Codex-assisted work for the team's practice copy. The team's in
 **Evidence.** [Dispatch views, checks and Foley](Rooms/Parcel/Checkpoint.md). The integrated check passed 1,646 assertions across 96 simulated input runs, 12 interruption cases and three extended transfer loops. Geometry checks covered 72 sightlines, 51 trolley poses, 1,690 conveyor samples and every care mark. Six compiler configurations passed offline.
 
 **Capture next.** Select a receiving pocket in the Inspector and frame the walkway, manifest and matched slips. Capture the same location after onset with both triggers disabled, then verify a clear approach to the patient and controls in each mode. Unity and headset checks remain open.
+
+## 18 • 2026-12-30 | Workshop inspection
+
+**Change.** A captive checking fixture and a worker checking a spanner bring the fitting island into use. At onset the bracket locks, a guard indicator opens and the intervention area stays clear. The player never operates the machinery.
+
+**Evidence.** The [workshop handoff](Rooms/Workshop/README.md) includes the reimported hardware view and Foley list. The first integration run found that the isolated fixture did not compile with the shared scoring dependency. After including CaseMetrics, the fixture passed 1,679 assertions across seven adults and eight marks. Offline mesh inspection checked 153 hinge poses, 43 contact poses and 2,440 route and mark samples per assembly. Six compiler configurations passed.
+
+**Capture next.** Frame the east side of the work island with Bracket pivot and its trigger selected. Repeat at the incident, then select the contact indicator and show the care path from the aisle. Verify both controller angles, the loss of grip and the covered injury in Play mode. Unity captures are pending.
