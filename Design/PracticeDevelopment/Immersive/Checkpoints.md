@@ -505,3 +505,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** [Wrist mounting](WristFit/Mounting.jpg) uses actual Blender reimports and orientation guides. No timer text is rendered in that study. 437,331 checks of the mount, 125,052 communication checks including both wrist buttons and canceled gestures, 51,440 simulated care checks, all five room controls, and six warning-free offline compilations passed. A steep approach can hide the small screen, so a second glove never has to touch it. See the [fit measurements](WristFit/README.md).
 
 **Capture next.** In Unity, select the field wrist unit below the left glove and frame the clock in the headset mirror. Show the still-empty practice keypad after a tap, then repeat with the right controller alone. Check the tilt threshold and contrast from a seated position.
+
+## 62 • 2026-12-30 | Pickups and patient anonymity
+
+**Change.** In `ScenarioRoutine` the six northern mug, lunch tray and parcel pickup poses now sit on their work surfaces. Both coffee customers wear the same style of waist pouch. Only the patient's bag has a trainer, which starts inaccessible. `RoutinePlayVerification` now checks both bags before onset.
+
+**Evidence.** [Baseline venue review and 16 inspection views](VenueReview/README.md). [Reimport contact test](../../../scripts/VenueReview/grounding.py) measured 0.76–1.26 mm between each pickup prop and its support, ignoring the cup print. All five room suites and six managed compilation targets passed, along with the staged rule and procedure checks. The new Editor assertion is pending Play Mode.
+
+**Capture next.** In Switchback before onset, frame the two customers side by side in the Scene view, expand both hip attachments in Hierarchy, and show the one hidden trainer. Capture the six stationary pickups from tabletop height before they leave their counters. The baseline Blender reimports are separate from these Unity captures.

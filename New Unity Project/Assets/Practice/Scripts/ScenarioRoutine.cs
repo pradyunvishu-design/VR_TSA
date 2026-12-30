@@ -67,19 +67,19 @@ namespace First180.Practice
             {
                 case 0:
                     start = Floor(-6.45f, 4.28f); pickup = Floor(-4.35f, 4.73f);
-                    counterProp = new Vector3(-4.12f, 1.22f, 5.10f); aisle = Floor(-4.35f, 2.48f);
+                    counterProp = new Vector3(-4.12f, 1.204f, 5.10f); aisle = Floor(-4.35f, 2.48f);
                     witnesses = new[] { Service("Barista | espresso pass", Floor(-7.35f,6.71f), Floor(-3.85f,6.71f)),
                         Visitor("Guest | window walk", Floor(5.88f,5.60f), Floor(5.88f,-1.75f)) };
                     break;
                 case 1:
                     start = Floor(-8.06f, 4.52f); pickup = Floor(-6.56f, 4.66f);
-                    counterProp = new Vector3(-6.33f, .994f, 5.06f); aisle = Floor(-6.28f, 2.38f);
+                    counterProp = new Vector3(-6.33f, .979f, 5.06f); aisle = Floor(-6.28f, 2.38f);
                     witnesses = new[] { Service("Server | salad pass", Floor(.85f,6.78f), Floor(.85f,4.08f)),
                         Visitor("Student | commons aisle", Floor(-.85f,5.6f), Floor(-.85f,2.75f)) };
                     break;
                 case 2:
                     start = Floor(-8.32f, -.15f); pickup = Floor(-6.30f, .62f);
-                    counterProp = new Vector3(-6.12f, 1.105f, 1.02f); aisle = Floor(-6.02f,-.45f);
+                    counterProp = new Vector3(-6.12f, 1.1185f, 1.02f); aisle = Floor(-6.02f,-.45f);
                     witnesses = new[] { Service("Dispatcher | loading shoulder", Floor(.88f,2.40f), Floor(3.65f,2.40f)),
                         Visitor("Pedestrian | shoulder walkway", Floor(7.46f,-2.3f), Floor(7.46f,2.03f)) };
                     break;
@@ -101,13 +101,13 @@ namespace First180.Practice
             {
                 case 0:
                     otherStart = Floor(8.45f,2.12f); otherPickup = Floor(7.93f,3.57f);
-                    otherItem = new Vector3(7.85f,.83f,3.99f); otherAisle = Floor(5.71f,1.72f); break;
+                    otherItem = new Vector3(7.85f,.814f,3.99f); otherAisle = Floor(5.71f,1.72f); break;
                 case 1:
                     otherStart = Floor(8.48f,6.23f); otherPickup = Floor(6.76f,6.89f);
-                    otherItem = new Vector3(6.72f,1.228f,7.34f); otherAisle = Floor(7.52f,6.03f); break;
+                    otherItem = new Vector3(6.72f,1.212f,7.34f); otherAisle = Floor(7.52f,6.03f); break;
                 case 2:
                     otherStart = Floor(8.59f,1.56f); otherPickup = Floor(6.78f,2.73f);
-                    otherItem = new Vector3(6.94f,1.105f,3.12f); otherAisle = Floor(5.70f,2.08f); break;
+                    otherItem = new Vector3(6.94f,1.1185f,3.12f); otherAisle = Floor(5.70f,2.08f); break;
                 case 3:
                     otherStart = Floor(5.63f,2.94f); otherPickup = Floor(3.16f,3.45f);
                     otherItem = new Vector3(3.32f,.993f,3.86f); otherAisle = Floor(4.62f,2.38f); break;

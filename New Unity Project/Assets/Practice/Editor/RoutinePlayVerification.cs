@@ -152,6 +152,18 @@ namespace First180.Practice.Editor
                     {
                         Check(room.CastStage && room.CastStage.BoundCount >= 12 && cast.Cast && cast.Cast.Member.Adult,
                             "The supplied adult remains the clinical subject");
+                        if (id == 0)
+                        {
+                            var owner = room.CastStage.BySlot(0).GetComponentInChildren<PersonalPouch>(true);
+                            var peerBag = room.CastStage.BySlot(CastRoster.OtherErrand(id)).GetComponentInChildren<PersonalPouch>(true);
+                            var kit = room.GetComponent<TreatmentManager>();
+                            Check(owner && owner.Valid && peerBag && peerBag.Valid && peerBag != owner,
+                                "Both coffee customers carry a matching pouch before the emergency");
+                            Check(kit && kit.HasPersonalDevice && !kit.PersonalTrainer.Accessible &&
+                                owner.GetComponentInChildren<TreatmentTool>(true) == kit.PersonalTrainer &&
+                                !peerBag.GetComponentInChildren<TreatmentTool>(true),
+                                "Only the owner has a personal trainer and its pouch starts closed");
+                        }
                         var seats = VenueSeats.For(id);
                         int nurseryCount = (id == 0 || id == 1) ? 1 : 0;
                         if (Resources.Load<GameObject>("PulseCast/Isla"))

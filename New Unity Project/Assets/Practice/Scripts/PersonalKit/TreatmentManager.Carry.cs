@@ -15,8 +15,14 @@ namespace First180.Practice
             int shift=(int)((uint)scene.Visit.castSeed%3u);
             int[] roles={4,9,11};
             PersonalPouch.Mount(stage.BySlot(roles[shift]));
-            PersonalPouch.Mount(stage.BySlot(roles[(shift+1)%3]));
-            if (scene.scenarioId!=0) return;
+            if (scene.scenarioId!=0)
+            {
+                PersonalPouch.Mount(stage.BySlot(roles[(shift+1)%3]));
+                return;
+            }
+            // Match both adult customers before either reaches the counter.
+            // Only the consented owner can expose a selectable trainer.
+            PersonalPouch.Mount(stage.BySlot(CastRoster.OtherErrand(0)));
             var carrier=stage.BySlot(0);
             var mount=PersonalPouch.Mount(carrier);
             if (!mount || !mount.Valid) return;
