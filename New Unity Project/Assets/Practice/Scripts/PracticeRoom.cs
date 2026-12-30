@@ -77,6 +77,7 @@ namespace First180.Practice
             if(scenarioId>=0)
             {
                 VenueDesign.Apply(this);
+                FixtureFit.Apply(this);
                 var bounds = config ? new IncidentBounds(config.onsetSeconds.x, config.onsetSeconds.y,
                     config.deteriorationPerSecond.x, config.deteriorationPerSecond.y, config.allowEarlyResponseVariant)
                     : IncidentBounds.Standard;

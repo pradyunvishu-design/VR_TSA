@@ -553,3 +553,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** [Original timing problem, route and reproduction](DiscoveryStudy/notes.md). The five-room geometry study checked 41,160 static sight rays and exercised schedules for 10,240 visits. The portable suite passed 1,903,021 checks including repeated scans, sound-only and muted paths, occlusion and a simulated frame hitch. All six managed compilation paths passed. These tests do not measure human attention or real audibility.
 
 **Capture next.** In Play Mode, face a distant customer across the second wing, display the unstarted clock, then walk the visitor loop toward the scene. Repeat on both sides with room sound muted, controls open and ROOK in view. Capture the first visible symptom, and a separate unassisted visit where a localized sound is the first cue.
+
+## 68 • 2026-12-30 | Supported table settings and workshop tools
+
+**Change.** An exact-match Editor processor corrects 17 food settings on the build or Play Mode copy. It suppresses eight redundant outer bowls only for these known pairs. The original scenes and meshes remain untouched. The spare dispatch parcel and two workshop spanners now sit on their measured surfaces, including a quarter turn along the narrow edge of the drilling bench.
+
+**Evidence.** [Ten offline comparisons and the measurements](FixtureFit/README.md). The scene processor passed repeated installation and 550 changed-input tests. The portable pickup check measured all eight moving props and the spare parcel within 2 mm of support. All five room suites, six compilation configurations and staged tests passed. Visible gaps between some layers inside the inherited sandwich mesh remain.
+
+**Capture next.** In Play Mode, select the fitted table settings in Switchback and Relay Hall. Check them at seated eye level, then compare them to a player build after static batching. In Fabrication, frame both hands retrieving a spanner, the new orientation near the guard and the unmodified public counter.

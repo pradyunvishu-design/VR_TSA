@@ -23,7 +23,7 @@ namespace First180.Practice
                     return tray;
                 case 2:
                     var dock = Cart("Parcel dispatch", new Vector3(-6.52f, 0, 1.36f), "DISPATCH");
-                    art.Create(3, dock, "Outbound parcel", dock.position + new Vector3(-.37f, 1.13f, .04f));
+                    art.Create(3, dock, "Outbound parcel", dock.position + new Vector3(-.37f, 1.1185f, .04f));
                     return art.Create(3, room, "Collected parcel", center);
                 case 3:
                     var rack = Group("Fitting bench | tool issue", new Vector3(-4.24f,0,4.98f));

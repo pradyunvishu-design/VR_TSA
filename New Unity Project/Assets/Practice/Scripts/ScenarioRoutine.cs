@@ -85,7 +85,7 @@ namespace First180.Practice
                     break;
                 case 3:
                     start = Floor(-1.89f, 2.94f); pickup = Floor(-3.6f, 3.75f);
-                    counterProp = new Vector3(-3.39f, .996f, 4.15f); aisle = Floor(-2.48f,2.66f);
+                    counterProp = new Vector3(-3.39f, .9875f, 4.265f); aisle = Floor(-2.48f,2.66f);
                     witnesses = new[] { Service("Technician | bench inspection", Floor(-.31f,4.7f), Floor(-.31f,7.01f)),
                         Visitor("Visitor | observation aisle", Floor(7.34f,-1.54f), Floor(7.34f,2.42f)) };
                     break;
@@ -110,7 +110,7 @@ namespace First180.Practice
                     otherItem = new Vector3(6.94f,1.1185f,3.12f); otherAisle = Floor(5.70f,2.08f); break;
                 case 3:
                     otherStart = Floor(5.63f,2.94f); otherPickup = Floor(3.16f,3.45f);
-                    otherItem = new Vector3(3.32f,.993f,3.86f); otherAisle = Floor(4.62f,2.38f); break;
+                    otherItem = new Vector3(3.32f,.9875f,3.92f); otherAisle = Floor(4.62f,2.38f); break;
                 default:
                     otherStart = Floor(-8.30f,-1.46f); otherPickup = Floor(-7.04f,-.83f);
                     otherItem = new Vector3(-6.85f,.976f,-.42f); otherAisle = Floor(-6.78f,-1.49f); break;
@@ -125,6 +125,10 @@ namespace First180.Practice
             bool clinicalAtFirstStation = room.Visit.firstCounter;
             var first = clinicalAtFirstStation ? Lead : adultPatient;
             var second = clinicalAtFirstStation ? adultPatient : Lead;
+            // The tool must lie along the shallow lip in front of the D04 guard.
+            // Keep the southern counter orientation unchanged when this errand moves there.
+            if (room.scenarioId == 3 && second.position.z >= -11f)
+                secondProp.rotation = Quaternion.Euler(0f,90f,0f);
             Vector3 wingCounter = stations.PublicCounter(room.scenarioId);
             var firstErrand = Prepare(first, clinicalAtFirstStation ? rig : adult, start, pickup, counterProp, firstProp, aisle, -1.62f, wingCounter);
             var secondErrand = Prepare(second, clinicalAtFirstStation ? adult : rig, otherStart, otherPickup, otherItem, secondProp, otherAisle,

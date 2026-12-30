@@ -97,7 +97,9 @@ def lunch():
 def dispatch():
     yield from cart((-6.52,0,1.36), "DISPATCH")
     yield from cart((6.9,0,3.48), "OUTBOUND")
-    for at in [(-6.89,1.13,1.40), *north_anchors(2)]:
+    spare = (-6.89,1.1185,1.40)
+    assert 'new Vector3(-.37f, 1.1185f, .04f)' in (ASSETS/"Scripts/RoutineStations.cs").read_text()
+    for at in [spare, *north_anchors(2)]:
         yield prop(3,at)
     pieces = read_fbx(ASSETS/"Scenarios/Parcel/Resources/ParcelDispatch/RiversideFile.fbx")
     yield from (pieces[n] for n in ("Dispatch folio", "Relay Hall slip", "Route rail", "Route index"))
@@ -111,8 +113,10 @@ def hardware():
         x = -4.79+i*.52
         yield block("Marked hook",(x,1.25,5.053),(.055,.07,.08),"metal")
         yield prop(4,(x,1.21,5.01),roll=87)
-    for at in north_anchors(3):
-        yield prop(4,at)
+    first, other = north_anchors(3)
+    assert "secondProp.rotation = Quaternion.Euler(0f,90f,0f)" in (ASSETS/"Scripts/ScenarioRoutine.cs").read_text()
+    yield prop(4,first)
+    yield prop(4,(0,0,0)).place(affine(other,(0,90,0)))
     pieces = read_fbx(ASSETS/"Scenarios/Workshop/Resources/PulseWorkshop/WorkshopHardware.fbx")
     bench = affine((.31,.981,-17.83), (0,-90,0))
     yield pieces["Pin bed"].place(bench)
