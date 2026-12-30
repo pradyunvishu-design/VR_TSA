@@ -641,3 +641,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** Every key and variant matched the recording list. The [placement study](Acoustics/SpatialAtlas.md) located each source within 0.50 mm of its intended surface. At most two local zones overlapped in the survey. The six managed builds and 1,910,744 portable rule checks passed, including silence during obstruction, recording-only music, clip level bounds and clocks across pauses. No final WAVs were supplied.
 
 **Capture next.** Select CueDirectory and SoundSpots in Unity’s Project window. Actual volume, spatial direction and caption timing require the playback checks in a later milestone. Use the sheet as the team’s recording brief.
+
+## 79 • 2026-12-30 | Raise the rear supplies as the case opens
+
+**Change.** The six portable-case sockets now ride a retractable insert on each cart. The front row rises 26 mm. The rear rises 104 mm and tilts 13 degrees. The existing handle drives the motion. The case rests flat after delivery. The hub and original model are unchanged.
+
+**Evidence.** [Seated access study](CaseAccess/README.md) reports a shared stance for all six items from the desktop and either raised controller across 240 item and eye height combinations in each mode. The older tray reached 120. A 105-angle sweep found no mesh conflicts at the stated tolerance. All 32,818 lifecycle checks, six managed builds and earlier input and procedure tests passed. The test uses sampled rays, without a live headset.
+
+**Capture next.** Set seated eye height and show Response cart → Portable response case → Retracting case insert at half and full opening. Request delivery and capture the same open case at floor level beside a patient. Check that picking up and returning the phone does not catch the moving lid.

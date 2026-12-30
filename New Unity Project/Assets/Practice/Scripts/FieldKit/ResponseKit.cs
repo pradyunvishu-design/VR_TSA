@@ -16,6 +16,7 @@ namespace First180.Practice
         readonly TreatmentTool[] items = new TreatmentTool[6];
         PracticeRoom room;
         FieldInstrument art;
+        CaseAccessTray tray;
         BoxCollider handle;
         ScenarioProp control;
         float clock;
@@ -83,6 +84,7 @@ namespace First180.Practice
                 piece.SetActive(false);
                 kit.items[i] = item;
             }
+            kit.tray = CaseAccessTray.TryFit(room, parent, art);
             // A shallow grip over the lid also accepts a trigger or desktop selection.
             kit.handle = art.LidGrip.gameObject.AddComponent<BoxCollider>();
             kit.handle.isTrigger = true;
@@ -124,11 +126,17 @@ namespace First180.Practice
             }
             if (!grip) motion.Release(hand);
             else if ((point - art.LidGrip.position).sqrMagnitude > .26f * .26f) motion.Release(hand, true);
-            else if (motion.Pull(hand, Angle(point))) art.SetOpen(motion.Fraction);
+            else if (motion.Pull(hand, Angle(point))) PositionLid();
             return true;
         }
 
         public void Interrupt(int hand) => motion.Release(hand, true);
+
+        void PositionLid()
+        {
+            art.SetOpen(motion.Fraction);
+            tray?.Follow(motion.Fraction, Delivered);
+        }
 
         void SetContents()
         {
@@ -153,7 +161,7 @@ namespace First180.Practice
             clock += Time.deltaTime;
             if (motion.Seated || InTransit) return;
             bool settled = motion.Advance(Time.deltaTime);
-            art.SetOpen(motion.Fraction);
+            PositionLid();
             if (settled || shown != (motion.Fraction > .015f)) SetContents();
             if (!settled) return;
             control.Prompt = Open ? "Close response case" : "Open response case";
