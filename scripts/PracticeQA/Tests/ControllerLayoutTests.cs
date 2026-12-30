@@ -14,10 +14,10 @@ static partial class PulseTests
             var layout=new ControllerLayout();
             float dt=1f/rate;
             int bit=1<<side;
-            void Frame(HandInput sample,bool modal=false,int held=-1,bool assist=false,bool travel=true,bool walk=true)
+            void Frame(HandInput sample,bool modal=false,int held=-1,bool assist=false,bool travel=true,bool walk=true,bool anchored=false)
             {
                 HandInput opposite=paired?rest:default;
-                layout.Poll(side==0?sample:opposite,side==1?sample:opposite,dt,modal,assist,held,travel,walk);
+                layout.Poll(side==0?sample:opposite,side==1?sample:opposite,dt,modal,assist,held,travel,walk,anchored);
             }
 
             foreach(var control in new HandInput[]{new(true,trigger:true),new(true,grip:true),new(true,upper:true),
@@ -113,6 +113,24 @@ static partial class PulseTests
                 Frame(new(true,x:.9f));
                 Check(side==0 ? layout.Across>.8f && layout.Turn==0 : layout.Across==0 && layout.Turn==1,
                     "Two-hand layout");
+            }
+
+            foreach(int movement in new[]{0,1,2,3,4,5})
+            {
+                layout.Reset();
+                Frame(rest);
+                Frame(rest);
+                bool unowned=movement==0;
+                var active=new HandInput(true,grip:true,trigger:movement==1,upper:movement==2,
+                    x:movement==3?1f:0f,y:movement==3?0f:1f);
+                int held=unowned?-1:side;
+                Frame(active,held:held,assist:true,travel:false,anchored:movement==3 || movement==4);
+                Check(layout.Turn==0 && layout.Forward==(movement==5?1:0),"Grip transition, action, turned or idle");
+                Frame(new(true,grip:true,y:1),held:side,assist:true);
+                Check(layout.Forward==(movement==5?1:0),"Movement resumed before centre");
+                Frame(new(true,grip:true),held:side,assist:true);
+                Frame(new(true,grip:true,y:1),held:side,assist:true);
+                Check(layout.Forward==1,"Unable to walk with an idle tool");
             }
 
             LandingHold gate=default;

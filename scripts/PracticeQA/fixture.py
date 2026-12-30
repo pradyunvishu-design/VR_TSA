@@ -16,7 +16,7 @@ FIXTURES = {
              "Incidents/WitnessResponse", "Incidents/PatientCourse", "Cast/CastRoster",
              "Communication/RoomTalk", "Communication/RoomTalk.Input", "Communication/CommandGrammar",
              "Communication/Exchange", "Communication/PracticeDial"],
-    "controllers": ["Hands/ControllerHands", "Hands/HeadTracking", "TreatmentTool"],
+    "controllers": ["Hands/ControllerHands", "Hands/HeadTracking", "Hands/ControllerAim", "TreatmentTool"],
     "care": ["Encounter", "ScenarioCatalog", "Incidents/CaseMetrics", "TreatmentTarget",
              "TreatmentManager", "TreatmentTool", "Care/ToolFrame", "Care/TreatmentTool.Presentation",
              "Care/TreatmentManager.Contacts", "Care/InjectorPractice", "Care/TreatmentManager.Injector",
@@ -39,6 +39,8 @@ def run(project, name):
     out = WORK / "fixtures" / name / (name + ".dll")
     out.parent.mkdir(exist_ok=True, parents=True)
     flags = ["PULSE_TESTS"] + (["UNITY_EDITOR"] if name == "care" else [])
+    if name=="controllers":
+        flags.append("ENABLE_INPUT_SYSTEM")
     if name == "delivery":
         # Keep the real approach planner and eligibility code. Replace the scene
         # collider collector with a controlled floor and the animation rig with a walker.

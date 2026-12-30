@@ -187,7 +187,7 @@ namespace First180.Practice
             Operate(new ToolFrame(target, pressed, second, dt, true, pointer:ray));
         }
 
-        public void Tracked(int index, Transform hand, Transform other, bool trigger, bool assistButton, float dt)
+        public void Tracked(int index, Transform hand, Transform other, bool trigger, bool assistButton, float dt, Transform pointer=null)
         {
             if (!held || !hand) return;
             BindTargets();
@@ -201,7 +201,9 @@ namespace First180.Practice
             bool assist = Assisted;
             Vector3 tip = held.Contact.position;
             Vector3 axis = held.Gesture ? held.Contact.forward : held.transform.forward;
-            var contact = assist ? Aim(new Ray(hand.position, hand.forward), null, 2.6f,
+            if (!pointer || !assist) pointer=hand;
+            var pointing = new Ray(pointer.position,pointer.forward);
+            var contact = assist ? Aim(pointing, null, 2.6f,
                 (trigger?1:0) | (assistButton || nextAux?2:0)) :
                 Near(tip, held.Gesture ? .142f : .113f);
             Vector3 pinch = helperGlove ? helperGlove.Pinch.position : other ? other.position + other.forward * .08f : default;
@@ -210,17 +212,18 @@ namespace First180.Practice
             // operate a buckle or change the patient's support.
             bool operate = nextAux || assistButton;
             Operate(new ToolFrame(contact, trigger, operate, dt, assist, index,
-                tip, axis, hand.rotation, other, pinch, support, new Ray(hand.position,hand.forward)));
+                tip, axis, hand.rotation, other, pinch, support, pointing));
             nextAux = false;
         }
 
+        internal bool Anchored() => IsPulling(0) || IsPulling(1) || held && (progress>0 || SupportEngaged ||
+            HeldRecovery || BandGrip || held.actionId=="pressure" &&
+            pressure.Phase is PressurePractice.State.Contact or PressurePractice.State.Pressing);
+
         internal bool Portable()
         {
-            if (Checking || IsPulling(0) || IsPulling(1)) return false;
+            if (Checking || Anchored()) return false;
             if (!held) return true;
-            if (progress>0 || SupportEngaged || HeldRecovery || BandGrip) return false;
-            if (held.actionId=="pressure" && pressure.Phase is PressurePractice.State.Contact or PressurePractice.State.Pressing)
-                return false;
             if (held.actionId=="epinephrine")
                 return injector.State==InjectorPractice.Phase.Covered || injector.State==InjectorPractice.Phase.Spent;
             return true;

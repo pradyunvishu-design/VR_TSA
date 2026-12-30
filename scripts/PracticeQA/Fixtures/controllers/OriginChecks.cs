@@ -36,6 +36,13 @@ static partial class GripChecks
             device.tracked=false;
             Require(!Tick(out _) && !root.Calibrated,"No valid pose");
             device.tracked=true;
+            foreach (var partial in new[]{InputTrackingState.None,InputTrackingState.Position,InputTrackingState.Rotation})
+            {
+                device.flags=partial;
+                Require(!Tick(out _) && head.localPosition==desktop,"Partial head pose applied");
+                Require(!hands.Track(side,device,hand,false,false),"Partial grip accepted");
+            }
+            device.flags=InputTrackingState.Position | InputTrackingState.Rotation | InputTrackingState.Velocity;
             Require(Tick(out changed) && !changed && root.Calibrated,"Origin failed to start");
             float offset=mode==Mode.Floor?0f:height;
             Require(head.localPosition==new Vector3(0,device.position.y+offset,0),"Height counted twice");

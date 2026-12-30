@@ -13,6 +13,8 @@ namespace First180.Practice
         public static bool Active=>XRSettings.isDeviceActive;
         bool oldTriggerL,oldTriggerR,oldGripL,oldGripR;
         readonly ControllerLayout layout=new ControllerLayout();
+        readonly ControllerAim[] rays={new ControllerAim(),new ControllerAim()};
+        readonly Transform[] pointers=new Transform[2];
         PracticeSession inputs;
         LandingCursor landing;
         int heldHand=-1;float gravity;
@@ -72,6 +74,9 @@ namespace First180.Practice
             gloves.Hide(1, rightHand);
             oldGripL = oldGripR = oldTriggerL = oldTriggerR = false;
             layout.Reset();
+            rays[0].Reset();
+            rays[1].Reset();
+            pointers[0]=pointers[1]=null;
             landing?.Cancel();
             if (inputs!=null)
             {
@@ -138,7 +143,7 @@ namespace First180.Practice
             var options=session.options;
             layout.Poll(firstHand,secondHand,Time.deltaTime,menuFrame || PanelOnly,
                 options.Enabled(Choice.Hands),heldHand,!focus.Busy(0) && !focus.Busy(1) && (!care || care.Portable()),
-                !options.Enabled(Choice.Travel));
+                !options.Enabled(Choice.Travel),care && care.Anchored());
             if (layout.Lost)
             {
                 SuspendInput();
@@ -197,14 +202,14 @@ namespace First180.Practice
                 bool support = care.Assisted ? layout.Operate(heldHand) && !menuFrame :
                     other && !focus.Captured(1-heldHand) && (first ? oldTriggerR : oldTriggerL);
                 care.Tracked(heldHand, first ? leftHand : rightHand, other, first ? oldTriggerL : oldTriggerR,
-                    support, Time.deltaTime);
+                    support, Time.deltaTime, pointers[heldHand]);
             }
             if (layout.TravelSide<0 || menuFrame || PanelOnly || session.loading || care && !care.Portable() ||
                 (room.Talk && room.Talk.OwnsInput)) landing.Cancel();
             else
             {
                 bool useLeft=layout.TravelSide==0;
-                if (landing.Show(useLeft?leftHand:rightHand,useLeft?leftRay:rightRay,layout.Land))
+                if (landing.Show(pointers[layout.TravelSide],useLeft?leftRay:rightRay,layout.Land))
                     gravity=0;
             }
             if (session.landingPreview && (!layout.Aim || menuFrame || PanelOnly || session.loading))
@@ -225,6 +230,10 @@ namespace First180.Practice
             device.TryGetFeatureValue(CommonUsages.menuButton,out bool menu);
             device.TryGetFeatureValue(CommonUsages.primary2DAxisClick,out bool stick);
             device.TryGetFeatureValue(CommonUsages.primary2DAxis,out Vector2 axis);
+            var prior=layout[index];
+            bool busy=trigger || grip || stick || prior.trigger || prior.grip || prior.stick;
+            pointers[index]=rays[index].Resolve(index,hand,origin.Offset,busy);
+            if (!pointers[index]) return default;
             return new HandInput(true,trigger,grip,lower,upper,menu,stick,axis.x,axis.y);
         }
 
@@ -241,16 +250,17 @@ namespace First180.Practice
                 return;
             }
             bool trigger=layout[index].trigger, grip=layout[index].grip;
-            if (HandleModal(hand,line,index,trigger,trigger&&!oldTrigger,grip,grip&&!oldGrip,panelOnly))
+            Transform pointer=pointers[index];
+            if (HandleModal(pointer,line,index,trigger,trigger&&!oldTrigger,grip,grip&&!oldGrip,panelOnly))
             {
                 gloves.Pose(index,device,heldHand==index && care?care.held:null,grip,trigger,true,null);
                 oldTrigger=trigger;
                 oldGrip=grip;
                 return;
             }
-            bool found=Physics.Raycast(hand.position,hand.forward,out var hit,PracticePortal.SelectionRange,~0,QueryTriggerInteraction.Collide);
-            line.SetPosition(0,hand.position);
-            line.SetPosition(1,found?hit.point:hand.position+hand.forward*6);
+            bool found=Physics.Raycast(pointer.position,pointer.forward,out var hit,PracticePortal.SelectionRange,~0,QueryTriggerInteraction.Collide);
+            line.SetPosition(0,pointer.position);
+            line.SetPosition(1,found?hit.point:pointer.position+pointer.forward*6);
             bool support = !panelOnly && care && heldHand >= 0 && heldHand != index && care.UsingSupport();
             bool lid = !panelOnly && !support && care && heldHand != index && care.TryLid(index, hand, grip, grip && !oldGrip);
             if (!lid && !support)
@@ -259,10 +269,10 @@ namespace First180.Practice
             {
                 if (hovered[index]) hovered[index].SetHover(index, false);
                 hovered[index] = null;
-                line.SetPosition(1, hand.position);
+                line.SetPosition(1, pointer.position);
             }
             if (care && !care.held)
-                care.Scan(new Ray(hand.position,hand.forward),index,
+                care.Scan(new Ray(pointer.position,pointer.forward),index,
                     trigger && !grip && !lid && !panelOnly && !hovered[index] &&
                     !(panelUI && found && panelUI.OwnsSurface(hit.collider)),Time.deltaTime);
             gloves.Pose(index, device, heldHand == index && care ? care.held : null, grip, trigger,

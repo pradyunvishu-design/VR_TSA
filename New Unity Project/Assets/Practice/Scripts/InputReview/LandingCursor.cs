@@ -70,6 +70,22 @@ namespace First180.Practice
         bool Fits(Vector3 point)
         {
             float radius=Mathf.Max(.25f,body.radius);
+            if (!LandingPolicy.ExhibitsClear(room.scenarioId,new Point(point.x,point.y,point.z),radius)) return false;
+            // Gallery visitors have no physical colliders. Moving actors can
+            // also have a newer pose than the last physics synchronization.
+            if (room.CastStage)
+            {
+                var people=room.CastStage.Actors;
+                float spaceNeeded=radius+.275f;
+                for(int i=0;i<people.Count;++i)
+                {
+                    var actor=people[i];
+                    if (!actor || !actor.Anchor || !actor.gameObject.activeInHierarchy) continue;
+                    Vector3 delta=actor.Anchor.position-point;
+                    if (delta.y<2.2f && delta.y>-1.85f &&
+                        delta.x*delta.x+delta.z*delta.z<spaceNeeded*spaceNeeded) return false;
+                }
+            }
             var bottom=point+Vector3.up*(radius+.024f);
             var top=point+Vector3.up*(Mathf.Max(body.height,eye.transform.localPosition.y+.12f)-radius+.025f);
             int count=Physics.OverlapCapsuleNonAlloc(bottom,top,radius,space,~0,QueryTriggerInteraction.Collide);
@@ -85,6 +101,11 @@ namespace First180.Practice
             return Supported(point,radius*.84f);
         }
 
+        // Road tarmac and painted stripes sit up to 38 mm above its flat collider.
+        // Move only the visual plane. The landing feet always use the hit point.
+        float PreviewLift(Vector3 point) => room.scenarioId==2 ? .053f :
+            room.scenarioId==4 && Mathf.Abs(point.z+23.471f)<.34f ? .056f : .017f;
+
         bool Valid(Vector3 start,RaycastHit hit)
         {
             var point=hit.point;
@@ -92,7 +113,7 @@ namespace First180.Practice
             float x=view.x-point.x, z=view.z-point.z;
             return Floor(hit) && x*x+z*z>.42f*.42f && (view-point).sqrMagnitude<=(Range+1f)*(Range+1f)
                 && Vector3.Dot(eye.transform.forward,(point-view).normalized)>.766f
-                && Clear(view,start) && Clear(view,point+Vector3.up*.035f) && Fits(point);
+                && Clear(view,start) && Clear(view,point+hit.normal*PreviewLift(point)) && Fits(point);
         }
 
         internal bool Show(Transform grip,LineRenderer pointer,bool release)
@@ -144,7 +165,7 @@ namespace First180.Practice
 
         void Paint(Vector3 centre,Vector3 normal,bool valid)
         {
-            centre+=normal*.017f;
+            centre+=normal*PreviewLift(centre);
             ring.enabled=true;
             if (!valid)
             {

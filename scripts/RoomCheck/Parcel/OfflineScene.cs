@@ -299,7 +299,7 @@ namespace First180.Practice
         public int gestures;
         public bool Assisted => false;
         public bool UsingSupport()=>hasSupport;
-        public void Tracked(int index, Transform held, Transform other, bool trigger, bool assist, float dt)
+        public void Tracked(int index, Transform held, Transform other, bool trigger, bool assist, float dt, Transform pointer=null)
         { gestures++;holding=trigger;supportPressed=assist; }
         public TreatmentTool held;
         public void Release() => held = null;

@@ -56,6 +56,25 @@ namespace First180.Practice
             }
         }
 
+        // These walkable-floor decorations have a visible footprint but no
+        // separate collider. Test the capsule centre once, never each support ray.
+        internal static bool ExhibitsClear(int id,Vector3 point,float radius)
+        {
+            if (id==2)
+                return Clear(.7f,3.15f) && Clear(2.4f,3.43f) && Clear(4.05f,3.75f) &&
+                    Clear(-6.7f,3.10f) && Clear(4.74f,-16.05f);
+            if (id==4)
+                return Clear(-6.89f,-.24f,.41f,.23f) && Clear(4,3.32f,.78f,.25f);
+            return true;
+
+            bool Clear(float x,float z,float rx=.193f,float rz=.193f)
+            {
+                float dx=Math.Max(0,Math.Abs(point.X-x)-rx);
+                float dz=Math.Max(0,Math.Abs(point.Z-z)-rz);
+                return dx*dx+dz*dz>Square(radius+.01f);
+            }
+        }
+
         static float Square(float value) => value * value;
         static bool Near(float value, float expected) => Math.Abs(value - expected) <= Tolerance;
 

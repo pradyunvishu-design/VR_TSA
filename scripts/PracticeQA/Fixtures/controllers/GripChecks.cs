@@ -26,6 +26,7 @@ static partial class GripChecks
     static void Main()
     {
         Origins();
+        Aiming();
         ResponderHand.mounted=0;
         var hands = new ControllerHands();
         var sleeves = new [] {new Transform(), new Transform()};

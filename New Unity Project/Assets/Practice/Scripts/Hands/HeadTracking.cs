@@ -27,13 +27,25 @@ namespace First180.Practice
         public bool RequestedFloor { get; private set; }
         internal bool Calibrated => saved;
 
+        internal static bool Complete(InputTrackingState mask)
+        {
+            const InputTrackingState pose=InputTrackingState.Rotation | InputTrackingState.Position;
+            return (mask & pose)==pose;
+        }
+
         internal static bool ReadPose(InputDevice device,out Vector3 position,out Quaternion rotation)
         {
             position=default;
             rotation=default;
             if (!device.isValid || device.TryGetFeatureValue(CommonUsages.isTracked,out bool tracked) && !tracked ||
+                device.TryGetFeatureValue(CommonUsages.trackingState,out InputTrackingState flags) && !Complete(flags) ||
                 !device.TryGetFeatureValue(CommonUsages.devicePosition,out position) ||
                 !device.TryGetFeatureValue(CommonUsages.deviceRotation,out rotation)) return false;
+            return Sane(position,rotation);
+        }
+
+        internal static bool Sane(Vector3 position,Quaternion rotation)
+        {
             float q=rotation.x*rotation.x+rotation.y*rotation.y+rotation.z*rotation.z+rotation.w*rotation.w;
             return q>.96f && q<1.04f && float.IsFinite(position.x) && float.IsFinite(position.y) && float.IsFinite(position.z);
         }

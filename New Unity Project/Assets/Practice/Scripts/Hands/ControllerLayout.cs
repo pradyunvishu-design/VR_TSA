@@ -81,7 +81,7 @@ namespace First180.Practice
         }
 
         internal void Poll(HandInput left,HandInput right,float dt,bool blocked,bool assist,int holding,
-            bool canTravel,bool walking)
+            bool canTravel,bool walking,bool anchored=false)
         {
             int before=Ready;
             Outputs();
@@ -148,7 +148,11 @@ namespace First180.Practice
                 return;
             }
 
-            if (blocked) { navigation=false; return; }
+            // Walking with an idle object is useful. Suppress unintended snap
+            // turns and movement while picking up, operating or making contact.
+            bool changedGrip=left.grip!=(holding==0) || right.grip!=(holding==1);
+            bool working=holding>=0 && (left.trigger || right.trigger || left.upper || right.upper);
+            if (blocked || changedGrip || working || anchored) { navigation=false; return; }
             // Never walk or turn on a tilted stick left over from another input context.
             if (!navigation)
             {

@@ -8,12 +8,13 @@ namespace First180.Practice
     {
         internal static void Point(this TreatmentManager care, Ray ray, Collider hit, bool pressed, float dt) { }
         internal static bool Portable(this TreatmentManager care) => true;
+        internal static bool Anchored(this TreatmentManager care) => false;
         internal static bool CarryingContact(this TreatmentManager care) => false;
         internal static void EnterOverlay(this TreatmentManager care) { }
         internal static void OverlayTick(this TreatmentManager care, bool carry, float dt) { }
         internal static void Scan(this TreatmentManager care, Ray ray, int index, bool pressed, float dt) { }
         internal static void Tracked(this TreatmentManager care, int index, Transform held, Transform other,
-            bool trigger, bool assist, float dt) { }
+            bool trigger, bool assist, float dt, Transform pointer=null) { }
         internal static bool PersonalControl(this SpatialPanel panel) => false;
         internal static void HideCursor(this SpatialPanel panel,int index) { }
         internal static SpatialButton PointControl(this SpatialPanel panel,int index,Ray ray,out Vector3 point)
@@ -46,6 +47,12 @@ namespace First180.Practice
     }
 
     // Hardware origin/calibration is exercised with its own camera and input-provider fixtures.
+    internal sealed class ControllerAim
+    {
+        public void Reset() { }
+        public Transform Resolve(int index,Transform grip,Vector3 offset,bool busy)=>grip;
+    }
+
     internal sealed class HeadTracking
     {
         public Vector3 Offset=>default;

@@ -10,6 +10,8 @@ namespace UnityEngine
     public sealed record Vector3(float x, float y, float z)
     {
         public static Vector3 operator +(Vector3 a,Vector3 b) => b==null ? a : new(a.x+b.x,a.y+b.y,a.z+b.z);
+        public static Vector3 operator -(Vector3 a,Vector3 b) => new(a.x-b.x,a.y-b.y,a.z-b.z);
+        public float sqrMagnitude=>x*x+y*y+z*z;
         public static Vector3 forward => new(0,0,1);
         public static Vector3 zero => new(0,0,0);
         public static Vector3 operator *(Vector3 a, float s) => new(a.x*s, a.y*s, a.z*s);
@@ -20,6 +22,8 @@ namespace UnityEngine
     }
     public class GameObject : Object
     {
+        public GameObject(string name=""){}
+        public Transform transform=>new();
         public bool activeSelf = true;
         public bool activeInHierarchy => activeSelf;
         public void SetActive(bool active) => activeSelf = active;
@@ -82,15 +86,20 @@ namespace UnityEngine.XR
         public static InputDevice head=new();
         public static InputDevice GetDeviceAtXRNode(XRNode node)=>head;
     }
-    public enum Usage { Tracked, Position, Rotation, Grip, Trigger }
+    [Flags] public enum InputTrackingState { None=0, Position=1,Rotation=2,Velocity=4 }
+    public enum Usage { Tracked, Position, Rotation, Grip, Trigger, State }
     public static class CommonUsages
     {
-        public const Usage isTracked = Usage.Tracked, devicePosition = Usage.Position, deviceRotation = Usage.Rotation,
+        public const Usage trackingState=Usage.State,isTracked = Usage.Tracked, devicePosition = Usage.Position, deviceRotation = Usage.Rotation,
             grip = Usage.Grip, trigger = Usage.Trigger;
     }
     public sealed class InputDevice
     {
         public bool isValid = true, tracked = true, hasFlag = true, pos = true, rot = true, analog = true;
+        public bool hasMask=true;
+        public InputTrackingState flags=InputTrackingState.Position|InputTrackingState.Rotation;
+        public bool TryGetFeatureValue(Usage kind,out InputTrackingState value)
+        {value=flags; return hasMask && kind==Usage.State;}
         public Vector3 position=Vector3.zero;
         public Quaternion rotation = Quaternion.identity;
         public float grip = .62f, trigger = .17f;
