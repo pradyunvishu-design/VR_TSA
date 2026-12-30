@@ -84,7 +84,7 @@ namespace First180.Practice
         }
         void Update()
         {
-            if(Input.GetKeyDown(KeyCode.Escape)) TogglePause();
+            if(PracticeInput.Down(KeyCode.Escape)) TogglePause();
             if(scenarioId<0 || Paused || result!=null || session.loading) return;
             if(!EmergencyActive)
             {

@@ -98,19 +98,7 @@ namespace First180.Practice.Editor
         }
         public static void ConfigureXR()
         {
-            var guids=AssetDatabase.FindAssets("t:XRGeneralSettingsPerBuildTarget");
-            XRGeneralSettingsPerBuildTarget settings;
-            if(guids.Length>0)settings=AssetDatabase.LoadAssetAtPath<XRGeneralSettingsPerBuildTarget>(AssetDatabase.GUIDToAssetPath(guids[0]));
-            else{settings=ScriptableObject.CreateInstance<XRGeneralSettingsPerBuildTarget>();AssetDatabase.CreateAsset(settings,Root+"/Configs/XRSettings.asset");}
-            EditorBuildSettings.AddConfigObject(XRGeneralSettings.k_SettingsKey,settings,true);
-            if(!settings.HasSettingsForBuildTarget(BuildTargetGroup.Standalone))settings.CreateDefaultSettingsForBuildTarget(BuildTargetGroup.Standalone);
-            if(!settings.HasManagerSettingsForBuildTarget(BuildTargetGroup.Standalone))settings.CreateDefaultManagerSettingsForBuildTarget(BuildTargetGroup.Standalone);
-            var general=settings.SettingsForBuildTarget(BuildTargetGroup.Standalone);general.InitManagerOnStart=true;
-            if(!XRPackageMetadataStore.AssignLoader(general.Manager,"UnityEngine.XR.OpenXR.OpenXRLoader",BuildTargetGroup.Standalone))throw new System.Exception("OpenXR loader assignment failed");
-            var xr=OpenXRSettings.GetSettingsForBuildTargetGroup(BuildTargetGroup.Standalone);
-            var touch=xr.GetFeature<OculusTouchControllerProfile>();if(touch)touch.enabled=true;
-            var index=xr.GetFeature<ValveIndexControllerProfile>();if(index)index.enabled=true;
-            EditorUtility.SetDirty(settings);EditorUtility.SetDirty(general);EditorUtility.SetDirty(general.Manager);EditorUtility.SetDirty(xr);
+            PulsePlatformXR.Configure();
         }
     }
 }

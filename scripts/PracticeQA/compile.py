@@ -36,6 +36,7 @@ BASE += [f"UNITY_6000_{i}_OR_NEWER" for i in range(6)]
 EDITOR = ["UNITY_EDITOR", "UNITY_EDITOR_64", "UNITY_EDITOR_OSX", "UNITY_STANDALONE_OSX", "UNITY_STANDALONE"]
 TARGETS = {
     "mac": ["UNITY_STANDALONE_OSX", "UNITY_STANDALONE"],
+    "mac-new": ["UNITY_STANDALONE_OSX", "UNITY_STANDALONE"],
     "win": ["UNITY_STANDALONE_WIN", "UNITY_STANDALONE"],
     "quest": ["UNITY_ANDROID", "ENABLE_IL2CPP"],
     "editor": EDITOR,
@@ -139,6 +140,8 @@ def check(project: Path, target: str, refresh: bool = False) -> None:
         raise SystemExit(f"Check targets Unity {VERSION}, project lists {version}")
     editor = target.startswith("editor")
     flags = BASE + TARGETS[target]
+    if target in ("mac-new", "quest"):
+        flags.remove("ENABLE_LEGACY_INPUT_MANAGER")
     refs = references(editor)
     sources = [p for p in (project / "Assets").rglob("*.cs") if "Editor" not in p.relative_to(project).parts]
     out = WORK / "build" / target
