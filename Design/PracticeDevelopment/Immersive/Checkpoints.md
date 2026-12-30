@@ -689,3 +689,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** Across eleven host frame rates from 12 to 165 Hz, the managed source fixture exercised 415 seconds per region and rate, schedule boundaries, clock resets, mastered volume, leaving a room and optional stingers. All 1,396 sound checks, five room fixtures, six staged compiles and previous checks passed. The schedule test used metadata only. Final playback needs the team's recording.
 
 **Capture next.** In Unity monitor the Audio Profiler on entering and leaving the lobby. Include the persistent transition source and an emergency room with no Music output. Once the team supplies the master, capture the different sample offsets in a lobby and a debrief.
+
+## 85 • 2026-12-30 | Look at the other person
+
+**Change.** A small neck adjustment in `PulseCastActor.Companions` lets a standing adult and child meet each other’s eyes in the café, hall and ridge. It relaxes on interruption. [Matched views and reproducible study](PerformanceStudy/Companions/README.md).
+
+**Evidence.** Median vertical miss dropped from 11.51° to 1.67° across 1,008 settled samples per version. The separate contact study examined 8,064 mesh samples and 840 interruption checks. Six existing seated traces were unchanged. The staged build matrix and managed tests passed. These are sampled poses, without a live headset.
+
+**Capture next.** In Unity choose café visit 206, frame Marcus and Lucas from the side, then select the responding adult as a conversation starts. Show the head and neck nodes in the Inspector. Compare the turn toward the responder with reduced motion enabled.

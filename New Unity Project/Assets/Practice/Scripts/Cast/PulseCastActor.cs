@@ -281,6 +281,7 @@ namespace First180.Practice
             var right = Vector3.Cross(Vector3.up, Facing);
             var gaze = Quaternion.AngleAxis(glanceYaw, Vector3.up) * Quaternion.AngleAxis(-glancePitch, right);
             head.rotation = gaze * head.rotation;
+            AimCompanion(up, right, speed);
             if (!patient || !room.EmergencyActive)
             {
                 float breath = Mathf.Sin(localSeconds * 1.73f + phase);
@@ -294,5 +295,7 @@ namespace First180.Practice
             expression = Mathf.Lerp(expression, distressed ? 1f : gestureStrength, speed);
             nearView.SetBlendShapeWeight(concernIndex, Mathf.Clamp01(expression) * 94f);
         }
+
+        partial void AimCompanion(float elevation, Vector3 right, float speed);
     }
 }
