@@ -10,6 +10,7 @@ namespace First180.Practice
         public bool Held { get; private set; }
         public bool Desktop { get; private set; }
         internal bool StationGrip { get; set; }
+        internal bool WearableGesture { get; set; }
         internal bool PersonalDevice { get; set; }
         internal bool Fitted => fitted;
         Transform fitted;

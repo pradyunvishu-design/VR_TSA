@@ -92,6 +92,7 @@ namespace First180.Practice
             body=Fit("Details","",40,249,920,167,31,Paper,false,TextAnchor.UpperLeft);
             card.Strip("Equipment tray",40,429,920,116,Deep);
             equipment=Fit("Equipment","",60,432,880,105,28,Paper);
+            BuildHandRow();
             fill=card.Strip("Contact time",40,539,1,6,Mint);
             Select("View patient record","",40,573,453,77,()=>showingObservation=!showingObservation,out recordToggle);
             Button("Change patient",507,573,453,77,room.ReviewPatient);
@@ -113,8 +114,10 @@ namespace First180.Practice
             string item=treatment && treatment.held ? treatment.held.name : "";
             string area=treatment?treatment.AimedArea:"";
             if (!string.IsNullOrEmpty(area)) item+="    /    "+area;
+            RefreshHandRow(!string.IsNullOrEmpty(item) || treatment && treatment.Checking);
             equipment.text=string.IsNullOrEmpty(item) ?
-                "Grip to pick up. Trigger to use. Release grip to return." :
+                room.CoachHands ? "Choose Hand poses and grip the motion you want to practice." :
+                "Grip equipment or choose a hand pose. Trigger to use." :
                 item+"\n"+treatment.status;
             ResizeBar(fill,treatment?920*Mathf.Clamp01(treatment.progress):0);
         }

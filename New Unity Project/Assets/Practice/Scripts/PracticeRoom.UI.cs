@@ -16,7 +16,7 @@ namespace First180.Practice
         static float HudHeight => Screen.height / HudScale;
         readonly Color ink=new Color(0.035f,0.065f,0.10f,0.97f);
         readonly Color accent=new Color(0.24f,0.88f,0.77f);
-        bool resetConfirm, showingReassessment;
+        bool resetConfirm, showingReassessment, choosingHands;
         PracticePlayer desktopPlayer;
         void Styles()
         {
@@ -149,6 +149,30 @@ namespace First180.Practice
             Panel(rect);
             GUI.Label(rect,hint,hintStyle);
         }
+        void DrawHandRow(TreatmentManager care)
+        {
+            bool free=care && !care.held && !care.Checking;
+            if (!free) choosingHands=false;
+            Label(1173,453,193,28,choosingHands?"HAND POSES":"EQUIPMENT",panelCaption);
+            if (free && Button(1373,452,182,31,choosingHands?"Back":"Hand poses")) choosingHands=!choosingHands;
+            if (!choosingHands)
+            {
+                string state=free && CoachHands ? "Choose Hand poses to practice at the patient’s side." :
+                    care?care.status:"Loading equipment...";
+                Label(1173,488,380,73,state,smallStyle);
+                return;
+            }
+            for (int i=0;i<TreatmentManager.HandActionCount;i++)
+            {
+                if (!Button(1173+194*(i%2),487+39*(i/2),188,35,TreatmentManager.HandLabel(i))) continue;
+                var eye=Camera.main;
+                if (eye && !PracticeInput.Held(KeyCode.F) && !PracticeInput.Held(KeyCode.R))
+                    care.TakeHandAction(i,eye.transform);
+                choosingHands=false;
+                break;
+            }
+        }
+
         void DrawHub()
         {
             Panel(new Rect(1150,103,430,690));
@@ -236,9 +260,7 @@ namespace First180.Practice
                 string detail=showingReassessment?RecordedFinding:session.certification?"Your actions are being recorded.":CurrentTrainingInstruction;
                 Label(1173,301,380,130,detail);
                 Fill(new Rect(1173,448,382,1),new Color(.2f,.35f,.39f));
-                Label(1173,463,375,30,"EQUIPMENT",panelCaption);
-                var care=GetComponent<TreatmentManager>();
-                Label(1173,501,380,62,care?care.status:"Loading equipment...",smallStyle);
+                DrawHandRow(GetComponent<TreatmentManager>());
                 if (Button(1173,566,184,40,"Change patient")) ReviewPatient();
                 if (Button(1365,566,190,40,"Condition")) ReviewDiagnosis();
                 if(Button(1173,612,382,40,showingReassessment?"Back to task":"View patient record"))
@@ -262,6 +284,7 @@ namespace First180.Practice
             }
         }
         internal string TrainingStepLabel => "TRAINING  /  "+encounter.Step+" OF "+encounter.RequiredSteps+" COMPLETE";
+        internal bool CoachHands => !Assessment && encounter != null && encounter.NextAction is "backblows" or "thrusts";
         internal string CurrentTrainingInstruction => encounter.NextAction is "safety" or "monitor" ?
             ContactInstruction : encounter.NextInstruction;
 

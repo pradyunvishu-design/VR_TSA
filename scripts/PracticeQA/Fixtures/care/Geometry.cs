@@ -114,9 +114,25 @@ namespace UnityEngine
         public static List<Object> scene = new();
         public static T[] FindObjectsByType<T>() where T:Object => scene.OfType<T>().ToArray();
     }
+    public interface IAwake { void InitForTest(); }
     public class GameObject : Object
     {
         public bool activeInHierarchy = true;
+        public readonly string name;
+        public readonly Transform transform;
+        public GameObject() {}
+        public GameObject(string name)
+        {
+            this.name=name;
+            transform=new Transform { gameObject=this };
+        }
+        public T AddComponent<T>() where T:MonoBehaviour, new()
+        {
+            var c = new T { name=name, transform=transform };
+            transform.parts.Add(c);
+            if (c is IAwake t) t.InitForTest();
+            return c;
+        }
         public void SetActive(bool active) => activeInHierarchy = active;
     }
     public class Transform : Object

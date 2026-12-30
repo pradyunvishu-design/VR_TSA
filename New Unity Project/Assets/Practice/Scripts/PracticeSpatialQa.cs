@@ -124,6 +124,33 @@ namespace First180.Practice
             Physics.SyncTransforms();
         }
 
+        public static void CheckHandRow(PracticeRoom room, TreatmentManager care, Action<bool,string> check)
+        {
+            var rig=Object.FindAnyObjectByType<VRInteractionManager>();
+            var panel=room.GetComponent<SpatialPanel>();
+            int score=room.encounter.Step, errors=room.encounter.Mistakes;
+            for (int i=0; i<TreatmentManager.HandActionCount; ++i)
+            {
+                panel.RefreshPanel(true);
+                var choose=Button(panel,"Hand poses");
+                check(choose && choose.Available,"An empty hand can be posed in any room");
+                choose.Invoke();
+                var key=Button(panel,"Grip "+TreatmentManager.HandLabel(i));
+                check(key && key.Available,"Pose "+i+" appears on demand");
+                key.Invoke();
+                check(!care.held,"Trigger alone cannot equip the rehearsal hand");
+                var hand=i%2==0 ? rig.leftHand : rig.rightHand;
+                check(panel.GripPose(key,hand) && care.held && care.held.Gesture &&
+                      (care.held.transform.parent==hand || care.held.transform.IsChildOf(hand)),
+                      "Pose is attached to the selected physical hand");
+                var held=care.held;
+                care.Release();
+                check(!held.gameObject.activeSelf && room.encounter.Step==score && room.encounter.Mistakes==errors,
+                      "Returning the empty hand leaves no model or automatic credit");
+            }
+            panel.RefreshPanel(VRInteractionManager.Active);
+        }
+
         public static void CheckCase(PracticeRoom room,Action<bool,string> check)
         {
             var rig=Object.FindAnyObjectByType<VRInteractionManager>();

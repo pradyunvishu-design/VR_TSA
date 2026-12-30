@@ -384,6 +384,32 @@ static class ParcelChecks
         Check(count==2 && care.held==tool,"Holding hand could not select a side card");
         right.gripped=right.pressed=false;Frame();
         Check(!care.held,"Tool stuck after UI release");
+        var pose=new GameObject("Empty hand").AddComponent<TreatmentTool>();
+        EquipmentDouble.gripFace=card;
+        Transform holder=null;
+        int taken=0;
+        EquipmentDouble.takeGrip=hand=>{ holder=hand; care.Grab(pose,hand); ++taken; };
+        for(int n=0;n<2;++n)
+        {
+            var hand=n==0 ? left:right;
+            EquipmentDouble.sideFace=card;
+            hand.pressed=true;hand.gripped=true;Frame();
+            Check(!care.held && taken==n,"A combined trigger and grip selected a pose");
+            hand.pressed=false;hand.gripped=false;Frame();
+            int samples=care.gestures;
+            hand.gripped=true;Frame();
+            Check(care.held==pose && taken==n+1 && holder==(n==0?v.xr.leftHand:v.xr.rightHand),
+                "Pose attached to a different controller");
+            Check(care.gestures==samples,"Pose choice delivered a treatment frame");
+            EquipmentDouble.sideFace=null;
+            Frame();
+            hand.pressed=true;Frame();
+            Check(care.holding && care.held==pose && taken==n+1,"UI kept the grip while performing motion");
+            hand.gripped=hand.pressed=false;Frame();
+            Check(!care.held && taken==n+1,"Action failed to release or took a tool behind panel");
+        }
+        EquipmentDouble.gripFace=null;
+        EquipmentDouble.takeGrip=null;
         EquipmentDouble.sideFace=null;
         XRSettings.isDeviceActive=false;
         Physics.next=default;

@@ -95,6 +95,7 @@ namespace First180.Practice
                 }
                 bool retire=held.PersonalDevice && room && room.encounter!=null && room.encounter.Has("epinephrine");
                 held.Release();
+                if (held.WearableGesture) held.gameObject.SetActive(false);
                 if (retire)
                 {
                     // Do not return an activated trainer to the wearer's pouch.

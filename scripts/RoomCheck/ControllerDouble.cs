@@ -18,6 +18,14 @@ namespace First180.Practice
         internal static SpatialButton sideFace;
         internal static bool SideControl(this SpatialPanel panel,int index,Ray ray,out SpatialButton button,out Vector3 point)
         { button=sideFace;point=default;return button; }
+        internal static SpatialButton gripFace=null;
+        internal static System.Action<Transform> takeGrip=null;
+        internal static bool GripPose(this SpatialPanel panel,SpatialButton button,Transform hand)
+        {
+            if (!gripFace || gripFace!=button) return false;
+            takeGrip?.Invoke(hand);
+            return true;
+        }
         internal static bool PersonalControl(this SpatialPanel panel) => false;
         internal static void HideCursor(this SpatialPanel panel,int index) { }
         internal static SpatialButton PointControl(this SpatialPanel panel,int index,Ray ray,out Vector3 point)

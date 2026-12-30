@@ -321,6 +321,17 @@ namespace First180.Practice
                 if (!grip) { care.Release(); heldHand=-1; }
                 else if (!panelOnly && !focus.Captured(index)) usingTool[index]=true;
             }
+            if (side && face && grab && !trigger && !selectedControl && care && !care.held &&
+                panelUI.GripPose(face,index==0 ? leftHand : rightHand))
+            {
+                // Transfer this grip from the menu to the physical hand. Do not
+                // use the ray origin as a wrist or deliver contact on this frame.
+                focus.Cancel(index);
+                selectedControl=true;
+                heldHand=index;
+                usingTool[index]=false;
+                return true;
+            }
             if (face && down && !selectedControl)
             {
                 selectedControl=true;

@@ -593,3 +593,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** Moving the pressure dressing 52 mm cleared the last long-range blind angle. Every assigned approach sampled at 0.69 m from the cart edge passed at all four eye heights. The geometry survey covered 120 positions and 184 local routes. The managed fixture passed 4,095 checks, including 480 grabs and returns. Six compile targets passed with the new Editor checks. The portable case’s own rear row still needs a seated review.
 
 **Capture next.** In Relay Hall, enter Certification and select Location art → South concourse → South response station → Response cart → Assessment supplies. Frame the pressure dressing alongside the case, then show the same shelf in the café. Capture Training as the comparison. No Unity screenshot was taken during the offline survey.
+
+## 73 • 2026-12-30 | Rehearse actions at the patient’s side
+
+**Change.** The desktop and spatial care cards now include Hand poses. Open the row, then grip a pose with either controller or select it with the mouse. Release the grip or use Q to return it. Both paths reuse the same body landmarks, partner-hand support, approach direction, timing, stop conditions and error tracking as the physical station. Training points to the local control. Certification keeps the same four choices across all five locations without recommending one. Wrong options are deliberate distractors.
+
+**Evidence.** 3,548 hand checks included 200 airway sequences, both modes, both hands, no patient, active lid, pause, simultaneous inputs, pose reuse, interruptions and no extra credit on selection. Controller tests caught trigger and grip leakage behind overlays. All five room fixtures, 54,988 total procedure checks and six managed builds passed. This is synthetic coverage. Grip feel, headset legibility and seated comfort still require hardware.
+
+**Capture next.** Relay Hall Training, after choosing the diner. Show Hand poses in the Game view with the panel selected. Take a second frame with the active hand under the corresponding wrist and the cart still in the background. The Editor verification also exercises pose pickup and release in each room.

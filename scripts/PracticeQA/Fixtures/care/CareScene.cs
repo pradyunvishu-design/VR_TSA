@@ -41,6 +41,7 @@ namespace First180.Practice
     public class Phone : MonoBehaviour
     {
         public bool ControlsOpen,WaitingForCall;
+        public bool OwnsInput => ControlsOpen;
         public int attempts;
         public int permissions;
         public bool HasConsent(int i) => (permissions & (1<<i))!=0;
@@ -52,6 +53,7 @@ namespace First180.Practice
         public class Patient { public PatientCourse Course; public bool stabilized; }
         public bool SurroundingsVisible = true, visible = true;
         public bool SelectingPatient => encounter.SelectedPatient<0;
+        public bool SelectingCondition;
         public string Surroundings=>"Sample floor";
         public string ContactInstruction=>"Check the scene and consent";
         public string CurrentTrainingInstruction=>encounter.NextInstruction;
@@ -119,9 +121,11 @@ namespace First180.Practice
         public void SetCapPull(float travel) => stroke = travel;
         public void SetCallActive(bool on) => phone = on;
     }
-    public partial class TreatmentTool { public void InitForTest() => Awake(); }
+    public partial class TreatmentTool : IAwake { public void InitForTest() => Awake(); }
+    public class ResponseKit : MonoBehaviour { public int Hand=-1; }
     public partial class TreatmentManager
     {
+        internal readonly ResponseKit[] kits={ new(), new() };
         internal void Feed(ToolFrame frame) => Operate(frame);
     }
 }

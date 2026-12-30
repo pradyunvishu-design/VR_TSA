@@ -50,7 +50,7 @@ namespace First180.Practice
                     markers[i].enabled=physical && targets[i].patientId==0 && targets[i].Accepts(action);
             for(int i=0;i<tools.Length;++i)
                 if(guides[i] && tools[i])
-                    guides[i].enabled=physical && tools[i].actionId==action;
+                    guides[i].enabled=physical && !tools[i].Gesture && tools[i].actionId==action;
         }
     }
 }
