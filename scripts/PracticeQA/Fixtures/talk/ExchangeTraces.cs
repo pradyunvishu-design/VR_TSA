@@ -206,7 +206,29 @@ static class ExchangeTraces
             Check(t.ControlsOpen && t.RequestPage && t.Speech.count==0,"Left-only tap opens options");
             left.down=true;t.Frame(.01f);left.down=false;t.Frame(.1f);
             Check(!t.ControlsOpen,"Left-only tap can close");
-            right.isValid=true;
+            foreach (int side in new[]{1,2})
+            {
+                var active=side==1?left:right;
+                right.isValid=side==2;
+                left.isValid=side==1;
+                PracticeSession.instance.wristHand=side;
+                t.Frame(.08f);
+                Check(!t.ControlsOpen && t.Speech.count==0,"Glance used a control");
+                active.down=true;t.Frame(.01f);
+                active.down=false;t.Frame(.16f);
+                Check(t.ControlsOpen && t.dial.Open && !t.WaitingForCall && t.dial.Display=="" &&
+                    !xr.scene.encounter.Has("call"),"Wrist tap must only open the simulation keypad");
+                t.CloseControls();
+                active.down=true;t.Frame(.01f);t.Frame(.82f);
+                active.down=false;t.Frame(.02f);
+                Check(t.Speech.count==0 && !t.ControlsOpen,"Phone hold recorded voice or dialed");
+                active.down=true;t.Frame(.03f);
+                PracticeSession.instance.wristHand=0;
+                t.Frame(.01f);
+                active.down=false;t.Frame(.01f);
+                Check(!t.ControlsOpen && t.Speech.count==0,"Lowered wrist opened a menu");
+            }
+            right.isValid=left.isValid=true;
             left.down=true;t.Frame(.01f);
             right.down=true;t.Frame(.03f);
             left.down=false;t.Frame(.10f);t.Frame(.60f);

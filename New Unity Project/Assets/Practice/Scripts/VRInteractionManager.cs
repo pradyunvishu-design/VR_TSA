@@ -13,6 +13,7 @@ namespace First180.Practice
         public static bool Active=>XRSettings.isDeviceActive;
         bool oldTriggerL,oldTriggerR,oldGripL,oldGripR;
         readonly ControllerLayout layout=new ControllerLayout();
+        readonly WristDisplay watch=new WristDisplay();
         readonly ControllerAim[] rays={new ControllerAim(),new ControllerAim()};
         readonly Transform[] pointers=new Transform[2];
         PracticeSession inputs;
@@ -74,13 +75,14 @@ namespace First180.Practice
             gloves.Hide(1, rightHand);
             oldGripL = oldGripR = oldTriggerL = oldTriggerR = false;
             layout.Reset();
+            watch.Release();
             rays[0].Reset();
             rays[1].Reset();
             pointers[0]=pointers[1]=null;
             landing?.Cancel();
             if (inputs!=null)
             {
-                inputs.readyHands=inputs.talkHands=0;
+                inputs.readyHands=inputs.talkHands=inputs.wristHand=0;
                 inputs.soloController=inputs.landingPreview=false;
             }
         }
@@ -149,6 +151,7 @@ namespace First180.Practice
                 SuspendInput();
                 return;
             }
+            session.wristHand=0;
             session.readyHands=layout.Ready;
             session.talkHands=layout.Talk;
             session.soloController=layout.Solo;
@@ -219,6 +222,9 @@ namespace First180.Practice
                 session.landingPreview=false;
                 if (!session.loading) panelUI?.RefreshPanel(true);
             }
+            session.wristHand=watch.Sample(gloves,layout,head.transform,room,!PanelOnly && !session.loading &&
+                !session.landingPreview && heldHand<0 && !menuFrame && !focus.Busy(0) && !focus.Busy(1) &&
+                (!care || care.Portable()),Time.deltaTime);
         }
 
         float waitingForHands;

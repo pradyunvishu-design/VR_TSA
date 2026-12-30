@@ -261,7 +261,7 @@ namespace First180.Practice
     {
         internal readonly PracticeOptions options=new();
         public bool soloController,landingPreview;
-        internal int readyHands,talkHands;
+        internal int readyHands,talkHands,wristHand;
         static readonly PracticeSession session = new();
         public static PracticeSession Get() => session;
         public bool loading, testMode, dashboard;

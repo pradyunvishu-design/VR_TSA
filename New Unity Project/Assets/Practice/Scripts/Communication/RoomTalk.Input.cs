@@ -7,7 +7,7 @@ namespace First180.Practice
         PulseSpeechInput speech;
         Listener addressed, locked;
         bool pressed, started, voiceFromXR, atIncident, selectionAtIncident;
-        bool waitForNeutral=true;
+        bool waitForNeutral=true, wristPress;
         int talkSource;
         float downTime,noticeUntil;
         string notice="";
@@ -216,6 +216,7 @@ namespace First180.Practice
                 if (speech.IsBusy) speech.Cancel();
                 pressed=true;
                 voiceFromXR=xr;
+                wristPress=xr && talkSource!=0 && session.wristHand==talkSource && !ControlsOpen;
                 locked=Look();
                 atIncident=room.EmergencyActive;
                 downTime=Time.unscaledTime;
@@ -225,6 +226,24 @@ namespace First180.Practice
             if (atIncident!=room.EmergencyActive || voiceFromXR!=xr)
             {
                 CancelInput();
+                return;
+            }
+            if (wristPress)
+            {
+                // A raised wrist reserves only its own lower button. Never
+                // turn a long phone press into push-to-talk or dial for the user.
+                if (session.wristHand!=talkSource || ControlsOpen)
+                {
+                    CancelInput();
+                    return;
+                }
+                if (!push)
+                {
+                    pressed=wristPress=false;
+                    waitForNeutral=session.talkHands!=0;
+                    if (Time.unscaledTime-downTime<.55f) OpenPhone();
+                    else Notify("Tap the wrist button to open the practice phone.");
+                }
                 return;
             }
             if (push && !started && (!xr || Time.unscaledTime-downTime>=.30f))
@@ -263,7 +282,7 @@ namespace First180.Practice
         internal void CancelInput()
         {
             waitForNeutral=true;
-            pressed=started=false;
+            pressed=started=wristPress=false;
             talkSource=0;
             locked=null;
             if (speech && speech.IsBusy) speech.Cancel();

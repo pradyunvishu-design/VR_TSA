@@ -104,6 +104,7 @@ namespace First180.Practice
         public static PracticeSession Get()=>instance;
         public bool dashboard,testMode,voiceInput=true,captions=true,CanHearDialogue=true;
         internal int readyHands=>(UnityEngine.XR.InputDevices.right.isValid?2:0) | (UnityEngine.XR.InputDevices.left.isValid?1:0);
+        internal int wristHand;
         internal int talkHands=>readyHands & ((UnityEngine.XR.InputDevices.right.down?2:0) | (UnityEngine.XR.InputDevices.left.down?1:0));
     }
     sealed class PulseSpeechInput:MonoBehaviour

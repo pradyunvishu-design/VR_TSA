@@ -52,6 +52,11 @@ namespace First180.Practice
     }
 
     // Hardware origin/calibration is exercised with its own camera and input-provider fixtures.
+    internal sealed class WristDisplay
+    {
+        internal void Release() {}
+        internal int Sample(ControllerHands gloves,ControllerLayout layout,Transform head,PracticeRoom room,bool available,float dt)=>0;
+    }
     internal sealed class ControllerAim
     {
         public void Reset() { }
