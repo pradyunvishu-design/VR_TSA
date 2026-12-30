@@ -95,3 +95,11 @@ This log records Codex-assisted work for the team's practice copy. The team's in
 **Evidence.** Try the [interactive approach survey](Evidence/10-Routes/FloorSurvey.html). It reads the output of the C# route tests. For each of 40 incident positions, choose from 12 angles. Nine angles were blocked across all five locations. Each position retained at least eight open directions. All 45 crowd lanes and 20 designated helper-to-entrance paths passed the static survey. The portable tests also exercised 11,000 randomized witness plans and 1,000 seated observers. The six compiler configurations passed. These are diagnostic measurements from the saved scenes, with live people and extra scenery excluded.
 
 **Capture next.** In a populated Play Mode scene, frame one customer who turns, a farther observer who continues their activity, and a seated person. Expand `People in the venue` in Hierarchy. Record the same angle at onset and a few seconds later, then select a helper and inspect the delivery route. Check interruption by the player and a blocked path. Decide whether helpers are easy to identify through their natural actions alone.
+
+## 11 • 2026-12-30 | Spoken requests
+
+**Change.** Added a [shared set of US English requests](Speech/Grammar.md) for communication controls. A single recognized utterance produces at most one of 13 intentions. A simulated emergency call does not handle real phone calls. The local grammar stores no transcripts. Only a valid gameplay request may change a case.
+
+**Evidence.** All 620 accepted phrases, mixed intentions and refusal examples passed the portable language tests. Six managed compiler paths passed. This checkpoint covers text recognition rules only. An operating system that drops a word from a negative request can still change its meaning.
+
+**Capture next.** Show the manual command choices and a simulated bystander reply. Verify push-to-talk, permissions, cancellation, offline availability, negation and recognition accuracy separately on each intended platform. Do not include personal information or a raw transcript in documentation.
