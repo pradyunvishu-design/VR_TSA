@@ -2,11 +2,13 @@
 // exposes confirmation as "Accepted." so a copied task message is easy to distinguish.
 using System;
 using UnityEngine;
+using First180.Practice;
 
 static partial class CareChecks
 {
     static void Main()
     {
+        CheckNeutralAcknowledgement();
         int runs=0;
         for(int location=0;location<5;location++)
         foreach(bool exam in new[]{false,true})
@@ -59,6 +61,56 @@ static partial class CareChecks
             Expect(phone.care.status=="Simulation handset","pending call label cached after confirmation");
             runs++;
         }
-        Console.WriteLine($"PASS {checks} equipment checks in {runs} visits, initial consent, pending call and repeat.");
+        Console.WriteLine($"PASS {checks} equipment checks including {runs} consent, pending-call and repeat visits.");
+    }
+
+    static void CheckNeutralAcknowledgement()
+    {
+        int count=0;
+        for(int location=0;location<5;location++)
+        foreach(int side in new[]{-1,0,1})
+        foreach(string action in new[]{"","safety","monitor"})
+        {
+            string firstStatus=null,firstFeedback=null;
+            for(int id=0;id<3;id++)
+            {
+                var d=new Drill(true,side>=0,scenario:location,action:action,chosen:id,safe:false);
+                var r=d.room;
+                if (!r.Visit.cast[id].Adult) continue;
+                var c=d.care;
+                r.patients[id].transform.position=r.patients[0].transform.position;
+                r.Diagnose(location);
+                int errors=d.attempt.Mistakes;
+                r.feedback="Assessment recorded.";
+                r.Talk.permissions=1<<id;
+                if(action!="") d.Grab();
+                var origin=d.eye.transform.position;
+                void Scan(Vector3 point,bool down=true)
+                {
+                    var ray=new Ray(origin,(point-origin).normalized);
+                    for(int i=0;i<(down?40:1);i++)
+                    {
+                        c.Scan(ray,side,down,d.dt);
+                        r.elapsed+=d.dt;
+                    }
+                }
+                Scan(origin+Vector3.left);
+                Scan(origin+Vector3.forward);
+                Scan(origin+Vector3.forward,false);
+                Scan(new(0,1.56f,1.05f));
+                Scan(new(0,1.17f,1.05f));
+                Scan(origin+Vector3.forward,false);
+                Expect(c.HasSurvey && r.observation==r.patientLabels[id],"selected subject's observation missing");
+                Expect(d.attempt.Has("safety")== (id==0) && d.attempt.Mistakes==errors && r.coaching==0,
+                    "a neutral acknowledgement must not alter eligibility or provide a hint");
+                firstStatus??=c.status;
+                firstFeedback??=r.feedback;
+                Expect(c.status==firstStatus && r.feedback==firstFeedback && r.feedback=="Action recorded.",
+                    $"patient slot {id} disclosed priority in the equipment or VR row");
+                count++;
+            }
+        }
+        Expect(count==108,"expected 12 adult role slots over nine control and equipment combinations");
+        Console.WriteLine($"Verified neutral acknowledgements for {count} assessment checks across the adult slots.");
     }
 }

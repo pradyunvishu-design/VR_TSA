@@ -1001,3 +1001,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** [Relay Hall review](RelayRhythm/README.md) covers 8,192 visit plans and 72 static sightlines. The earlier table and roll had 633 contacts in 2,408 sampled frames. The revised glances had none in 5,096 frames. The other room choices, six managed builds, serialized scenes, 288 rehearsals and existing procedure and logic suites passed. These tests do not model live crowds.
 
 **Capture next.** Frame the diner and table edge from X -4.15 and Z 1.58 in Game view. Follow the server between menu stops, then the guest checking the clock. Check both eye heights and confirm the routine yields to a nearby conversation.
+
+## 124 • 2026-12-30 | Acknowledge observations without revealing priority
+
+**Change.** An initial observation in assessment used different equipment and feedback text for the priority adult. The same neutral acknowledgement now appears after a completed initial check of any eligible adult. The findings themselves remain distinct. No assessment credit or treatment rule changed.
+
+**Evidence.** The [equipment regression](../../../scripts/ConsentStudy/Equipment.cs) failed on the earlier café case. It now includes 108 acknowledgement comparisons across eligible adults, desktop and both hands, with and without tools. All 1,447 equipment checks, 1,710 consent checks, six managed compiles and the portable regression suites passed.
+
+**Capture next.** Compare two consenting adults in separate assessment attempts with the observation card held. Save the desktop equipment line and the headset care panel after each initial check. Their acknowledgement text should match even when the findings differ.

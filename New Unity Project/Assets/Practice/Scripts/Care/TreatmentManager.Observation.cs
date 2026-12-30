@@ -85,6 +85,13 @@ namespace First180.Practice
             {
                 Note("check:"+action, "Checked patient "+room.patientLabels[id]+" again");
                 if (!room.Assessment) room.CoachTechnique("Keep watching for changes. "+room.CurrentTrainingInstruction);
+                else if (!monitor)
+                {
+                    // The observation was logged. A different first-check acknowledgement
+                    // would identify the priority patient without looking at the findings.
+                    room.feedback="Action recorded.";
+                    status="Interaction recorded.";
+                }
                 return;
             }
             if (!monitor) Note("barrier","Issued gloves in use · patient gave permission");
