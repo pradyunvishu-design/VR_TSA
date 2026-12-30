@@ -1059,3 +1059,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** [Managed guard checks and live test steps](../../../scripts/EditorChecks/README.md). The production guard passed 570 checks, including 254 combinations of unsaved scenes, a new edit during verification, a prior receipt and an injected failure. The earlier smoke fixture and the six managed compile configurations passed. No Editor was opened for these checks.
 
 **Capture next.** Use a disposable local review copy. Show an edit in an inactive additive scene, the verification refusal and the unchanged Hierarchy. Then undo the test edit, run the verification from the clean saved setup and capture the original active scene restored alongside the new Console result.
+
+## 131 • 2026-12-30 | Inspect the guard and the moving gauge
+
+**Change.** In Fabrication Workshop the technician now turns toward the tool rack, drill guard, bay number and isolation notice at existing stops. A visitor checks the lab status and watches the moving gauge through glass. Both tasks yield to emergency reactions. No route time or hazard control changed.
+
+**Evidence.** [Workshop study](WorkshopRhythm/README.md). A reach of at most 0.983 m could never reach the original fixtures 1.354 m and 1.971 m away. Across 8,192 controlled visits requests for that unsupported animation fell from 23,874 to zero. The 45 landmark rays, 56 observer rays, 1,536 sightlines through glass and 192 interruptions passed. The shared checks and six managed compiles passed.
+
+**Capture next.** In Unity look toward the technician from X -0.25, Z 2.77, then through the inspection pane from X 5.12, Z -3.50. Compare seated and standing eye heights. Record a turn interrupted by the incident and verify the watchful pause gives way to a response. No live capture yet.

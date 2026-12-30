@@ -271,6 +271,8 @@ namespace First180.Practice
             return false;
         }
 
+        partial void InspectWorkshop(Witness w, float dt);
+
         void MoveWitness(Witness w, float dt)
         {
             if (w.stage != ContactState.Normal) { AdvanceDuty(w, dt); return; }
@@ -307,7 +309,9 @@ namespace First180.Practice
                 w.walker.Rest(dt);
                 // Pivot in the open half of each bay, away from the west cone and east patient.
                 if (w.trolley && w.remaining <= .42f) w.walker.Face(w.turn ? Vector3.forward : Vector3.back, dt);
-                if (w.slot == 3 && !w.trolley && room.scenarioId != 4)
+                if (room.scenarioId == 3 && (w.slot == 3 || w.slot == 4))
+                    InspectWorkshop(w, dt);
+                else if (w.slot == 3 && !w.trolley && room.scenarioId != 4)
                     w.walker.Face(room.scenarioId == 1 ? Vector3.right : Vector3.back, dt);
                 return;
             }

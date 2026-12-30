@@ -22,6 +22,7 @@ namespace First180.Practice
             if (navigation != null || lead == null || peer == null) return;
             Physics.SyncTransforms();
             navigation = new VenueNavigation(room);
+            if (room.scenarioId == 3) BindWorkshop();
             int partner = CastRoster.OtherErrand(room.scenarioId);
             if (room.CastStage)
             {
@@ -197,9 +198,11 @@ namespace First180.Practice
             }
             else if (w.slot == 3 && w.remaining > .4f && !w.trolley)
             {
-                // The Relay server is in the menu aisle, out of arm's reach of the pass.
-                w.face.Act(room.scenarioId == 1 || room.scenarioId == 4 ? VenueActivity.Listening : VenueActivity.Working,
-                    w.remaining);
+                // Only the café has a worktop in reach. Workshop inspection uses
+                // the stationary part of the walk to check the equipment by sight.
+                if (room.scenarioId != 3)
+                    w.face.Act(room.scenarioId == 1 || room.scenarioId == 4 ? VenueActivity.Listening : VenueActivity.Working,
+                        w.remaining);
                 w.nextAction = sceneTime + w.remaining + .5f;
             }
             else if (w.carried && w.stationed && room.scenarioId == 0)
