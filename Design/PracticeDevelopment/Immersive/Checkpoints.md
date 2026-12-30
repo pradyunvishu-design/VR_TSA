@@ -135,3 +135,11 @@ This log records Codex-assisted work for the team's practice copy. The team's in
 **Evidence.** [Café checks, Foley and views](Rooms/Cafe/Checkpoint.md). The integrated layer passed 9,794 assertions over 384 simulated runs, the six offline compiler configurations and the seven-scene check. Reimported geometry passed all 48 rays and 288 route assignments. These [ticket](Rooms/Cafe/Switchback-Ticket.png), [extraction](Rooms/Cafe/Switchback-Shot.png), [table](Rooms/Cafe/Switchback-Window.png) and [splash](Rooms/Cafe/Switchback-Spill.png) views show the actual assets staged outside Unity. The café artist's original tests used a separate base revision.
 
 **Capture next.** In Play mode frame the till with CafeActivity and Order ticket selected, then the patient's dropped cup at impact and 0.83 seconds later. Verify both controller triggers, desktop use and that an interrupted pour never blocks care. No Unity screenshot yet.
+
+## 16 • 2026-12-30 | Relay Hall at lunch
+
+**Change.** Queue lanes, roll collection at two counters, tray returns, seated diners and a clementine that rolls when the tray hits the floor tie the emergency to an ordinary lunch. Optional tasks stop at incident onset and cannot change care scoring. The privacy check now also scans source and documentation for local account paths.
+
+**Evidence.** [Lunch previews, checks and Foley](Rooms/Dining/Checkpoint.md). Integrated verification covered 192 simulated visits across both modes and eight patient marks, 36 control sightlines, 288 station and mark assignments, and all six offline compiler configurations. The meal views are staged FBX previews.
+
+**Capture next.** With DiningActivity expanded, select the Garden Grill ScenarioProp to show its trigger in Inspector. Capture the north queues and then the same Game view before distress and at tray impact. Confirm real reach, silence during severe obstruction and side and rear access. Unity evidence is pending.

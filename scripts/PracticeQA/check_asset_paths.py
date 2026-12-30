@@ -9,7 +9,9 @@ import zlib
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = {".png", ".blend", ".fbx", ".webp", ".gif", ".pdf", ".jpeg", ".jpg", ".mp3",
           ".wav", ".ogg", ".glb", ".gltf", ".unity", ".asset", ".mat", ".meta", ".anim",
-          ".prefab", ".controller", ".obj", ".dae", ".tga", ".exr"}
+          ".prefab", ".controller", ".obj", ".dae", ".tga", ".exr", ".cs", ".shader",
+          ".hlsl", ".py", ".sh", ".md", ".txt", ".html", ".json", ".csv", ".toml", ".yaml", ".yml",
+          ".asmdef", ".mm", ".cpp", ".swift", ".h", ".c", ".uxml", ".uss", ".plist", ".xml"}
 DIRECTORY = re.compile(rb"(?:[A-Za-z]:[\\/]+users[\\/]+|/(?:users|home)/)[A-Za-z0-9._~-]+", re.I)
 LENGTH = 256 * 1024 * 1024
 
