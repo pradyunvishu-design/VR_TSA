@@ -6,6 +6,10 @@ This is a plan for the AI-assisted practice build. No performances, approvals or
 
 See the [listening review and delivery checker](Listening.md) for the separate local rehearsal, the takes that need a hearing check and the difference between preview and player audio. The human recording sheet remains unfilled.
 
+## Certification witness reveal
+
+In Certification, witnesses reveal **firsthand observations only**: what they personally saw or heard, and what they are doing now. They never name the condition, prescribe a treatment, confirm a diagnosis, choose the patient, or announce scoring. `Exchange.Account` keeps its two variants per venue at observable signs — facial swelling and struggling for breath, reaching for the throat and going quiet, blood on a sleeve, pulling away as equipment stops, or pale fingers after losing a glove — and a witness who missed the onset says so rather than guessing. Spontaneous concern (`SmallTalkLines.Concern`) only draws attention (“Hey, over here!”, “Hey, are you all right?”, “Oh, what happened?”) from someone who actually saw it. Questions about allergies or medication receive “I wouldn't know.” Discovery stays with the player, while spatial audio and natural witness behavior make the emergency fair to find.
+
 ## Session order
 
 | Pass | Lines per voice | Files across seven voices | Approx. speech per voice | What to focus on |
