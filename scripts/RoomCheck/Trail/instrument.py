@@ -1,4 +1,8 @@
-"""Author the North Ridge prop set with the same meter, finish and FBX conventions as Places."""
+"""Author the North Ridge props, or refresh only their lettering with --print-only."""
+import argparse
+from functools import lru_cache
+from hashlib import sha256
+from io import BytesIO
 from math import cos, sin, radians
 from pathlib import Path
 import sys
@@ -11,8 +15,10 @@ sys.path.insert(0, str(ROOT / "scripts/Places"))
 from geometry import ASSETS, TMP, Design, CLOTH, ENAMEL, SIGN, STEEL, X, Z, ZERO, vec
 from baker import LightBaker
 from export import export, meta
+from printwork import FONTS
 
 FOLDER = ASSETS / "Scenarios/Trail/Resources/NorthRidge"
+PRINT = FOLDER / "RidgeInstruments Print.png"
 INK, JADE, PINE = "193338", "32665d", "224846"
 BRASS, ORANGE, SNOW = "dba954", "f66829", "f6efd6"
 DIAL = (-.119, 1.154, -.20)
@@ -20,8 +26,15 @@ ROTOR = (0, 2.052, 0)
 BUTTON = (.181, 1.046, -.222)
 
 
+@lru_cache(maxsize=16)
 def lettering(size):
-    return ImageFont.truetype("/System/Library/Fonts/Supplemental/DIN Alternate Bold.ttf", size)
+    # Use only the pinned Barlow Condensed SemiBold bytes, even on hosts with similar fonts.
+    family, filename, digest = FONTS["head"]
+    path = TMP / "font" / f"{family}-{filename}"
+    data = path.read_bytes() if path.is_file() else b""
+    if sha256(data).hexdigest() != digest:
+        raise ValueError(f"Restore the verified Places font {filename} before rebuilding the print.")
+    return ImageFont.truetype(BytesIO(data), size)
 
 
 def print_sheet():
@@ -39,19 +52,20 @@ def print_sheet():
         pen.line((polar(k, 278), polar(k, 238 if k % 5 == 0 else 259)),
                  fill=ink, width=6 if k % 5 == 0 else 3)
         if k % 10 == 0:
-            pen.text(polar(k, 200), str(k), font=lettering(50), fill=ink, anchor="mm")
+            x, y = polar(k, 200)
+            pen.text((x, y-2), str(k), font=lettering(53), fill=ink, anchor="mm")
     pen.arc((25, 25, 607, 607), 150, 309, fill=pine, width=11)
     pen.arc((25, 25, 607, 607), 312, 390, fill=orange, width=11)
-    pen.text((316, 215), "WIND", font=lettering(43), fill=ink, anchor="mm")
-    pen.text((316, 396), "km/h", font=lettering(38), fill=ink, anchor="mm")
+    pen.text((316, 213), "WIND", font=lettering(48), fill=ink, anchor="mm")
+    pen.text((316, 394), "km/h", font=lettering(42), fill=ink, anchor="mm")
     pen.polygon(((270, 490), (252, 461), (288, 461)), fill=orange)
-    pen.text((341, 476), "PEAK", font=lettering(33), fill=ink, anchor="mm")
+    pen.text((341, 474), "PEAK", font=lettering(37), fill=ink, anchor="mm")
 
     # Enamel route badge. Mountains above, a winding traverse between the hut and the ridge.
     card = Image.new("RGB", (360, 348), "#f3e9c8")
     p = ImageDraw.Draw(card)
     p.rectangle((0, 0, 360, 80), fill="#" + PINE)
-    p.text((180, 39), "NORTH RIDGE", font=lettering(46), fill="#fff6dd", anchor="mm")
+    p.text((180, 37), "NORTH RIDGE", font=lettering(56), fill="#fff6dd", anchor="mm")
     p.ellipse((249, 97, 306, 154), fill="#e59644")
     p.polygon([(0, 182), (92, 104), (136, 136), (204, 91), (315, 173),
                (360, 142), (360, 245), (0, 245)], fill="#89aba3")
@@ -70,10 +84,10 @@ def print_sheet():
            fill="#ffc76b", width=6, joint="curve")
     p.ellipse((170, 171, 190, 191), outline=ink, width=4, fill="#fff9d6")
     for x, label in [(51, "Lodge"), (174, "Lookout"), (300, "Refuge")]:
-        p.text((x, 305), label, font=lettering(32), fill=ink, anchor="mm")
+        p.text((x, 304), label, font=lettering(36), fill=ink, anchor="mm")
     sheet.paste(card, (650, 16))
     pen.rectangle((639, 386, 1023, 550), fill="#f78133")
-    pen.text((830, 466), "RESET PEAK", font=lettering(59), fill="#261f1d", anchor="mm")
+    pen.text((830, 463), "RESET PEAK", font=lettering(69), fill="#261f1d", anchor="mm")
     return sheet
 
 
@@ -213,12 +227,16 @@ def model():
 def build():
     FOLDER.mkdir(parents=True, exist_ok=True)
     d = model()
-    print_path = FOLDER / "RidgeInstruments Print.png"
-    print_sheet().save(print_path)
+    print_sheet().save(PRINT)
     export(d, FOLDER)
     meta(FOLDER / "RidgeInstruments.fbx")
-    meta(print_path)
+    meta(PRINT)
 
 
 if __name__ == "__main__":
-    build()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--print-only", action="store_true", help="Keep the existing FBX and import settings.")
+    if parser.parse_args().print_only:
+        print_sheet().save(PRINT)
+    else:
+        build()

@@ -147,12 +147,6 @@ for key, folder, maker in (
            "SIL Open Font License 1.1", "https://raw.githubusercontent.com/google/fonts/"+PIN+"/ofl/"+folder+"/OFL.txt",
            "Rasterized or outlined fixed lettering. Font files stay outside Unity.", "Venue graphics and type.",
            "Retain source and licence link. Recheck if distributing a font file.", S+"Places/printwork.py")
-source("din", "H. Berthold AG per face metadata. Linotype Library GmbH copyright notice",
-       "DIN Alternate Bold.ttf", "Local proprietary font. Graphics-use terms need verification.",
-       "https://www.apple.com/legal/sla/", "Rasterized dial, units, scale and register lettering.",
-       "RidgeInstruments Print.png, material and instrument display.",
-       "Check applicable font and OS terms, or rebuild the lettering with an approved OFL face.",
-       S+"RoomCheck/Trail/instrument.py")
 source("legacy-font", "Unity supplied runtime font", "LegacyRuntime.ttf",
        "Built-in resource. Verify applicable Unity terms.", "https://unity.com/legal/terms-of-service/software",
        "Referenced through Unity’s built-in font API.", "Existing world labels and panels.",
@@ -321,7 +315,8 @@ for code, root, script, doc, names, use, parents in (
     ("bench","Workshop/Resources/PulseWorkshop","Workshop/hardware.py","Workshop/README.md",
      "WorkshopFinish.mat|WorkshopHardware.fbx", "Workshop inspection hardware.", "places"),
     ("gauge","Trail/Resources/NorthRidge","Trail/instrument.py","Trail/Handoff.md",
-     "RidgeInstruments Finish.mat|RidgeInstruments Print.png|RidgeInstruments.fbx", "Trail instrument, wind dial and route graphic.", "din"),
+     "RidgeInstruments Finish.mat|RidgeInstruments Print.png|RidgeInstruments.fbx",
+     "Trail instrument. Wind dial, route and reset lettering in Barlow Condensed SemiBold.", "barlow"),
 ):
     project(code, S+"RoomCheck/"+script, REV+"Rooms/"+doc,
             "Authored new activity geometry aligned to the measured scene and its existing surfaces.", use, parents)

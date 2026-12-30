@@ -625,3 +625,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** The archive audit checks every original Git object. All 31 WAVs and 32 metadata files matched byte for byte. No asset referenced any of those identifiers. The source inventory now shows zero legacy voice clips in Resources. Eleven inventory tests and six managed target builds passed. This does not substitute for inspecting the final Player contents.
 
 **Capture next.** In Unity Project view, open Practice → Resources and search for PracticeVoice. Show the empty search alongside the running ROOK card in a Training case. In the audio profiler confirm no instructor playback. The archive is a preservation folder outside Unity.
+
+## 77 • 2026-12-30 | Replace the local typeface on the wind gauge
+
+**Change.** North Ridge’s dial uses the project’s pinned Barlow Condensed SemiBold source for its 15 labels. The print-only rebuild verifies the font bytes. Geometry, control positions, materials and Unity identifiers stayed fixed. The [source register](Sources/README.md) now checks the rebuilt print before recording the font source.
+
+**Evidence.** The [gauge detail](Rooms/Trail/Dial-checked.png) is an offline model preview. The changed pixels are confined to the lettering. The FBX reimport, 81 selection rays, 1,032 route samples, eight landing marks, 256 visit plans, twelve source tests and seven serialized scene connections passed.
+
+**Capture next.** At the exposed lookout, approach the wind meter from the signposted side. Capture its reset button at seated height before pressing, then display the moving gauge in Game view. Use the [view coordinates](Rooms/Trail/Handoff.md) for a matched shot.

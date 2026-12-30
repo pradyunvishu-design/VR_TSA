@@ -18,7 +18,7 @@ import re
 import sys
 
 sys.dont_write_bytecode = True
-from catalog import PIN, S, UNITY, files, sources
+from catalog import A, PIN, S, UNITY, files, sources
 from software import EDITOR, FIELDS, VERSION, TOOLS, TOOL_FIELDS, packages
 from snapshot import CONTEXT, OUTPUTS, REPORT, REPORTS, ROOT, RULES, SERIALIZED, TEXT, Snapshot
 from report import render
@@ -28,6 +28,10 @@ MEDIA = {".wav",".ogg",".aif",".aiff",".mp3",".m4a",".flac"}
 OMIT = {".meta",".cs",".py",".txt"}
 NOPAIR = {s for s in files if s.endswith((".xml",".gradle"))}
 PROJECT = "New Unity Project/"
+# Reviewed print-only rebuild. Do not credit a stale PNG solely from a changed generator.
+TRAIL_PRINT = A+"Scenarios/Trail/Resources/NorthRidge/RidgeInstruments Print.png"
+TRAIL_BLOB = "b8f4b71bb10b1791f80ca14b77aafad587254fc6"
+BARLOW = b"7b619d14bc2327509a9ef32b0890f709626f7ecc9ff61191c2a4314c5499d2d9"
 GUID = re.compile(rb"^guid:\s*([a-f0-9]{32})\s*$",re.M)
 REF = re.compile(rb"\bguid:\s*([a-f0-9]{32})\b")
 WRITE_NAMES = ("file","type","in_resources","source_id","supplied_master","direct_source_inputs",
@@ -65,7 +69,7 @@ def classify(entries):
     return sorted(display),legacy,withheld
 
 
-def check_sources(blobs,paths):
+def check_sources(blobs,paths,ids):
     # No author, permission or path inference from repository usernames or file metadata.
     if not re.search(rb"^m_EditorVersion: "+re.escape(EDITOR.encode())+rb"\s*$",blobs[VERSION],re.M):
         raise Review("Review package notices for the new Editor version.")
@@ -73,11 +77,14 @@ def check_sources(blobs,paths):
     for k,v in (("bpy","5.3.1"),("numpy","2.6.0"),("scipy","1.18.1"),("Pillow","13.0.0")):
         if k+"=="+v not in pins:
             raise Review("Recheck the changed art toolchain.")
-    if PIN.encode() not in blobs[S+"Places/printwork.py"]:
+    printer = blobs[S+"Places/printwork.py"]
+    if PIN.encode() not in printer or not re.search(
+            rb'"head":\s*\("barlowcondensed",\s*"BarlowCondensed-SemiBold\.ttf",\s*"'+BARLOW+rb'"\)',printer):
         raise Review("Review the updated type sources.")
     instrument = blobs[S+"RoomCheck/Trail/instrument.py"].splitlines()
-    if not any(b"DIN Alternate Bold.ttf" in line for line in instrument):
-        raise Review("Reconcile Trail lettering with the publisher notices.")
+    lettering = [i for i,row in enumerate(instrument,1) if row.strip()==b'family, filename, digest = FONTS["head"]']
+    if len(lettering)!=1 or ids.get(TRAIL_PRINT)!=TRAIL_BLOB:
+        raise Review("Recheck the Trail print against the verified Barlow source before recording the licence.")
     for code in ("furniture","food","forest","industrial","vehicles"):
         grant = blobs[sources[code].evidence]
         if b"CC0" not in grant or b"Kenney" not in grant:
@@ -88,7 +95,7 @@ def check_sources(blobs,paths):
     for p in paths:
         if files[p][0] not in sources:
             raise Review("A public file has no matching source.")
-    return next(i for i,row in enumerate(instrument,1) if b"DIN Alternate Bold.ttf" in row)
+    return lettering[0]
 
 
 def inspect(snapshot):
@@ -99,7 +106,7 @@ def inspect(snapshot):
     if needed-snapshot.ids.keys():
         raise Review("An approved Unity file has no importer metadata.")
     blobs = snapshot.read(TEXT & snapshot.ids.keys())
-    line = check_sources(blobs,paths)
+    line = check_sources(blobs,paths,snapshot.ids)
     guid_at, by_guid = {}, {}
     for path in paths:
         if path in NOPAIR:
@@ -146,7 +153,7 @@ def table(rows,fields):
 
 def source_record(row):
     """Evidence scope is independent of competition approval."""
-    if row.id in {"voice-hold","din"}:
+    if row.id=="voice-hold":
         evidence="Terms unresolved"
     elif row.id in {"legacy-font"}:
         evidence="Engine resource"

@@ -10,7 +10,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from catalog import A, CAST, UNITY, sources
-from inventory import DISPLAY, PRIVATE, Review, compare_and_write, generate, inspect, table
+from inventory import BARLOW, DISPLAY, PRIVATE, TRAIL_PRINT, Review, compare_and_write, generate, inspect, table
 from snapshot import ALLOWED_BYTES, ROOT, REPORT, RULES, Snapshot, TEXT
 from software import LOCK, MANIFEST, NOTICES, packages
 
@@ -78,6 +78,18 @@ class Inventory(unittest.TestCase):
             for suffix in (".fbx","_Atlas.png"):
                 self.assertEqual(self.files[root+"PulseCast/"+name+suffix]["supplied_master"],name+".blend")
         self.assertEqual(self.files[root+"RookMotion/RookRig.fbx"]["supplied_master"],"Man_Model_2_Bot.blend")
+
+    def test_trail_lettering_requires_matching_pins_and_print(self):
+        self.assertEqual(sources["gauge"].inputs, "barlow")
+        for key, old in (("scripts/Places/printwork.py",BARLOW),
+                         ("scripts/RoomCheck/Trail/instrument.py",b'FONTS["head"]')):
+            changed=Dummy(self.index,self.data)
+            changed.data[key]=changed.data[key].replace(old,b"changed")
+            with self.assertRaises(Review):
+                generate(changed)
+        self.sim.ids[TRAIL_PRINT]="1"*40
+        with self.assertRaises(Review):
+            generate(self.sim)
 
     def test_public_links(self):
         text=self.outputs["README.md"].decode()
