@@ -1,0 +1,140 @@
+using UnityEngine;
+
+namespace First180.Practice
+{
+    public sealed partial class PulseCastActor
+    {
+        static readonly int ArmLimit = Shader.PropertyToID("_ArmLimit");
+        static readonly int Cold = Shader.PropertyToID("_Cold");
+        static readonly int Reaction = Shader.PropertyToID("_Reaction");
+
+        Transform assessment, upperArm, wound, thigh, back, abdomen, coldHand, clothing;
+        Transform faceSocket, sleeveSocket, armSocket, wristSocket, torsoSocket, thighSocket;
+        MaterialPropertyBlock symptoms;
+        PulseDressing armCover, handCover, controlBand;
+        int swellingIndex = -1, observed;
+        bool protectedHand, underPressure, bandSecured;
+        float lastArm = 2f, lastCold, lastFlush;
+        public bool ForearmConcealed => lastArm < 1f && armCover != null && armCover.Visible;
+        public bool ProtectedHand => handCover != null && handCover.Visible;
+        public bool PaleFingers => lastCold > .1f;
+        public float VisibleReaction => lastFlush;
+
+        void FitTreatmentSockets()
+        {
+            faceSocket = Bone("AssessmentTarget");
+            sleeveSocket = Bone("WoundTarget");
+            armSocket = Bone("UpperArmTarget");
+            wristSocket = Bone("ColdHandTarget");
+            torsoSocket = Bone("ClothingTarget");
+            thighSocket = Bone("ThighTarget");
+            foreach (var target in Anchor.GetComponentsInChildren<TreatmentTarget>(true))
+            {
+                if (target.Accepts("safety")) assessment = target.transform;
+                else if (target.Accepts("epinephrine")) thigh = target.transform;
+                else if (target.Accepts("pressure")) wound = target.transform;
+                else if (target.Accepts("tourniquet")) upperArm = target.transform;
+                else if (target.Accepts("backblows")) back = target.transform;
+                else if (target.Accepts("thrusts")) abdomen = target.transform;
+                else if (target.Accepts("protect")) coldHand = target.transform;
+                else if (target.Accepts("shelter")) clothing = target.transform;
+            }
+            if (patient.patientId != 0) return;
+            symptoms = new MaterialPropertyBlock();
+            swellingIndex = Shape("LipSwelling");
+            var shader = nearView.sharedMaterial.shader;
+            var fabric = new Color(.91f, .90f, .83f);
+            float radius = .084f * Mathf.Max(1f, Member.height / 1.73f);
+            if (room.scenarioId == 2 || room.scenarioId == 3)
+            {
+                armCover = new PulseDressing(Anchor, shader, fabric, radius, "Covered injury");
+                controlBand = new PulseDressing(Anchor, shader, new Color(.16f, .19f, .21f), radius + .01f,
+                    "Secured trainer strap");
+            }
+            if (room.scenarioId == 4)
+                handCover = new PulseDressing(Anchor, shader, new Color(.89f, .84f, .70f), .068f, "Loose hand wrap");
+        }
+
+        void UpdateClinicalPresentation()
+        {
+            Vector3 forward = Facing;
+            Vector3 outer = Bone("Thigh_R").position - Bone("Thigh_L").position;
+            outer = Vector3.ProjectOnPlane(outer, Vector3.up).normalized;
+            if (assessment) assessment.position = faceSocket.position;
+            if (thigh)
+            {
+                Vector3 midpoint = (Bone("Thigh_R").position + Bone("Shin_R").position) * .5f;
+                thigh.position = midpoint + outer * (.062f * standingHeight) + forward * .019f;
+                // Keep an anatomically fitted fallback for a collapsed/nonstandard hip rig.
+                if (outer.sqrMagnitude < .01f) thigh.position = thighSocket.position;
+            }
+            if (upperArm) upperArm.position = armSocket.position;
+            if (wound) wound.position = sleeveSocket.position;
+            if (back) back.position = chest.position + Vector3.up * (.052f * standingHeight) - forward * (.085f * standingHeight);
+            if (abdomen) abdomen.position = Vector3.Lerp(Bone("Spine").position, chest.position, .15f) + forward * (.089f * standingHeight);
+            if (coldHand) coldHand.position = wristSocket.position;
+            if (clothing) clothing.position = torsoSocket.position;
+            if (patient.patientId != 0 || !condition || !room.EmergencyActive) return;
+
+            var events = room.encounter.events;
+            for (; observed < events.Count; ++observed)
+            {
+                var item = events[observed];
+                if (!item.correct) continue;
+                if (item.action == "pressure") underPressure = true;
+                if (item.action == "tourniquet") bandSecured = true;
+                if (item.action == "protect") protectedHand = true;
+            }
+
+            bool workshop = room.scenarioId == 3;
+            if (armCover != null)
+            {
+                Vector3 elbow = rightForearm.position;
+                Vector3 line = rightHand.position - elbow;
+                Vector3 root = elbow + line * (workshop ? -.01f : .15f);
+                Vector3 end = elbow + line * (workshop ? .51f : .62f);
+                float mark = condition.bleedingControlled ? .17f :
+                    Mathf.Clamp(.46f + condition.bloodLoss * 2f + Mathf.Sin(localSeconds * 4f) * .07f, .34f, 1f);
+                armCover.Place(true, root, end, forward, underPressure ? mark * .55f : mark);
+                if (wound) wound.position = (root + end) * .5f + forward * .067f;
+                Vector3 bicep = elbow - rightUpperArm.position;
+                controlBand.Place(bandSecured, rightUpperArm.position + bicep * .43f,
+                    rightUpperArm.position + bicep * .59f, forward);
+            }
+            if (handCover != null)
+            {
+                Vector3 direction = (wristSocket.position - leftHand.position).normalized;
+                handCover.Place(protectedHand, leftHand.position - direction * .016f,
+                    leftHand.position + direction * .185f, forward);
+            }
+            float flush = 0f;
+            if (room.scenarioId == 0)
+            {
+                float desired = condition.treated ? .30f : 1f;
+                flush = Mathf.MoveTowards(lastFlush, desired, Time.deltaTime * (condition.treated ? .08f : .8f));
+            }
+            SetSymptoms(workshop ? .24f : 2f, room.scenarioId == 4 && !protectedHand ? 1f : 0f, flush);
+        }
+
+        void SetSymptoms(float arm, float cold, float flush)
+        {
+            if (lastArm == arm && lastCold == cold && Mathf.Approximately(lastFlush, flush)) return;
+            lastArm = arm;
+            lastCold = cold;
+            lastFlush = flush;
+            symptoms.SetFloat(ArmLimit, arm);
+            symptoms.SetFloat(Cold, cold);
+            symptoms.SetFloat(Reaction, flush);
+            nearView.SetPropertyBlock(symptoms);
+            distanceView.SetPropertyBlock(symptoms);
+            if (swellingIndex >= 0) nearView.SetBlendShapeWeight(swellingIndex, 100f * flush);
+        }
+
+        void OnDestroy()
+        {
+            armCover?.Dispose();
+            handCover?.Dispose();
+            controlBand?.Dispose();
+        }
+    }
+}

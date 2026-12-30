@@ -37,15 +37,23 @@ namespace First180.Practice
         PracticeAudio audioSystem;
         RookInstructor instructor;
         ScenarioRoutine routine;
+        public PulseCastStage CastStage { get; private set; }
         float visibleSeconds;
         float observationWait;
         bool promptedToLook;
+        void Awake()
+        {
+            if (scenarioId < 0 || patients == null || patients.Length != 3) return;
+            CastStage = gameObject.AddComponent<PulseCastStage>();
+            CastStage.Capture(this);
+        }
         void Start()
         {
             result=null;
             session=PracticeSession.Get();audioSystem=GetComponent<PracticeAudio>();
             if(scenarioId>=0)
             {
+                VenueDesign.Apply(this);
                 runtimeDefinition=JsonUtility.FromJson<ScenarioDefinition>(JsonUtility.ToJson(ScenarioCatalog.All[scenarioId]));
                 runtimeDefinition.timeLimit=config?config.certificationSeconds:180;
                 earlyResponse=session.certification && (config==null || config.allowEarlyResponseVariant) && (scenarioId==1 || scenarioId==2) && Random.value>.5f;
@@ -70,6 +78,7 @@ namespace First180.Practice
                 }
                 PlacePatients();
                 routine = ScenarioRoutine.StartFor(this);
+                if (CastStage) CastStage.Mount(routine, Random.Range(1, int.MaxValue));
             }
             if(incidentRoot) incidentRoot.SetActive(false);
         }

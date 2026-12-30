@@ -48,6 +48,10 @@ class TestSceneGuard(unittest.TestCase):
     def test_lost_portal(self):
         self.assert_rejected(self.text.replace("  returnToHub: 1", "  returnToHub: 0"), "return portal")
 
+    def test_lost_venue(self):
+        self.assert_rejected(self.text.replace("m_Name: South concourse", "m_Name: East concourse"),
+                             "venue anchor")
+
     def test_missing_socket(self):
         self.assert_rejected(self.text.replace("  - epinephrine\n", "  - water\n"), "missing targets")
 

@@ -117,16 +117,20 @@ namespace First180.Practice.Editor
                     var bystanders = Object.FindObjectsByType<CrowdBystander>();
                     Texture Shirt(Component person)
                     {
-                        var skin = person.GetComponentsInChildren<SkinnedMeshRenderer>().First(s => s.enabled && s.sharedMesh);
+                        var animated = person.GetComponentInChildren<PulseCastActor>();
+                        var skin = animated ? animated.CloseView : person.GetComponentsInChildren<SkinnedMeshRenderer>()
+                            .First(s => s.enabled && !s.forceRenderingOff && s.sharedMesh);
                         var properties = new MaterialPropertyBlock();
                         skin.GetPropertyBlock(properties);
                         return properties.GetTexture("_MainTex") ?? skin.sharedMaterial.mainTexture;
                     }
                     var worn = bystanders.Select(w => Shirt(w)).Concat(room.patients.Select(p => Shirt(p))).Distinct().ToArray();
-                    Check(worn.Length == 5 && worn.All(t => t), "Five shared shirt palettes in this crowd: " +
+                    int minimumIdentities = Resources.Load<GameObject>("PulseCast/Daniel") ? 7 : 5;
+                    Check(worn.Length >= minimumIdentities && worn.All(t => t), "Distinct cast surfaces in this crowd: " +
                         string.Join(", ",worn.Select(t=>t ? t.name : "none")));
-                    Check(bystanders.Length == routine.WitnessCount && bystanders.Length + room.patients.Length >= 12 &&
-                        bystanders.All(w => w.GetComponentsInChildren<SkinnedMeshRenderer>().Any(s => s.enabled && s.sharedMesh)),
+                    Check(bystanders.Count(w => !w.Cast || !w.Cast.Seated) == routine.WitnessCount &&
+                        bystanders.Length + room.patients.Length >= 12 &&
+                        bystanders.All(w => w.GetComponentsInChildren<SkinnedMeshRenderer>().Any(s => s.enabled && !s.forceRenderingOff && s.sharedMesh)),
                         "Twelve or more visible team characters including the three assessable patients");
                     Check(bystanders.Count(w => w.transform.position.z < -11f) >= 5 &&
                         bystanders.Count(w => w.transform.position.z > -9f) >= 2, "Crowd covers both map areas");
@@ -141,8 +145,23 @@ namespace First180.Practice.Editor
                     var cast = lead.GetComponent<CasePatientAnimation>();
                     string person = cast.ActiveAppearance;
                     Check(!string.IsNullOrEmpty(person) && (visit != 1 || firstPerson != person), "Eligible adult " + person);
-                    var body = lead.GetComponentInChildren<Animator>().GetComponentsInChildren<SkinnedMeshRenderer>()
-                        .First(s => s.enabled && s.sharedMesh);
+                    var body = cast.Cast ? cast.Cast.CloseView :
+                        lead.GetComponentInChildren<Animator>().GetComponentsInChildren<SkinnedMeshRenderer>()
+                            .First(s => s.enabled && !s.forceRenderingOff && s.sharedMesh);
+                    if (Resources.Load<GameObject>("PulseCast/Daniel"))
+                    {
+                        Check(room.CastStage && room.CastStage.BoundCount >= 12 && cast.Cast && cast.Cast.Member.Adult,
+                            "The supplied adult remains the clinical subject");
+                        foreach (var actor in room.CastStage.Actors)
+                        {
+                            Check(actor.CloseView.sharedMesh.blendShapeCount >= 5 &&
+                                actor.FarView.sharedMesh.vertexCount < actor.CloseView.sharedMesh.vertexCount &&
+                                actor.GetComponent<LODGroup>().lodCount == 2, "LOD and face channels for " + actor.Member.name);
+                            Check(actor.Anchor == lead.transform || actor.Member != cast.Cast.Member,
+                                "The subject is recognizable without duplicate appearances");
+                            if (id == 2 || id == 3) Check(actor.Member.Adult, "No minors on working floors");
+                        }
+                    }
                     string bodyPath = AssetDatabase.GetAssetPath(body.sharedMesh);
                     Check(!string.IsNullOrEmpty(bodyPath) && (visit != 1 || firstMesh != bodyPath), "Visible adult uses " + bodyPath);
                     if (training) { firstPerson = person; firstMesh = bodyPath; }
@@ -211,14 +230,20 @@ namespace First180.Practice.Editor
                     yield return null;
                     var animation = new SerializedObject(cast);
                     SkinnedMeshRenderer Skin(string field) => animation.FindProperty(field).objectReferenceValue as SkinnedMeshRenderer;
-                    if (id == 3)
+                    if (cast.Cast)
+                    {
+                        if (id == 0) Check(cast.Cast.VisibleReaction > 0f, "Facial symptoms begin at onset");
+                        if (id == 3) Check(cast.Cast.ForearmConcealed, "Closed cloth covers the clinical mask");
+                        if (id == 4) Check(cast.Cast.PaleFingers && !cast.Cast.ProtectedHand, "Cold fingers before protection");
+                    }
+                    else if (id == 3)
                     {
                         var injury = Skin("injured");
                         Check(injury && injury.enabled && !Skin("intact").enabled && injury.sharedMesh &&
                             (person != "PracticeWoman" || AssetDatabase.GetAssetPath(injury.sharedMesh).Contains("WomanWorkshopInjury")),
                             "Workshop injury belongs to the active patient");
                     }
-                    if (id == 4)
+                    if (id == 4 && !cast.Cast)
                     {
                         var cold = Skin("coldFingers");
                         Check(cold && cold.enabled && cold.sharedMesh && !Skin("handDressing").enabled &&
@@ -269,7 +294,9 @@ namespace First180.Practice.Editor
                         float next = Time.unscaledTime + .36f;
                         while (Time.unscaledTime < next) yield return null;
                         if (action == "protect" && id == 4)
-                            Check(Skin("handDressing").enabled && !Skin("coldFingers").enabled, "Protection replaced cold fingers with the fitted dressing");
+                            Check(cast.Cast ? cast.Cast.ProtectedHand && !cast.Cast.PaleFingers :
+                                Skin("handDressing").enabled && !Skin("coldFingers").enabled,
+                                "Protection replaced cold fingers with the fitted dressing");
                     }
                     Check(room.result != null && room.result.score == 100 && lead.GetComponent<PatientManager>().stabilized, "Treated and stabilized " + id);
                 }
@@ -302,7 +329,7 @@ namespace First180.Practice.Editor
                 Vector3 offset = Quaternion.Euler(0, angle, 0) * front * distance + Vector3.up * .45f;
                 Vector3 candidate = subject + offset;
                 var ray = new Ray(candidate, -offset.normalized);
-                bool blocked = people.Any(skin => skin.enabled && !skin.transform.IsChildOf(lead) &&
+                bool blocked = people.Any(skin => skin.enabled && !skin.forceRenderingOff && !skin.transform.IsChildOf(lead) &&
                     skin.bounds.IntersectRay(ray, out float at) && at < offset.magnitude);
                 if (blocked || Physics.CheckSphere(candidate, .45f, ~0, QueryTriggerInteraction.Ignore)) continue;
                 if (Physics.Raycast(candidate, ray.direction, out var hit, offset.magnitude, ~0, QueryTriggerInteraction.Ignore)

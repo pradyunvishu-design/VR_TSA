@@ -81,6 +81,23 @@ def discover_guids(assets: Path) -> dict[str, Path]:
     return by_guid
 
 
+def check_scenery(docs: dict[str, Document], name: str, groups: list[str]) -> None:
+    """Catch silent failures in VenueDesign.Apply, which intentionally falls back on old scenes."""
+    nodes = {key: d for key, d in docs.items() if d.kind == 4 and "m_GameObject:" in d.fields}
+    names = {key: docs[node.ref("m_GameObject")].attr("m_Name") for key, node in nodes.items()}
+    parent = {key: REF.match(node.attr("m_Father"))[1] for key, node in nodes.items()}
+    roots = [key for key in nodes if parent[key] == "0"]
+    art = [key for key in roots if names[key] == "Location art"]
+    require(len(art) == 1, f"{name} missing or duplicate Location art")
+    require(any(names[key].startswith("Environment / ") for key in roots), f"{name} missing environment")
+    for field, expected in [("m_LocalPosition", "{x: 0, y: 0, z: 0}"), ("m_LocalScale", "{x: 1, y: 1, z: 1}")]:
+        require(nodes[art[0]].attr(field) == expected, f"{name} shifted venue reference {field}")
+    children = [names[key] for key in nodes if parent[key] == art[0]]
+    for group in groups:
+        require(children.count(group) == 1, f"{name} missing or duplicate venue anchor {group}")
+    require("Venue finishes" not in children, f"{name} venue installed twice")
+
+
 def check_scene(path: Path, guids: dict[str, Path]) -> None:
     text = path.read_text(encoding="utf-8-sig")
     docs = parse_scene(text)
@@ -117,6 +134,8 @@ def check_scene(path: Path, guids: dict[str, Path]) -> None:
     require(0 <= case_id < len(CASES), f"{path.stem} scenario ID outside catalog")
     scene, _, actions = CASES[case_id]
     require(scene == path.stem, f"{path.stem} scene index mismatch")
+    if case_id == 0:
+        check_scenery(docs, scene, ["Dining architecture and furnishings", "PULSE simulation enclosure", "South concourse"])
     cfg_guid = GUID.search(room.attr("config"))
     require(cfg_guid and guids[cfg_guid[1]].stem == scene, f"{path.stem} wrong ScriptableObject")
     config = guids[cfg_guid[1]].read_text()

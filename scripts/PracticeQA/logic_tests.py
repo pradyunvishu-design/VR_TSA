@@ -1,0 +1,34 @@
+"""Compile the simulation's portable rules as a small .NET test executable."""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+import subprocess
+
+from compile import DEFAULT_PROJECT, NETSDK, DOTNET, WORK, compile_cs, environment
+
+RULES = (
+    "ScenarioCatalog.cs", "Encounter.cs", "AnalyticsManager.cs", "Cast/CastRoster.cs",
+)
+
+
+def run(project: Path, extra: list[str]) -> None:
+    source = project / "Assets/Practice/Scripts"
+    tests = Path(__file__).resolve().parent / "Tests"
+    cases = [source / name for name in RULES]
+    cases += list(tests.glob("*.cs"))
+    references = list((NETSDK / "packs/Microsoft.NETCore.App.Ref").glob("*/ref/net8.0/*.dll"))
+    output = WORK / "logic/PulseLogic.dll"
+    compile_cs(output, cases, references, ["PULSE_TESTS"], executable=True)
+    output.with_suffix(".runtimeconfig.json").write_text(json.dumps({
+        "runtimeOptions": {"tfm": "net8.0", "framework": {"name": "Microsoft.NETCore.App", "version": "8.0.0"}}
+    }))
+    subprocess.run([str(DOTNET), str(output), *extra], env=environment(), check=True)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--project", type=Path, default=DEFAULT_PROJECT)
+    args, remaining = parser.parse_known_args()
+    run(args.project.absolute(), remaining)

@@ -340,6 +340,15 @@ namespace First180.Practice
                 }
             }
 
+            public void AlignGrip(PulseCastActor person)
+            {
+                if (!Collected || !prop) return;
+                var grip = Grip(person, support);
+                prop.position = leg == 1
+                    ? Vector3.Lerp(item, grip, Mathf.SmoothStep(0f, 1f, (pickupSeconds - .68f) / .4f))
+                    : grip;
+            }
+
             public void Interrupt()
             {
                 walker.ReturnToMark(mark);
@@ -353,6 +362,33 @@ namespace First180.Practice
                 dropSeconds += dt;
                 float t = Mathf.Clamp01(dropSeconds / .38f);
                 prop.position = Vector3.Lerp(startDrop, endDrop, t*t);
+            }
+        }
+
+        static Vector3 Grip(PulseCastActor person, bool twoHands)
+        {
+            var right = person.Bone("GripTarget_R");
+            Vector3 palm = right ? Vector3.Lerp(person.RightHand.position, right.position, .72f) :
+                person.RightHand.position + person.Facing * .052f;
+            if (twoHands)
+                return (palm + Vector3.Lerp(person.LeftHand.position, person.Bone("ColdHandTarget").position, .72f))
+                    * .5f + Vector3.up * .045f;
+            return palm;
+        }
+
+        internal void AlignCastProp(PulseCastActor person)
+        {
+            if (!forCare && person.Anchor == lead.actor) lead.AlignGrip(person);
+            else if (!forCare && person.Anchor == peer.actor) peer.AlignGrip(person);
+            int index = person.Slot - CastRoster.FirstWitness;
+            if (index < 0 || index >= witnesses.Length) return;
+            var witness = witnesses[index];
+            if (witness.carried)
+                witness.carried.position = Grip(person, room.scenarioId == 1 || room.scenarioId == 2 || room.scenarioId == 4);
+            if (witness.trolley && !witness.noticed)
+            {
+                var handle = Grip(person, true);
+                witness.trolley.position = new Vector3(handle.x, witness.walker.Position.y, handle.z);
             }
         }
 

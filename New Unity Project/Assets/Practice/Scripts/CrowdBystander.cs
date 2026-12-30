@@ -7,6 +7,17 @@ namespace First180.Practice
     public sealed class CrowdBystander : MonoBehaviour
     {
         public string Observation { get; private set; }
+        public PulseCastActor Cast { get; private set; }
+        internal void SetCast(PulseCastActor actor)
+        {
+            Cast = actor;
+            var shape = GetComponent<CapsuleCollider>();
+            if (!shape) return;
+            float height = actor.Member.height;
+            shape.height = height;
+            shape.center = Vector3.up * (.5f * height);
+            shape.radius = Mathf.Clamp(height * .145f, .18f, .28f);
+        }
 
         internal void Configure(string observation, float height)
         {

@@ -28,7 +28,7 @@ namespace First180.Practice
         {
             bool emergency=room!=null && room.EmergencyActive;
             if (!state) state = GetComponent<PatientManager>();
-            animationDriver = GetComponent<CasePatientAnimation>();
+            if (!animationDriver) animationDriver = GetComponent<CasePatientAnimation>();
             bool animated = animationDriver && animationDriver.DrivesVisual;
             if (characterVisual && !animated && (room == null || !room.Paused))
             {
@@ -42,7 +42,7 @@ namespace First180.Practice
             {
                 bool controlled = animated && room && (room.scenarioId == 2 || room.scenarioId == 3)
                     && state && state.bleedingControlled;
-                injuryVisual.SetActive(emergency && patientId==0 && (state==null || !state.stabilized) && !controlled
+                injuryVisual.SetActive((!animationDriver || !animationDriver.Cast) && emergency && patientId==0 && (state==null || !state.stabilized) && !controlled
                     && (!animated || !animationDriver.HasHandPresentation));
             }
             // Older scenes animate the mannequin itself. Cast scenes keep the inspection collider fixed.

@@ -1,0 +1,144 @@
+using System;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace First180.Practice
+{
+    /// <summary>Applies the art pass to the existing practice scene, once per visit.</summary>
+    public static class VenueDesign
+    {
+        const string Group = "Venue finishes";
+        const string Bay = "PULSE simulation enclosure";
+        const string Concourse = "South concourse";
+        const string Dining = "Dining architecture and furnishings";
+
+        // Keep the original scene fully playable if imported into a project without the art pack.
+        // In particular, don't touch lobby objects, response tools, collisions or navigation.
+        public static void Apply(PracticeRoom room)
+        {
+            if (!room || room.scenarioId != 0) return;
+            Transform art = null, shell = null;
+            Light daylight = null;
+            foreach (var root in room.gameObject.scene.GetRootGameObjects())
+            {
+                if (root.name == "Location art") art = root.transform;
+                else if (root.name.StartsWith("Environment / ", StringComparison.Ordinal)) shell = root.transform;
+                else if (root.name == "Daylight") daylight = root.GetComponent<Light>();
+            }
+            if (!art || !shell || art.Find(Group)) return;
+            var hall = art.Find(Dining);
+            var bay = art.Find(Bay);
+            var south = art.Find(Concourse);
+            if (!hall || !bay || !south) return;
+
+            if (!Install(art, "Switchback")) return;
+            Clad(shell, "Floor", "Left wall", "Right wall", "Rear wall");
+            Clad(bay, "West", "East", "Entry", "Rear", "Ceiling");
+            Clad(south, "Concourse floor", "Seating strip", "Floor joint", "Threshold inlay",
+                "Lower wall panel", "Protective wall rail", "Beam", "Fixture frame", "Light diffuser",
+                "Sign suspension", "Hall name reverse");
+            Clad(hall, "Ceiling", "Ceiling joist", "Pendant drop", "lampSquareCeiling",
+                "Left dado", "Chair rail", "Low window wall", "High window wall", "Window sill",
+                "Window head", "Window glass", "Window jamb", "Transom");
+            Switchback(hall, south);
+            VenueSeats.AddBoundaries(room.scenarioId, art.Find(Group));
+            if (daylight)
+            {
+                daylight.transform.rotation = Quaternion.Euler(32f, -111f, 0f);
+                daylight.intensity = .70f;
+                daylight.color = new Color(1f, .94f, .84f);
+                daylight.shadowStrength = .76f;
+            }
+        }
+
+        static bool Install(Transform art, string venue)
+        {
+            var model = Resources.Load<GameObject>("Places/" + venue);
+            var surface = Resources.Load<Material>("Places/" + venue + " Finish");
+            var glass = Resources.Load<Material>("Places/Window Glass");
+            if (!model || !surface || !glass || !surface.shader.isSupported || !glass.shader.isSupported)
+            {
+                Debug.LogWarning($"PULSE: missing venue finish for {venue}. Keeping the original scenery.", art);
+                return false;
+            }
+            var root = new GameObject(Group).transform;
+            root.SetParent(art, false);
+            var instance = UnityEngine.Object.Instantiate(model, root, false);
+            if (!Align(root, instance.transform))
+            {
+                root.gameObject.SetActive(false);
+                UnityEngine.Object.Destroy(root.gameObject);
+                Debug.LogWarning($"PULSE: incomplete venue survey for {venue}. Keeping the original scenery.", art);
+                return false;
+            }
+            foreach (var renderer in root.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                bool isGlass = renderer.name.StartsWith("Glass ", StringComparison.Ordinal);
+                renderer.sharedMaterial = isGlass ? glass : surface;
+                // The Blender meshes carry baked daylight, ambient contacts and luminaire pools.
+                // Only moving objects and retained furnishings need realtime shadows.
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+                renderer.receiveShadows = !isGlass;
+                renderer.lightProbeUsage = LightProbeUsage.Off;
+                renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            }
+            return true;
+        }
+
+        // Four one-metre survey points make the pack independent of the FBX axis-conversion setting.
+        // Refuse malformed art before covering even a single original renderer.
+        static bool Align(Transform root, Transform instance)
+        {
+            Transform zero = null, east = null, sky = null, north = null;
+            foreach (var node in instance.GetComponentsInChildren<Transform>(true))
+            {
+                switch (node.name)
+                {
+                    case "Survey Origin": zero = node; break;
+                    case "Survey East": east = node; break;
+                    case "Survey Sky": sky = node; break;
+                    case "Survey North": north = node; break;
+                }
+            }
+            if (!zero || !east || !sky || !north) return false;
+            Vector3 Relative(Transform point) => root.InverseTransformVector(point.position - zero.position);
+            var x = Relative(east);
+            var y = Relative(sky);
+            var z = Relative(north);
+            if (x.magnitude < .0001f || y.magnitude < .0001f || z.magnitude < .0001f) return false;
+            var correction = Quaternion.Inverse(Quaternion.LookRotation(z, y));
+            instance.localRotation = correction * instance.localRotation;
+            instance.localPosition -= root.InverseTransformPoint(zero.position);
+            float parity = (correction * x).x < 0 ? -1f : 1f;
+            root.localScale = new Vector3(parity / x.magnitude, 1f / y.magnitude, 1f / z.magnitude);
+            return Vector3.Distance(root.parent.InverseTransformPoint(east.position), Vector3.right) < .001f &&
+                Vector3.Distance(root.parent.InverseTransformPoint(sky.position), Vector3.up) < .001f &&
+                Vector3.Distance(root.parent.InverseTransformPoint(north.position), Vector3.forward) < .001f;
+        }
+
+        // Only the named scenic renderers have an exact visual counterpart in the new model.
+        // Keep the original transforms active, including their collision shapes and references.
+        static void Clad(Transform parent, params string[] names)
+        {
+            foreach (Transform child in parent)
+            {
+                if (Array.IndexOf(names, child.name) < 0) continue;
+                foreach (var renderer in child.GetComponentsInChildren<MeshRenderer>(true))
+                    renderer.enabled = false;
+            }
+        }
+
+        static void Switchback(Transform hall, Transform south)
+        {
+            Clad(hall, "Espresso wall", "Oak screen", "SWITCHBACK", "COFFEE  /  WINDOW SEATS",
+                "Switchback counter inlay", "Oak service plinth", "Fluted fascia", "Panel rib",
+                "Limestone countertop", "kitchenCoffeeMachine", "pottedPlant", "plantSmall1",
+                "tableRound", "chairRounded");
+            Clad(south, "Oak acoustic slat", "Pastry counter", "Stone counter top", "kitchenCoffeeMachine",
+                "BAKERY", "BAKERY panel", "READING ROOM", "READING ROOM panel", "Bookcase back",
+                "Bookcase cheek", "Library shelf", "Book", "Reading island", "Reading island rim",
+                "Periodical", "Open reading copy", "Book gutter", "plantSmall1", "benchCushion",
+                "tableRound", "chairRounded", "chairModernCushion");
+        }
+    }
+}

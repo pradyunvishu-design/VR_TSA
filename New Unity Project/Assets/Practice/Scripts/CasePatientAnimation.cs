@@ -42,7 +42,9 @@ namespace First180.Practice
         Transform patientMarker;
 
         public Beat CurrentBeat { get; private set; }
-        public string ActiveAppearance => castAppearance ?? (animator ? animator.name : string.Empty);
+        public PulseCastActor Cast { get; private set; }
+        internal void SetCast(PulseCastActor actor) => Cast = actor;
+        public string ActiveAppearance => Cast ? Cast.Member.name : castAppearance ?? (animator ? animator.name : string.Empty);
         public float PoseTime => poseTime;
         public bool DrivesVisual => graph.IsValid();
         public bool HasHandPresentation => coldFingers && handDressing;
