@@ -1,201 +1,317 @@
-#if FIRST180_FRAME_BENCHMARK && UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if FIRST180_FRAME_BENCHMARK && (UNITY_STANDALONE_WIN || UNITY_STANDALONE_OSX) && !UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Diagnostics;
-using System.IO;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
+using UnityEngine.XR;
+using Clock = System.Diagnostics.Stopwatch;
 
 namespace First180.Practice
 {
+    // This host exists only in an explicitly requested diagnostic player process.
+    // Everything runs on the normal player loop. No XR camera or time scale is driven.
+    [DefaultExecutionOrder(1000)]
     public sealed class PracticeFrameBenchmark : MonoBehaviour
     {
-        const float WarmupSeconds = 3f;
-        const float SampleSeconds = 12f;
-        const double BudgetMs = 1000d / 60;
-        [Serializable] sealed class Measurement
-        {
-            public string scene;
-            public int width, height, samples;
-            public float elapsedSeconds, averageFps, p50ms, p95ms, p99ms, framesWithinBudgetPercent, focusedFramePercent;
-            public bool pass60AtP95;
-            public bool[] patientSighted = new bool[3];
-        }
-        [Serializable] sealed class Report
-        {
-            public string utc, unity, os, processor, gpu, api, quality, monitor, windowMode, exitReason;
-            public int desktopWidth, desktopHeight, originalVSync, benchmarkVSync, originalFrameLimit, ramMB, vramMB, errors;
-            public double desktopHz;
-            public bool testMode, complete;
-            public Measurement lobby;
-            public List<Measurement> rooms = new List<Measurement>();
-        }
-
-        readonly Report report = new Report();
-        readonly RaycastHit[] sightHits = new RaycastHit[32];
-        const string ReportName = "frame-results.json";
+        const string Lobby = "FIRST180_Lobby";
+        readonly FrameStudy.Report report = new FrameStudy.Report();
+        readonly List<XRDisplaySubsystem> displays = new List<XRDisplaySubsystem>(2);
+        readonly List<double> intervals = new List<double>(8192);
+        readonly Clock clock = new Clock();
+        PracticeSession session;
+        IEnumerator steps;
+        Camera eye;
+        bool pacingChanged, wasBackground, finished, interrupted, foreground;
+        double Now => clock.Elapsed.TotalSeconds;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Bootstrap()
         {
-            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-first180-frame-benchmark") < 0) return;
-            var host = new GameObject("FIRST180 standalone diagnostic");
+            var request = FrameStudy.Parse(Environment.GetCommandLineArgs());
+            if (request == FrameStudy.Request.Off) return;
+            var host = new GameObject("PULSE desktop frame study");
             DontDestroyOnLoad(host);
-            host.AddComponent<PracticeFrameBenchmark>();
+            host.AddComponent<PracticeFrameBenchmark>().Configure(request);
         }
 
-        IEnumerator Start()
+        void Configure(FrameStudy.Request request)
         {
-            var session = PracticeSession.Get();
-            session.testMode = true;
-            Application.logMessageReceived += CountErrors;
-            var desktop = Screen.currentResolution;
+            clock.Start();
             report.utc = DateTime.UtcNow.ToString("o");
-            report.unity = Application.unityVersion;
-            report.os = SystemInfo.operatingSystem;
-            report.processor = SystemInfo.processorType;
-            report.gpu = SystemInfo.graphicsDeviceName;
-            report.api = SystemInfo.graphicsDeviceType.ToString();
-            report.quality = QualitySettings.names[QualitySettings.GetQualityLevel()];
-            report.monitor = Screen.mainWindowDisplayInfo.name;
-            report.desktopWidth = desktop.width;
-            report.desktopHeight = desktop.height;
-            report.desktopHz = desktop.refreshRateRatio.value;
-            report.windowMode = Screen.fullScreenMode.ToString();
-            report.ramMB = SystemInfo.systemMemorySize;
-            report.vramMB = SystemInfo.graphicsMemorySize;
-            report.originalVSync = QualitySettings.vSyncCount;
-            report.originalFrameLimit = Application.targetFrameRate;
-            QualitySettings.vSyncCount = 0;
-            Application.targetFrameRate = -1;
-            Application.runInBackground = true;
-            report.benchmarkVSync = QualitySettings.vSyncCount;
-            report.testMode = session.testMode;
+            report.lobbyOnly = request == FrameStudy.Request.Lobby;
+            Application.logMessageReceived += CountErrors;
+            try
+            {
+                Require(request != FrameStudy.Request.Unsafe && !Application.isBatchMode &&
+                    SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null,
+                    "Use -first180-frame-benchmark -no-xr in a visible desktop player.");
+                RequireDesktop(Camera.main);
+                session = PracticeSession.Get();
+                session.BeginFrameStudy();
+                report.testMode = session.testMode;
+                report.reducedMotion = session.reducedMotion;
+                var desktop = Screen.currentResolution;
+                report.unity = Application.unityVersion;
+                report.platform = Application.platform.ToString();
+                report.processor = SystemInfo.processorType;
+                report.gpu = SystemInfo.graphicsDeviceName;
+                report.api = SystemInfo.graphicsDeviceType.ToString();
+                report.quality = QualitySettings.names[QualitySettings.GetQualityLevel()];
+                report.desktopWidth = desktop.width;
+                report.desktopHeight = desktop.height;
+                report.desktopHz = desktop.refreshRateRatio.value;
+                report.windowMode = Screen.fullScreenMode.ToString();
+                report.originalVSync = QualitySettings.vSyncCount;
+                report.originalFrameLimit = Application.targetFrameRate;
+                wasBackground = Application.runInBackground;
+                pacingChanged = true;
+                QualitySettings.vSyncCount = 0;
+                Application.targetFrameRate = -1;
+                Application.runInBackground = true;
+                report.benchmarkVSync = QualitySettings.vSyncCount;
+                steps = Traverse();
+            }
+            catch (Exception error) { Abort(error); }
+        }
 
-            double lobbyLimit = Time.realtimeSinceStartupAsDouble + 45;
-            while (FindObjectsByType<PracticePortal>().Length < 5 && Time.realtimeSinceStartupAsDouble < lobbyLimit)
+        void RequireDesktop(Camera camera)
+        {
+            Require(!XRSettings.isDeviceActive && (!camera || !camera.stereoEnabled),
+                "XR or stereo camera detected. Desktop study stopped.");
+            displays.Clear();
+            SubsystemManager.GetSubsystems(displays);
+            foreach (var display in displays)
+                Require(!display.running, "XR display detected. Desktop study stopped.");
+        }
+
+        // Move one frame at a time so faults in a nested sample cannot strand the player.
+        void LateUpdate()
+        {
+            if (finished || steps == null) return;
+            try
+            {
+                RequireDesktop(eye);
+                Require(session && session.testMode && !session.certification && !session.Presenting &&
+                    !session.dashboard && Time.timeScale == 1f && QualitySettings.vSyncCount == 0 &&
+                    Application.targetFrameRate == -1, "Session or pacing changed.");
+                if (!foreground)
+                {
+                    Require(Now < 20, "Desktop window never acquired focus.");
+                    foreground = Application.isFocused;
+                    return;
+                }
+                Require(!interrupted && Application.isFocused, "Focus lost or player paused.");
+                Require(!PracticeInput.Down(KeyCode.Escape) && !PracticeInput.Down(KeyCode.H) &&
+                    !PracticeInput.MouseDown(0), "Operator input cancelled the desktop study.");
+                if (!steps.MoveNext()) Finish(null);
+            }
+            catch (Exception error) { Abort(error); }
+        }
+
+        void OnApplicationFocus(bool focused) { if (!focused && foreground) interrupted = true; }
+        void OnApplicationPause(bool paused) { if (paused && foreground) interrupted = true; }
+
+        IEnumerator Traverse()
+        {
+            double limit = Now + 60;
+            while (session.loading && Now < limit) yield return null;
+            var hub = FindAnyObjectByType<PracticeRoom>();
+            Require(!session.loading && SceneManager.GetActiveScene().name == ScenarioCatalog.Hub &&
+                SceneManager.GetSceneByName(Lobby).isLoaded && hub && hub.scenarioId < 0 && hub.GalleryVisible &&
+                hub.CastStage && hub.CastStage.BoundCount == 5, "Training gallery or visitor cast failed to load.");
+            int portals = 0;
+            foreach (var portal in FindObjectsByType<PracticePortal>())
+                if (portal.gameObject.scene.name == Lobby && !portal.returnToHub && !portal.certification &&
+                    (uint)portal.scenarioId < FrameStudy.Places)
+                    portals |= 1 << portal.scenarioId;
+            Require(portals == (1 << FrameStudy.Places) - 1, "Gallery scenario entrance missing.");
+            foreach (var tick in Sample(hub, new FrameStudy.Sample {scene = Lobby, loadSeconds = Now}))
                 yield return null;
-            var lobby = SceneManager.GetSceneByName("FIRST180_Lobby");
-            if (!lobby.isLoaded || !Camera.main)
-            {
-                Finish(false,"Original lobby failed to load additively."); yield break;
-            }
-            yield return Sample(null, Camera.main, lobby.name);
-            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-first180-lobby-only") >= 0)
-            {
-                Finish(true,"Completed original lobby sweep."); yield break;
-            }
+            if (report.lobbyOnly) yield break;
+
+            Require(ScenarioCatalog.All.Length == FrameStudy.Places, "Unexpected scenario catalog.");
             foreach (var scenario in ScenarioCatalog.All)
             {
-                session.StartTraining(scenario.id);
-                double limit = Time.realtimeSinceStartupAsDouble + 60;
-                while ((session.loading || SceneManager.GetActiveScene().name != scenario.scene) && Time.realtimeSinceStartupAsDouble < limit)
-                    yield return null;
-                var room = FindAnyObjectByType<PracticeRoom>();
-                var camera = Camera.main;
-                if (session.loading || !room || room.scenarioId != scenario.id || !camera || room.patients.Length != 3)
+                for (int visit = 0; visit < 2; ++visit)
                 {
-                    Finish(false, "Scene initialization failed: " + scenario.scene); yield break;
+                    double start = Now;
+                    session.StartTraining(scenario.id);
+                    Require(session.loading, "Training visit not scheduled.");
+                    do { yield return null; } while (session.loading && Now - start < 60);
+                    var room = FindAnyObjectByType<PracticeRoom>();
+                    Require(!session.loading && SceneManager.GetActiveScene().name == scenario.scene &&
+                        room && room.scenarioId == scenario.id && room.Visit != null && !room.Visit.certification &&
+                        room.Visit.pairedReturn == (visit == 1) && room.Routine && room.CastStage &&
+                        room.CastStage.BoundCount == room.Visit.cast.Length + VenueSeats.For(scenario.id).Length &&
+                        room.patients.Length == 3 &&
+                        room.CastStage.BySlot(0), "Room, visit or cast invalid: " + scenario.scene);
+                    double loaded = Now;
+                    var current = new FrameStudy.Sample
+                    {
+                        scene = scenario.scene, id = scenario.id, loadSeconds = loaded - start,
+                        visitSeed = room.Visit.seed, mark = room.Visit.marks[0], variant = room.Visit.variants[0],
+                        concourse = room.Visit.InConcourse
+                    };
+                    while (!room.Routine.ReadyForIncident && Now - loaded < 75) yield return null;
+                    var mark = room.Routine.TreatmentMark;
+                    Require(room.Routine.ReadyForIncident && (mark.z < -11f) == current.concourse &&
+                        (room.Routine.Lead.position - mark).sqrMagnitude < .09f &&
+                        (room.PatientMark(current.mark, current.variant) - mark).sqrMagnitude < .001f,
+                        "Lead failed to reach the intended wing: " + current.scene);
+                    current.arrivalSeconds = Now - loaded;
+                    foreach (var tick in Sample(room, current)) yield return null;
                 }
-                yield return Sample(room,camera,scenario.scene);
             }
-            Finish(true, "Completed the five-room traversal.");
         }
 
-        IEnumerator Sample(PracticeRoom room, Camera camera, string scene)
+        void ChooseEye(PracticeRoom room, FrameStudy.Sample sample)
         {
-            double settle = Time.realtimeSinceStartupAsDouble + WarmupSeconds;
-            while (Time.realtimeSinceStartupAsDouble < settle) yield return null;
-            if (room && !room.EmergencyActive) room.BeginEmergency();
-            var m = new Measurement {scene=scene, width=Screen.width, height=Screen.height};
-            var times = new List<double>(1200);
-            int inFocus = 0, onTime = 0;
-            var clock = Stopwatch.StartNew();
-            double previous = 0;
-            while (previous < SampleSeconds)
+            var mark = room.Routine.TreatmentMark;
+            var actor = room.CastStage.BySlot(0);
+            Vector3 focus = Vector3.Lerp(actor.Head.position, actor.Chest.position, .5f);
+            Physics.SyncTransforms();
+            for (int i = 0; i < FrameStudy.ViewCount; ++i)
             {
-                // A fixed, unobstructed eye-height route from entry to the treatment clearing.
-                float progress = Mathf.Clamp01((float)previous / SampleSeconds);
-                float sway = Mathf.Sin(progress * Mathf.PI * 2);
-                if (room)
+                var v = FrameStudy.Eye(mark.x, mark.z, i);
+                Vector3 pos = new Vector3(v.X, v.Y, v.Z);
+                if (Physics.CheckCapsule(pos - Vector3.up * 1.34f, pos, .21f, ~0, QueryTriggerInteraction.Ignore))
+                    continue;
+                eye.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(focus - pos));
+                if (!room.LeadVisibleForStudy(eye)) continue;
+                sample.view = i;
+                return;
+            }
+            throw new StudyFault("No clear desktop view of the patient: " + sample.scene);
+        }
+
+        IEnumerable Sample(PracticeRoom room, FrameStudy.Sample trial)
+        {
+            bool gallery = trial.id < 0;
+            eye = Camera.main;
+            Require(eye && eye.isActiveAndEnabled, "Main desktop camera missing.");
+            RequireDesktop(eye);
+            // Even a late XR activation must never receive a scripted pose.
+            eye.stereoTargetEye = StereoTargetEyeMask.None;
+            var initial = eye.transform.rotation;
+            if (!gallery)
+            {
+                ChooseEye(room, trial);
+                double limit = Now + 12;
+                while (!room.EmergencyActive && Now < limit) yield return null;
+                Require(room.EmergencyActive, "Natural onset missing: " + trial.scene);
+            }
+            var position = eye.transform.position;
+            trial.eyeX = position.x;
+            trial.eyeY = position.y;
+            trial.eyeZ = position.z;
+            trial.castCount = room.CastStage.BoundCount;
+            double warm = Now + FrameStudy.Warmup;
+            while (Now < warm) yield return null;
+
+            trial.width = Screen.width;
+            trial.height = Screen.height;
+            intervals.Clear();
+            int focus = 0;
+            bool stable = true;
+            double start = Now, previous = start, nextProbe = start;
+            while (previous - start < FrameStudy.Duration)
+            {
+                Require(eye && eye.isActiveAndEnabled && room && !room.Suspended &&
+                    (gallery ? room.GalleryVisible : room.EmergencyActive), "Room or view interrupted.");
+                if (gallery && !report.reducedMotion)
                 {
-                    camera.transform.position = new Vector3(sway*.72f,1.67f,Mathf.Lerp(-6f,-2.5f,progress));
-                    var look = new Vector3(sway*2.9f,1.15f,1.15f);
-                    camera.transform.rotation = Quaternion.LookRotation(look - camera.transform.position);
-                    if ((times.Count & 15) == 0)
-                        foreach (var patient in room.patients)
-                            if (!m.patientSighted[patient.patientId]) m.patientSighted[patient.patientId] = HasSight(camera,patient);
+                    float angle = (float)((previous - start) / FrameStudy.Duration * 360);
+                    eye.transform.rotation = Quaternion.AngleAxis(angle, Vector3.up) * initial;
                 }
-                else
+                if (previous >= nextProbe)
                 {
-                    // Sweep all five portals and adjoining gallery from the authored entry.
-                    camera.transform.rotation = Quaternion.Euler(0,360f*progress,0);
+                    ++trial.probes;
+                    int near = 0, far = 0;
+                    for (int i = 0; i < trial.castCount; ++i)
+                    {
+                        var actor = room.CastStage.Actors[i];
+                        bool close = actor.CloseView.isVisible, distant = actor.FarView.isVisible;
+                        if (close) ++near;
+                        if (distant) ++far;
+                        if (!gallery && actor.Slot == 0 && (close || distant) && room.LeadVisibleForStudy(eye))
+                            ++trial.leadSeen;
+                    }
+                    trial.peakNear = Math.Max(trial.peakNear, near);
+                    trial.peakFar = Math.Max(trial.peakFar, far);
+                    nextProbe = previous + .25;
                 }
                 yield return null;
-                double now = clock.Elapsed.TotalSeconds;
-                double ms = (now - previous) * 1000;
-                times.Add(ms);
-                if (ms <= BudgetMs) onTime++;
-                if (Application.isFocused) inFocus++;
+                double now = Now;
+                intervals.Add((now - previous) * 1000);
+                if (Application.isFocused) ++focus;
+                stable &= Screen.width == trial.width && Screen.height == trial.height;
                 previous = now;
             }
-            times.Sort();
-            m.samples = times.Count;
-            m.elapsedSeconds = (float)previous;
-            m.averageFps = (float)(m.samples / previous);
-            m.p50ms = Percentile(times,.50);
-            m.p95ms = Percentile(times,.95);
-            m.p99ms = Percentile(times,.99);
-            m.focusedFramePercent = 100f * inFocus / m.samples;
-            m.framesWithinBudgetPercent = 100f * onTime / m.samples;
-            m.pass60AtP95 = m.p95ms <= BudgetMs;
-            if (room) report.rooms.Add(m);
-            else report.lobby = m;
-            Save();
+            trial.Summarize(intervals, focus, stable);
+            if (gallery) report.lobby = trial;
+            else report.rooms.Add(trial);
+            eye = null;
         }
 
-        bool HasSight(Camera camera, PracticePatient patient)
+        sealed class StudyFault : Exception { internal StudyFault(string message) : base(message) {} }
+        static void Require(bool pass, string message) { if (!pass) throw new StudyFault(message); }
+        void CountErrors(string message, string stack, LogType type)
         {
-            // Center of the standing patient, with room fixtures and other patients as occluders.
-            Vector3 target = patient.transform.position + Vector3.up * 1.2f;
-            Vector3 viewport = camera.WorldToViewportPoint(target);
-            if (viewport.z <= 0 || viewport.x < .02f || viewport.x > .98f || viewport.y < .02f || viewport.y > .98f) return false;
-            Vector3 delta = target - camera.transform.position;
-            int hits = Physics.RaycastNonAlloc(camera.transform.position, delta.normalized, sightHits, delta.magnitude, ~0, QueryTriggerInteraction.Ignore);
-            if (hits == sightHits.Length) return false;
-            for (int i=0; i<hits; i++)
-            {
-                var col = sightHits[i].collider;
-                if (col.GetComponentInParent<PracticePlayer>() || col.GetComponentInParent<PracticePatient>() == patient) continue;
-                return false;
-            }
-            return true;
+            if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert) ++report.errors;
         }
 
-        static float Percentile(List<double> sorted, double fraction) =>
-            (float)sorted[Math.Max(0,(int)Math.Ceiling(fraction * sorted.Count) - 1)];
-
-        static string ResultPath => Path.Combine(Path.GetTempPath(),"FIRST180-PracticeBenchmark",ReportName);
-        void Save()
+        void Abort(Exception error)
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(ResultPath));
-            File.WriteAllText(ResultPath,JsonUtility.ToJson(report,true));
+            // Keep exception details and any local paths out of shareable timing reports.
+            if (!(error is StudyFault)) Debug.LogException(error);
+            Finish(error is StudyFault ? error.Message : "Unexpected diagnostic error. Check the local player log.");
         }
 
-        void CountErrors(string message,string stack,LogType type)
+        void Finish(string failure)
         {
-            if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert) report.errors++;
-        }
-        void Finish(bool complete, string reason)
-        {
-            report.complete = complete;
-            report.exitReason = reason;
-            Save();
+            if (finished) return;
+            finished = true;
             Application.logMessageReceived -= CountErrors;
-            UnityEngine.Debug.Log("FIRST180_FRAME_BENCHMARK=" + ResultPath);
-            Application.Quit(complete ? 0 : 2);
+            int code = 2;
+            try
+            {
+                if (pacingChanged)
+                {
+                    QualitySettings.vSyncCount = report.originalVSync;
+                    Application.targetFrameRate = report.originalFrameLimit;
+                    Application.runInBackground = wasBackground;
+                }
+                (steps as IDisposable)?.Dispose();
+                steps = null;
+                report.Close(failure);
+                string file = FrameStudy.WriteOnce(Application.temporaryCachePath, JsonUtility.ToJson(report, true));
+                Debug.Log("FIRST180_FRAME_BENCHMARK=" + file);
+                code = report.exitCode;
+            }
+            catch (Exception error) { Debug.LogException(error); }
+            finally { Application.Quit(code); }
         }
+    }
+
+    public partial class PracticeSession
+    {
+        internal void BeginFrameStudy()
+        {
+            if (Presenting || certification || dashboard || testMode || results.Count != 0 || pendingId >= 0)
+                throw new InvalidOperationException("Expected a fresh process.");
+            testMode = true; // Keep player input and profile writes disabled through process exit.
+            best = new int[FrameStudy.Places];
+            director = new EmergencyDirector(FrameStudy.Seed);
+            UnityEngine.Random.InitState(FrameStudy.Seed);
+        }
+    }
+
+    public partial class PracticeRoom
+    {
+        // Use the actual Training gate, including current head/chest, signs, walls and HUD.
+        internal bool LeadVisibleForStudy(Camera camera) => LeadInView(camera);
     }
 }
 #endif

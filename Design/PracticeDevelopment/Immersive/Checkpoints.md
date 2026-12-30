@@ -817,3 +817,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** Recompiled the production fit and checked 3,318 placements on the two supplied detail levels. The fitted edge overlaps the cloth by 0.08–1.37 mm. All 66,640 centred rays and 28,560 hand centres passed, with the same measured reach at four eye heights. The staged build, rules and contact checks passed. These are Blender and managed probes, without hardware input.
 
 **Capture next.** Select the outer thigh contact in the Unity Scene view during a hold with Olivia or Ethan, then capture the side view of the orange end against the trousers. Verify both mesh levels and a tracked hand. The linked images show reimported Blender assets only.
+
+## 101 • 2026-12-30 | Build on Mac and check both wings
+
+**Change.** The Editor now has a regular Mac practice build command and separate Mac and Windows timing builds. The opt-in [desktop test](FrameStudy/README.md) samples the gallery and two visits per room, requires visible subjects and a real onset, and distinguishes an invalid test from a missed frame target. It stops on headset activation and preserves personal files. A separate offline CSV reader supports timing exported from hardware.
+
+**Evidence.** The diagnostic and regular desktop targets compiled against the installed Unity assemblies. The clean staged build also passed all six managed configurations, 515 timing and safety checks, and the usual offline suites. Static visibility probes found 4–12 suitable angles at each of 40 patient positions. There is no live frame-rate claim. No actual player has yet been built from this change.
+
+**Capture next.** In the Mac Editor, capture the PULSE build commands and the Console path after a successful build. For a separate performance run, capture the resulting report, hardware, quality preset, display refresh and frame statistics. Measure the headset independently with its native profiler.
