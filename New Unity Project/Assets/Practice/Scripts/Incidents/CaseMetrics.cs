@@ -65,13 +65,15 @@ namespace First180.Practice
                     .20 * result.efficiency;
                 result.score = Math.Min(clean ? 100 : 99, Math.Max(0, (int)Math.Round(scale)));
             }
-            result.ending = result.escalated ? "Escalated to simulated EMS" : result.timedOut ?
+            result.ending = result.escalated ? "Patient became unresponsive" : result.timedOut ?
                 "Clock expired" : result.completed ? "Handover complete" : "Incomplete handover";
             result.nextPractice = Advice(result);
         }
 
         public static string Advice(CaseResult result)
         {
+            if (result.escalated && result.callSeconds<0)
+                return "No call connected. Practice activating emergency help early and confirming the call.";
             if (result.priority != 100) return "Compare breathing and bleeding before choosing whom to help first.";
             if (result.diagnosis != 100) return "Review the observed signs for " + ScenarioCatalog.All[result.scenario].title + ".";
             foreach (var action in result.events)

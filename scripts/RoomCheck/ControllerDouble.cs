@@ -22,6 +22,17 @@ namespace First180.Practice
         internal static void InterruptGrip(this TreatmentManager care, int index) { }
     }
 
+    public partial class PracticeRoom { public RoomTalk Talk; }
+    public class RoomTalk : Component
+    {
+        public bool ControlsOpen;
+        public SpatialButton face;
+        public void Reposition() {}
+        public void HideCursor(int index) {}
+        public SpatialButton AimMenu(int index,Transform hand,out Vector3 end)
+        { end=hand.position+hand.forward; return face; }
+    }
+
     internal sealed class ControllerHands
     {
         public static int lostIndex = -1;

@@ -7,6 +7,8 @@ namespace First180.Practice
     public sealed partial class RoomTalk
     {
         PulseSurface menu,subtitles;
+        FocusSurface focusPlane;
+        static readonly float[] menuYaw={ -23f,-32f,-42f,23f,32f,42f };
         readonly Text[] lines=new Text[7],numbers=new Text[12];
         readonly SpatialButton[] actions=new SpatialButton[7],keys=new SpatialButton[12];
         Text title, change, dialText, line, speaker, phonePrompt, place;
@@ -39,6 +41,7 @@ namespace First180.Practice
             }
             more=Button("Change channel",18,622,286,70,"",SwitchPage,out change);
             phoneButton=Button("Phone",310,622,296,70,"Training phone",OpenPhone,out _);
+            focusPlane=FocusSurface.Mount(menu,true);
             SpatialButton Button(string label,float x,float y,float w,float h,string value,System.Action click,out Text face)
             {
                 var b=menu.Press(label,x,y,w,h,Sea,click);
@@ -81,11 +84,43 @@ namespace First180.Practice
             if (menu==null) BuildMenu();
             var forward=Vector3.ProjectOnPlane(eye.forward,Vector3.up);
             if (forward.sqrMagnitude<.001f) forward=Vector3.Cross(eye.right,Vector3.up);
-            var yaw=Quaternion.AngleAxis(-13.5f,Vector3.up)*Quaternion.LookRotation(forward);
+            var baseRotation=Quaternion.LookRotation(forward);
+            var yaw=baseRotation*Quaternion.Euler(0,-23f,0);
+            float best=float.PositiveInfinity;
+            foreach(float turn in menuYaw)
+            {
+                Quaternion rotation=baseRotation*Quaternion.Euler(0,turn,0);
+                float cost=Mathf.Abs(turn)*.01f;
+                for(int y=-1;y<=1;y++)
+                    for(int x=-1;x<=1;x++)
+                    {
+                        var aim=eye.position+rotation*new Vector3(x*.389f,y*.436f-.04f,1.49f);
+                        if (Physics.Linecast(eye.position,aim,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
+                            cost+=x==0 && y==0?2f:1f;
+                    }
+                if (cost<best) { best=cost; yaw=rotation; }
+                if (cost<1f) break;
+            }
             var point=eye.position+yaw*new Vector3(0,-.04f,1.49f);
             menu.root.SetPositionAndRotation(point,yaw);
             menu.root.gameObject.SetActive(true);
             UpdateChoices();
+        }
+
+        internal void Reposition()
+        {
+            if (ControlsOpen) PositionMenu();
+        }
+        internal void HideCursor(int index)
+        {
+            if (focusPlane) focusPlane.Hide(index);
+        }
+        internal SpatialButton AimMenu(int index,Transform hand,out Vector3 end)
+        {
+            if (ControlsOpen && focusPlane && focusPlane.isActiveAndEnabled)
+                return focusPlane.Point(index,new Ray(hand.position,hand.forward),out end);
+            end=hand.position;
+            return null;
         }
 
         void RefreshTranscript()
@@ -111,6 +146,7 @@ namespace First180.Practice
                 subtitles=new PulseSurface(transform,"Conversation captions",Vector3.zero,.00134f,744,152);
                 speaker=subtitles.Print("Speaker","",22,5,696,42,26,Mint,true);
                 line=subtitles.Print("Words","",22,45,696,99,28,Paper,false,TextAnchor.UpperLeft,true);
+                FocusSurface.Mount(subtitles,false);
                 subtitles.root.gameObject.SetActive(false);
             }
             if (lastText==message && lastTitle==heading && subtitles.root.gameObject.activeSelf) return;

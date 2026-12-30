@@ -70,6 +70,7 @@ namespace First180.Practice
         internal void RefreshPanel(bool visible)
         {
             if (!content) return;
+            if (room.Talk && room.Talk.ControlsOpen && !room.Suspended) visible=false;
             if (room.scenarioId<0 && room.GalleryVisible && !session.dashboard && !room.Paused)
                 visible=false;
             if (content.gameObject.activeSelf!=visible)

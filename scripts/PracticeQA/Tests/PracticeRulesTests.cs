@@ -20,6 +20,7 @@ static partial class PulseTests
         Snapshots();
         Conversations();
         Companion();
+        PersonalPanels();
         Visits();
         Witnesses();
         Commands();

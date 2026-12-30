@@ -17,6 +17,10 @@ static partial class PulseTests
             string Read()=>PatientFindings.Describe(caseData,course,encounter);
             course.Begin();
             Check(Read()==caseData.symptoms,"Initial signs were hidden");
+            var missed=new Encounter(def.id,true).Finish(80,false,true);
+            Check(missed.ending=="Patient became unresponsive" && missed.nextPractice.Contains("No call connected") &&
+                missed.callSeconds<0 && Array.IndexOf(missed.missingSteps,"call")>=0,
+                "Escalation fabricated an emergency service handoff");
             var first=observations.Save(0,Read());
             observations.Save(1,"Small scrape");
             observations.Save(2,"Calm");

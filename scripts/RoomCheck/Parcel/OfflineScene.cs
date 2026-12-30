@@ -225,8 +225,9 @@ namespace UnityEngine.XR
     }
     public class InputDevice
     {
-        public bool pressed;
-        public bool TryGetFeatureValue(int key,out bool value) { value = key == CommonUsages.triggerButton && pressed; return true; }
+        public bool pressed,gripped;
+        public bool TryGetFeatureValue(int key,out bool value) { value = key == CommonUsages.triggerButton && pressed ||
+            key == CommonUsages.gripButton && gripped; return true; }
         public bool TryGetFeatureValue<T>(T key,out T value) where T : struct { value = default; return false; }
     }
     public static class InputDevices
@@ -290,7 +291,12 @@ namespace First180.Practice
     public class TreatmentTool : Component { public bool Held; public Transform Contact => transform; }
     public class TreatmentManager : Component
     {
+        public bool hasSupport,holding,supportPressed;
+        public int gestures;
         public bool Assisted => false;
+        public bool UsingSupport()=>hasSupport;
+        public void Tracked(int index, Transform held, Transform other, bool trigger, bool assist, float dt)
+        { gestures++;holding=trigger;supportPressed=assist; }
         public TreatmentTool held;
         public void Release() => held = null;
         public void Grab(TreatmentTool tool, Transform hand) => held = tool;
@@ -305,7 +311,8 @@ namespace First180.Practice
     public class SpatialButton : Component
     {
         public void SetHover(int index, bool on) { }
-        public void Invoke() => throw new Exception("Unexpected button");
+        public Action onSelect;
+        public void Invoke() => (onSelect??throw new Exception("Unexpected button"))();
     }
     public class PracticePortal : Component
     {

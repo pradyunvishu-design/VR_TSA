@@ -20,9 +20,12 @@ namespace First180.Practice
         SpatialPanel panelUI;
         readonly SpatialButton[] hovered = new SpatialButton[2];
         readonly ControllerHands gloves = new ControllerHands();
-        bool watching;
+        bool watching,menuFrame;
+        PointerFocus focus;
         void CancelHand(int index)
         {
+            focus.Cancel(index);
+            if (room && room.Talk) room.Talk.HideCursor(index);
             if (care) care.InterruptGrip(index);
             if (hovered[index]) hovered[index].SetHover(index, false);
             hovered[index] = null;
@@ -76,7 +79,12 @@ namespace First180.Practice
             Pose(XRNode.Head, head.transform);
             var left=InputDevices.GetDeviceAtXRNode(XRNode.LeftHand);var right=InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
             right.TryGetFeatureValue(CommonUsages.secondaryButton,out bool panel);
-            if (panel && !oldPanel && (heldHand != 1 || PanelOnly)) panelUI?.Recall();
+            menuFrame=room.Talk && room.Talk.ControlsOpen && !PanelOnly;
+            if (panel && !oldPanel && (heldHand != 1 || PanelOnly))
+            {
+                if (menuFrame) room.Talk.Reposition();
+                else panelUI?.Recall();
+            }
             oldPanel = panel;
             left.TryGetFeatureValue(CommonUsages.menuButton,out bool menu);
             if(menu && !oldMenu){room.TogglePause();panelUI?.RefreshPanel(true);panelUI?.Recenter();}oldMenu=menu;
@@ -105,11 +113,12 @@ namespace First180.Practice
                 Transform other = gloves.HasTracking(1 - heldHand) ? (first ? rightHand : leftHand) : null;
                 var activeDevice = first ? left : right;
                 activeDevice.TryGetFeatureValue(CommonUsages.secondaryButton,out bool operate);
-                bool support = care.Assisted ? operate : other && (first ? oldTriggerR : oldTriggerL);
+                bool support = care.Assisted ? operate && !menuFrame :
+                    other && !focus.Captured(1-heldHand) && (first ? oldTriggerR : oldTriggerL);
                 care.Tracked(heldHand, first ? leftHand : rightHand, other, first ? oldTriggerL : oldTriggerR,
                     support, Time.deltaTime);
             }
-            if(!PracticeSession.Get().loading && !PanelOnly && teleport && !oldTeleport && gloves.HasTracking(0) && Physics.Raycast(leftHand.position,leftHand.forward,out var hit,8,~0,QueryTriggerInteraction.Ignore) && hit.normal.y>.9f && hit.point.y<.5f)
+            if(!PracticeSession.Get().loading && !PanelOnly && !menuFrame && teleport && !oldTeleport && gloves.HasTracking(0) && Physics.Raycast(leftHand.position,leftHand.forward,out var hit,8,~0,QueryTriggerInteraction.Ignore) && hit.normal.y>.9f && hit.point.y<.5f)
             {
                 var p=hit.point+Vector3.up*.1f;
                 if(!Physics.CheckCapsule(p+Vector3.up*.35f,p+Vector3.up*1.6f,.23f,~0,QueryTriggerInteraction.Ignore))
@@ -127,6 +136,13 @@ namespace First180.Practice
             {
                 CancelHand(index);
                 oldTrigger = oldGrip = false;
+                return;
+            }
+            if (HandleModal(hand,line,index,trigger,trigger&&!oldTrigger,grip,grip&&!oldGrip,panelOnly))
+            {
+                gloves.Pose(index,device,heldHand==index && care?care.held:null,grip,trigger,true,null);
+                oldTrigger=trigger;
+                oldGrip=grip;
                 return;
             }
             bool found=Physics.Raycast(hand.position,hand.forward,out var hit,PracticePortal.SelectionRange,~0,QueryTriggerInteraction.Collide);
@@ -148,6 +164,31 @@ namespace First180.Practice
             oldGrip=grip;
         }
 
+        bool HandleModal(Transform hand,LineRenderer line,int index,bool trigger,bool down,
+            bool grip,bool grab,bool panelOnly)
+        {
+            bool modal=!panelOnly && (menuFrame || (room.Talk && room.Talk.ControlsOpen));
+            focus.Update(index,modal,trigger,down,grip,grab);
+            if (!modal && !focus.Busy(index)) return false;
+            Vector3 point=hand.position;
+            var face=modal && room.Talk?room.Talk.AimMenu(index,hand,out point):null;
+            if (hovered[index]!=face)
+            {
+                if (hovered[index]) hovered[index].SetHover(index,false);
+                hovered[index]=face;
+                if (face) face.SetHover(index,true);
+            }
+            line.SetPosition(0,hand.position);
+            line.SetPosition(1,point);
+            if (care && care.held && heldHand==index)
+            {
+                if (!grip) { care.Release(); heldHand=-1; }
+                else if (!panelOnly && !focus.Captured(index)) usingTool[index]=true;
+            }
+            if (face && down) face.Invoke();
+            return true;
+        }
+
         // Both controllers use the same ownership, panel selection and world interaction path.
         internal void ApplyHand(int index,Transform hand,Collider hit,float hitDistance,bool trigger,bool triggerDown,bool grip,bool gripDown,bool panelOnly)
         {
@@ -166,15 +207,16 @@ namespace First180.Practice
                 hovered[index]=button;
                 if (button) button.SetHover(index,true);
             }
-            if (button)
+            if (button || (panelUI && panelUI.OwnsSurface(hit)))
             {
-                if (holding && !panelOnly) care.SuspendTouch();
-                if (triggerDown) { button.Invoke(); panelUI?.RefreshPanel(true); }
-                return;
-            }
-            if (panelUI && panelUI.OwnsSurface(hit))
-            {
-                if (holding && !panelOnly) care.SuspendTouch();
+                // The ray can cross the side panel while a palm is still on the patient.
+                // Continue that hold. Reserve any new UI press until its own release.
+                if (holding && !panelOnly && !triggerDown) usingTool[index]=true;
+                if (triggerDown)
+                {
+                    focus.Update(index,true,true,true,grip,gripDown && !holding);
+                    if (button) { button.Invoke(); panelUI?.RefreshPanel(true); }
+                }
                 return;
             }
             if (panelOnly) return;

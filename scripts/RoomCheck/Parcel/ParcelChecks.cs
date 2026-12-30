@@ -263,8 +263,59 @@ static class ParcelChecks
         Check(before==v.cues.Count,"post-incident traffic");
     }
 
+    static void PersonalControls(int index)
+    {
+        var v=new Visit(251,true);
+        XRSettings.isDeviceActive=true;
+        var owner=InputDevices.GetDeviceAtXRNode(index==0?XRNode.LeftHand:XRNode.RightHand);
+        var free=InputDevices.GetDeviceAtXRNode(index==0?XRNode.RightHand:XRNode.LeftHand);
+        var care=v.room.GetComponent<TreatmentManager>();
+        var tool=new GameObject("Held pad").AddComponent<TreatmentTool>();
+        var stock=tool.gameObject.AddComponent<BoxCollider>();
+        void Frame()=>Invoke(v.xr,"Update");
+        Physics.next=new RaycastHit{collider=stock,distance=.6f};
+        owner.gripped=true;
+        Frame();
+        Check(care.held==tool,"Grip test setup");
+        owner.pressed=true;
+        Frame();
+        care.hasSupport=true;
+        Check(care.holding,"Timed pressure setup");
+        var talk=v.room.Talk=v.room.gameObject.AddComponent<RoomTalk>();
+        talk.ControlsOpen=true;
+        var button=talk.face=new GameObject("Personal keypad").AddComponent<SpatialButton>();
+        int pressed=0;
+        button.onSelect=()=>{pressed++;talk.ControlsOpen=false;};
+        // The first physical hit is in front of the panel, and both hands were in use.
+        Physics.next=new RaycastHit{collider=v.pockets[1],distance=.2f};
+        int before=care.gestures;
+        free.pressed=true;
+        Frame();
+        Check(pressed==1 && care.held==tool && care.holding && care.gestures==before+1 &&
+            !care.supportPressed,"A helper request leaked into treatment or broke primary pressure");
+        Frame();
+        Check(pressed==1 && care.holding && !care.supportPressed,"Held menu press leaked after close");
+        free.pressed=false;Frame();
+        free.pressed=true;Frame();
+        Check(care.holding && care.supportPressed,"Free trigger did not rearm after release");
+        free.pressed=owner.pressed=false;Frame();
+        care.hasSupport=false;
+        talk.ControlsOpen=true;
+        owner.pressed=true;
+        Frame();
+        Frame();
+        Check(pressed==2 && care.held==tool && !care.holding,"Held hand activated treatment while choosing a button");
+        owner.pressed=false;Frame();
+        owner.gripped=false;Frame();
+        Check(!care.held,"Grip release was lost");
+        Physics.next=default;
+        XRSettings.isDeviceActive=false;
+    }
+
     static void Main()
     {
+        PersonalControls(0);
+        PersonalControls(1);
         foreach (bool art in new[] { true,false })
         {
             var absent = new Visit(1,false,art,false);

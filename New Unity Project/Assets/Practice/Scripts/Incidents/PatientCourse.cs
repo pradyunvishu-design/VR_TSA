@@ -213,7 +213,7 @@ namespace First180.Practice
                 bleed ? "The worker looks paler and more unsteady." : "Breathing is getting worse.",
             PatientStage.Critical => "Their response is getting weaker.",
             PatientStage.Escalated => id == 1 ? "The diner became unresponsive. The responsive choking exercise has ended." :
-                "They became unresponsive. The dispatcher is taking over.",
+                "They became unresponsive. The responsive-adult exercise has ended.",
             PatientStage.Responding => id switch
             {
                 0 => "The device activated. Breathing is still strained.",

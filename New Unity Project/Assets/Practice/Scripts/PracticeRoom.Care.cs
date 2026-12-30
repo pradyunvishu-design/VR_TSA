@@ -204,7 +204,8 @@ namespace First180.Practice
             bool escalated = Primary && Primary.Course != null && Primary.Course.Escalated;
             if (!timeout && !escalated && TryGetComponent<TreatmentManager>(out var care)) care.EndContact();
             encounter.Note(escalated ? "escalation" : timeout ? "timeout" : "handoff", elapsed,
-                escalated ? "Simulated emergency team took over" : timeout ? "Case clock expired" : "Submitted for handoff",
+                escalated ? encounter.Has("call") ? "Responsive care ended. Call confirmed." :
+                    "Responsive care ended without a confirmed call." : timeout ? "Case clock expired" : "Submitted for handoff",
                 ActionKind.Milestone);
             result = encounter.Finish(elapsed, timeout, escalated);
             if (Primary)

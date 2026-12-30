@@ -337,3 +337,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** Compare [the first route survey](Evidence/10-Routes/FloorSurvey.html) with [the updated projection](Evidence/40-Approach/FloorSurvey.html). 474 of 480 approaches passed, up from 471. Each site has at least nine tested paths. The clinical fixtures exercised 200 additional patient courses, including review from a saved record. 728,580 rules assertions, all five input fixtures and six staged compile configurations passed. These checks do not guarantee a clear live hand pose or a comfortable angle on the headset.
 
 **Capture next.** In Relay Hall place the lead at the second west aisle mark, x −4.4 m, z −0.95 m. From the side show the supported forward lean and distance to the cart. From seated height inspect the face, then step away as symptoms change. Photograph the last recorded finding in the UI followed by the new near-patient reading, with the patient's head and chest bones visible in the Hierarchy.
+
+## 41 • 2026-12-30 | Two-handed communication and sightline checks
+
+**Change.** Personal menus and captions stay visible from either hand. The keypad tests six placements to keep the conversation partner visible. Someone pressing a button cannot also activate a world object behind it. An ongoing pressure hold remains possible with the opposite hand. The end-of-case message only mentions connected help when a call actually connected.
+
+**Evidence.** 42,768 local ray tests covered both hands, head heights and button positions. The controller fixture included trigger release, hand routing and menu priority. The [reimport review](FirstContact/notes.md) found at least 47 cm from the cart to the nearest sampled diner vertex over 196 poses. Of 315 vertical sightline checks, 58 missed with the old fixed point and zero missed with the additional points. All six managed compile targets, 771,565 rules assertions, 31,828 procedure checks, 10,294 controller checks and the room fixtures passed. These are offline results.
+
+**Capture next.** In a room open the phone with the patient close by. Show the pointer on a digit in the Game view alongside the active communication canvas in the Hierarchy. Use the other hand to maintain pressure. Record both a connected call and a separate interrupted case without a call to document the difference in the debrief.

@@ -11,7 +11,7 @@ from compile import DEFAULT_PROJECT, DOTNET, NETSDK, WORK, compile_cs, environme
 practice = DEFAULT_PROJECT / "Assets/Practice"
 sources = [practice / "Scripts" / filename for filename in (
     "Cast/CastRoster.cs", "Incidents/EmergencyDirector.cs", "ScenarioCatalog.cs",
-    "PracticeRoom.Layers.cs", "PracticePlayer.cs", "VRInteractionManager.cs",
+    "PracticeRoom.Layers.cs", "Interface/PointerFocus.cs", "PracticePlayer.cs", "VRInteractionManager.cs",
 )]
 scenarios = practice / "Scenarios"
 sources += [scenarios / "ScenarioLayer.cs", scenarios / "ScenarioProp.cs"]
