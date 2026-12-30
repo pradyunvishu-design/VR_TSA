@@ -246,6 +246,7 @@ def render(scene,folder,quality=12,width=1120,destination=WORK,save=False,pack_o
     sc.render.image_settings.file_format='JPEG' if destination==DOC else 'PNG'
     sc.render.image_settings.quality=95
     sc.render.image_settings.color_mode='RGB'
+    sc.render.use_stamp_filename=False
     destination.mkdir(parents=True,exist_ok=True)
     suffix='.jpg' if destination==DOC else '.png'
     sc.render.filepath=str(destination/(scene+suffix))
@@ -257,6 +258,13 @@ def render(scene,folder,quality=12,width=1120,destination=WORK,save=False,pack_o
         for im in bpy.data.images:
             if im.packed_file:
                 im.filepath='//FieldPrint.png'
+                for item in im.packed_files:
+                    item.filepath=im.filepath
+        for screen in bpy.data.screens:
+            for area in screen.areas:
+                for space in area.spaces:
+                    if space.type=='FILE_BROWSER' and space.params:
+                        space.params.directory=b'//'
         sc.render.filepath='//catalog'+suffix
         source=Path(__file__).with_name('FieldKit.blend')
         temporary=WORK/'FieldKit.blend'

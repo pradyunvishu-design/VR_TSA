@@ -34,3 +34,7 @@ The first command compiles the actual portable C# rules and tests them using the
 ## Floor survey
 
 After `logic_tests.py`, run `python3 scripts/PracticeQA/routes.py` to refresh the [offline approach diagram](../../Design/PracticeDevelopment/Immersive/Evidence/10-Routes/FloorSurvey.html). It works locally without a connection. The test extracts actual serialized solids, the nine standing or walking lanes and eight possible patient positions per venue. The C# walking map tests the entry, the assigned helpers, and twelve directions per position. The overlay is a geometric test result. Runtime colliders added by code, nested prefabs, real people, room-scale movement, and paths at short and tall reach heights need a second check in Play Mode.
+
+## Portable asset metadata
+
+Before committing changes on the practice branch, `python3 scripts/PracticeQA/check_asset_paths.py` checks staged changes since `origin/main` for local account paths in audio, artwork, imported assets and Blender packs. The packed-source check uses `zstd`. To audit a commit, append `--head HEAD`. An export with a local file field can reveal a workstation path even when the mesh has no linked textures. This is a focused path check and does not replace reviewing references, rights, file contents and the diff.
