@@ -127,9 +127,9 @@ namespace First180.Practice
             var attempt=room.result;
             if (room.Assessment)
             {
-                Fit("Status",attempt.timedOut?"Time limit reached":"Handoff recorded",40,212,920,74,43,Mint,true);
-                Fit("Next","Your decisions are saved. Review the complete record after the fifth case.",
-                    40,300,920,117,32,Paper);
+                Fit("Status",ReviewTotals.Receipt(attempt),40,212,920,74,43,
+                    attempt.escalated || attempt.timedOut ? Brass : Mint,true);
+                Fit("Next",ReviewTotals.NextStep(session.round),40,300,920,117,32,Paper);
                 Button(session.round==4?"View final results":"Continue to next case",40,459,920,99,
                     session.Next,true);
                 return;

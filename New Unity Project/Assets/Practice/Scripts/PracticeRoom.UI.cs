@@ -291,7 +291,7 @@ namespace First180.Practice
         void DrawResult()
         {
             Panel(new Rect(415,220,770,490));
-            Label(450,251,700,62,session.certification?"CASE RECORDED":"TRAINING DEBRIEF",titleStyle);
+            Label(450,251,700,62,session.certification?ReviewTotals.Receipt(result):"TRAINING DEBRIEF",titleStyle);
             if(!session.certification)
             {
                 Label(450,325,230,75,result.score+"%",statStyle);
@@ -302,16 +302,18 @@ namespace First180.Practice
             }
             else
             {
-                Label(450,345,680,115,result.timedOut?"Time limit reached. Your actions have been saved for the final debrief.":"Your actions have been saved. The next case takes place in a different setting.");
+                Label(450,345,680,115,ReviewTotals.NextStep(session.round));
                 if(Button(450,532,660,58,session.round==4?"View final analytics":"Continue to next case")) session.Next();
             }
         }
         void DrawDashboard()
         {
             Panel(new Rect(80,112,1440,672));
-            bool passed=AnalyticsManager.Passed(session.results);
+            var totals=ReviewTotals.Read(session.results,session.certification);
+            bool passed=totals.practicePass;
             Fill(new Rect(91,134,5,56),passed?accent:new Color(1f,.7f,.39f));
-            Label(114,137,1340,60,(passed?"CERTIFIED":"NOT CERTIFIED")+" / PRACTICE ASSESSMENT",titleStyle);
+            Label(114,137,1340,60,totals.Title(session.certification)+
+                (session.certification?" / PRACTICE ASSESSMENT":""),titleStyle);
             int n=session.results.Count;float p=0,d=0,q=0,e=0;
             foreach(var r in session.results) { p+=r.priority;d+=r.diagnosis;q+=r.quality;e+=r.efficiency; }
             string[] labels={"PATIENT PRIORITIZATION","DIAGNOSIS","TREATMENT QUALITY","TIME EFFICIENCY"};
@@ -333,7 +335,7 @@ namespace First180.Practice
                 if(i%2==0) Fill(new Rect(103,y-2,1388,39),new Color(.10f,.15f,.185f));
                 Label(114,y,410,37,ScenarioCatalog.All[r.scenario].title);
                 Label(555,y,145,37,r.priority+"%");Label(740,y,145,37,r.diagnosis+"%");Label(915,y,130,37,r.quality+"%");
-                Label(1060,y,150,37,r.seconds.ToString("0.0")+"s");Label(1250,y,180,37,r.mistakes+(r.timedOut?" / timeout":""));
+                Label(1060,y,150,37,r.seconds.ToString("0.0")+"s");Label(1250,y,180,37,r.mistakes+(r.escalated?" / escalated":r.timedOut?" / timeout":""));
             }
             int correct=0,wrong=0,critical=0,worsened=0,responded=0;
             float response=0;
@@ -346,7 +348,9 @@ namespace First180.Practice
             string average=responded>0?(response/responded).ToString("0.0")+" s":"—";
             Label(114,615,1365,34,"Correct "+correct+"    /    Incorrect "+wrong+"    /    Critical mistakes "+critical+"    /    Worsened "+worsened+
                 "    /    Mean first response "+average+" ("+responded+"/"+n+" cases)",smallStyle);
-            Label(114,652,1365,33,passed?"You completed all five cases and met the practice certification criteria.":
+            Label(114,652,1365,33,!session.certification?"Return to the hub to retry a training case.":
+                !totals.assessmentComplete?"Complete five different cases for a practice result.":
+                passed?"You completed all five cases and met the practice certification criteria.":
                 "Review the priority, diagnosis and quality columns. Each error or timeout identifies a case to practice again.",smallStyle);
             if(Button(114,694,330,50,"Return to hub")) session.BackToHub();
             if(Button(465,694,330,50,"Export analytics JSON")) session.Export();

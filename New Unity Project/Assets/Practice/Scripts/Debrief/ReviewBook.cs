@@ -13,6 +13,21 @@ namespace First180.Practice
         public float meanResponse = -1, meanRecognition = -1, meanIntervention = -1, elapsed;
         public bool assessmentComplete, practicePass;
 
+        internal string Title(bool assessment) =>
+            !assessment ? "Training review" : !assessmentComplete ? "Incomplete" :
+            practicePass ? "CERTIFIED" : "NOT CERTIFIED";
+
+        // The learner can submit an incomplete record. A timeout or escalation can
+        // also close a case without anyone initiating a handoff.
+        internal static string Receipt(CaseResult r) =>
+            r.escalated ? "Patient condition escalated" : r.timedOut ? "Time limit reached" :
+            r.completed && r.patientStabilized ? "Handoff recorded" : "Case submitted";
+
+        internal static string NextStep(int round) =>
+            round >= ScenarioCatalog.All.Length-1
+                ? "All five cases are recorded. Open your results to review each decision."
+                : "Case recorded. You can review your decisions after the fifth case.";
+
         public static ReviewTotals Read(IReadOnlyList<CaseResult> cases, bool certification)
         {
             var t = new ReviewTotals();

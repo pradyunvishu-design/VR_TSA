@@ -7,6 +7,24 @@ static partial class PulseTests
 {
     static void ReviewScreen()
     {
+        for (int mask=0;mask<16;mask++)
+        {
+            var sample=new CaseResult{escalated=(mask&1)!=0,timedOut=(mask&2)!=0,
+                completed=(mask&4)!=0,patientStabilized=(mask&8)!=0};
+            string message=ReviewTotals.Receipt(sample);
+            Check(message==(sample.escalated ? "Patient condition escalated" :
+                sample.timedOut ? "Time limit reached" : mask==12 ? "Handoff recorded" : "Case submitted"),
+                "Accurate end condition, including a simultaneous timeout");
+        }
+        for(int r=0;r<5;r++)
+        {
+            var text=ReviewTotals.NextStep(r);
+            Check(text.Contains("All five")== (r==4) && text.Contains("after the fifth")== (r<4),
+                "Only the last round invites final review");
+        }
+        var partial=ReviewTotals.Read(new[] {new Encounter(0,true).Finish(60,true)},true);
+        Check(partial.Title(true)=="Incomplete" && partial.Title(false)=="Training review",
+            "A single recorded case cannot be presented as a final verdict");
         foreach (int style in new [] {0, 1, 2, 3})
         {
             var data = new List<CaseResult>();

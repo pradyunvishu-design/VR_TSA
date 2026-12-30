@@ -148,8 +148,7 @@ namespace First180.Practice
             !r.patientStabilized ? "Unstable" : !r.completed ? "Incomplete" :
             r.mistakes > 0 ? "Review" : "Complete";
 
-        string Result => !certification ? "Training review" : !totals.assessmentComplete ? "Incomplete" :
-            totals.practicePass ? "CERTIFIED" : "NOT CERTIFIED";
+        string Result => totals.Title(certification);
 
         void Summary()
         {

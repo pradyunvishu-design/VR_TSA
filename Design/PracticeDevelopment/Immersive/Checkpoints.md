@@ -673,3 +673,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** 340 managed audio routing checks passed, including every anchor, overlapping footsteps and actions, pauses, occlusion, recovery, team take selection, muted controls, assessment feedback and cleanup. The 30 FBX anchors and 10,240 discovery schedules passed their offline checks. All six staged compilations and the prior suite passed. Level, clarity, spatial rendering and CPU need a live listening pass.
 
 **Capture next.** In Play Mode at the café counter, expand Venue sound. Select the lead character’s Incident sound as the cup lands, show the 3D AudioSource and filter, then include Audio Profiler while approaching from a side aisle.
+
+## 83 • 2026-12-30 | Give an honest case receipt
+
+**Change.** The desktop and headset read the same case-ending text from `ReviewTotals`. A worsening patient or elapsed clock cannot announce a successful handoff. The last receipt opens a review and the backup dashboard can report Incomplete.
+
+**Evidence.** Covered all 16 combinations of escalation, timeout, care completion and stability, five round labels and a partial report. All 126 dashboard projections still fit the reference font in the offline check, including 5,228 elements. All six staged managed configurations passed.
+
+**Capture next.** In the Editor Game view, let an assessment end from escalation, then repeat with an actual handoff. Compare the status words in the room and the matching final timeline. For the fifth case keep the view-results button visible.
