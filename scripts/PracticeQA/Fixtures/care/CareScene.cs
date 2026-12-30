@@ -45,7 +45,43 @@ namespace First180.Practice
         public int attempts;
         public int permissions;
         public bool HasConsent(int i) => (permissions & (1<<i))!=0;
-        public void OpenPhone() { ControlsOpen=true; attempts++; }
+        internal readonly PracticeDial dial=new();
+        readonly CallConfirmation pending=new();
+        public PracticeRoom receiver;
+        internal VoiceCommand[] Choices=>Exchange.Questions;
+        public PracticePatient Patient(int who)=>receiver.patients[who];
+        public bool Within(PracticePatient who,float range)=>receiver.visible && who==Patient(0);
+        public void OpenControls(PracticePatient actor) { ControlsOpen=Within(actor,3.2f); }
+        public bool Pick(int index)
+        {
+            if(!ControlsOpen || (uint)index>=(uint)Choices.Length || Choices[index]!=VoiceCommand.RequestConsent) return false;
+            ControlsOpen=false;
+            var p=receiver.Primary.Course;
+            var answer=Exchange.Patient(Choices[index],receiver.Visit.scenario,p.Stage,p.CanSpeak);
+            if (answer.key=="yes_check" || answer.key=="yes_help" || answer.gesture==ReplyGesture.Nod)
+                permissions|=1;
+            return HasConsent(0);
+        }
+        public void OpenPhone() { ControlsOpen=dial.Start(true,false); attempts++; }
+        public void Keypad(int key)
+        {
+            if(!ControlsOpen) return;
+            if (key!=11) dial.Key(key);
+            else if (dial.Page==PracticeDial.Mode.Keypad) dial.Dial();
+            else if (dial.Confirm(true,false))
+            {
+                ControlsOpen=false;
+                WaitingForCall=pending.Start(false,receiver.Visit.seed+3);
+            }
+        }
+        public void Tick(float delta)
+        {
+            if(pending.Step(delta,true,false,false))
+            {
+                WaitingForCall=false;
+                receiver.TryAction("call");
+            }
+        }
     }
     public partial class PracticeRoom : MonoBehaviour
     {
@@ -64,6 +100,19 @@ namespace First180.Practice
             result=encounter.Finish(elapsed);
         }
         public Phone Talk = new();
+        int seen=-1;
+        ConfirmPress latch;
+        public bool CanPrioritize(int id)=>id==seen && encounter.SelectedPatient<0;
+        public void Inspect(int id) { if(visible) seen=id; }
+        public void ChoosePatient(int id)
+        {
+            if (CanPrioritize(id)) encounter.ChoosePatient(id,elapsed);
+        }
+        public void Diagnose(int id)=>encounter.Diagnose(id,elapsed);
+        public void RequestHandoff()
+        {
+            if (Assessment && latch.Confirm(elapsed)) Complete();
+        }
         public class Patient { public PatientCourse Course; public bool stabilized; }
         public bool SurroundingsVisible = true, visible = true;
         public bool SelectingPatient => encounter.SelectedPatient<0;

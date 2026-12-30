@@ -825,3 +825,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** The diagnostic and regular desktop targets compiled against the installed Unity assemblies. The clean staged build also passed all six managed configurations, 515 timing and safety checks, and the usual offline suites. Static visibility probes found 4–12 suitable angles at each of 40 patient positions. There is no live frame-rate claim. No actual player has yet been built from this change.
 
 **Capture next.** In the Mac Editor, capture the PULSE build commands and the Console path after a successful build. For a separate performance run, capture the resulting report, hardware, quality preset, display refresh and frame statistics. Measure the headset independently with its native profiler.
+
+## 102 • 2026-12-30 | Rehearsal uses the practice controls
+
+**Change.** Added the shared response sequence and input adapter under `Scripts/Showcase`. The adapter drives the actual phone, talk, clothing and care paths, waits on their state and stops on unexpected outcomes. The desktop view and playback launch are separate work.
+
+**Evidence.** The staged Mac, Windows, Quest and Editor compilation set passed after renaming an ambiguous contact action. The managed harness ran 132 sequences with scene doubles, including uneven frame timing. The longest active dining and café responses lasted 25.39 s and 34.47 s. All 68,579 procedure checks, 1,916,452 rules assertions and 11 scene checks passed. These do not measure graphics or Unity frame time.
+
+**Capture next.** During desktop rehearsal capture the café patient's pouch opening and the closed-cap attempt followed by the corrected grip. Include the Inspector showing the held item in Play Mode.
