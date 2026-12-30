@@ -10,6 +10,7 @@ from compile import DEFAULT_PROJECT, NETSDK, DOTNET, WORK, compile_cs, environme
 from scene_layout import all_floors
 
 RULES = (
+    "RookLessons/TechniqueFrame.cs",
     "Incidents/PatientFindings.cs", "Interface/PointerFocus.cs",
     "Communication/Exchange.cs", "Communication/PracticeDial.cs",
     "ScenarioCatalog.cs", "Encounter.cs", "AnalyticsManager.cs", "Cast/CastRoster.cs", "Cast/WardrobePlan.cs",

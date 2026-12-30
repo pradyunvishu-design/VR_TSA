@@ -79,7 +79,14 @@ namespace First180.Practice
                 Check(PracticeSpatialQa.OpenPersonalDevice(wrongCare),"Owner's pouch opens after permission");
             var wrongTool=FindObjectsByType<TreatmentTool>().First(t=>t.actionId=="epinephrine" && t.Accessible);
             var wrongTarget=FindObjectsByType<TreatmentTarget>().First(t=>t.patientId==0 && t.Accepts("monitor"));
-            wrongCare.Grab(wrongTool,Camera.main.transform);PracticeProcedureQa.Exercise(wrongCare,wrongTarget);wrongCare.Release();
+            wrongCare.Grab(wrongTool,Camera.main.transform);
+            wrongRoom.RepeatInstruction();
+            yield return null;
+            var lesson=wrongRoom.transform.Find("ROOK instructor display/Guidance/Live technique");
+            Check(lesson && lesson.TryGetComponent<UnityEngine.UI.RawImage>(out var frame) && frame.isActiveAndEnabled &&
+                !frame.raycastTarget && RookLessons.TryFrame("epinephrine",0,out var cap,out var sample) &&
+                frame.texture == cap && frame.uvRect == sample,"Training shows how to grip this device");
+            PracticeProcedureQa.Exercise(wrongCare,wrongTarget);wrongCare.Release();
             yield return null;
             var instructor=wrongRoom.GetComponent<RookInstructor>();
             var robot=wrongRoom.GetComponent<PracticeAudio>().robot;

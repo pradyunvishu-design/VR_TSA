@@ -122,6 +122,7 @@ namespace First180.Practice
                 && !room.Paused && elapsed < duration;
             canvas.enabled = visible;
             CompanionTick(visible);
+            ShowTechnique(visible);
             if (!visible) return;
             if (spatial && reposition)
             {
@@ -136,7 +137,7 @@ namespace First180.Practice
             }
             elapsed += Time.unscaledDeltaTime;
             group.alpha = Mathf.Clamp01(Mathf.Min(elapsed / .12f, (duration - elapsed) / .24f));
-            UpdatePortrait();
+            if (portrait.enabled) UpdatePortrait();
         }
 
         void UpdatePortrait()
