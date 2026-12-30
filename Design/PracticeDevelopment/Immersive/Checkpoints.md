@@ -159,3 +159,11 @@ This log records Codex-assisted work for the team's practice copy. The team's in
 **Evidence.** The [workshop handoff](Rooms/Workshop/README.md) includes the reimported hardware view and Foley list. The first integration run found that the isolated fixture did not compile with the shared scoring dependency. After including CaseMetrics, the fixture passed 1,679 assertions across seven adults and eight marks. Offline mesh inspection checked 153 hinge poses, 43 contact poses and 2,440 route and mark samples per assembly. Six compiler configurations passed.
 
 **Capture next.** Frame the east side of the work island with Bracket pivot and its trigger selected. Repeat at the incident, then select the contact indicator and show the care path from the aisle. Verify both controller angles, the loss of grip and the covered injury in Play mode. Unity captures are pending.
+
+## 19 • 2026-12-30 | North Ridge instruments
+
+**Change.** The outdoor junction has a working wind gauge, resettable peak marker, rotor and three wind ribbons. A hiker glances toward strong gusts. The dropped map and then a mitten provide a second location clue for an observant responder.
+
+**Evidence.** [Trail checks, close-ups and Foley](Rooms/Trail/Handoff.md). All five activity layers compiled together in six configurations without warnings. A 256-visit sample covered all seven eligible adults, eight marks and 30 and 90 Hz weather samples. The geometry checks passed 81 nominal rays, 1,027 route samples and eight mitten landing positions. The close-ups are offline views of the exported models.
+
+**Capture next.** In Play mode frame the junction from the lookout, select Loop Plunger pivot, reset the peak and capture the next gust. Then capture the dropped map, the glove landing and the clear approach to the hiker. Verify the back of the gauge cannot be used and the shelter stays quiet. Unity and device captures remain pending.
