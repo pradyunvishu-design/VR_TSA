@@ -145,6 +145,8 @@ namespace First180.Practice
             if (menu!=null) menu.root.gameObject.SetActive(false);
         }
 
+        partial void TickSmallTalk(float dt);
+
         void Update()
         {
             if (!initialized) return;
@@ -158,6 +160,7 @@ namespace First180.Practice
             CallTick(Time.deltaTime);
             if (!CanCommunicate) { CancelInput(); return; }
             if (!session.testMode) PollControls();
+            TickSmallTalk(Time.deltaTime);
             RefreshTranscript();
         }
 

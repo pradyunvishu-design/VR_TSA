@@ -697,3 +697,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** Median vertical miss dropped from 11.51° to 1.67° across 1,008 settled samples per version. The separate contact study examined 8,064 mesh samples and 840 interruption checks. Six existing seated traces were unchanged. The staged build matrix and managed tests passed. These are sampled poses, without a live headset.
 
 **Capture next.** In Unity choose café visit 206, frame Marcus and Lucas from the side, then select the responding adult as a conversation starts. Show the head and neck nodes in the Inspector. Compare the turn toward the responder with reduced motion enabled.
+
+## 86 • 2026-12-30 | Catch a conversation in progress
+
+**Change.** The `SmallTalk` family offers 20 short exchanges across all five venues and three occasional witness responses. Partners must be nearby, visible to each other and able to stay long enough for a reply. Direct questions, duties, pauses and the incident take priority. [Dialogue points and capture guide](SmallTalk/README.md).
+
+**Evidence.** 29,043 new checks reached all 43 literal lines and rejected all 80 same-character trials. Replaying the same 1,344 movement samples with the dwell check gave 778 answered exchanges from 780 starts, compared with 765 of 1,084 using poses alone. The Blender probe cleared 399 paths. Six staged configurations and the existing suites passed. Playback and natural delivery still need a listening pass.
+
+**Capture next.** Follow the venue-specific coordinates in the guide. Include both speakers and the caption in Game view. Ask a question mid-exchange, then start a new case. Verify the chatter ends when the incident begins.
