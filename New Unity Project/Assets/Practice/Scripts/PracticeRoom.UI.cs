@@ -368,6 +368,7 @@ namespace First180.Practice
             Label(820,687,650,67,session.exportStatus,smallStyle);
         }
         internal int settingsPage;
+        string rehearsalNotice;
         void DrawPause()
         {
             Panel(new Rect(266,116,1068,656));
@@ -383,6 +384,17 @@ namespace First180.Practice
             {
                 PressPauseAction();
                 return;
+            }
+            if (TrainingHub && !session.testMode)
+            {
+                if (Button(302,580,266,56,"Rehearse  2:30"))
+                {
+                    CancelPauseDecision();
+                    if (RecordingDirector.TryBegin(this)) return;
+                    rehearsalNotice="Desktop only. Check the camera, headset and build scene list.";
+                }
+                Label(302,647,272,104,rehearsalNotice??
+                    "Four cases run first. Start recording at the countdown. Esc cancels. No credit.",smallStyle);
             }
             Fill(new Rect(600,156,1,574),new Color(.22f,.34f,.37f));
             for (int i=0;i<PracticeOptions.Pages;++i)

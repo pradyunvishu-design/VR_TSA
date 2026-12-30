@@ -921,3 +921,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** [Before and after in Blender](TrailGrip/WinterLayers.jpg) · [Path measurements and limitations](TrailGrip/README.md). The offline study found no intersections over 2,352 settled placements, 2,352 one-frame motion checks and 29,736 approach and release frames. The stationary placement error stayed within 0.49 mm over 196 exercises. The pack trailed a rapidly moving hand by up to 25.02 mm during a prolonged hold in a stress test. The staged six-target compiles and managed regression suite passed.
 
 **Capture next.** In Play Mode hold and release the wrap close to Amara, then fit gauze on Marcus. Capture the camera and hand in the Scene view alongside the near mesh. Check the high-motion shelter transition at 30 fps, then repeat with tracked hands.
+
+## 114 • 2026-12-30 | Make the desktop rehearsal available
+
+**Change.** In the existing desktop gallery choose **Esc → Rehearse 2:30**. Four uncredited cases prepare the actual assessment records. Start your external recorder at the three-second count-in. The read-only display identifies automated playback, shows witness replies and the simulated phone, and presents only choices already recorded. The guided recap uses the actual attempt's details and score. The assessment report uses the existing review studio. Escape cancels. A headset blocks launch.
+
+**Evidence.** All six staged managed compiles, seven scene references, the full regression suite and 71,950 procedure checks passed. Five deliberate wrong choices proved the label shows the chosen condition in each case, with no prior diagnosis prompt. The 150-second run is an offline-tested target. Capture timing, reading size, scene appearance and headset behavior remain open Editor and hardware checks.
+
+**Capture next.** Save the pause-menu launch, first gallery frame, consent exchange, phone, cap correction and review, and five-case result with the automated label. Confirm the lesson does not award credit. See the next report for the recording and distribution boundaries.

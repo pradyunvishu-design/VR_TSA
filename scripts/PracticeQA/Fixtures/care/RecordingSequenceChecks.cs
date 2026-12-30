@@ -157,8 +157,31 @@ static partial class CareChecks
             "A persistently obscured face cannot certify a check");
     }
 
+    static void Readouts()
+    {
+        Expect(RecordingReadout.Stamp(0)=="00:00" && RecordingReadout.Stamp(150.2)=="02:30" &&
+            RecordingReadout.Stamp(double.PositiveInfinity)=="00:00","Invalid display clock");
+        foreach(var scene in ScenarioCatalog.All)
+        {
+            var part=new RecordingPart(RecordingKind.Assessment,scene.id,180);
+            var visit=new Encounter(scene.id,true);
+            Expect(RecordingReadout.Stage(part)==scene.location && !RecordingReadout.Stage(part).Contains(scene.title),
+                "Location disclosed the condition");
+            foreach(var choice in new[]{Prioritize,Identify,Ask,Connected,Handover})
+                Expect(RecordingReadout.Decision(new TakeCue(choice,.7f),visit,"B",false)=="",
+                    "Readout announced a future action");
+            visit.ChoosePatient(1,1);
+            int other=(scene.id+1)%5;
+            visit.Diagnose(other,2);
+            string label=RecordingReadout.Decision(new TakeCue(Identify,.5f),visit,"B",false);
+            Expect(label.Contains(ScenarioCatalog.All[other].title) && !label.Contains(scene.title),
+                "Show only the actual submitted choice, including a wrong one");
+        }
+    }
+
     static void SequenceChecks()
     {
+        Readouts();
         CameraGuards();
         BlockedSight();
         int runs=0;
