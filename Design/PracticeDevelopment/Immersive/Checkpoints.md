@@ -929,3 +929,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** All six staged managed compiles, seven scene references, the full regression suite and 71,950 procedure checks passed. Five deliberate wrong choices proved the label shows the chosen condition in each case, with no prior diagnosis prompt. The 150-second run is an offline-tested target. Capture timing, reading size, scene appearance and headset behavior remain open Editor and hardware checks.
 
 **Capture next.** Save the pause-menu launch, first gallery frame, consent exchange, phone, cap correction and review, and five-case result with the automated label. Confirm the lesson does not award credit. See the next report for the recording and distribution boundaries.
+
+## 115 • 2026-12-30 | Archive native Blender windows
+
+**Change.** Added [11 full-window PNGs and a shot-by-shot guide](BlenderScreens/README.md). Eight location views show the venue geometry, gallery, portal signs and a selection of cast poses. The final three show the café character rig, facial shape keys and ROOK's articulated badge. Inspection copies were staged separately from the supplied Blender masters. The screenshots are distinct from the offscreen Blender studies and previous Windows Unity evidence.
+
+**Evidence.** Blender 5.3.1 reported FINISHED for each screenshot. All eleven files are byte-identical to their 2700 x 1692 source captures. The image archive, 23 local documentation links and reimport setup were checked. The selected pose and face values are explained in the register. They do not verify Unity playback, visual parity or VR performance.
+
+**Capture next.** Use the third column of the [screenshot register](BlenderScreens/README.md) in the Unity Editor after access is available. Keep each new Editor image alongside its corresponding Blender comparison with the platform and build identified.
