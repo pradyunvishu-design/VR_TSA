@@ -1,0 +1,11 @@
+// Manifest-only Unity Android library. Follow the active Unity player profile.
+apply plugin: 'com.android.library'
+
+android {
+    namespace "org.pulse.practice.speech"
+    compileSdk getProperty("unity.compileSdkVersion") as int
+    defaultConfig {
+        minSdk getProperty("unity.minSdkVersion") as int
+        targetSdk getProperty("unity.targetSdkVersion") as int
+    }
+}

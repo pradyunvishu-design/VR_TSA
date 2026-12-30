@@ -1,3 +1,5 @@
+> **PULSE practice update, December 30, 2026**  See the [current event review](Immersive/EventReview.md) and [checkpoint log](Immersive/Checkpoints.md) for the separate overhaul branch. The review below describes the November build.
+
 # FIRST180 entry readiness for Fulshear HS TSA
 
 Internal team and advisor review, November 25, 2026. Scope is the 2026–27 school year and the 2027 High School Virtual Reality Simulation event. **Hold the current practice build.** The existing record supports the first-aid theme and substantial technical progress. Eligibility of the AI-assisted implementation, the final recording and the student portfolio are open.

@@ -13,3 +13,13 @@ This log records Codex-assisted work for the team's practice copy. The team's in
 **Limits.** An active macOS Screen Time restriction stopped the Editor before the initial import. No new Unity screenshot, Play Mode result, Mac player or headset test is claimed. The source archive and results on the prior branch are historical evidence only. The Editor screenshot for this checkpoint should show `TrainingHub` in Play Mode, with the additional `FIRST180_Lobby` scene expanded in Hierarchy. Click a numbered gallery exhibit in Hierarchy to show its runtime `PracticePortal` component. Also keep a Console capture after import. Record the actual Editor version and test device.
 
 **Student review.** Check the navigation labels and portal locations in the actual Editor. Confirm the chapter's eligibility and which prototype ideas can inform an original student submission before preparing competition materials.
+
+## 02 • 2026-12-30 | Voice input foundation and requirements review
+
+**Change.** Added a single opt-in microphone owner and local speech backends for a macOS player, Windows and supported Android devices. A permission prompt cannot start a delayed capture. Requests expire on timeout, pause, focus loss, cancellation or scene exit. Player speech is kept out of persistent files. The Mac Editor uses controls. This checkpoint covers the transport layer. Witness interactions and spoken NPC playback are separate work.
+
+**Why.** Speech availability varies with headset software and installed languages. Optional controls remain necessary. Read the [speech checks](Speech/Validation.md), [practice design research](DesignDecisions.md) and [competition review](EventReview.md). The team must assess eligibility separately.
+
+**Evidence.** Rebuilt the two-architecture macOS native plug-in from the supplied Objective-C source and compared the binary. The local verification script passed 18 session and app metadata checks, the missing-privacy-description guard, six conditional compile paths and a macOS callback compile. The five full-project compiler configurations and serialized checks also passed. No microphone was opened and no external speech service was called.
+
+**Still to capture.** After the Editor is usable, select `Assets/Plugins/PulseSpeech/macOS/libPulseSpeech.dylib` in Project and capture its platform selections in Inspector. Record a separate real player test of first-use permission, denied permission, one command, cancellation on pause and controller fallback. An import screenshot alone cannot establish accurate speech recognition.
