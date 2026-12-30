@@ -179,7 +179,8 @@ namespace First180.Practice
             }
             else if (w.slot == 3 && w.remaining > .4f && !w.trolley)
             {
-                w.face.Act(room.scenarioId == 4 ? VenueActivity.Listening : VenueActivity.Working,
+                // The Relay server is in the menu aisle, out of arm's reach of the pass.
+                w.face.Act(room.scenarioId == 1 || room.scenarioId == 4 ? VenueActivity.Listening : VenueActivity.Working,
                     w.remaining);
                 w.nextAction = sceneTime + w.remaining + .5f;
             }

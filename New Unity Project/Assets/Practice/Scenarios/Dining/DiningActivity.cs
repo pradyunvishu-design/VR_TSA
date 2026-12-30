@@ -23,11 +23,12 @@ namespace First180.Practice
         DiningModels models;
         Lunch dropped;
         Transform seatLunch, clock, carriage, hotOrder, grillOrder, saladOrder;
+        Transform westMenu, saladPan, takeawayStack;
         Renderer train;
         System.Random random;
-        float nextGlance, rollStart, rollDistance;
+        float nextGlance, nextClockCheck, rollStart, rollDistance;
         Vector3 impact;
-        bool rolling, settled, trainAtPlatform, atMenu, atGrill, atPass;
+        bool rolling, settled, trainAtPlatform, atMenu, atGrill, atPass, atAisle;
 
         protected override void OnSetup()
         {
@@ -44,6 +45,11 @@ namespace First180.Practice
             models.Place("Hot queue", Vector3.zero);
             models.Place("Cold queue", Vector3.zero);
             models.Place("Grill queue", Vector3.zero);
+            // Real menu, salad pan and takeaway cartons in RelayHall.fbx. Guests
+            // approaching a stop don't necessarily face the food they ordered.
+            westMenu = Focus("Hot menu", new Vector3(-1.331f, 1.539f, 8.661f));
+            saladPan = Focus("Salad pan", new Vector3(4.229f, 1.314f, 7.821f));
+            takeawayStack = Focus("Grill cartons", new Vector3(-7.943f, 1.368f, -25.328f));
             hotOrder = FoodPass(new Vector3(-6.39f, 1.185f, 7.415f), 0f);
             grillOrder = FoodPass(new Vector3(-5.96f, 1.064f, -24.665f), 180f);
             TrayReturn();
@@ -66,22 +72,28 @@ namespace First180.Practice
             }
             foreach (var part in venue.GetComponentsInChildren<MeshRenderer>())
             {
-                // Both meshes have the FBX origin as pivot. Gaze needs the visible centre.
-                if (part.name == "Southbound station clock") clock = Focus(part);
+                // The clock includes two long suspension rods. Only its round
+                // dial faces the waiting area at the south entrance.
+                if (part.name == "Southbound station clock")
+                {
+                    var box = part.bounds;
+                    clock = Focus(part.name, new Vector3(box.center.x, box.min.y + box.extents.x, box.min.z));
+                    nextClockCheck = 2.8f + (Visit.seed & 7) * .47f;
+                }
                 if (part.name == "Ridge express")
                 {
                     train = part;
-                    carriage = Focus(part);
+                    carriage = Focus(part.name, part.bounds.center);
                     trainAtPlatform = AtPlatform();
                 }
             }
         }
 
-        Transform Focus(Renderer part)
+        Transform Focus(string label, Vector3 at)
         {
-            var focus = new GameObject(part.name + " | view").transform;
+            var focus = new GameObject(label + " | view").transform;
             focus.SetParent(Contents, false);
-            focus.position = part.bounds.center;
+            focus.position = at;
             return focus;
         }
 
@@ -250,23 +262,54 @@ namespace First180.Practice
 
         bool AtPlatform() => Mathf.Abs(train.bounds.center.z + 8.935f) < 1.6f;
 
-        // The shared walkers decide when the queue advances. Only react on arriving
-        // at a stop, so a long wait or a blocked aisle cannot repeat a gesture.
-        void WatchOrder(int slot, Vector3 stop, Transform order, ref bool waiting)
+        // Keep enough margin inside the head rig's 94 degree yaw cutoff
+        // for differences in height, face offset and a moving queue.
+        static bool InFront(PulseCastActor actor, Transform target)
+        {
+            if (!target || !actor.Head) return false;
+            Vector3 delta = target.position - actor.Head.position;
+            delta.y = 0f;
+            return Vector3.Dot(actor.Facing, delta.normalized) > .36f;
+        }
+
+        // The shared walkers own turns, dwells and speech. Wait until the
+        // guest can see the counter, then allow at most one glance per stop.
+        void WatchOrder(int slot, Vector3 stop, Transform order, Transform alternative, ref bool waiting)
         {
             var actor = Person(slot);
-            if (!actor || !order) return;
-            bool arrived = (actor.Anchor.position - stop).sqrMagnitude < .24f * .24f;
-            if (arrived && !waiting && Free(actor))
-                actor.Act(VenueActivity.Listening, 1.24f, order);
-            waiting = arrived;
+            if (!actor) return;
+            if ((actor.Anchor.position - stop).sqrMagnitude >= .24f * .24f) { waiting = false; return; }
+            if (waiting) return;
+            bool server = slot == 3;
+            if (actor.IsTalking || (actor.Activity != VenueActivity.Idle &&
+                !(server && actor.Activity == VenueActivity.Listening)))
+            {
+                waiting = true;
+                return;
+            }
+            var target = InFront(actor, order) ? order : alternative;
+            if (!InFront(actor, target)) return;
+            waiting = true;
+            // The server already has a scheduled listening gesture at each end.
+            if (server) actor.LookAt(target, 1.12f);
+            else actor.Act(VenueActivity.Listening, 1.24f, target);
         }
 
         void WatchLunch()
         {
-            WatchOrder(4, new Vector3(-.85f, 0, 5.6f), hotOrder, ref atMenu);
-            WatchOrder(3, new Vector3(.85f, 0, 6.78f), saladOrder, ref atPass);
-            WatchOrder(10, new Vector3(-6.38f, 0, -23.05f), grillOrder, ref atGrill);
+            WatchOrder(4, new Vector3(-.85f, 0, 5.6f), hotOrder, westMenu, ref atMenu);
+            WatchOrder(3, new Vector3(.85f, 0, 6.78f), saladOrder, saladPan, ref atPass);
+            WatchOrder(3, new Vector3(.85f, 0, 4.08f), saladPan, null, ref atAisle);
+            WatchOrder(10, new Vector3(-6.38f, 0, -23.05f), grillOrder, takeawayStack, ref atGrill);
+            if (clock && Age >= nextClockCheck)
+            {
+                nextClockCheck = Age + 11.6f + ((Visit.seed >> 3) & 7) * .52f;
+                var guest = Person(11);
+                var friend = Person(9);
+                if (Free(guest) && (!friend || !friend.IsTalking) && InFront(guest, clock)
+                    && (!Eye || (Eye.transform.position - guest.Head.position).sqrMagnitude > 6f))
+                    guest.LookAt(clock, 1.28f);
+            }
             if (train)
             {
                 carriage.position = train.bounds.center;
@@ -287,14 +330,18 @@ namespace First180.Practice
             if (Free(child) && host) child.LookAt(infant && random.Next(2) == 0 ? infant.Head : host.Head, 1.45f);
 
             var diner = Person(CastRoster.Nursery + 3);
+            var customer = Person(4);
             if (Free(diner) && seatLunch)
             {
-                if (clock && random.Next(2) == 0) diner.LookAt(clock, 1.3f);
-                else diner.Act(VenueActivity.Working, 1.1f, seatLunch);
+                // Keep both resting hands in the lap. A standing-work reach
+                // from this seat crosses the table edge as the wrist rises.
+                if (random.Next(2) == 0 && customer && customer.Member != diner.Member && InFront(diner, customer.Head))
+                    diner.LookAt(customer.Head, 1.3f);
+                else diner.LookAt(seatLunch, 1.1f);
             }
-            var customer = Person(4);
             var server = Person(3);
-            if (Free(customer) && server && (customer.Anchor.position - server.Anchor.position).sqrMagnitude < 6f)
+            if (Free(customer) && server && (customer.Anchor.position - server.Anchor.position).sqrMagnitude < 6f
+                && InFront(customer, server.Head))
                 customer.LookAt(server.Head, 1.25f);
         }
 

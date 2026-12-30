@@ -54,8 +54,6 @@ def geometry():
         public static float SmoothStep(float a,float b,float t){ t=Clamp01(t); return Lerp(a,b,t*t*(3-2*t)); }
         public static float MoveTowards(float x,float y,float dt)=>Math.Abs(y-x)<=dt?y:x+Math.Sign(y-x)*dt;
         public const float Deg2Rad =""",
-        "public GameObject gameObject = new();": """public GameObject gameObject = new();
-        public void SetPositionAndRotation(Vector3 p,Quaternion r){position=p;rotation=r;}""",
         "public static List<Object> scene = new();": """public static void Destroy(Object x){}
         public static List<Object> scene = new();""",
         "public readonly Collider collider;": """public Transform transform => collider.transform;

@@ -95,6 +95,8 @@ namespace First180.Practice
     public class PulseCastActor : MonoBehaviour
     {
         public bool Seated, IsTalking;
+        public CastMember Member;
+        public Vector3 Facing = Vector3.forward;
         public VenueActivity Activity;
         public Transform Anchor => transform;
         public Transform Head => transform;

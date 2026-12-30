@@ -46,8 +46,15 @@ namespace First180.Practice
                 for (int i = 0; i < people.Length; i++)
                     people[i] = new GameObject("Guest").AddComponent<PulseCastActor>();
                 people[15].Seated = true;
+                people[15].Member = CastRoster.Seated(1, plan.castSeed, plan.cast, 4, plan.firstCounter)[2];
+                people[15].Anchor.position = new Vector3(-4.41f,0,3.05f);
+                people[15].Facing = Vector3.right;
+                people[3].Anchor.position = new Vector3(.85f, 0, 6.78f);
+                people[3].Facing = Vector3.right;
                 people[4].Anchor.position = new Vector3(-.85f, 0, 5.6f);
+                people[4].Member = plan.cast[4];
                 people[10].Anchor.position = new Vector3(-6.38f, 0, -23.05f);
+                people[10].Facing = -Vector3.right;
                 Child(people[6].Anchor, "Cafeteria tray", Vector3.one);
             }
             var routine = system.AddComponent<ScenarioRoutine>();
@@ -121,11 +128,17 @@ namespace First180.Practice
             {
                 Check(people[4].Activity == VenueActivity.Listening && people[10].Activity == VenueActivity.Listening,
                     "arrivals at both ends of hall");
+                Check(people[4].subject.name == "Hot menu | view" && people[10].subject.name == "Grill cartons | view",
+                    "both guests glance at a counter feature in front of them");
+                Check(people[3].Activity == VenueActivity.Idle && people[3].subject.position.x > 4f,
+                    "server looks east without a second gesture");
                 Check(people[14].subject.position == train.bounds.center, "attention follows actual train movement");
                 Check(people[7].subject == people[8].Head, "guardian looks at companion");
                 Check(people[8].subject == people[7].Head || people[8].subject == people[12].Head, "family attention");
-                Check(people[15].subject.position == clock.bounds.center || people[15].Activity == VenueActivity.Working,
-                    "waiting guest looks at clock or lunch");
+                Check(people[15].Activity == VenueActivity.Idle &&
+                    ((people[15].subject == people[4].Head && people[15].Member != people[4].Member) ||
+                    people[15].subject.position == new Vector3(-3.704f, .78f, 3.05f)),
+                    "waiting guest keeps hands resting and looks at the queue or their lunch");
             }
             if (seed % 2 == 0)
                 Check(trayReturn.transform.position == new Vector3(-9.132f,1.263f,-7.141f), "stack contact");

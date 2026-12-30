@@ -993,3 +993,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** The [contact replay](../../../scripts/CafeContact/reimport.py) and targeted managed checks reproduced a click in mid-air before the fix. Six managed builds, a staged copy of the regression, 72,946 procedure checks and 288 rehearsal sequences including 12 Hz and uneven timing passed. Image comparisons will use the revised desktop grip for both sides. Sound latency and tracking remain unmeasured.
 
 **Capture next.** In Game view, pause on the first click with the trainer and leg visible. Expand the device contact in the Inspector. Record one cancelled reach, one full hold from contact and a separate early-release attempt. Check audio timing during normal-speed playback.
+
+## 123 • 2026-12-30 | Keep the diner’s hands clear of lunch
+
+**Change.** A seated guest in Relay Hall glances between a roll and the queue. Their former standing reach passed through the food or table. The server now looks toward food and listens at the aisle stops. The tray holder checks the clock from the side where the dial is visible. Restored the older seating test after a duplicate fixture method blocked it.
+
+**Evidence.** [Relay Hall review](RelayRhythm/README.md) covers 8,192 visit plans and 72 static sightlines. The earlier table and roll had 633 contacts in 2,408 sampled frames. The revised glances had none in 5,096 frames. The other room choices, six managed builds, serialized scenes, 288 rehearsals and existing procedure and logic suites passed. These tests do not model live crowds.
+
+**Capture next.** Frame the diner and table edge from X -4.15 and Z 1.58 in Game view. Follow the server between menu stops, then the guest checking the clock. Check both eye heights and confirm the routine yields to a nearby conversation.
