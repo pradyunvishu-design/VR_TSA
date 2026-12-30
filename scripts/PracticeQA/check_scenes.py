@@ -142,6 +142,9 @@ def check_scene(path: Path, guids: dict[str, Path]) -> None:
         check_scenery(docs, scene, ["Dining architecture and furnishings", "PULSE simulation enclosure", "South concourse"])
     elif case_id == 2:
         check_scenery(docs, scene, ["PULSE simulation enclosure/Road rescue hall", "South concourse"])
+    elif case_id == 3:
+        check_scenery(docs, scene, ["Fitting benches | vice and hand tools", "Guarded drilling cell | machine isolation",
+                                   "PULSE simulation enclosure", "South concourse"])
     cfg_guid = GUID.search(room.attr("config"))
     require(cfg_guid and guids[cfg_guid[1]].stem == scene, f"{path.stem} wrong ScriptableObject")
     config = guids[cfg_guid[1]].read_text()

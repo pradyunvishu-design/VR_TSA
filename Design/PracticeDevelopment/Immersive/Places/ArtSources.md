@@ -53,3 +53,15 @@ The depot at Riverside has an original carton mark, wayfinding, dispatch screens
 | [Körber, Hamburg Allermöhe sorting hub](https://www.koerber.com/en/insights-and-events/case-studies/dhl-co-location) | Elevated transfer belts can serve the same hall as a lower sorting line. |
 | [Sketchfab, Industrial Pallet Jack by Cygnos](https://sketchfab.com/3d-models/industrial-pallet-jack-b551fbc0682142bf834391071930386e) | The low forks, small steering wheels and raised handle give the jack its recognizable silhouette. |
 | [Unity Asset Store, MetroSort warehouse](https://assetstore.unity.com/packages/3d/environments/industrial/metrosort-modular-warehouse-interior-exterior-433038) | Numbered bays and racks support an easy route between departments. |
+
+### Fabrication Workshop
+
+The North Ridge sign support links the island drawing, the inspection cell and the trail. It is a fictional prop, unsuitable for construction. A new articulated gauge moves behind the sealed observation window. Two five-blade fans turn above the occupied aisles. The isolated drills on the public floor stay still. The pegboards, cabinets, small tools, hearing protection, hard hats, drawings, safety signs, shelves and office are custom practice assets.
+
+This room reuses the project’s CC0 Poly Haven [Drill Press 01 by Viktor](https://polyhaven.com/a/drill_press_01), [Bench Vice 01 by Antanas Kep and Yann Kervran](https://polyhaven.com/a/bench_vice_01), [Metal Tool Chest by John Hutcheson and Yann Kervran](https://polyhaven.com/a/metal_tool_chest), [Metal Stool 02 by Ulan Cabanilla](https://polyhaven.com/a/metal_stool_02) and [Adjustable Wrench by Mateusz Sadek](https://polyhaven.com/a/adjustable_wrench). The full names and licence record are in [the existing asset register](../../Room-asset-register.md) and [the field asset credits](../../../../New%20Unity%20Project/Assets/Practice/Art/Field/Credits.txt). The original files remain in place. The two tool chests nearest the south wall face into the room. The new vise mounting pads compensate for the low handle. For clearance checks and approximate previews the authoring tool reads the local copies. No extra copies of these models are included in the new FBX.
+
+| Reference | Design observation |
+| --- | --- |
+| [ArchDaily, Tool Workshop Building by Marsino Arquitectura](https://www.archdaily.com/223309/tool-workshop-building-marsino-arquitectos-asociados) | Place an inspection area beside the work floor and leave clearance above machinery. |
+| [Sketchfab, Workbench and cabinets by The Third Dimension](https://sketchfab.com/3d-models/pro-garage-workbench-cabinets-tool-wall-3d-d65d5ab46eff4effa98cda534ea1389c) | A tool wall and a task light make a workstation identifiable across a large room. |
+| [Unity Asset Store, Industrial Robotic Arm](https://assetstore.unity.com/packages/3d/props/industrial/industrial-robotic-arm-99094) | A visible base and two articulated links make the motion easier to follow. |

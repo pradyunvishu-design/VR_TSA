@@ -103,3 +103,11 @@ This log records Codex-assisted work for the team's practice copy. The team's in
 **Evidence.** All 620 accepted phrases, mixed intentions and refusal examples passed the portable language tests. Six managed compiler paths passed. This checkpoint covers text recognition rules only. An operating system that drops a word from a negative request can still change its meaning.
 
 **Capture next.** Show the manual command choices and a simulated bystander reply. Verify push-to-talk, permissions, cancellation, offline availability, negation and recognition accuracy separately on each intended platform. Do not include personal information or a raw transcript in documentation.
+
+## 12 • 2026-12-30 | Fabrication Workshop
+
+**Change.** Added a staffed-looking fabrication floor with lockout signage, tool boards, a supervisor office, a parts island and a jointed inspection arm in a sealed cell. The new practice art keeps power equipment out of the learner's role. A bracket drawing on the center island refers to a trail sign at North Ridge. [Source and license notes](Places/ArtSources.md) describe retained CC0 models and reference-only examples.
+
+**Evidence.** Compare the [earlier room](../ScenarioRoutines/07-workshop-routine.jpg) with the separate offline previews of the [fitting bay](Evidence/12-Fabrication/Fabrication-North.png), [machinery](Evidence/12-Fabrication/Fabrication-Machine.png), [drawing surface](Evidence/12-Fabrication/Fabrication-Island.png) and [guarded arm](Evidence/12-Fabrication/Fabrication-Window.png). Blender reimport checked 25 meshes and 53,684 triangles. The geometry review checked 713 route probes and 1,084 more approaches across 288 assignments, plus three seats, four worktop anchors and 360 poses with at least 62 mm of gauge clearance. Six compiler configurations, seven scene checks and eight scene-validation tests passed.
+
+**Capture next.** In Unity open `Workshop_LostLimb` in Play Mode. Expand `Location art → Venue finishes` and select the inspection cell under `VenueMotion`. Capture the island sightline toward the supervisor office, active inspection through the window and incident response with machinery isolated. Verify that every eligible patient location has a credible cause and safe responder access.

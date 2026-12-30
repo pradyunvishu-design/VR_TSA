@@ -11,11 +11,14 @@ namespace First180.Practice
         const string Bay = "PULSE simulation enclosure";
         const string Concourse = "South concourse";
         const string Dining = "Dining architecture and furnishings";
+        const string Fitting = "Fitting benches | vice and hand tools";
+        const string Drilling = "Guarded drilling cell | machine isolation";
         static readonly (string model, float pitch, float yaw, float intensity, Color color)[] Profiles =
         {
             ("Switchback", 32f, -111f, .70f, new Color(1f, .94f, .84f)),
             ("RelayHall", 54f, -56f, .73f, new Color(.98f, .98f, 1f)),
-            ("ParcelExchange", 38.3f, -157.1f, .72f, new Color(.99f, .96f, .91f))
+            ("ParcelExchange", 38.3f, -157.1f, .72f, new Color(.99f, .96f, .91f)),
+            ("Fabrication", 25.2f, -61.3f, .79f, new Color(1f, .94f, .82f))
         };
 
         // Keep the original scene fully playable if imported into a project without the art pack.
@@ -38,11 +41,29 @@ namespace First180.Practice
             var south = art.Find(Concourse);
             if (!bay || !south || (id <= 1 && !hall)) return;
             if (id == 2 && !bay.Find("Road rescue hall")) return;
+            if (id == 3 && (!art.Find(Fitting) || !art.Find(Drilling))) return;
 
             var profile = Profiles[id];
             if (!Install(art, profile.model)) return;
             Clad(shell, "Floor", "Left wall", "Right wall", "Rear wall");
             Clad(bay, "West", "East", "Entry", "Rear", "Ceiling");
+            if (id == 2 || id == 3)
+            {
+                // Glazing moves to the side of the dispatch / inspection rooms in these two bays.
+                Clad(bay, "Observation station");
+                var sign = bay.Find("Equipment identification");
+                if (sign)
+                    foreach (Transform part in sign)
+                    {
+                        if (part.name != "Suspension") continue;
+                        float end = id == 2 ? 6.82f : 6.607f - .157f * Mathf.Abs(part.position.x);
+                        float length = end - 3.24f;
+                        var position = part.localPosition;
+                        position.y = .28f + length * .5f;
+                        part.localPosition = position;
+                        part.localScale = new Vector3(.028f, length, .028f);
+                    }
+            }
             Clad(south, "Concourse floor", "Seating strip", "Floor joint", "Threshold inlay",
                 "Lower wall panel", "Protective wall rail", "Beam", "Fixture frame", "Light diffuser",
                 "Sign suspension", "Hall name reverse");
@@ -56,6 +77,7 @@ namespace First180.Practice
                 case 0: Switchback(hall, south); break;
                 case 1: RelayHall(hall, south); break;
                 case 2: ParcelExchange(art, bay, south); break;
+                case 3: Fabrication(art, south); break;
             }
             if (id != 0) finishes.gameObject.AddComponent<VenueMotion>().Bind(room);
             VenueSeats.AddBoundaries(id, finishes);
@@ -182,6 +204,26 @@ namespace First180.Practice
                 "DOCK  03 panel", "DOCK  03", "DOCK  04 panel", "DOCK  04", "Dock guard",
                 "Dock floor marking", "Freight pallet", "Sorting pallet", "Lane divider",
                 "Storage rack upright", "Pallet rack tier", "Outbound scale", "box", "cone");
+        }
+
+        static void Fabrication(Transform art, Transform south)
+        {
+            // Retain the authored Poly Haven drill presses, vises, service wrench, stools and chests.
+            Clad(art, "Fabrication annex | clerestory structure");
+            Clad(art.Find(Fitting), "Bench front apron", "Laminated hardwood top", "Lower shelf",
+                "Welded box leg", "Shadow board", "Peg rail mounting hole", "TOOL ROOM", "Enamel sign");
+            Clad(art.Find(Drilling), "Bench front apron", "Laminated hardwood top", "Lower shelf",
+                "Welded box leg", "Cell boundary", "D-04", "Electrical isolator", "Enamel sign",
+                "Front guard post", "Guard mesh horizontal", "Guard upper rail", "Lockout switch",
+                "Operator mat", "Rear finger guard", "Rear guard post", "Rear hazard rail");
+            Clad(south, "ASSEMBLY", "ASSEMBLY panel", "ASSEMBLY FLOOR", "ASSEMBLY FLOOR panel",
+                "Assembly cart", "Assembly surface", "Bench base", "Hanging tool", "Inspection drawing",
+                "Machine stand", "Machine table", "Perforated toolboard", "TOOL CRIB", "TOOL CRIB panel",
+                "Tool shadow board", "Workbench top", "adjustable_wrench");
+            // The two south chests were facing into the wall. Their box colliders are centred.
+            foreach (Transform item in south)
+                if (item.name == "metal_tool_chest" && item.localPosition.z < -25f)
+                    item.localRotation = Quaternion.Euler(0, 180f, 0);
         }
     }
 }

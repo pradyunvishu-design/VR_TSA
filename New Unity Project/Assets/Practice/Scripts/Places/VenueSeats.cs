@@ -40,6 +40,13 @@ namespace First180.Practice
                         Seat(1.154f, .495f, -24.583f, 1.154f, -25.635f, "Booking a delivery"),
                         Seat(-1.112f, .495f, -24.583f, -1.112f, -25.635f, "Checking in a driver")
                     };
+                case 3:
+                    return new[]
+                    {
+                        Seat(-8.566f, .495f, -6.088f, -9.543f, -6.088f, "Reviewing a shop drawing"),
+                        Seat(-1.061f, .495f, -24.672f, -1.061f, -25.611f, "Checking a bracket"),
+                        Seat(1.061f, .495f, -24.672f, 1.061f, -25.611f, "Comparing the plans")
+                    };
                 default:
                     return Array.Empty<(Vector3, Vector3, string)>();
             }
@@ -106,6 +113,22 @@ namespace First180.Practice
                     Solid("Dock rail", x, 5.361f, .164f, 1.038f, 3.744f);
                 foreach (float z in new[] { -12.7f, -20.73f })
                     Solid("Parcel shelving", -9.23f, z, 1.173f, 4.421f, 2.087f);
+            }
+            if (id == 3)
+            {
+                foreach (float x in new[] { -9.982f, 9.982f })
+                    Solid("Workshop lining", x, -18.092f, .179f, 3.531f, 16.22f);
+                Solid("Supervisor table", -9.52f, -5.625f, .681f, .781f, 3.371f);
+                Solid("Drawing office", 0, -25.681f, 4.714f, .763f, .813f);
+                foreach (var position in For(id))
+                    Solid("Staff chair", position.seat.x, position.seat.z, .526f, .95f, .555f);
+                Solid("Stock rack", -9.178f, 5.113f, 1.023f, 2.565f, 5.838f);
+                Solid("Safety equipment", 6.298f, -25.683f, 5.211f, 2.074f, .841f);
+                foreach (int side in new[] { -1, 1 })
+                {
+                    Solid("Locker bank", 7.39f * side, 8.28f, 2.701f, 1.832f, .566f);
+                    Solid("Loading rail", 4.359f * side, 8.101f, 3.062f, 1.063f, .168f);
+                }
             }
         }
     }

@@ -9,6 +9,7 @@ namespace First180.Practice
         float seconds;
         MovingPart train, hours, minutes, sweep;
         MovingPart[] bridge, east;
+        MovingPart upper, forearm, probe, northRotor, southRotor;
 
         internal void Bind(PracticeRoom owner)
         {
@@ -26,6 +27,11 @@ namespace First180.Practice
                     case "Clock Hours": hours = new MovingPart(part.transform); break;
                     case "Clock Minutes": minutes = new MovingPart(part.transform); break;
                     case "Clock Seconds": sweep = new MovingPart(part.transform); break;
+                    case "Robot upper arm": upper = new MovingPart(part.transform); break;
+                    case "Robot forearm": forearm = new MovingPart(part.transform); break;
+                    case "Robot probe": probe = new MovingPart(part.transform); break;
+                    case "Rotor North": northRotor = new MovingPart(part.transform); break;
+                    case "Rotor South": southRotor = new MovingPart(part.transform); break;
                     default:
                         if (bridge == null) break;
                         var name = part.name;
@@ -52,6 +58,7 @@ namespace First180.Practice
                     Belt(bridge, Vector3.right, 4.112f, 1.97f, .88f);
                     Belt(east, Vector3.forward, 1.63f, 0f, .47f);
                     break;
+                case 3: InspectionCycle(); break;
             }
         }
 
@@ -81,6 +88,25 @@ namespace First180.Practice
             train.Move(Vector3.forward * offset);
         }
 
+        // Only the sealed observation lab runs machinery. The three public drilling stations
+        // are isolated. The robot checks bracket clearances with its gauge pointing down.
+        void InspectionCycle()
+        {
+            northRotor.Rotate(new Vector3(.18f, 4.107f, -5.413f), Vector3.up, seconds * 69f);
+            southRotor.Rotate(new Vector3(.18f, 4.107f, -21.878f), Vector3.up, seconds * 73f);
+            var shoulder = new Vector3(11.468f, 1.18f, .651f);
+            var elbow = new Vector3(11.468f, 2.063f, .251f);
+            var wrist = new Vector3(11.468f, 1.816f, -.846f);
+            float phase = seconds * .7f;
+            float tilt = 18f * Mathf.Sin(phase);
+            float lean = -9f * Mathf.Sin(phase) + 3f * Mathf.Sin(2f * phase);
+            var elbowShift = Quaternion.AngleAxis(tilt, Vector3.right) * (elbow - shoulder) - (elbow - shoulder);
+            var toolShift = Quaternion.AngleAxis(lean, Vector3.right) * (wrist - elbow) - (wrist - elbow);
+            upper.Rotate(shoulder, Vector3.right, tilt);
+            forearm.Rotate(elbow, Vector3.right, lean, elbowShift);
+            probe.Move(elbowShift + toolShift);
+        }
+
         // Imported batches share a model-space origin. Use an absolute pose each frame
         // to keep clock pivots aligned across long practice sessions.
         readonly struct MovingPart
@@ -98,11 +124,11 @@ namespace First180.Practice
             {
                 if (part) part.position = position + delta;
             }
-            internal void Rotate(Vector3 around, Vector3 axis, float angle)
+            internal void Rotate(Vector3 around, Vector3 axis, float angle, Vector3 shift = default)
             {
                 if (!part) return;
                 var delta = Quaternion.AngleAxis(angle, axis);
-                part.SetPositionAndRotation(around + delta * (position - around), delta * rotation);
+                part.SetPositionAndRotation(around + shift + delta * (position - around), delta * rotation);
             }
         }
     }
