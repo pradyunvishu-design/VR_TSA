@@ -85,6 +85,9 @@ namespace UnityEngine
     public class AudioSource:MonoBehaviour
     {
         public int priority,timeSamples,starts,shots;
+        public double scheduled,scheduledEnd;
+        public void PlayScheduled(double t) { scheduled=t; Play(); }
+        public void SetScheduledEndTime(double t) { scheduledEnd=t; }
         public AudioMixerGroup outputAudioMixerGroup;
         public AudioClip clip,last;
         public bool loop,playOnAwake,isPlaying,paused;
@@ -102,6 +105,7 @@ namespace UnityEngine
     }
     public class AudioLowPassFilter:MonoBehaviour { public float lowpassResonanceQ,cutoffFrequency; }
     public static class AudioListener { public static float volume; }
+    public static class AudioSettings { public static double dspTime; }
     public class AudioClip:Object
     {
         public int samples,channels,frequency;

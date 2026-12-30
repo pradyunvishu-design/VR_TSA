@@ -112,7 +112,10 @@ namespace First180.Practice
         System.Collections.IEnumerator LoadAsync(string scene)
         {
             transitioning=true;
+            TravelSound();
+            float latest=Time.realtimeSinceStartup+.16f;
             yield return null;
+            while (uiSounds && uiSounds.ScoreFading && Time.realtimeSinceStartup<latest) yield return null;
             var operation=SceneManager.LoadSceneAsync(scene);
             if(operation!=null) while(!operation.isDone) yield return null;
             transitioning=false;

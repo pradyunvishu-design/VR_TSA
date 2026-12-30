@@ -70,7 +70,12 @@ namespace First180.Practice
             Fill(rect,ink);
         }
         void Label(float x,float y,float w,float h,string text,GUIStyle style=null) { GUI.Label(new Rect(x,y,w,h),text,style??textStyle); }
-        bool Button(float x,float y,float w,float h,string text) => GUI.Button(new Rect(x,y,w,h),text,buttonStyle);
+        bool Button(float x,float y,float w,float h,string text)
+        {
+            if (!GUI.Button(new Rect(x,y,w,h),text,buttonStyle)) return false;
+            if (audioSystem) audioSystem.SelectSound();
+            return true;
+        }
         void OnGUI()
         {
             if(session==null || VRInteractionManager.Active) return;

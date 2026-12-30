@@ -681,3 +681,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** Covered all 16 combinations of escalation, timeout, care completion and stability, five round labels and a partial report. All 126 dashboard projections still fit the reference font in the offline check, including 5,228 elements. All six staged managed configurations passed.
 
 **Capture next.** In the Editor Game view, let an assessment end from escalation, then repeat with an actual handoff. Compare the status words in the room and the matching final timeline. For the fifth case keep the view-results button visible.
+
+## 84 • 2026-12-30 | Keep music out of care
+
+**Change.** Desktop and controller buttons feed one interface channel. An accepted scene change has its own session source and briefly fades the optional gallery music. A single stereo master serves the lobby and review studio with independent loop regions. No music asset was created. [Listening guide](Acoustics/Runtime.md#one-score-and-two-playback-regions).
+
+**Evidence.** Across eleven host frame rates from 12 to 165 Hz, the managed source fixture exercised 415 seconds per region and rate, schedule boundaries, clock resets, mastered volume, leaving a room and optional stingers. All 1,396 sound checks, five room fixtures, six staged compiles and previous checks passed. The schedule test used metadata only. Final playback needs the team's recording.
+
+**Capture next.** In Unity monitor the Audio Profiler on entering and leaving the lobby. Include the persistent transition source and an emergency room with no Music output. Once the team supplies the master, capture the different sample offsets in a lobby and a debrief.

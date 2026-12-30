@@ -22,6 +22,7 @@ namespace First180.Practice
             room=GetComponent<PracticeRoom>();
             if (!room) { enabled=false; return; }
             session=PracticeSession.Get();
+            session.uiSounds=this;
             bus=new RoomBus();
             bus.Read(session,false,false,false,false,0f);
             InstallSources();
@@ -75,6 +76,7 @@ namespace First180.Practice
             buttons.volume=bus.Gain(SoundGroup.Controls);
             ambience.volume=(bus.Ready ? room.scenarioId==4 ? .28f : .07f : 0f) *
                 bus.Bed*bus.Gain(SoundGroup.World);
+            UpdateScore(dt);
             UpdateSpots(dt);
             UpdateTouches(dt);
             UpdatePatient(dt,active,talking);
@@ -254,6 +256,7 @@ namespace First180.Practice
                 room.LocalCue-=AtPoint;
                 room.ActionCommitted-=ActionSound;
             }
+            LeaveAudio();
             shelf.Dispose();
         }
     }

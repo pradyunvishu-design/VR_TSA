@@ -20,6 +20,11 @@ namespace First180.Practice
             resetConfirm=leaveConfirm=false;
             handoff.Cancel();
             Paused=!Paused;
+            if (audioSystem)
+            {
+                if (Paused) audioSystem.SelectSound();
+                else audioSystem.BackSound();
+            }
             opportunity=default;
             settingsPage=0;
             if (Paused && Talk) Talk.CancelInput();

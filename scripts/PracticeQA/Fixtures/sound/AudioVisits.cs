@@ -14,7 +14,7 @@ namespace First180.Practice
         public PatientCourse Course=new();
         public float stability=85f,breathing=.6f,heartRate=78f;
     }
-    public class PracticeSession:MonoBehaviour
+    public partial class PracticeSession:MonoBehaviour
     {
         public bool dashboard,loading,certification;
         internal readonly PracticeOptions options=new();
@@ -258,6 +258,7 @@ namespace First180.Practice
             var studio=Build(-1,true,true);
             studio.Open(); Check(studio.spots==null,"quiet studio"); studio.OnDestroy();
             Build(0).Overrides();
+            NavigationChecks();
             Console.WriteLine($"PASS {pass:N0} sound routing checks on the actual mixer logic with audio source and geometry doubles");
         }
     }
