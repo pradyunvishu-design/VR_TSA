@@ -1,0 +1,162 @@
+using UnityEngine;
+using UnityEngine.XR;
+
+namespace First180.Practice
+{
+    public partial class TreatmentManager
+    {
+        TreatmentTarget[] sites;
+        ResponderHand helperGlove;
+        Transform supporting;
+        int controller = -1;
+        bool nextAux;
+
+        public void Secondary() => nextAux = true;
+
+        void BindTargets()
+        {
+            if (sites == null) sites = FindObjectsByType<TreatmentTarget>();
+            if (!room) room = GetComponent<PracticeRoom>();
+        }
+
+        public TreatmentTarget SiteFor(int patient, string action)
+        {
+            BindTargets();
+            foreach (var t in sites)
+                if (t && t.patientId == patient && t.Accepts(action)) return t;
+            return null;
+        }
+
+        internal Vector3 Outward(TreatmentTarget site)
+        {
+            if (!site || !room || site.patientId < 0 || site.patientId >= room.patients.Length) return Vector3.back;
+            var person = room.patients[site.patientId].transform;
+            var actor = room.CastStage ? room.CastStage.ActorFor(person) : null;
+            Vector3 forward = actor ? actor.Facing : -person.forward;
+            if (site.Accepts("backblows")) return -forward;
+            if (site.Accepts("epinephrine"))
+            {
+                var a = actor ? actor.Bone("Thigh_R") : null;
+                var b = actor ? actor.Bone("Thigh_L") : null;
+                Vector3 side = a && b ? a.position - b.position : site.transform.position - person.position;
+                side = Vector3.ProjectOnPlane(side, Vector3.up);
+                if (side.sqrMagnitude > .0001f) return side.normalized;
+            }
+            return forward;
+        }
+
+        static bool Visible(Vector3 from, TreatmentTarget t)
+        {
+            Vector3 delta = t.transform.position - from;
+            float length = delta.magnitude;
+            if (length <= .03f) return true;
+            if (!Physics.Raycast(from, delta, out var hit, length - .018f, Physics.DefaultRaycastLayers,
+                QueryTriggerInteraction.Ignore)) return true;
+            var patient = hit.collider.GetComponentInParent<PracticePatient>();
+            return patient && patient.patientId == t.patientId;
+        }
+
+        // Use the nearest body site along the pointer. Never magnetize an incorrectly chosen
+        // piece of equipment to its answer, or snap between people based on clinical severity.
+        internal TreatmentTarget Aim(Ray ray, TreatmentTarget exact, float maximum)
+        {
+            if (!room || room.encounter == null || room.encounter.SelectedPatient < 0) return null;
+            int patient = room.encounter.SelectedPatient;
+            if (exact && exact.patientId != patient) return null;
+            TreatmentTarget best = null;
+            float error = float.PositiveInfinity;
+            foreach (var site in sites)
+            {
+                if (!site || !site.isActiveAndEnabled || site.patientId != patient) continue;
+                Vector3 delta = site.transform.position - ray.origin;
+                float depth = Vector3.Dot(delta, ray.direction);
+                if (depth < .04f || depth > maximum || delta.sqrMagnitude > maximum * maximum) continue;
+                float perpendicular = (delta - ray.direction * depth).sqrMagnitude;
+                // A small angular allowance supports low-resolution mouse and seated pointing.
+                float radius = .084f + .028f * depth;
+                if (perpendicular > radius * radius && exact != site) continue;
+                float rank = perpendicular + depth * .004f;
+                if (site == exact) rank -= .003f;
+                if (rank >= error || !Visible(ray.origin, site)) continue;
+                best = site;
+                error = rank;
+            }
+            return best;
+        }
+
+        internal TreatmentTarget Near(Vector3 point, float range)
+        {
+            if (!room || room.encounter == null || room.encounter.SelectedPatient < 0) return null;
+            float best = range * range;
+            TreatmentTarget nearest = null;
+            foreach (var site in sites)
+            {
+                if (!site || !site.isActiveAndEnabled || site.patientId != room.encounter.SelectedPatient) continue;
+                float d = (point - site.transform.position).sqrMagnitude;
+                if (d >= best || !Visible(point, site)) continue;
+                best = d;
+                nearest = site;
+            }
+            return nearest;
+        }
+
+        public void Point(Ray ray, Collider hit, bool pressed, float dt)
+        {
+            if (!held) return;
+            BindTargets();
+            controller = -1;
+            bool second = nextAux || PracticeInput.Held(KeyCode.R);
+            nextAux = false;
+            var target = Aim(ray, hit ? hit.GetComponentInParent<TreatmentTarget>() : null, 2.6f);
+            Operate(new ToolFrame(target, pressed, second, dt, true));
+        }
+
+        public void Tracked(int index, Transform hand, Transform other, bool trigger, bool assistButton, float dt)
+        {
+            if (!held || !hand) return;
+            BindTargets();
+            controller = index;
+            if (other != supporting)
+            {
+                supporting = other;
+                helperGlove = other ? other.GetComponentInChildren<ResponderHand>(true) : null;
+            }
+            bool assist = Assisted;
+            Vector3 tip = held.Contact.position;
+            Vector3 axis = held.Gesture ? held.Contact.forward : held.transform.forward;
+            var contact = assist ? Aim(new Ray(hand.position, hand.forward), null, 2.6f) :
+                Near(tip, held.Gesture ? .142f : .113f);
+            Vector3 pinch = helperGlove ? helperGlove.Pinch.position : other ? other.position + other.forward * .08f : default;
+            Vector3 support = helperGlove ? helperGlove.Palm.position : pinch;
+            bool operate = nextAux || assistButton || (assist && trigger && !contact);
+            Operate(new ToolFrame(contact, trigger, operate, dt, assist, index,
+                tip, axis, hand.rotation, other, pinch, support));
+            nextAux = false;
+        }
+
+        public bool Assisted => !VRInteractionManager.Active || PracticeSession.Get().oneHand;
+        public bool UsingSupport() => held && !Assisted && held.actionId == "epinephrine" && injector.Covered;
+        public string FreeGesture() => UsingSupport() ? "pinch" : null;
+
+        public void SuspendTouch()
+        {
+            progress = 0;
+            current = null;
+            previousSecondary = nextAux = false;
+            if (held && held.actionId == "epinephrine")
+            {
+                guardView = 0;
+                if (injector.State != InjectorPractice.Phase.Lift) PutDownInjector(true);
+            }
+        }
+
+        void Pulse(float strength, float seconds = .05f, bool opposite = false)
+        {
+            if (controller < 0 || !VRInteractionManager.Active || !PracticeSession.Get().vibration) return;
+            int side = opposite ? 1 - controller : controller;
+            var d = InputDevices.GetDeviceAtXRNode(side == 0 ? XRNode.LeftHand : XRNode.RightHand);
+            if (d.isValid && d.TryGetHapticCapabilities(out var caps) && caps.supportsImpulse && caps.numChannels > 0)
+                d.SendHapticImpulse(0u, Mathf.Clamp(strength, 0, .65f), Mathf.Clamp(seconds, .015f, .16f));
+        }
+    }
+}

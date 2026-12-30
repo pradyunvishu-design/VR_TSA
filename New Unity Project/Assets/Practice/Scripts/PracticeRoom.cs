@@ -19,6 +19,7 @@ namespace First180.Practice
         {
             resetConfirm=false;
             Paused=!Paused;
+            if (Paused && TryGetComponent<TreatmentManager>(out var care)) care.SuspendTouch();
         }
         public bool EmergencyActive { get; private set; }
         public bool Suspended => Paused || result != null || (session && session.loading);

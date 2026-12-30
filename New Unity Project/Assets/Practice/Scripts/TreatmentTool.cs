@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace First180.Practice
 {
-    public class TreatmentTool : MonoBehaviour
+    public partial class TreatmentTool : MonoBehaviour
     {
         public string actionId;
         [Tooltip("Interaction duration for this game's input. The procedure can supply its own clock.")]

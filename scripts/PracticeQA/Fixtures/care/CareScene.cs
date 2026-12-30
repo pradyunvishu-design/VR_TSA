@@ -1,0 +1,94 @@
+// Narrow stand-ins for equipment visuals, the tracking service and PracticeRoom's presentation.
+// The selected patient, order checks, mistakes and completion come from the production Encounter.
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace First180.Practice
+{
+    static class PracticeInput
+    {
+        public static bool auxiliary;
+        public static bool Held(KeyCode key) => key == KeyCode.R && auxiliary;
+    }
+    static class VRInteractionManager { public static bool Active; }
+    sealed class PracticeSession
+    {
+        static readonly PracticeSession session = new();
+        public static PracticeSession Get() => session;
+        public bool oneHand, vibration = true;
+    }
+    public class PracticePatient : MonoBehaviour { public int patientId; }
+    public class Actor : MonoBehaviour
+    {
+        public Vector3 Facing => Vector3.back;
+        public readonly Dictionary<string,Transform> sockets = new();
+        public Transform Bone(string name) => sockets.TryGetValue(name,out var value) ? value : null;
+    }
+    public class Stage : MonoBehaviour
+    {
+        public Actor actor = new();
+        public Actor ActorFor(Transform person) => actor;
+    }
+    public class PracticeRoom : MonoBehaviour
+    {
+        public Encounter encounter;
+        public bool EmergencyActive = true, Suspended;
+        public bool Assessment => encounter.certification;
+        public float elapsed;
+        public string feedback;
+        public int coaching;
+        public Stage CastStage = new();
+        public PracticePatient[] patients = { new(),new() { patientId = 1 }, new() { patientId = 2 } };
+        public List<string> sounds = new();
+        public CaseResult result;
+        public void CoachTechnique(string text)
+        {
+            if (Assessment) throw new Exception("Assistance in certification");
+            ++coaching;
+            feedback = text;
+        }
+        public void EmitLocalCue(string cue, Vector3 point) => sounds.Add(cue);
+        public bool TryAction(string action)
+        {
+            bool ok = encounter.Perform(action,elapsed);
+            feedback = Assessment ? "Action recorded." : ok ? "Accepted." : "Rejected.";
+            return ok;
+        }
+        public void RecordPlacementError(string action, string detail)
+        {
+            encounter.PlacementError(action,elapsed,detail);
+            feedback = Assessment ? "Action recorded." : "Incorrect placement. " + detail;
+        }
+    }
+    public class ResponderHand : MonoBehaviour
+    {
+        public bool Valid = true;
+        public Transform Pinch = new(), Palm = new(), ToolAnchor = new();
+    }
+    public class FieldInstrument : MonoBehaviour
+    {
+        public Transform ContactPoint = new(), CapGrip = new();
+        public bool detached, guard, phone, held;
+        public float stroke;
+        public static FieldInstrument Mount(TreatmentTool t)
+        {
+            var result = new FieldInstrument();
+            result.transform.parent = t.transform;
+            result.ContactPoint.parent = result.CapGrip.parent = result.transform;
+            result.ContactPoint.localPosition = Vector3.forward * .08f;
+            result.CapGrip.localPosition = Vector3.back * .072f;
+            return result;
+        }
+        public void SetHeld(bool on) => held = on;
+        public void SetCapRemoved(bool off) => detached = off;
+        public void SetGuardExtended(bool on) => guard = on;
+        public void SetCapPull(float travel) => stroke = travel;
+        public void SetCallActive(bool on) => phone = on;
+    }
+    public partial class TreatmentTool { public void InitForTest() => Awake(); }
+    public partial class TreatmentManager
+    {
+        internal void Feed(ToolFrame frame) => Operate(frame);
+    }
+}

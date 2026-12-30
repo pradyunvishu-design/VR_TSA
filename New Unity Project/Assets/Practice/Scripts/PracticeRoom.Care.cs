@@ -57,6 +57,8 @@ namespace First180.Practice
             if (!CanRevise || !SelectingPatient || inspected != id || id < 0 || id >= patients.Length ||
                 !CanObserve(patients[id].transform)) return;
             if (id == encounter.SelectedPatient) { ReturnToCare(); return; }
+            if (encounter.SelectedPatient >= 0 && (Assessment || id == 0) &&
+                TryGetComponent<TreatmentManager>(out var care)) care.EndContact();
             bool correct = encounter.ChoosePatient(id, elapsed);
             diagnosisDeferred = false;
             RevisingPriority = false;
@@ -83,6 +85,13 @@ namespace First180.Practice
                 "That's right. " + encounter.NextInstruction : "That doesn't fit the observations. Check the signs again.";
             PresentInstruction();
             if (!Assessment && encounter.ReadyForHandoff) Complete();
+        }
+
+        internal void CoachTechnique(string note)
+        {
+            if (Assessment || Suspended || !EmergencyActive || string.IsNullOrWhiteSpace(note)) return;
+            feedback = note;
+            PresentInstruction();
         }
 
         public void Perform(string action) => TryAction(action);
@@ -187,6 +196,7 @@ namespace First180.Practice
         {
             if (result != null || encounter == null || !EmergencyActive) return;
             bool escalated = Primary && Primary.Course != null && Primary.Course.Escalated;
+            if (!timeout && !escalated && TryGetComponent<TreatmentManager>(out var care)) care.EndContact();
             encounter.Note(escalated ? "escalation" : timeout ? "timeout" : "handoff", elapsed,
                 escalated ? "Simulated emergency team took over" : timeout ? "Case clock expired" : "Submitted for handoff",
                 ActionKind.Milestone);

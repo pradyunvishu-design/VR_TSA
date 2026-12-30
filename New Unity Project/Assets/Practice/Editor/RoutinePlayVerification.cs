@@ -330,7 +330,7 @@ namespace First180.Practice.Editor
                     var care = room.GetComponent<TreatmentManager>();
                     foreach (var action in room.Definition.actions)
                     {
-                        var tool = Object.FindObjectsByType<TreatmentTool>().Where(t => t.actionId == action)
+                        var tool = Object.FindObjectsByType<TreatmentTool>().Where(t => t.actionId == action && t.Accessible)
                             .OrderBy(t => (t.transform.position - routine.TreatmentMark).sqrMagnitude).First();
                         if (wing) Check(Vector3.Distance(tool.transform.position, routine.TreatmentMark) < 11f,
                             "Local response cart stocks " + action);
@@ -342,8 +342,7 @@ namespace First180.Practice.Editor
                             while (!room.Primary.stabilized && Time.realtimeSinceStartup < settle) yield return null;
                         }
                         care.Grab(tool, eye.transform);
-                        care.Use(target, true, tool.holdSeconds + .1f);
-                        care.Use(target, false, 0);
+                        PracticeProcedureQa.Exercise(care, target);
                         care.Release();
                         float next = Time.unscaledTime + .36f;
                         while (Time.unscaledTime < next) yield return null;

@@ -15,6 +15,8 @@ namespace First180.Practice
         internal LobbyConnections loadingHub;
         public bool loading => transitioning || (loadingHub && !loadingHub.Ready);
         public bool muted;
+        public bool oneHand;
+        public bool vibration = true;
         [NonSerialized] public bool testMode;
         public int pendingId=-1, round;
         public int[] order;

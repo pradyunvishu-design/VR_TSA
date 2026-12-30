@@ -9,6 +9,10 @@ from compile import NETSDK, DOTNET, WORK, DEFAULT_PROJECT, compile_cs, environme
 HERE = Path(__file__).resolve().parent
 FIXTURES = {
     "controllers": ["Hands/ControllerHands", "TreatmentTool"],
+    "care": ["Encounter", "ScenarioCatalog", "Incidents/CaseMetrics", "TreatmentTarget",
+             "TreatmentManager", "TreatmentTool", "Care/ToolFrame", "Care/TreatmentTool.Presentation",
+             "Care/TreatmentManager.Contacts", "Care/InjectorPractice", "Care/TreatmentManager.Injector",
+             "Care/PracticeProcedureQa"],
 }
 
 
@@ -19,7 +23,8 @@ def run(project, name):
     refs = list((NETSDK / "packs/Microsoft.NETCore.App.Ref").glob("*/ref/net8.0/*.dll"))
     out = WORK / "fixtures" / name / (name + ".dll")
     out.parent.mkdir(exist_ok=True, parents=True)
-    compile_cs(out, sources, refs, ["PULSE_TESTS"], executable=True)
+    flags = ["PULSE_TESTS"] + (["UNITY_EDITOR"] if name == "care" else [])
+    compile_cs(out, sources, refs, flags, executable=True)
     out.with_suffix(".runtimeconfig.json").write_text(json.dumps({
         "runtimeOptions": {"tfm": "net8.0", "framework": {"name": "Microsoft.NETCore.App", "version": "8.0.0"}}
     }))

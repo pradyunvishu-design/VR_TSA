@@ -71,7 +71,7 @@ namespace First180.Practice
                         targetLabel = "E  Pick up " + tool.name;
                         if(PracticeInput.Down(KeyCode.E)) care.Grab(tool,view.transform);
                     }
-                    care.Use(hit.distance<2.8f?hit.collider.GetComponentInParent<TreatmentTarget>():null,PracticeInput.Held(KeyCode.F),Time.deltaTime);
+                    care.Point(ray, hit.collider, PracticeInput.Held(KeyCode.F), Time.deltaTime);
                 }
                 var prop = hit.collider.GetComponentInParent<ScenarioProp>();
                 if (prop && prop.Available(hit.distance) && (!care || !care.held))
@@ -108,7 +108,12 @@ namespace First180.Practice
             }
             else
             {
-                var care=room.GetComponent<TreatmentManager>();if(care){care.Use(null,PracticeInput.Held(KeyCode.F),Time.deltaTime);if(PracticeInput.Down(KeyCode.Q))care.Release();}
+                var care = room.GetComponent<TreatmentManager>();
+                if (care)
+                {
+                    if (PracticeInput.Down(KeyCode.Q)) care.Release();
+                    care.Point(ray, null, PracticeInput.Held(KeyCode.F), Time.deltaTime);
+                }
             }
             if (clickedScenery) SetMouseLook(true);
         }

@@ -1,37 +1,174 @@
 using UnityEngine;
+
 namespace First180.Practice
 {
     public partial class TreatmentManager : MonoBehaviour
     {
         public TreatmentTool held;
-        public string status="Pick up equipment: E / grip. Return equipment: Q / release grip.";
+        public string status = "Pick up with E or grip. Return with Q or release.";
         public float progress;
-        TreatmentTarget current;bool latched;
+        PracticeRoom room;
+        TreatmentTarget current;
+        bool latched, previousSecondary;
+
         public void Grab(TreatmentTool tool, Transform hand)
         {
-            if (held || !tool || !tool.Accessible || !hand) return;
+            BindTargets();
+            if (held || !tool || !tool.Accessible || !hand || !room || room.Suspended) return;
             tool.Grab(hand);
             if (!tool.Held) return;
             held = tool;
             progress = 0;
-            latched = false;
+            current = null;
+            latched = previousSecondary = nextAux = false;
+            controller = -1;
+            SeatTrainer();
+            status = held.name + (held.Desktop ? "    F  use    R  operate    Q  return" : "    Trigger  use    Grip  hold");
+            if (held.actionId == "epinephrine" && !room.Assessment && room.EmergencyActive &&
+                room.encounter.Has("safety") && room.encounter.SelectedPatient == 0 && injector.Covered)
+                Report(held.Desktop ? "Confirm the patient's device. Press R to pull the safety top straight off." :
+                    Assisted ? "Aim away from people and use the trigger to remove the blue safety top." :
+                    "Pinch the blue safety top with your free trigger and draw it straight away from the barrel.");
+            Emit("tool.pickup");
         }
-        public void Release(){if(held)held.Release();held=null;current=null;progress=0;latched=false;}
-        public void Use(TreatmentTarget target,bool pressed,float dt)
+
+        // Changes of patient and voluntary handoff finish contact with the previous person.
+        // Releasing the physical grip stays the responsibility of the controller.
+        internal void EndContact()
         {
-            var room=GetComponent<PracticeRoom>();
-            if(!held || !room.EmergencyActive || room.result!=null || room.Paused)return;
-            if(!pressed){progress=0;latched=false;current=null;return;}
-            if(latched)return;
-            bool standalone=held.actionId=="call";
-            if(!standalone && (!target || target.patientId!=room.encounter.SelectedPatient)){progress=0;status="Bring the tool to the selected patient's relevant body area.";return;}
-            if(current!=target){progress=0;current=target;}
-            progress+=dt;status="Using "+held.name+" / "+Mathf.RoundToInt(100*progress/held.holdSeconds)+"%";
-            if(progress<held.holdSeconds)return;
-            latched=true;progress=0;
-            if(!standalone && !target.Accepts(held.actionId)){room.RecordPlacementError(held.actionId);status="Placement recorded.";return;}
-            room.Perform(held.actionId);status="Interaction recorded. Release trigger before another action.";
+            if (!held) return;
+            if (held.actionId == "epinephrine") PutDownInjector(false);
+            current = null;
+            progress = 0;
+            latched = true;
         }
-        void OnDisable(){Release();}
+
+        void OnApplicationFocus(bool focus) { if (!focus) SuspendTouch(); }
+        void OnApplicationPause(bool paused) { if (paused) SuspendTouch(); }
+
+        public void Release() => ReturnTool(false);
+        public void Interrupt() => ReturnTool(true);
+
+        void ReturnTool(bool interrupted)
+        {
+            if (held)
+            {
+                if (room && room.EmergencyActive && room.result == null)
+                {
+                    if (held.actionId == "epinephrine")
+                        PutDownInjector(interrupted || room.Suspended);
+                    if (!interrupted) Emit("tool.return");
+                }
+                held.Release();
+            }
+            held = null;
+            current = null;
+            supporting = null;
+            helperGlove = null;
+            controller = -1;
+            progress = 0;
+            latched = previousSecondary = nextAux = false;
+            status = "Pick up with E or grip. Return with Q or release.";
+        }
+
+        void Report(string guidance)
+        {
+            if (!room) return;
+            status = room.Assessment ? "Interaction recorded." : guidance;
+            if (!room.Assessment) room.CoachTechnique(guidance);
+        }
+
+        void Note(string key, string detail)
+        {
+            if (room && room.EmergencyActive && room.result == null)
+                room.encounter.Note(key, room.elapsed, detail);
+        }
+
+        void Emit(string cue)
+        {
+            if (room && held) room.EmitLocalCue(cue, held.transform.position);
+        }
+
+        void Miss(string explanation)
+        {
+            if (!room || !held) return;
+            room.RecordPlacementError(held.actionId, explanation);
+            status = room.Assessment ? "Interaction recorded." : explanation;
+        }
+
+        bool Commit(string action)
+        {
+            if (!room) return false;
+            bool ok = room.TryAction(action);
+            status = room.Assessment ? "Interaction recorded." : room.feedback;
+            return ok;
+        }
+
+        // The desktop, assisted grip and Editor exercises use the same procedure states.
+        public void Use(TreatmentTarget target, bool pressed, float dt, bool operate = false)
+        {
+            if (!held) return;
+            BindTargets();
+            Operate(new ToolFrame(target, pressed, operate, dt, true));
+        }
+
+        void Operate(in ToolFrame frame)
+        {
+            if (!held || !room || !room.EmergencyActive || room.Suspended) return;
+            string action = held.actionId;
+            bool secondary = frame.secondary && !previousSecondary;
+            previousSecondary = frame.secondary;
+            if (action != "call" && room.encounter.SelectedPatient < 0)
+            {
+                if (frame.pressed && !room.Assessment)
+                    status = "Check the person and choose who needs help first.";
+                return;
+            }
+            if (action == "epinephrine")
+            {
+                UseInjector(frame, secondary);
+                return;
+            }
+            TimedContact(frame, action);
+        }
+
+        void TimedContact(in ToolFrame frame, string action)
+        {
+            if (!frame.pressed)
+            {
+                progress = 0;
+                latched = false;
+                current = null;
+                return;
+            }
+            if (latched) return;
+            bool phone = action == "call";
+            var target = phone ? null : frame.target;
+            if (!phone && (!target || target.patientId != room.encounter.SelectedPatient))
+            {
+                progress = 0;
+                current = null;
+                if (!room.Assessment) status = "Bring the equipment to the selected person.";
+                return;
+            }
+            if (current != target)
+            {
+                progress = 0;
+                current = target;
+            }
+            progress += frame.dt / Mathf.Max(.1f, held.holdSeconds);
+            status = held.name + "    " + Mathf.RoundToInt(100 * Mathf.Clamp01(progress)) + "%";
+            if (progress < .99999f) return;
+            latched = true;
+            progress = 0;
+            if (!phone && !target.Accepts(action))
+            {
+                Miss("Check the placement of " + held.name.ToLowerInvariant() + ".");
+                return;
+            }
+            if (Commit(action) && phone && held.Art) held.Art.SetCallActive(true);
+        }
+
+        void OnDisable() => Interrupt();
     }
 }

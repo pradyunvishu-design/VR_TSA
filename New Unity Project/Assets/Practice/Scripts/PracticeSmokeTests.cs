@@ -52,9 +52,9 @@ namespace First180.Practice
             wrongRoom.Inspect(2);
             Check(wrongRoom.inspected==0 && wrongRoom.observation==wrongRoom.Definition.symptoms,"Bystander inspection cannot replace selected patient findings during care");
             var wrongCare=wrongRoom.GetComponent<TreatmentManager>();
-            var wrongTool=FindObjectsByType<TreatmentTool>().First(t=>t.actionId=="epinephrine");
+            var wrongTool=FindObjectsByType<TreatmentTool>().First(t=>t.actionId=="epinephrine" && t.Accessible);
             var wrongTarget=FindObjectsByType<TreatmentTarget>().First(t=>t.patientId==0 && t.Accepts("monitor"));
-            wrongCare.Grab(wrongTool,Camera.main.transform);wrongCare.Use(wrongTarget,true,3);wrongCare.Release();
+            wrongCare.Grab(wrongTool,Camera.main.transform);PracticeProcedureQa.Exercise(wrongCare,wrongTarget);wrongCare.Release();
             yield return null;
             var display=wrongRoom.transform.Find("ROOK instructor display");
             var portrait=display ? display.GetComponentInChildren<UnityEngine.UI.RawImage>() : null;
@@ -272,7 +272,7 @@ namespace First180.Practice
             var care=room.GetComponent<TreatmentManager>();var hand=Camera.main.transform;
             foreach(string action in room.Definition.actions)
             {
-                var tool=FindObjectsByType<TreatmentTool>().FirstOrDefault(t=>t.actionId==action);
+                var tool=FindObjectsByType<TreatmentTool>().FirstOrDefault(t=>t.actionId==action && t.Accessible);
                 var target=FindObjectsByType<TreatmentTarget>().FirstOrDefault(t=>t.patientId==0 && t.Accepts(action));
                 Check(tool!=null && (target!=null || action=="call"),"Equipment and contact target for "+action);
                 if(!tool)continue;
@@ -281,7 +281,7 @@ namespace First180.Practice
                     float deadline=Time.time+5f;
                     while (!room.Primary.stabilized && Time.time<deadline) yield return null;
                 }
-                care.Grab(tool,hand);care.Use(target,true,tool.holdSeconds+.1f);care.Use(target,false,0);care.Release();
+                care.Grab(tool,hand);PracticeProcedureQa.Exercise(care,target);care.Release();
                 yield return new WaitForSeconds(.4f);
             }
             if(room.Assessment) room.Complete();
