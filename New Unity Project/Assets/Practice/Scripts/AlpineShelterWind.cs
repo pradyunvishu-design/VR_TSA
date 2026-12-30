@@ -14,7 +14,7 @@ namespace First180.Practice
         {
             if (!room) return;
             foreach (var source in room.GetComponents<AudioSource>())
-                if (source.loop && source.clip && source.clip.name == "Room air") wind = source;
+                if (source.loop && source.clip && (source.clip.name == "Room air" || source.clip.name == "room_trail")) wind = source;
             var camera = Camera.main;
             if (camera) listener = camera.transform;
         }

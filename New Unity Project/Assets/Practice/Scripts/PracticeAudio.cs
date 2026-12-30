@@ -2,69 +2,159 @@ using UnityEngine;
 
 namespace First180.Practice
 {
-    public class PracticeAudio : MonoBehaviour
+    public partial class PracticeAudio : MonoBehaviour
     {
-        AudioSource heart, ambience, effects, breathing;
-        AudioClip pulse, warning, ping, breath;
-        AudioClip incidentSound;
-        float nextBeat;
-        AudioClip generatedRoomAir;
         static readonly string[] LocationLoops = { "Cafe", "Commons", "Road", "Workshop" };
         public Transform robot;
+        readonly ClipShelf shelf=new ClipShelf();
+        PracticeSession session;
+        PracticeRoom room;
+        AudioSource ambience, buttons;
+        RoomBus bus;
+        PointSound heart, breath, incident;
+        BeatClock clock;
+        BreathSound previous;
+        AudioClip pulse, air, onset;
+        bool hushing, finished;
+
         void Awake()
         {
-            ambience=gameObject.AddComponent<AudioSource>();
-            effects=gameObject.AddComponent<AudioSource>();
-            pulse=MakeTone("Heartbeat",0.36f,60,true);
-            warning=MakeTone("Incident",0.8f,190,false);
-            ping=MakeTone("Robot acknowledgment",0.15f,640,false);
-            var room = GetComponent<PracticeRoom>();
-            if (room && room.scenarioId >= 0)
+            room=GetComponent<PracticeRoom>();
+            if (!room) { enabled=false; return; }
+            session=PracticeSession.Get();
+            bus=new RoomBus();
+            bus.Read(session,false,false,false,false,0f);
+            InstallSources();
+            room.LocalCue+=AtPoint;
+            room.ActionCommitted+=ActionSound;
+            int id=room.scenarioId;
+            string place=CueDirectory.Place(id);
+            ambience=FlatSource(SoundGroup.World);
+            buttons=FlatSource(SoundGroup.Controls);
+            ambience.clip=shelf.Take("room_"+place);
+            if (!ambience.clip && (uint)id<LocationLoops.Length)
+                ambience.clip=Resources.Load<AudioClip>("LocationSound/"+LocationLoops[id]);
+            if (!ambience.clip) ambience.clip=shelf.Keep(MakeAmbience());
+            ambience.loop=true;
+            ambience.Play();
+
+            if ((uint)id<IncidentNames.Length && room.patients!=null && room.patients.Length>0 && room.patients[0])
             {
-                var patient = room.patients[0].transform;
-                heart = PatientSource("Patient heartbeat", patient, 1.05f, 14f);
-                breathing = PatientSource("Patient breathing", patient, 1.45f, 10f);
-                breath = MakeBreath();
-                breathing.clip = breath;
-                breathing.loop = true;
-                breathing.volume = 0f;
-                breathing.Play();
+                var patient=room.patients[0].transform;
+                heart=bus.Point(PatientSource("Patient heartbeat",patient,1.05f,14f),SoundGroup.Patient);
+                breath=bus.Point(PatientSource("Patient breathing",patient,1.45f,10f),SoundGroup.Patient);
+                air=shelf.Keep(MakeBreath());
+                breath.source.clip=air;
+                breath.source.loop=true;
+                breath.source.volume=0;
+                breath.source.Play();
+                onset=shelf.Take("incident_"+place);
+                if (!onset) onset=shelf.Keep(MakeIncidentSound(id));
             }
-            if (room && room.scenarioId >= 0 && room.scenarioId < IncidentNames.Length)
-                incidentSound = MakeIncidentSound(room.scenarioId);
-            if (room && room.scenarioId >= 0 && room.scenarioId < LocationLoops.Length)
-                ambience.clip = Resources.Load<AudioClip>("LocationSound/" + LocationLoops[room.scenarioId]);
-            if (!ambience.clip) ambience.clip = generatedRoomAir = MakeAmbience();
-            ambience.loop=true;ambience.volume=0.08f;ambience.Play();
             if (robot) robot.gameObject.SetActive(false);
         }
+
+        AudioSource FlatSource(SoundGroup group)
+        {
+            var s=gameObject.AddComponent<AudioSource>();
+            s.playOnAwake=false;
+            s.volume=0f;
+            s.spatialBlend=0;
+            bus.Send(s,group);
+            return s;
+        }
+
         void Update()
         {
-            var room=GetComponent<PracticeRoom>();
-            var session=PracticeSession.Get();
-            AudioListener.volume=session.MasterGain*.8125f;
-            if (heart) heart.volume=session.options.Mix(Choice.Patient);
-            effects.volume=session.options.Mix(Choice.Action);
-            if(room && room.EmergencyActive && !room.Paused && room.result==null)
+            if (!room || !session) return;
+            float dt=Mathf.Clamp(Time.unscaledDeltaTime,0f,.2f);
+            bool active=room.EmergencyActive && room.result==null;
+            hushing=active && room.elapsed<1.55f;
+            bool talking=room.Talk && room.Talk.ShowingCaption;
+            bus.Read(session,room.Paused || session.loading,active,talking,hushing,dt);
+            buttons.volume=bus.Gain(SoundGroup.Controls);
+            ambience.volume=(bus.Ready ? room.scenarioId==4 ? .28f : .07f : 0f) *
+                bus.Bed*bus.Gain(SoundGroup.World);
+            UpdateSpots(dt);
+            UpdateTouches(dt);
+            UpdatePatient(dt,active,talking);
+            if (!finished && room.result!=null)
             {
-                var state=room.patients[0].GetComponent<PatientManager>();
-                float bpm=state?state.heartRate:90;
-                if(Time.time>=nextBeat) { heart.PlayOneShot(pulse,state && state.stability<35?.65f:.35f);nextBeat=Time.time+60f/Mathf.Max(35,bpm); }
-                breathing.volume=(room.scenarioId==1 && state && !state.treated?.015f:.12f)*session.options.Mix(Choice.Patient);
-                breathing.pitch=state && state.treated?.8f:1.25f;
+                finished=true;
+                ButtonSound("case_end",.24f);
             }
-            else if(breathing) breathing.volume=0;
-            ambience.volume=(room && room.Paused?0:room && room.scenarioId==4?.28f:.07f)*session.options.Mix(Choice.World);
         }
+
+        void UpdatePatient(float dt,bool active,bool talking)
+        {
+            if (heart==null) return;
+            if (incident!=null) incident.Mix(dt,active && room.elapsed<=onset.length+.1f ? .85f : 0f);
+            var state=room.Primary;
+            if (!active || !state || !bus.Ready)
+            {
+                heart.Mix(dt,0f);
+                breath.Mix(dt,0f);
+                return;
+            }
+            float pulseTrim=ClinicalSound.PulseGain(state.stability,state.Stage);
+            heart.Mix(dt,pulseTrim*(talking ? .68f : 1f));
+            if (clock.Advance(Time.deltaTime,state.heartRate,pulseTrim>0f))
+            {
+                var clip=shelf.Take("heartbeat");
+                if (!clip && !pulse) pulse=shelf.Keep(MakePulse());
+                heart.source.PlayOneShot(clip ? clip : pulse);
+            }
+
+            bool blocked=room.scenarioId==1 && (state.Course==null || !state.Course.ObstructionCleared);
+            var next=ClinicalSound.Breath(room.scenarioId,state.Stage,blocked,state.breathing);
+            if (previous!=next)
+            {
+                previous=next;
+                if (next!=BreathSound.None)
+                {
+                    var clip=shelf.Take(ClinicalSound.BreathKey(next));
+                    var s=breath.source;
+                    if (s.clip!=(clip ? clip : air))
+                    {
+                        s.clip=clip ? clip : air;
+                        s.Play();
+                    }
+                    s.pitch=clip ? 1f : next==BreathSound.Strained ? 1.27f : next==BreathSound.Rest ? 1f : .8f;
+                }
+            }
+            float trim=next==BreathSound.None ? 0 : next==BreathSound.Strained ? .22f : .13f;
+            breath.Mix(dt,trim*(talking ? .6f : 1f));
+        }
+
         public void SignalIncident(Transform patient)
         {
-            // The first sound belongs to the scene. Both ears receive a cue from
-            // the person's actual location, including when the player faces away.
-            var source = PatientSource("Incident sound", patient, .85f, 48f);
-            source.clip = incidentSound;
-            source.volume = .85f*PracticeSession.Get().options.Mix(Choice.World);
+            if (!patient || !onset || incident!=null) return;
+            var source=PatientSource("Incident sound", patient, .85f, 48f);
+            incident=bus.Point(source,SoundGroup.World,true);
+            source.clip=onset;
+            incident.Mix(0f,.85f);
             source.Play();
         }
+
+        public void Feedback(bool correct)
+        {
+            if (room && !room.Assessment)
+                ButtonSound(correct ? "training_success" : "training_retry",correct ? .32f : .28f);
+        }
+
+        void ActionSound(string action,bool correct)
+        {
+            if (correct && action=="call") ButtonSound("phone_connect",.36f);
+        }
+
+        void ButtonSound(string key,float trim)
+        {
+            if (!buttons || !session || !CueDirectory.Find(key,out var spec) || spec.group!=SoundGroup.Controls) return;
+            var clip=shelf.Take(key);
+            buttons.volume=bus.Gain(SoundGroup.Controls);
+            if (clip) buttons.PlayOneShot(clip,trim);
+        }
+
         static AudioSource PatientSource(string name, Transform patient, float height, float range)
         {
             var source = new GameObject(name).AddComponent<AudioSource>();
@@ -130,23 +220,25 @@ namespace First180.Practice
         static float Impact(float t, float decay) => t < 0f ? 0f : Mathf.Exp(-t * decay);
         static float Burst(float t, float start, float end) =>
             t <= start || t >= end ? 0f : Mathf.Sin(Mathf.PI * (t - start) / (end - start));
-        public void Feedback(bool correct){effects.PlayOneShot(correct?ping:warning,correct?.2f:.12f);}
         static AudioClip MakeBreath()
         {
             const int rate=22050;float[] samples=new float[rate*3];var random=new System.Random(22);float last=0;
             for(int i=0;i<samples.Length;i++){float t=(float)i/rate;last=last*.75f+(float)(random.NextDouble()*2-1)*.25f;samples[i]=last*Mathf.Max(0,Mathf.Sin(t/3*Mathf.PI*2));}
             var clip=AudioClip.Create("Procedural breathing",samples.Length,1,rate,false);clip.SetData(samples,0);return clip;
         }
-        static AudioClip MakeTone(string name,float duration,float frequency,bool heartbeat)
+        static AudioClip MakePulse()
         {
-            int rate=22050;float[] samples=new float[(int)(duration*rate)];
-            for(int i=0;i<samples.Length;i++)
+            const int rate=22050;
+            var samples=new float[(int)(rate*.36f)];
+            for (int i=0;i<samples.Length;i++)
             {
                 float t=(float)i/rate;
-                float env=heartbeat ? Mathf.Exp(-t*40)+0.65f*Mathf.Exp(-Mathf.Abs(t-0.15f)*50) : Mathf.Sin(Mathf.PI*t/duration)*0.3f;
-                samples[i]=Mathf.Sin(2*Mathf.PI*frequency*t)*env*0.65f;
+                float env=Mathf.Exp(-t*40)+.65f*Mathf.Exp(-Mathf.Abs(t-.15f)*50);
+                samples[i]=Mathf.Sin(2f*Mathf.PI*60*t)*env*.65f;
             }
-            var clip=AudioClip.Create(name,samples.Length,1,rate,false);clip.SetData(samples,0);return clip;
+            var clip=AudioClip.Create("Heartbeat",samples.Length,1,rate,false);
+            clip.SetData(samples,0);
+            return clip;
         }
         static AudioClip MakeAmbience()
         {
@@ -157,9 +249,12 @@ namespace First180.Practice
         }
         void OnDestroy()
         {
-            if(incidentSound) Destroy(incidentSound);
-            if(pulse) Destroy(pulse);if(warning) Destroy(warning);if(ping) Destroy(ping);if(breath)Destroy(breath);
-            if(generatedRoomAir) Destroy(generatedRoomAir);
+            if (room)
+            {
+                room.LocalCue-=AtPoint;
+                room.ActionCommitted-=ActionSound;
+            }
+            shelf.Dispose();
         }
     }
 }

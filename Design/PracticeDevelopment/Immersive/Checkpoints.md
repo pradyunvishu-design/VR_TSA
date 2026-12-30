@@ -665,3 +665,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** Across 10,000 seeded normal visits, no matching seated and walking pair came within 3 m, and no pair of matching walking paths came within 4 m. This geometric check excludes emergency detours. All seven adult models still appear at every seat across the sample. The separate still is an offline Blender FBX comparison. Six managed compilations, the staged scenes, rules and interaction checks passed.
 
 **Capture next.** In Unity Play Mode, use café visit 180. In Scene view face the east window with Seated guests and the approaching walker expanded. Capture Olivia at the table and Amara in the aisle. Follow the two longer routes through the parcel handoff and the workshop aisle to check sight lines.
+
+## 82 • 2026-12-30 | Hear what happened and where
+
+**Change.** `PracticeAudio` connects the 30 surveyed anchors and local actions to source pools, six group gains, wall filtering, room ducking and a pause-aware heart and breath mix. Complete obstruction has no audible breath. The team can replace [rehearsal cues](AudioList/README.md) individually. [Signal path and settings](Acoustics/Runtime.md).
+
+**Evidence.** 340 managed audio routing checks passed, including every anchor, overlapping footsteps and actions, pauses, occlusion, recovery, team take selection, muted controls, assessment feedback and cleanup. The 30 FBX anchors and 10,240 discovery schedules passed their offline checks. All six staged compilations and the prior suite passed. Level, clarity, spatial rendering and CPU need a live listening pass.
+
+**Capture next.** In Play Mode at the café counter, expand Venue sound. Select the lead character’s Incident sound as the cup lands, show the 3D AudioSource and filter, then include Audio Profiler while approaching from a side aisle.

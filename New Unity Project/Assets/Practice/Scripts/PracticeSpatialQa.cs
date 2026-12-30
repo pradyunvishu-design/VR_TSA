@@ -195,9 +195,12 @@ namespace First180.Practice
             check(audio.Where(source=>source.clip).All(source=>
                     !UnityEditor.AssetDatabase.GetAssetPath(source.clip).Contains("/PracticeVoice/")),
                   "ROOK instruction dispatch does not assign a voice clip");
-            check(audio.Any(source=>source.clip && source.loop && source.clip.name=="Procedural breathing") &&
-                  audio.Any(source=>source.clip && source.loop &&
-                    UnityEditor.AssetDatabase.GetAssetPath(source.clip).Contains("/LocationSound/")),
+            check(audio.Any(source=>source.clip && source.loop && source.spatialBlend==1f &&
+                    source.gameObject.name=="Patient breathing" &&
+                    (source.clip.name=="Procedural breathing" || source.clip.name.StartsWith("breath_",StringComparison.Ordinal))) &&
+                  audio.Any(source=>source.clip && source.loop && source.spatialBlend==0 &&
+                    (UnityEditor.AssetDatabase.GetAssetPath(source.clip).Contains("/LocationSound/") ||
+                    source.clip.name=="room_"+CueDirectory.Place(room.scenarioId))),
                   "Breathing and room ambience remain configured during caption-only guidance");
             panel.RefreshPanel(true);
             var prioritize=Button(panel,"Prioritize inspected patient");
