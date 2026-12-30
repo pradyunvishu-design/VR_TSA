@@ -177,7 +177,7 @@ namespace First180.Practice
             if (actor.position.z < -11f)
             {
                 start = Floor(-6.6f,-13.4f);
-                pickup = Floor(-7.14f,-16.17f);
+                pickup = Floor(-7.34f,-16.17f);
                 item = wingCounter + Vector3.up * halfHeight;
                 prop.position = item;
                 // Take the west aisle around the island; the final turn reaches either discovery spot.
@@ -363,11 +363,11 @@ namespace First180.Practice
                     : grip;
             }
 
-            public void Interrupt()
+            public void Interrupt(Vector3? landing = null)
             {
                 walker.ReturnToMark(mark);
                 startDrop = prop.position;
-                endDrop = mark + new Vector3(.46f, halfHeight, .32f);
+                endDrop = landing ?? (mark + new Vector3(.46f, halfHeight, .32f));
             }
 
             public void Release(float dt)
@@ -393,7 +393,7 @@ namespace First180.Practice
         internal void AlignCastProp(PulseCastActor person)
         {
             if (!forCare && person.Anchor == lead.actor) lead.AlignGrip(person);
-            else if (person.Anchor == peer.actor) peer.AlignGrip(person);
+            else if (!forCare && person.Anchor == peer.actor) peer.AlignGrip(person);
             int index = person.Slot - CastRoster.FirstWitness;
             if (index < 0 || index >= witnesses.Length) return;
             var witness = witnesses[index];
@@ -437,7 +437,7 @@ namespace First180.Practice
             else
             {
                 lead.Release(dt);
-                if (!peerFace) peer.Release(dt);
+                peer.Release(peerFace ? .72f * dt : dt);
                 ObservePeer(dt);
             }
             foreach (var witness in witnesses)
@@ -490,7 +490,7 @@ namespace First180.Practice
             if (forCare) return;
             forCare = true;
             lead.Interrupt();
-            peer.Interrupt();
+            peer.Interrupt(peerFace ? PeerLanding() : (Vector3?)null);
             Physics.SyncTransforms();
             NoticeIncident();
         }

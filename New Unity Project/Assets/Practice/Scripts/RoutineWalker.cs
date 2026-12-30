@@ -22,6 +22,7 @@ namespace First180.Practice
             "UpperArm_L", "UpperArm_R", "Forearm_L", "Forearm_R", "Hand_L", "Hand_R", "Chest" };
 
         public Transform Hand => joints[(int)Joint.RightHand];
+        internal VenueArmPose ArmPose { get; private set; }
         public Vector3 Position => actor.position;
         public Vector3 Facing => actor.TransformDirection(facingInActor);
         public float Distance { get; private set; }
@@ -98,6 +99,7 @@ namespace First180.Practice
 
         public void Restore()
         {
+            ArmPose = default;
             if (!applied) return;
             for (int i = 0; i < joints.Length; i++) if (joints[i]) joints[i].localRotation = before[i];
             applied = false;
@@ -111,6 +113,7 @@ namespace First180.Practice
             Vector3 front = Vector3.ProjectOnPlane(actor.TransformDirection(facingInActor), Vector3.up).normalized;
             Vector3 right = Vector3.Cross(Vector3.up, front);
             float left = Mathf.Sin(phase) * intensity, rightSwing = -left;
+            ArmPose = new VenueArmPose(left, carry, reach, support, gesture);
             Rotate(Joint.LeftThigh, right, -23f * left);
             Rotate(Joint.RightThigh, right, -23f * rightSwing);
             Rotate(Joint.LeftShin, right, 31f * Mathf.Max(0f, -Mathf.Cos(phase)) * intensity);

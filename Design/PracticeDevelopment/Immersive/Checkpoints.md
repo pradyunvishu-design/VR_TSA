@@ -385,3 +385,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** 31,882 procedure assertions and 2,730 checks across 210 simulated conversations passed, including held input, manual fallback, no automatic redial, connectivity and controller loss. Six compile configurations and 811,268 rules assertions passed. The opt-in Editor practice run now enters digits, confirms the venue and waits for the connection via the same local controls. Microphone access and real input hardware remain untested.
 
 **Capture next.** Select a phone from the response kit in Play mode. Capture the simulation keypad and the uncredited call in the event log, then the confirmed connection with the named location. Switch voice input off. Hold and release the conversation button to show that the menu is still visible. All numbers remain local to this exercise.
+
+## 47 • 2026-12-30 | Fitted pickups, arm swing and meals
+
+**Change.** The walking rig now accounts for each cast member's arm length, outer layers and the item being carried. The tray stays on the supporting palm while the opposite hand lifts the sandwich. Diagonally facing walkers carry full-size items. The west pickup moved 20 cm, and a second visitor interrupted mid-errand can release their prop instead of dragging it along with a reaction.
+
+**Evidence.** A denser meal test caught Evelyn's forearm cutting through the cardigan. A 30 mm forward adjustment cleared all 602 sampled lifts on seven adults at both body detail levels. The wider Blender reimport run reported no flagged contacts across 11,550 counter poses, 98 loaded grips, 252 eating and reading poses, and 70 resets. All five venue reimports and their route checks passed with the new pickup coordinate read directly from the runtime. The six managed compile configurations and 811,268 rules assertions also passed. This is a sampled model check. Moving real-time transitions and the second visitor's release still need Play mode.
+
+**Capture next.** In Relay Hall select the adult's hand, forearm, tray and Sandwich. Capture reaching at the west counter, a bite in side view and the interrupted meal at onset. At Parcel Exchange select the kit-carrying helper and show the loaded hands. In the café turn the camera toward the second visitor as the incident begins.

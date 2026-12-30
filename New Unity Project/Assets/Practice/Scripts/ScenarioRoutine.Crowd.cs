@@ -92,7 +92,11 @@ namespace First180.Practice
                     walker.walker.Face(interest - start, 1f);
                 }
                 if (role == 1 || role == 6)
-                    walker.carried = stations.CrowdProp(id, walker.walker.Actor, walker.walker.GripCenter(false));
+                {
+                    // Fit dimensions in the room basis before inheriting the pedestrian's yaw.
+                    walker.carried = stations.CrowdProp(id, transform, walker.walker.GripCenter(false));
+                    if (walker.carried) walker.carried.SetParent(walker.walker.Actor, true);
+                }
             }
         }
     }

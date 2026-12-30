@@ -52,8 +52,10 @@ def paths(index):
             routes.extend((chain[:3],chain[3:5],chain[5:7]))
         elif len(chain)==3:
             routes.append(chain)
-    routes.append([(-6.60,0,-13.40),(-7.14,0,-16.17),(-5,0,-16.17),(-5,0,-15),(-3,0,-15)])
-    routes.append([(-5,0,-16.17),(-5,0,-21),(3,0,-21)])
+    west = points(routine.split("Errand Prepare(")[1].split("else path = Approach(")[0],"Floor")
+    assert len(west)==3, "Recheck the public wing start, pickup and aisle turn"
+    routes.append([*west,(-5,0,-15),(-3,0,-15)])
+    routes.append([west[-1],(-5,0,-21),(3,0,-21)])
     assert len(routes)>=13, "Review changes to the errand routes"
     return routes
 

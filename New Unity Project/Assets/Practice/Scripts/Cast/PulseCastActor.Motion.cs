@@ -73,6 +73,7 @@ namespace First180.Practice
             float beat = Mathf.Sin(localSeconds * 4.1f + phase);
             Vector3 goal;
             Vector3 outward = right * .65f - up;
+            if (AnimateHeldItem(t,w)) return;
             switch (activity)
             {
                 case VenueActivity.Phone:

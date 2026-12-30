@@ -19,7 +19,7 @@ namespace First180.Practice
                     for (int i = 0; i < 4; i++)
                         art.Create(1, returnCart, "Returned tray", returnCart.position + new Vector3(-.41f, .965f + i * .026f, .01f));
                     var tray = art.Create(1, room, "Lunch tray", center);
-                    art.Create(2, tray, "Sandwich", center + Vector3.up * .061f);
+                    art.Create(2, tray, "Sandwich", center + Vector3.up * .029f);
                     return tray;
                 case 2:
                     var dock = Cart("Parcel dispatch", new Vector3(-6.52f, 0, 1.36f), "DISPATCH");
@@ -65,7 +65,7 @@ namespace First180.Practice
                 case 0: return art.Create(0, room, "Window-table coffee", center);
                 case 1:
                     var tray = art.Create(1, room, "Servery lunch tray", center);
-                    art.Create(2, tray, "Sandwich", center + Vector3.up * .061f);
+                    art.Create(2, tray, "Sandwich", center + Vector3.up * .029f);
                     return tray;
                 case 2:
                     Cart("Parcel sorting trolley", new Vector3(6.9f,0,3.48f), "OUTBOUND");

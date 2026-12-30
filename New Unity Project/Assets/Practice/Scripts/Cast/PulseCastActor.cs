@@ -162,6 +162,7 @@ namespace First180.Practice
                 return "Close mesh is missing one of the five facial channels.";
             InstallLevels(material);
             if (patient) FitTreatmentSockets();
+            CaptureVenueArms();
             foreach (var joint in motion) joint.Apply();
             return null;
         }
@@ -250,11 +251,13 @@ namespace First180.Practice
                 return;
             }
             if (distanceSquared < 196f || patient || IsTalking) Express(dt);
+            RetargetVenueArms(dt);
             AnimateActivity(dt);
             ClearTorso();
             if (patient) UpdateClinicalPresentation();
             Acknowledge();
             if (routine) routine.AlignCastProp(this);
+            AlignVenueProp(dt);
         }
 
         void Express(float dt)
