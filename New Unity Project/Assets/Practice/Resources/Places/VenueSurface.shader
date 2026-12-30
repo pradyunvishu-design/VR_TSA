@@ -71,7 +71,12 @@ Shader "PULSE/Places/Daylit surfaces"
                 float2 dx = ddx(uv), dy = ddy(uv);
                 float2 lx = clamp(ddx(i.uv.zw), -.0018, .0018);
                 float2 ly = clamp(ddy(i.uv.zw), -.0018, .0018);
-                half4 grain = tex2D(_Grain, uv) - .5h;
+                // Finish is constant across each triangle. Take derivatives before
+                // branching so the grain keeps its filtered footprint at edges.
+                half4 grain = 0;
+                UNITY_BRANCH
+                if ((finish >= 1 && finish <= 6) || (finish >= 11 && finish <= 14))
+                    grain = tex2Dgrad(_Grain, uv, dx, dy) - .5h;
                 half shine = 0;
                 if (finish == 1) { c *= 1 + grain.r; shine = .055h; }
                 else if (finish == 2) { c *= 1 + grain.g; shine = .09h; }
@@ -132,13 +137,19 @@ Shader "PULSE/Places/Daylit surfaces"
                 if (i.uv.z > 0)
                     c *= 1.5h * tex2Dgrad(_Bounce, i.uv.zw, lx, ly).rgb;
 
-                half3 n = normalize(i.normal);
-                half3 eye = normalize(_WorldSpaceCameraPos - i.world);
-                half3 ray = reflect(-eye, n);
-                half rim = pow(saturate(1 - dot(n, eye)), 3);
-                half sky = smoothstep(-.18h, .65h, ray.y);
-                half sun = pow(saturate(dot(ray, _WorldSpaceLightPos0.xyz)), 46);
-                c += shine * (rim * (.16h + sky * .42h) + .07h * sky + .7h * sun);
+                // Matte paint, cloth and luminous lettering have no reflection term.
+                UNITY_BRANCH
+                if (shine > 0)
+                {
+                    half3 n = normalize(i.normal);
+                    half3 eye = normalize(_WorldSpaceCameraPos - i.world);
+                    half3 ray = reflect(-eye, n);
+                    half edge = saturate(1 - dot(n, eye));
+                    half rim = edge * edge * edge;
+                    half sky = smoothstep(-.18h, .65h, ray.y);
+                    half sun = pow(saturate(dot(ray, _WorldSpaceLightPos0.xyz)), 46);
+                    c += shine * (rim * (.16h + sky * .42h) + .07h * sky + .7h * sun);
+                }
                 if (finish != 9 && finish != 10)
                     c *= lerp(.69h, 1, SHADOW_ATTENUATION(i));
                 #if !defined(UNITY_COLORSPACE_GAMMA)

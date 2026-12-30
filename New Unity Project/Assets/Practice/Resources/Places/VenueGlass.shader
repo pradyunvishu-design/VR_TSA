@@ -41,7 +41,9 @@ Shader "PULSE/Places/Glazing"
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
                 half3 eye = normalize(_WorldSpaceCameraPos - i.world);
-                half grazing = pow(1 - saturate(abs(dot(normalize(i.normal), eye))), 4);
+                half edge = 1 - saturate(abs(dot(normalize(i.normal), eye)));
+                half squared = edge * edge;
+                half grazing = squared * squared;
                 half sky = smoothstep(-.3h, .6h, reflect(-eye, i.normal).y);
                 return fixed4(lerp(half3(.33h, .48h, .48h), half3(.86h, .93h, 1), sky), .075h + .24h * grazing);
             }

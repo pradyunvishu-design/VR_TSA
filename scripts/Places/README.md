@@ -8,7 +8,7 @@ From the repository root on macOS, with `uv` available, the following commands r
 
 ```sh
 uv venv tmp/places-py --python 3.13
-uv pip install --python tmp/places-py/bin/python bpy==5.3.1 embreex==4.4.0.post1 numpy==2.6.0 pillow==13.0.0 scipy==1.18.1 requests==2.34.2
+uv pip install --python tmp/places-py/bin/python bpy==5.3.1 embreex==4.4.0.post1 numpy==2.6.0 pillow==13.0.0 scipy==1.18.1 requests==2.34.2 pyyaml==6.0.5
 tmp/places-py/bin/python -B scripts/Places/build.py switchback --fonts --preview Arrival Espresso --width 1350 --aa 2
 tmp/places-py/bin/python -B scripts/Places/check_places.py switchback --geometry-only
 ```
@@ -37,6 +37,17 @@ A shader preflight can use the standalone Khronos glslang executable with Unityâ
 ```sh
 tmp/places-py/bin/python -B scripts/Places/check_shaders.py /path/to/glslang /Applications/Unity/Hub/Editor/6000.5.10f1/Unity.app/Contents/Resources/CGIncludes
 ```
+
+## Rendering checks
+
+The [render budget](../../Design/PracticeDevelopment/Immersive/Places/RenderBudget.md) records the camera sample, compression settings, estimated memory, optional test codecs and targets for device review. These two read-only checks use the tools above and the checked-in assets. Keep the existing texture GUIDs when regenerating artwork.
+
+```sh
+tmp/places-py/bin/python -B scripts/Places/check_render_cost.py
+tmp/places-py/bin/python -B scripts/Places/check_atlases.py
+```
+
+To run the slower codec comparison add `--encode` to the second command with the listed test packages on the Python path. It runs offline. Neither Python nor the test codecs are needed by the game.
 
 ## Editing conventions
 

@@ -13,6 +13,27 @@ def guid(path):
     return re.search(r"^guid: (\w+)", Path(str(path)+".meta").read_text(), flags=re.MULTILINE)[1]
 
 
+def daylight_platforms(settings):
+    """Use high-quality eight-bit-per-pixel blocks without shrinking contact charts."""
+    # TextureImporterFormat IDs in Unity 6000.5. Keep the uncompressed default and WebGL
+    # fallback. Never apply these overrides to the print sheets or packed grain channels.
+    types = {"Standalone": 25, "Android": 48}  # BC7, ASTC_4x4
+    rows = {m[1]: m[0] for m in re.finditer(
+        r"(?m)^  - serializedVersion: \d+\n    buildTarget: (\w+)\n(?:    .*\n)+", settings)}
+    for target, code in types.items():
+        source = rows.get(target, rows["Standalone"])
+        row = source.replace("buildTarget: Standalone", "buildTarget: " + target)
+        for key, value in (("textureFormat", code), ("textureCompression", 2),
+                           ("compressionQuality", 100), ("overridden", 1)):
+            row, n = re.subn(rf"(?m)^    {key}: -?\d+$", f"    {key}: {value}", row)
+            assert n == 1, (target, key)
+        if target in rows:
+            settings = settings.replace(source, row)
+        else:
+            settings = settings.replace("  spriteSheet:\n", row + "  spriteSheet:\n")
+    return settings
+
+
 def meta(path):
     """Only generate metadata on first import. Preserve existing Unity GUIDs and user overrides."""
     path = Path(path)
@@ -35,8 +56,7 @@ def meta(path):
         if path.stem != "Surface Grain":
             settings = settings.replace("wrapU: 0", "wrapU: 1").replace("wrapV: 0", "wrapV: 1")
         if path.stem.endswith("Bounce"):
-            # The contact atlas contains very soft gradients. Preserve their subtle colour range.
-            settings = settings.replace("textureCompression: 2", "textureCompression: 0")
+            settings = daylight_platforms(settings.replace("textureCompression: 2", "textureCompression: 0"))
     elif path.suffix == ".mat":
         settings = """fileFormatVersion: 2
 guid: 0
