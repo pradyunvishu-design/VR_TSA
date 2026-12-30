@@ -10,14 +10,17 @@ static partial class CareChecks
         foreach(bool exam in new[] { false,true })
         foreach(int hz in new[]{15,24,30,60,72,80,90,120,144})
         foreach(int id in new[]{0,1,2,3,4})
-        foreach(int mode in new[]{-1,0,1,2})
+        foreach(int mode in new[]{-1,0,1,2,3,4,5,6})
         {
-            var d=new Drill(exam,mode>=0 && mode<2,hz,id,"safety",safe:false);
+            // Empty pointer, two bare XR hands, glove-to-card, card only,
+            // gloves only and both tracked hands holding the observation card.
+            bool tracked=mode is 0 or 1 or 5 or 6;
+            var d=new Drill(exam,tracked,hz,id,mode is 3 or 5 or 6 ? "monitor":"safety",safe:false);
             var r=d.room;
             r.elapsed=26;
             var c=d.care;
             var eye=d.eye.transform.position;
-            if(mode==2) d.Grab();
+            if(mode>=2) d.Grab();
             Vector3 face = new(0,1.56f,1.05f);
             Vector3 chest = new(0,1.17f,1.05f);
             void Sight(Vector3 at,bool down=true,int frames=-1)
@@ -26,8 +29,14 @@ static partial class CareChecks
                 var ray=new Ray(eye,(at-eye).normalized);
                 for(int i=0;i<frames;i++)
                 {
-                    if (mode<0 || mode==2) c.Point(ray,null,down,d.dt);
-                    else c.Scan(ray,mode,down,d.dt);
+                    if (!tracked) c.Point(ray,null,down,d.dt);
+                    else if(mode<2) c.Scan(ray,mode,down,d.dt);
+                    else
+                    {
+                        d.grip.position=eye;
+                        d.grip.rotation=Quaternion.LookRotation(ray.direction,Vector3.up);
+                        c.Tracked(mode-5,d.grip,null,down,false,d.dt);
+                    }
                     r.elapsed+=d.dt;
                 }
             }
@@ -72,8 +81,8 @@ static partial class CareChecks
             Sight(chest);
             Expect(!d.attempt.Has("safety"),"Old findings counted");
             Sight(face);Sight(face,false);
-            Expect(d.attempt.Has("safety") && d.attempt.Mistakes==0,"Live consent and observation");
-            if(mode==2){ c.Release(); d.Switch("monitor");d.Grab(); }
+            Expect(d.attempt.Has("safety") && d.attempt.Mistakes==0,"Live consent and observation, mode "+mode);
+            if(mode==2) d.Switch("monitor");
             Pair();
             Expect(!d.attempt.Has("monitor"),"Early recheck cannot finish care");
             foreach(var action in d.attempt.definition.actions)

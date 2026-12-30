@@ -259,6 +259,7 @@ partial class SmokeChecks
         Need(File.Exists("SmokeChecks.dll") && File.Exists("Guards.cs") && !Directory.Exists("Design") &&
             !Directory.Exists("cache") && !Directory.Exists("other"),"Use the isolated test launcher");
         Directory.CreateDirectory("Design/PracticeDevelopment");
+        DesktopChecks.Verify();
         ReportPaths();
         AnchorsAndRecovery();
         new SmokeChecks().StartAndLoad();

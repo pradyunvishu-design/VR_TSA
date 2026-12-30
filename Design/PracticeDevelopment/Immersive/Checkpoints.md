@@ -769,3 +769,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** The staged care suite delivered 91,366 input frames at 10–144 Hz with 48 turning worktop trials and blocked and out-of-reach negatives. It checked that a cap slip costs one mistake and leaves the trainer covered, and that scored trials stay silent. 55,985 procedure checks passed in total plus 1,916,452 rules assertions. All six managed targets compiled with zero warnings. The fixtures use simulated transforms and physics.
 
 **Capture next.** In the Unity Game view, show the trainer with its blue cap still attached and ROOK’s correction, then the orange guard and the one-error attempt. In Relay Hall, show the separate grip and contact sequence while the diner changes stance. No Unity image was captured.
+
+## 95 • 2026-12-30 | Close two assessment input gaps
+
+**Change.** The observation card now works at first contact as well as during follow-up. Previously, picking up the card before the first check left the responder repeating a check that could never count. Desktop buttons keep their parent panel’s lock while the phone or conversation is open, including the closing frame.
+
+**Evidence.** The old card logic failed the new first-contact regression. The corrected suite passed 61,439 managed care checks, covering both bare and occupied hands, consent, interrupted scans, walls, the first check and follow-up in all five rooms. A compiled copy of the production IMGUI panel under simulated clicks passed 504 cases. Six managed targets and 1,916,452 rules assertions passed offline.
+
+**Capture next.** In Play Mode show the visitor with the card in hand and the completed initial check. Open the training phone above a populated patient record, verify the disabled buttons and capture that frame. Unity and physical-device verification remain pending.

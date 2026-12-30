@@ -22,6 +22,7 @@ def between(text, first, after):
 
 def methods():
     root = qa.DEFAULT_PROJECT / "Assets/Practice"
+    ui = (root / "Scripts/PracticeRoom.UI.cs").read_text()
     smoke = (root / "Scripts/PracticeSmokeTests.cs").read_text()
     spatial = (root / "Scripts/PracticeSpatialQa.cs").read_text()
     routine = (root / "Editor/RoutinePlayVerification.cs").read_text()
@@ -41,6 +42,13 @@ def methods():
         "using System; using System.Collections; using System.Collections.Generic;",
         "using System.IO; using System.Linq; using UnityEngine;",
         between(spatial, "public partial class PracticeSession", "// Uses the live board"),
+        "partial class DesktopChecks {",
+        between(ui, "bool Button(float", "void OnGUI()"),
+        "void Paint(){",
+        between(ui, "bool prior=GUI.enabled;", "DrawConversation();"),
+        "DrawConversation();}",
+        between(ui, "void DrawCase()", "// Both displays identify"),
+        "}",
         "partial class SmokeChecks {",
         between(smoke, "readonly List<string> checks", "IEnumerator Exercise(PracticeSession"),
         between(smoke, "static string TemporaryReport(", "void CheckReport(PracticeSession"),
@@ -60,7 +68,7 @@ def main():
         source.write_text(methods(), encoding="utf-8")
         refs = list((qa.NETSDK / "packs/Microsoft.NETCore.App.Ref").glob("*/ref/net8.0/*.dll"))
         target = work / "SmokeChecks.dll"
-        qa.compile_cs(target, [source, HERE / "SmokeChecks.cs"], refs, [], executable=True)
+        qa.compile_cs(target, [source, HERE / "SmokeChecks.cs", HERE / "DesktopChecks.cs"], refs, [], executable=True)
         target.with_suffix(".runtimeconfig.json").write_text(json.dumps({"runtimeOptions": {
             "tfm": "net8.0", "framework": {"name": "Microsoft.NETCore.App", "version": "8.0.0"}}}))
         subprocess.run([str(qa.DOTNET), str(target)], cwd=work, env=qa.environment(), check=True)

@@ -30,7 +30,9 @@ namespace First180.Practice
                 return;
             }
             var run=room.encounter;
-            bool monitor=run.Has("safety") || held && held.actionId=="monitor";
+            // The same card works at first contact and on reassessment. A tool
+            // cannot skip consent or force a repeat before the initial check.
+            bool monitor=run.Has("safety");
             checkingHand=side;
             if (visual.Sweep(ToAxis(ray.direction),dt,room.SurroundingsVisible))
             {

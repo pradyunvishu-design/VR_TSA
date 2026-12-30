@@ -70,11 +70,19 @@ namespace First180.Practice
             Fill(rect,ink);
         }
         void Label(float x,float y,float w,float h,string text,GUIStyle style=null) { GUI.Label(new Rect(x,y,w,h),text,style??textStyle); }
-        bool Button(float x,float y,float w,float h,string text)
+        bool Button(float x,float y,float w,float h,string text,bool available=true)
         {
-            if (!GUI.Button(new Rect(x,y,w,h),text,buttonStyle)) return false;
-            if (audioSystem) audioSystem.SelectSound();
-            return true;
+            // A locally enabled row must never override a disabled parent page.
+            bool previous=GUI.enabled;
+            try
+            {
+                GUI.enabled=previous && available;
+                bool pressed=GUI.Button(new Rect(x,y,w,h),text,buttonStyle);
+                if (!pressed || !GUI.enabled) return false;
+                if (audioSystem) audioSystem.SelectSound();
+                return true;
+            }
+            finally { GUI.enabled=previous; }
         }
         void OnGUI()
         {
@@ -127,9 +135,12 @@ namespace First180.Practice
             else
             {
                 bool prior=GUI.enabled;
-                if (Talk && Talk.OwnsInput) GUI.enabled=false;
-                DrawCase();
-                GUI.enabled=prior;
+                try
+                {
+                    if (Talk && Talk.OwnsInput) GUI.enabled=false;
+                    DrawCase();
+                }
+                finally { GUI.enabled=prior; }
                 DrawConversation();
             }
             if(!modal) DrawInteractionHint();
@@ -189,9 +200,8 @@ namespace First180.Practice
                 if(Button(1173,y,383,54,ScenarioCatalog.All[i].title+"   ·   "+session.best[i]+"%")) session.StartTraining(i);
                 if (session.best[i]>0) Fill(new Rect(1173,y+51,383*Mathf.Clamp01(session.best[i]/100f),3),accent);
             }
-            GUI.enabled=session.CanCertify;
-            if(Button(1173,597,383,56,session.CanCertify?"Start certification":"Certification locked")) session.StartCertification();
-            GUI.enabled=true;
+            bool ready=session.CanCertify;
+            if(Button(1173,597,383,56,ready?"Start certification":"Certification locked",ready)) session.StartCertification();
             Label(1173,671,378,100,session.CanCertify?"Unlocked. Five cases, random order. No robot or correction hints.":"Earn 100% in all five training cases to unlock certification.");
             Panel(new Rect(28,103,315,76));
             int mastered = Array.FindAll(session.best, mark => mark == 100).Length;
@@ -237,17 +247,14 @@ namespace First180.Practice
                     bool known=Identified(patient);
                     bool present=known && CanObserve(patients[patient].transform);
                     bool saved=!present && CanReview(patient);
-                    GUI.enabled=present || saved;
                     string label=known?(saved?"Review patient ":"Inspect patient ")+patientLabels[patient]:"No record";
-                    if(Button(1173,y,382,42,label)) Inspect(patient);
-                    GUI.enabled=true;
+                    if(Button(1173,y,382,42,label,present || saved)) Inspect(patient);
                     if(inspected==patient) Fill(new Rect(1173,y,4,42),accent);
                 }
                 Label(1173,419,375,30,"FINDINGS",panelCaption);
                 Label(1173,457,380,126,SearchFindings);
-                GUI.enabled=CanPrioritize(inspected);
-                if(Button(1173,604,382,54,inspected<0?"Choose a patient first":"Prioritize patient "+patientLabels[inspected])) ChoosePatient(inspected);
-                GUI.enabled=true;
+                if(Button(1173,604,382,54,inspected<0?"Choose a patient first":"Prioritize patient "+patientLabels[inspected],
+                    CanPrioritize(inspected))) ChoosePatient(inspected);
                 if (RevisingPriority && Button(1173,664,382,44,"Keep current selection")) ReturnToCare();
             }
             else if(SelectingCondition)
