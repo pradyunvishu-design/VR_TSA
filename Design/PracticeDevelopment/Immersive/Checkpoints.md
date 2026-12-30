@@ -937,3 +937,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** Blender 5.3.1 reported FINISHED for each screenshot. All eleven files are byte-identical to their 2700 x 1692 source captures. The image archive, 23 local documentation links and reimport setup were checked. The selected pose and face values are explained in the register. They do not verify Unity playback, visual parity or VR performance.
 
 **Capture next.** Use the third column of the [screenshot register](BlenderScreens/README.md) in the Unity Editor after access is available. Keep each new Editor image alongside its corresponding Blender comparison with the platform and build identified.
+
+## 116 • 2026-12-30 | Keep the rehearsal clock on one line
+
+**Change.** Shortened the spacing between time readouts and added a [desktop layout check](TakeLayout/README.md) for pause, preparation, live choices, review and results handoff.
+
+**Evidence.** Each font pair passed 537 layout states across 720p, 900p and 1080p. The wider bold clock now measures an estimated 178 px in 188 px. All six managed builds, serialized scene checks, rehearsal and portable regression suites passed. Font metrics estimate placement only.
+
+**Capture next.** In a 1920 x 1080 Game view, save the countdown, corrected cap with ROOK expanded, selected response and final board. Inspect the recording at full speed for legibility, occlusion and single-line timing.

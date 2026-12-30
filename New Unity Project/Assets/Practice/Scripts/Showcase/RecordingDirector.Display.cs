@@ -123,7 +123,7 @@ namespace First180.Practice
             Line("AUTOMATED REHEARSAL",248,69,354,25,19,Mint,true);
             if (!timeline.Running) return;
             Box(1368,28,201,77,Plate);
-            Line(Stamp(timeline.Elapsed)+"  /  02:30",1374,35,188,56,23,Paper,true,TextAnchor.MiddleCenter);
+            Line(Stamp(timeline.Elapsed)+" / 02:30",1374,35,188,56,23,Paper,true,TextAnchor.MiddleCenter);
             Box(1368,101,201*Mathf.Clamp01((float)(timeline.Elapsed/RecordingRun.Seconds)),4,
                 timeline.Drift>.02?Honey:Mint);
         }
