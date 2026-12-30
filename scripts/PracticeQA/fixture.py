@@ -15,7 +15,8 @@ FIXTURES = {
              "Care/PracticeProcedureQa", "Incidents/EmergencyDirector", "Cast/CastRoster",
              "Care/AirwayPractice", "Care/TreatmentManager.Airway", "Incidents/PatientCourse",
              "Care/PressurePractice", "Care/TreatmentManager.Pressure",
-             "Care/BandPractice", "Care/TreatmentManager.Band"],
+             "Care/BandPractice", "Care/TreatmentManager.Band",
+             "Care/TrailPractice", "Care/TreatmentManager.Trail"],
 }
 
 

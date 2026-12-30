@@ -16,7 +16,20 @@ namespace First180.Practice
         bool protectedHand, underPressure, bandSecured;
         float lastArm = 2f, lastCold, lastFlush;
         public bool ForearmConcealed => lastArm < 1f && armCover != null && armCover.Visible;
-        public bool ProtectedHand => handCover != null && handCover.Visible;
+        TrailCareArt layers;
+        bool insulated;
+        int layerMask;
+        public bool ProtectedHand => layers && layers.Valid ? protectedHand : handCover != null && handCover.Visible;
+        public bool FingerPads => layers && layers.Valid && (layerMask & 2) != 0;
+        public bool WindLayer => layers && layers.Valid && (layerMask & 1) != 0;
+
+        internal void FitTrailLayers()
+        {
+            if (!patient || patient.patientId != 0 || room.scenarioId != 4) return;
+            equipment = room.GetComponent<TreatmentManager>();
+            layers = TrailCareArt.Create(this);
+            if (layers) layers.Set(false,false,false);
+        }
         public bool PaleFingers => lastCold > .1f;
         public float VisibleReaction => lastFlush;
 
@@ -93,6 +106,7 @@ namespace First180.Practice
                 if (!item.correct) continue;
                 if (item.action == "pressure") underPressure = true;
                 if (item.action == "tourniquet") bandSecured = true;
+                if (item.action == "shelter") insulated = true;
                 if (item.action == "protect") protectedHand = true;
             }
 
@@ -112,7 +126,17 @@ namespace First180.Practice
                 armCover.Place(true, root, end, forward, mark);
                 PositionBleedingSites(root,end,forward);
             }
-            if (handCover != null)
+            if (layers && layers.Valid)
+            {
+                bool pads = protectedHand || equipment && equipment.trail.HasPads;
+                int mask = (insulated ? 1 : 0) | (pads ? 2 : 0) | (protectedHand ? 4 : 0);
+                if (mask != layerMask)
+                {
+                    layers.Set(insulated,pads,protectedHand);
+                    layerMask = mask;
+                }
+            }
+            else if (handCover != null)
             {
                 Vector3 direction = (wristSocket.position - leftHand.position).normalized;
                 handCover.Place(protectedHand, leftHand.position - direction * .016f,

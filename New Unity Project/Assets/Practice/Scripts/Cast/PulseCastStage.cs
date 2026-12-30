@@ -69,6 +69,8 @@ namespace First180.Practice
             SeatVisitors(plan);
             ApplyClothingVariations();
             FitWardrobe();
+            if (room.scenarioId == 4 && room.patients.Length != 0 && room.patients[0])
+                ActorFor(room.patients[0].transform)?.FitTrailLayers();
         }
 
         PulseCastActor MountDriver(Transform actor, Animator source, GameObject prefab, Material mat,

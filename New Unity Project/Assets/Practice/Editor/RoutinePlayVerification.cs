@@ -342,7 +342,20 @@ namespace First180.Practice.Editor
                             while (!room.Primary.stabilized && Time.realtimeSinceStartup < settle) yield return null;
                         }
                         care.Grab(tool, eye.transform);
-                        PracticeProcedureQa.Exercise(care, target);
+                        if (id == 4 && action == "protect" && cast.Cast)
+                        {
+                            Check(cast.Cast.WindLayer && cast.Cast.PaleFingers && !cast.Cast.FingerPads,
+                                "Insulated hiker, exposed fingers retain their symptom");
+                            for (int i=0; i<36; ++i) care.Use(target,true,1f/90);
+                            care.Use(target,false,1f/90);
+                            yield return null;
+                            yield return null;
+                            Check(cast.Cast.FingerPads && cast.Cast.PaleFingers && !cast.Cast.ProtectedHand &&
+                                !room.encounter.Has(action), "Finger spacers precede the loose dressing");
+                            for (int i=0; i<36; ++i) care.Use(target,true,1f/90);
+                            care.Use(target,false,1f/90);
+                        }
+                        else PracticeProcedureQa.Exercise(care, target);
                         care.Release();
                         float next = Time.unscaledTime + .36f;
                         while (Time.unscaledTime < next) yield return null;
