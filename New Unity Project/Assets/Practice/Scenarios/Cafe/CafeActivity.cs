@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace First180.Practice
 {
-    public sealed class CafeActivity : ScenarioLayer
+    public sealed partial class CafeActivity : ScenarioLayer
     {
         static readonly Vector3 FirstGroup = new Vector3(-6.291f, 1.411f, 5.809f);
         static readonly Vector3 SecondGroup = new Vector3(-5.909f, 1.411f, 5.809f);
@@ -12,13 +12,13 @@ namespace First180.Practice
         static readonly Vector3 Slot = new Vector3(-7.42f, 1.302f, 5.27f);
 
         ScenarioRoutine routine;
-        PulseCastActor barista, customer, guest;
+        PulseCastActor barista, customer;
         Transform machine, stream, crema, secondCrema, cup, pool, drops;
         Vector3 nozzle = FirstGroup;
         MeshRenderer cupSurface;
         Vector3 leadPickup, peerPickup;
         bool leadLifted, peerLifted, acknowledged;
-        float nextSip, sipInterval, pourAt = float.PositiveInfinity;
+        float pourAt = float.PositiveInfinity;
         float impactAt = float.PositiveInfinity;
         float spillYaw;
         bool pumpStarted, sawTicket, settled;
@@ -38,8 +38,10 @@ namespace First180.Practice
             if (art == null) return;
 
             var random = new System.Random(Visit.seed ^ 0x534243);
-            nextSip = .8f + (float)random.NextDouble() * 2.5f;
-            sipInterval = 9f + (float)random.NextDouble() * 6f;
+            // Slot 11 drinks on the shared witness schedule. Preserve the two
+            // historical draws so the spill and delayed glances stay identical.
+            random.NextDouble();
+            random.NextDouble();
             spillYaw = (float)random.NextDouble() * 72f - 36f;
             for (int i = 0; i < observers.Length; i++)
             {
@@ -50,7 +52,6 @@ namespace First180.Practice
 
             InstallRegister(art);
             barista = Person(CastRoster.FirstWitness);
-            guest = Person(11); // Standing guest already carrying a coffee by the bakery.
             machine = new GameObject("Espresso controls").transform;
             machine.SetParent(Contents, false);
             stream = art.Pivot("Extraction", nozzle);
@@ -63,6 +64,7 @@ namespace First180.Practice
             pool.gameObject.SetActive(false);
             drops.gameObject.SetActive(false);
             BindPickups(art);
+            PrepareCustomers();
         }
 
         void BindPickups(CafeServiceArt art)
@@ -176,13 +178,14 @@ namespace First180.Practice
                 Lift(routine.HasCollectedProp, leadPickup, ref leadLifted);
                 Lift(routine.PeerHasCollectedProp, peerPickup, ref peerLifted);
             }
-            if (Age >= nextSip)
-            {
-                if (Free(guest)) guest.Act(VenueActivity.Drinking, 2.25f);
-                nextSip = Age + sipInterval;
-            }
-            Service();
+            bool busy = false, hold = false;
+            WatchCounter(ref busy, ref hold);
+            Service(busy, hold);
         }
+
+        partial void PrepareCustomers();
+        partial void WatchCounter(ref bool busy, ref bool hold);
+        partial void ReleaseCustomers();
 
         void Lift(bool collected, Vector3 origin, ref bool heard)
         {
@@ -194,11 +197,11 @@ namespace First180.Practice
         static bool Free(PulseCastActor actor) =>
             actor && !actor.IsTalking && actor.Activity == VenueActivity.Idle;
 
-        void Service()
+        void Service(bool busy, bool hold)
         {
             if (!barista) return;
             // A glance and nod on approach leave both arms to the shared pickup animation.
-            if (!acknowledged && customer && customer.Anchor.position.z > 4f &&
+            if (!busy && !acknowledged && customer && customer.Anchor.position.z > 4f &&
                 customer.Anchor.position.x < -5.1f && Free(customer) && Free(barista))
             {
                 acknowledged = true;
@@ -208,12 +211,18 @@ namespace First180.Practice
 
             // On the return trip the worker can see a new ticket at the till.
             float x = barista.Anchor.position.x;
-            if (fed && !sawTicket && x < -6.88f && barista.Facing.x < 0 && Free(barista))
+            if (!busy && fed && !sawTicket && x < -6.88f && barista.Facing.x < 0 && Free(barista))
             {
                 sawTicket = true;
                 barista.Act(VenueActivity.Listening, .65f, paper);
             }
             if (shots == 2 || (shots == 1 && !fed)) return;
+            // Yield before starting, but let a running pump finish its shot.
+            if ((hold || busy || barista.IsTalking) && !pumpStarted)
+            {
+                pourAt = float.PositiveInfinity;
+                return;
+            }
             if (float.IsPositiveInfinity(pourAt))
             {
                 // Reach on the outward pass, when the machine is on the worker's right.
@@ -254,6 +263,7 @@ namespace First180.Practice
         protected override void OnIncident()
         {
             if (!key) return;
+            ReleaseCustomers();
             keyFace.enabled = order.enabled = false;
             slipFace.enabled = tear.enabled = false;
             stream.gameObject.SetActive(false);

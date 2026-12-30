@@ -961,3 +961,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** [The route study](DiscoveryStudy/notes.md) found 1,177 out-of-range combinations at the former 1.85 m approach threshold. At the revised 0.80 m and 1 m thresholds, all 41,160 sampled combinations per radius had a clear in-range static view after turning. The six managed builds, 3,018,675 portable checks, 35 interrupted arrival traces and 10,240 discovery draws passed.
 
 **Capture next.** At each stop, record the directions with the player facing straight on, then turning to each side. Show the same directions in Training and a muted assessment. Repeat with a seated headset, 45-degree snap turns and a real crowd crossing the view.
+
+## 119 • 2026-12-30 | Keep the café counter active when someone reaches it
+
+**Change.** The first espresso cycle used to end before a visitor could reach the bar. The barista now notices an approaching visitor, a ticket can request a second shot, and both cup carriers can resume occasional sips or glances. Speech and an emergency interrupt the routine. Removed a second drink timer from the bakery guest.
+
+**Evidence.** [Café counter review](CafeRhythm/README.md) covers 8,192 extended simulated visits and 48 static Blender rays. All staged counter visits included a greeting and a house shot. All 4,096 simulated tickets produced one extra shot. The longest fixture wait for staff attention was 8.7 seconds. A quick visit or an early incident may preempt service. Six managed builds, seven scene references and the existing suites passed.
+
+**Capture next.** In Game view approach both ends of the counter. Show the staff member looking over, a printed ticket tearing off and one customer taking a second sip. Save a separate clip showing a spill interrupting the ordinary gestures. Check both eye heights.
