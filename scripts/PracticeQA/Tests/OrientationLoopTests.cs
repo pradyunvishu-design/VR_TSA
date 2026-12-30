@@ -56,15 +56,51 @@ static partial class PulseTests
             Check(walk.Leg==2,"southern overlook");
             for(int loop=0;loop<3;++loop)
             {
-                for(int n=0;n<38;n++) message=walk.Step(scene,south,-Vector2.UnitY,.08f);
-                Check(walk.AtStop && message.Contains("entrance"),"look back at entrance");
-                for(int n=0;n<18;n++) message=walk.Step(scene,south,-Vector2.UnitY,.08f);
+                for(int n=0;n<55;n++) message=walk.Step(scene,south,-Vector2.One,.08f);
+                Check(walk.AtStop && message.Contains("entrance"),"one sustained bearing is not a sweep");
+                for(int n=0;n<6;n++) walk.Step(scene,south,-Vector2.UnitX,.08f);
+                for(int n=0;n<6;n++) walk.Step(scene,south,-Vector2.One,.08f);
+                Check(walk.AtStop && walk.Leg==2,"two sectors alone do not change the stop");
+                for(int n=0;n<6;n++) message=walk.Step(scene,south,new Vector2(.45f,-1),.08f);
                 Check(!walk.AtStop && walk.Leg==3 && message.Contains("behind you"),"scan other side on foot");
                 for(int n=0;n<55;n++) walk.Step(scene,north,Vector2.UnitY,.08f);
-                Check(!walk.AtStop && walk.Leg==2,"open-ended route when a visitor walks quickly");
+                Check(walk.AtStop && walk.Leg==3,"looking straight ahead does not cover both aisles");
+                for(int n=0;n<6;n++) walk.Step(scene,north,Vector2.One,.08f);
+                for(int n=0;n<6;n++) walk.Step(scene,north,new Vector2(-1,1),.08f);
+                Check(!walk.AtStop && walk.Leg==2,"reverse scan at the far stop");
             }
             for(int n=0;n<125;n++) walk.Step(scene,south,Vector2.UnitY,.1f);
             Check(walk.Leg==3,"orientation stop never locks travel");
+        }
+
+        // No patient's position or identity enters the loop. A left-to-right
+        // glance and a right-to-left glance advance identically at both stops.
+        foreach (int rate in new[] { 10, 15, 30, 60, 72, 90, 120, 144 })
+        foreach (int snap in new[] { 15, 30, 45 })
+        foreach (int direction in new[] { -1, 1 })
+        foreach (int offset in new[] { -22, -13, 0, 13, 22 })
+        {
+            float dt = 1f/rate;
+            var walk = new OrientationWalk();
+            for(int k=0;k<rate*6;k++)
+                walk.Step(4, south-Vector2.UnitY, Vector2.UnitY, dt);
+            Check(!walk.AtStop && walk.Leg==2, "do not stop too far from the surveyed view");
+            foreach(int leg in new[] { 2, 3 })
+            {
+                Vector2 here=leg==2 ? south : north;
+                int centre=leg==2 ? -156 : 0;
+                for(int k=0;k<rate*4;k++)
+                    walk.Step(4, here, k%2==0 ? Vector2.Zero : new Vector2(float.NaN,0), dt);
+                Check(walk.Leg==leg && walk.AtStop, "invalid horizontal gaze is not a scan");
+                int count=90/snap;
+                for(int step=-count;step<=count && walk.Leg==leg;step++)
+                {
+                    float a=(centre + offset + direction*step*snap)*MathF.PI/180;
+                    var face=new Vector2(MathF.Sin(a),MathF.Cos(a));
+                    for(int k=0;k<Math.Ceiling(rate*.45f);k++) walk.Step(4,here,face,dt);
+                }
+                Check(walk.Leg!=leg && !walk.AtStop, "voluntary scan supports all snap steps in both directions");
+            }
         }
 
         foreach (int rate in new[] { 10, 15, 30, 60, 72, 90, 120, 144 })

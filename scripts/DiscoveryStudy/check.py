@@ -50,7 +50,7 @@ def guard():
     # tests distance, visible panels and the physical top of two opaque fixtures.
     verify("discovery window", "Incidents/OrientationWalk.cs", [
         'const float Radius=9f','new Vector2(.45f,-13.7f)','new Vector2(0,-4.55f)',
-        'clearTime>=.15f', 'sightRequired && !seen'])
+        'clearTime>=.15f', 'sightRequired && !seen', 'atStop ? 1f : .8f'])
     verify("arrival", "PracticeRoom.Orientation.cs", [
         "session.landingPreview", "Talk.BusyAtArrival", "Visit.RequiresSight", "opportunity.Advance"])
     verify("sources", "PracticeAudio.cs", [

@@ -21,12 +21,28 @@ namespace First180.Practice
             "coffee counter", "lunch counters", "dispatch lane", "workbenches", "lookout"
         };
         int leg;
+        int looked, sector = -1;
         float moving, attended, dwell;
         bool atStop;
         int previous = -1;
         string text = "";
         internal int Leg => leg;
         internal bool AtStop => atStop;
+
+        // The entrance and far end each span more than a single central view.
+        // Sample broad sectors in either order. A 45-degree snap can reach each.
+        // Only the voluntary directions depend on this, never the emergency.
+        void LookAround(Vector2 gaze, float dt)
+        {
+            var middle = leg == 2 ? new Vector2(-.406737f,-.913545f) : Vector2.UnitY;
+            float front = Vector2.Dot(gaze,middle);
+            int next = front < .24f ? -1 : front >= .92f ? 1 :
+                gaze.X*middle.Y < middle.X*gaze.Y ? 0 : 2;
+            if (next != sector) { sector = next; attended = 0; }
+            if (sector < 0) return;
+            attended += Math.Min(dt,.06f);
+            if (attended >= .20f) looked |= 1 << sector;
+        }
 
         internal string Step(int venue, Vector2 position, Vector2 gaze, float seconds)
         {
@@ -40,17 +56,16 @@ namespace First180.Practice
             if (leg == 1 && (Vector2.DistanceSquared(Route[1],position)<2.25f || position.Y>-16.5f))
                 leg = 2;
             float length = gaze.LengthSquared();
-            if (length > .001f) gaze /= (float)Math.Sqrt(length);
-            else gaze = Vector2.UnitY;
+            bool valid = float.IsFinite(length) && length > .001f;
+            gaze = valid ? gaze/(float)Math.Sqrt(length) : Vector2.UnitY;
             Vector2 delta = Route[leg] - position;
             float range = delta.Length();
-            bool stop = leg >= 2 && range <= (atStop ? 2.75f : 1.85f);
+            bool stop = leg >= 2 && range <= (atStop ? 1f : .8f);
             if (stop)
             {
-                var look = leg == 2 ? new Vector2(-.6f,-.8f) : Vector2.UnitY;
                 dwell += dt;
-                if (Vector2.Dot(gaze,look) > .48f) attended += dt;
-                if (attended >= 3.8f || dwell >= 12)
+                LookAround(valid ? gaze : Vector2.Zero,dt);
+                if ((looked == 7 && dwell >= 3.8f) || dwell >= 12)
                 {
                     leg = leg == 2 ? 3 : 2;
                     stop = false;
@@ -58,7 +73,12 @@ namespace First180.Practice
                     range = delta.Length();
                 }
             }
-            if (!stop) attended = dwell = 0;
+            if (!stop)
+            {
+                attended = dwell = 0;
+                looked = 0;
+                sector = -1;
+            }
             atStop = stop;
 
             var toward = range > .01f ? delta/range : gaze;
@@ -70,8 +90,8 @@ namespace First180.Practice
             if (previous == key) return text;
             previous = key;
             if (stop) text = leg == 2
-                ? "Look back across the " + Near[venue] + " toward the entrance."
-                : "Take a look around the " + Far[venue] + " and both sides of the path.";
+                ? "Look back toward the entrance. Scan slowly from side to side."
+                : "Look across the " + Far[venue] + ". Scan slowly from side to side.";
             else
             {
                 string label = leg < 2 ? venue==4 ? "Main trail" : "Open aisle" :

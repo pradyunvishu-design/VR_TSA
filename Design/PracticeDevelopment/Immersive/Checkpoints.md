@@ -953,3 +953,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** [The seating study](PerformanceStudy/Seating/README.md) covered 10,000 visits. The café's shortest repeated seat-to-walk distance rose from 3.13 m to 3.84 m. [The dialogue check](SmallTalk/README.md) found 0 matching partners in 2,432 assigned samples, down from 80. Both injected same-face failures stayed silent. All six managed compiles, 3,017,445 portable checks, 10,240 discovery draws and the rehearsal tests passed. Occlusion, lip sync and perceived variety still need observation.
 
 **Capture next.** In Play Mode load café visit 180. Frame the window exchange with the actor names expanded, then look toward the nearby aisle and confirm Olivia and Amara have different models. Record a short clip of the look, first line, pause and reply.
+
+## 118 • 2026-12-30 | Make the visitor sweep useful from both ends
+
+**Change.** The optional visitor directions invite a slow look to both sides at each stop. They use broad view sectors and a closer stopping distance. Anyone can leave early. The camera, patient assignment, assessment and emergency trigger remain independent.
+
+**Evidence.** [The route study](DiscoveryStudy/notes.md) found 1,177 out-of-range combinations at the former 1.85 m approach threshold. At the revised 0.80 m and 1 m thresholds, all 41,160 sampled combinations per radius had a clear in-range static view after turning. The six managed builds, 3,018,675 portable checks, 35 interrupted arrival traces and 10,240 discovery draws passed.
+
+**Capture next.** At each stop, record the directions with the player facing straight on, then turning to each side. Show the same directions in Training and a muted assessment. Repeat with a seated headset, 45-degree snap turns and a real crowd crossing the view.

@@ -39,23 +39,31 @@ def walk(room, models, physics, profiles, speeds):
         print("  ",mode,end="")
         assess_path(way,speed,(physics,room.art),points,models,profiles)
     for here, label, marks in ((NEAR, "southern", points[6:]), (FAR, "northern", points[:6])):
-        samples = disk(here)
-        blocked = [b.name for b in boxes if b.blocked(samples).any()]
-        # Check each sight after turning to face the person. Three points match
-        # the current checks for the head/chest and standing 1.28 m fallback.
-        eyes = np.concatenate([samples + (0.,height,0.) for height in HEIGHTS])
-        targets = marks[:,None,None,:] + np.stack(list(models.values()))[None]
-        rays = np.broadcast_to(targets,(len(eyes), *targets.shape))
-        origins = np.broadcast_to(eyes[:,None,None,None],rays.shape)
-        sight = np.array([bvh.clear(origins.reshape(-1,3),rays.reshape(-1,3))
-                         for bvh in (physics,room.art)]).all(axis=0).reshape(rays.shape[:-1])
-        lengths = norm(rays-origins)
-        head_max = lengths[...,0].max()
-        blocked_eye = ~np.any(sight & (lengths<=9),axis=-1)
-        misses = blocked_eye.sum(axis=(0,2))
+        for radius in (.60, .80, 1., 1.85):
+            review_radius(physics, room.art, boxes, models, here, label, marks, radius)
+
+
+def review_radius(physics, art, boxes, models, here, label, marks, radius):
+    # The outermost circle represents the original advance distance. Keep
+    # measuring it for comparison without treating its missed views as current.
+    samples = disk(here, radius)
+    blocked = [b.name for b in boxes if b.blocked(samples).any()]
+    # Check each sight after turning to face the person. Three points match
+    # the current checks for the head/chest and standing 1.28 m fallback.
+    eyes = np.concatenate([samples + (0.,height,0.) for height in HEIGHTS])
+    targets = marks[:,None,None,:] + np.stack(list(models.values()))[None]
+    rays = np.broadcast_to(targets,(len(eyes), *targets.shape))
+    origins = np.broadcast_to(eyes[:,None,None,None],rays.shape)
+    sight = np.array([bvh.clear(origins.reshape(-1,3),rays.reshape(-1,3))
+                     for bvh in (physics,art)]).all(axis=0).reshape(rays.shape[:-1])
+    lengths = norm(rays-origins)
+    head_max = lengths[...,0].max()
+    blocked_eye = ~np.any(sight & (lengths<=9),axis=-1)
+    misses = blocked_eye.sum(axis=(0,2))
+    if radius <= 1:
         assert not blocked and not blocked_eye.any() and sight[...,0].all() and head_max<=9
-        print(f"  {label} r={.6:.2f} blocked {blocked} head range {lengths[...,0].min():.2f}..{head_max:.2f}"
-              f" missing {misses} of {blocked_eye.size} head obscured {np.count_nonzero(~sight[...,0])}")
+    print(f"  {label} r={radius:.2f} blocked {blocked} head range {lengths[...,0].min():.2f}..{head_max:.2f}"
+          f" missing {misses} of {blocked_eye.size} head obscured {np.count_nonzero(~sight[...,0])}")
 
 
 def cadence(way, marks, profiles, speeds):

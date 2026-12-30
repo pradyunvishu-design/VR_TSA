@@ -46,3 +46,18 @@ In Unity, repeat a north and south visit per room with speech controls open and 
 `OrientationWalk` now proposes a two-way visitor loop without looking at the patient, location of the incident or type of run. It starts after the initial location brief. Anyone can explore freely. Neither stopping nor finishing the circuit triggers the event. The event still depends on the incident schedule, completed everyday activity and a nearby opportunity to see or hear it. Foreground conversations, dictation, travel previews, pause and out-of-range positions defer onset. A single frame cannot start the clock. Printed fixtures on the Ridge and in the commons and the displayed personal panels have additional sight checks. Location observations expire separately from the loop.
 
 The 9 m limit, 0.15 s opportunity, signage dimensions and suggested scan route are game design parameters. They are not measurements of a person's hearing or medical response. The original geometrical model remains in the test for comparison. Current portable checks additionally exercise the exact production time gate and route controls at 10–144 Hz, including hitches and a turn past each sign. A natural-onset Editor assertion now waits from the other wing, then tries the nearby perspective with and without sound. Test this in Unity before making user-facing claims about detection.
+
+## What changed at the stops
+
+Previously, looking straight ahead at the far stop for 3.8 seconds could advance the directions while the outer aisles remained outside the central view. The voluntary route now suggests a slow sweep. It accepts brief looks across three broad sectors, in either order. They are relative to the building, independent of the patient or incident. Direction changes move only the text. A visitor can leave at any time. After 12 seconds the card suggests the next stop regardless of the sweep. A separate opportunity to see or hear the person still controls onset.
+
+The original 1.85 m stop radius could place an observer beyond the 9 m discovery range. With the same geometry and subjects, the [route study](../../../../scripts/DiscoveryStudy/route.py) repeated the centre and two rings at each radius. These are combinations of standing positions, affected adults, possible sites, three eye heights and five rooms. Each ray assumes the visitor turns to face the actor. A miss means none of the three sampled targets had a clear in-range ray.
+
+| Radius | Use | Misses out of 41,160 | Farthest sampled head |
+| --- | --- | ---: | ---: |
+| 1.85 m | Original first stop | 1,177 | 9.73 m |
+| 1.00 m | Leaving a stop after arriving | 0 | 8.89 m |
+| 0.80 m | Entering a stop | 0 | 8.69 m |
+| 0.60 m | Earlier reference sample | 0 | 8.49 m |
+
+The [portable checks](../../../../scripts/PracticeQA/Tests/OrientationLoopTests.cs) replay both stops at eight frame rates, three snap angles, two directions and five starting offsets. They also check the fallback, invalid looks and remaining in one direction. In the Editor, compare a seated and standing pass with real actors, buttons, lenses and line-of-sight blockers. Do not use these estimates as evidence of actual human discovery or headset tracking.
