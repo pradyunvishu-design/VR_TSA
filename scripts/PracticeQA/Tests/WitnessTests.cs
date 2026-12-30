@@ -14,7 +14,8 @@ static partial class PulseTests
                 "Seated witnesses stay at the table but can answer a question");
             var aide = new WitnessResponse(visit, visit.helperSlot);
             Check(visit.helperSlot == 4 || visit.helperSlot == 10, "Helper hands free and in a public aisle");
-            Check(aide.Start(WitnessDuty.CollectKit), "At least one helper");
+            Check(aide.Start(WitnessDuty.Answer) && !aide.Start(WitnessDuty.Answer) &&
+                aide.Start(WitnessDuty.CollectKit),"A reply can be interrupted by an urgent request");
             Check(!aide.Start(WitnessDuty.Call), "Cannot abandon an errand");
             aide.Tick(55f, false);
             Check(aide.Duty == WitnessDuty.CollectKit, "No imaginary timed delivery");

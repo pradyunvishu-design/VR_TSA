@@ -4,7 +4,7 @@ import json
 from compile import WORK
 
 ROOT = Path(__file__).resolve().parents[2]
-REPORT = ROOT / "Design/PracticeDevelopment/Immersive/Evidence/10-Routes/FloorSurvey.html"
+REPORT = ROOT / "Design/PracticeDevelopment/Immersive/Evidence/40-Approach/FloorSurvey.html"
 NAMES = ["Switchback Coffee", "Relay Hall", "Parcel Exchange", "Fabrication Workshop", "North Ridge"]
 
 

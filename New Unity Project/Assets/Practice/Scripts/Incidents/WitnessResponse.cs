@@ -22,8 +22,9 @@ namespace First180.Practice
         public int Side => plan.direction;
         public bool CanStart(WitnessDuty task)
         {
-            if (task == WitnessDuty.None || Duty != WitnessDuty.None) return false;
-            if (task == WitnessDuty.Answer) return true;
+            // A new request may interrupt conversation, never an assigned job.
+            if (task == WitnessDuty.None || (Duty!=WitnessDuty.None && Duty!=WitnessDuty.Answer)) return false;
+            if (task == WitnessDuty.Answer) return Duty==WitnessDuty.None;
             return eligible && (task == WitnessDuty.ClearSpace && Response != WitnessReaction.StayWithFamily ||
                 CanHelp && (task == WitnessDuty.CollectKit || task == WitnessDuty.Call ||
                 task == WitnessDuty.MeetResponders));

@@ -9,23 +9,22 @@ namespace First180.Practice
         public bool Assessment => session && session.certification;
         public event System.Action<string, bool> ActionCommitted;
 
-        public string Findings(int id)
+        readonly PatientFindings lastFindings=new PatientFindings();
+
+        string AtPatient(int id)
         {
-            if (!EmergencyActive || id < 0 || id >= patients.Length) return "";
-            if (id != 0) return id == Visit.minorInjury ?
+            if (id==0)
+                return PatientFindings.Describe(Definition,Primary?Primary.Course:null,encounter);
+            return id==Visit.minorInjury ?
                 "A small scrape on one hand. They answer in full sentences and the bleeding is slight." :
                 "They are shaken but respond clearly and report no injury.";
-            if (Primary && Primary.Course != null)
-            {
-                if (Primary.Course.BleedingControlled && !Primary.Course.Treated)
-                    return "No fresh blood is appearing. The worker is still pale.";
-                if (scenarioId == 3 && encounter.Has("tourniquet") && !encounter.Has("preserve"))
-                    return encounter.RecoveryRequired ?
-                        "No fresh bleeding. A coworker has set down a case and a covered package nearby." :
-                        "No fresh bleeding. Staff report there is no safely recovered package.";
-                if (!string.IsNullOrEmpty(Primary.Course.Change)) return Primary.Course.Change;
-            }
-            return updatedObservation ?? Definition.symptoms;
+        }
+
+        public string Findings(int id)
+        {
+            if (!EmergencyActive || id<0 || id>=patients.Length) return "";
+            if (!CanObserve(patients[id].transform)) return lastFindings.Recall(id);
+            return lastFindings.Save(id,AtPatient(id));
         }
 
         public void ReviewPatient()
@@ -141,8 +140,7 @@ namespace First180.Practice
                     encounter.Note("visitor_report",elapsed,"Staff cannot safely retrieve a part from the guarded area.");
             }
             if (correct && action != "call" && encounter.SelectedPatient == 0)
-                observation = updatedObservation = scenarioId == 3 && action == "tourniquet" ?
-                    Findings(0) : ActionObservation(action);
+                observation=Findings(0);
             if (Assessment)
             {
                 // Neutral acknowledgement only. A manual handoff ends a certification
@@ -163,19 +161,6 @@ namespace First180.Practice
                 else if (encounter.CareComplete) ReviewDiagnosis();
             }
             return correct;
-        }
-
-        string ActionObservation(string action)
-        {
-            if (Primary && Primary.Course != null && !string.IsNullOrEmpty(Primary.Course.Change))
-                return Primary.Course.Change;
-            return action switch
-            {
-                "pressure" => "Fresh blood is still appearing through the dressing.",
-                "backblows" => "The diner still cannot speak or breathe normally.",
-                "shelter" => "Out of the wind. The hiker is alert. Their fingers remain numb.",
-                _ => updatedObservation ?? Definition.symptoms
-            };
         }
 
         string Confirmation(string action) => action switch

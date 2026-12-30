@@ -34,7 +34,7 @@ namespace First180.Practice
         static readonly Vector2[,] patientMarks =
         {
             { new(-4.7f, .2f), new(-3.7f, 1.4f), new(-.6f, -1.4f), new(.75f, .75f), new(4.7f, 1.8f), new(4.1f, -.8f) },    // Café
-            { new(-5f, .55f), new(-4.4f, -1.65f), new(-.6f, 1.85f), new(.7f, -.45f), new(4.85f, .7f), new(3.6f, -1.65f) }, // Dining
+            { new(-5f, .55f), new(-4.4f, -.95f), new(-.6f, 1.85f), new(.7f, -.45f), new(4.85f, .7f), new(3.6f, -1.65f) }, // Dining
             { new(-4.35f, .45f), new(-5.2f, -.8f), new(-.8f, 1.4f), new(.7f, -1.35f), new(4.65f, 1.6f), new(4f, -1.3f) },  // Road
             { new(-4.5f, 1.25f), new(-3.75f, -1.55f), new(-.55f, -.85f), new(.55f, 1.6f), new(3.85f, 1.7f), new(4.9f, -.8f) }, // Workshop
             { new(-4.75f, -.55f), new(-3.5f, -1.6f), new(-.8f, -.6f), new(.65f, 1.8f), new(4.7f, .7f), new(3.8f, -1.2f) }     // Trail

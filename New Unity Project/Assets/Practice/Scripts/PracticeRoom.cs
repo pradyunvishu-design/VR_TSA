@@ -39,7 +39,6 @@ namespace First180.Practice
             // Both interfaces list patient records alphabetically.
             return System.Array.IndexOf(patientLabels, ((char)('A' + slot)).ToString());
         }
-        string updatedObservation;
         public int inspected=-1;
         public bool showHelp=true;
         float lastActionAt = -1f;
@@ -161,14 +160,30 @@ namespace First180.Practice
         {
             if (!eye) return false;
             Transform patient = patients[0].transform;
-            Vector3 target = patient.position + Vector3.up * 1.28f;
-            Vector3 screen = eye.WorldToViewportPoint(target);
-            // The desktop brief occupies the right quarter; keep the cue inside the clear viewing area.
-            if (screen.z < eye.nearClipPlane || screen.x < .27f || screen.x > .71f ||
-                screen.y < .15f || screen.y > .83f) return false;
-            return !Physics.Linecast(eye.transform.position, target, out var hit, eye.cullingMask,
-                       QueryTriggerInteraction.Ignore) || hit.transform.IsChildOf(patient);
+            return Sight(eye,patient,true);
         }
+
+        bool Sight(Camera eye,Transform person,bool onset)
+        {
+            if (!eye || !person) return false;
+            var actor=CastStage ? CastStage.ActorFor(person) : null;
+            if (actor && ((actor.Head && Visible(actor.Head.position)) ||
+                (actor.Chest && Visible(actor.Chest.position)))) return true;
+            return Visible(person.position+Vector3.up*(onset?1.28f:1.2f));
+
+            bool Visible(Vector3 subject)
+            {
+                Vector3 origin=eye.transform.position;
+                if (!onset && (subject-origin).sqrMagnitude>3.2f*3.2f) return false;
+                Vector3 screen=eye.WorldToViewportPoint(subject);
+                if (screen.z<=eye.nearClipPlane) return false;
+                if (onset ? screen.x<.27f || screen.x>.71f || screen.y<.15f || screen.y>.83f :
+                    screen.x<0 || screen.x>1 || screen.y<0 || screen.y>1) return false;
+                return !Physics.Linecast(origin,subject,out var hit,eye.cullingMask,QueryTriggerInteraction.Ignore) ||
+                    hit.transform.IsChildOf(person);
+            }
+        }
+
         internal void RepeatInstruction()
         {
             if (instructor && !session.certification) instructor.Repeat();
@@ -182,18 +197,7 @@ namespace First180.Practice
         public string SearchFindings => string.IsNullOrEmpty(observation) ? SearchPrompt : observation;
         public string LocationBrief => string.IsNullOrEmpty(observation) ? Definition.normal : observation;
 
-        public bool CanObserve(Transform person)
-        {
-            Camera eye = Camera.main;
-            if (!eye || !person) return false;
-            Vector3 subject = person.position + Vector3.up * 1.2f;
-            Vector3 offset = subject - eye.transform.position;
-            if (offset.sqrMagnitude > 3.2f * 3.2f) return false;
-            Vector3 screen = eye.WorldToViewportPoint(subject);
-            if (screen.z <= 0 || screen.x < 0 || screen.x > 1 || screen.y < 0 || screen.y > 1) return false;
-            return !Physics.Linecast(eye.transform.position, subject, out var hit, eye.cullingMask,
-                QueryTriggerInteraction.Ignore) || hit.transform.IsChildOf(person);
-        }
+        public bool CanObserve(Transform person) => Sight(Camera.main,person,false);
 
         public void InspectBystander(CrowdBystander bystander)
         {
@@ -208,7 +212,7 @@ namespace First180.Practice
             if (!CanObserve(patients[id].transform))
             {
                 if (SelectingPatient) inspected = -1;
-                observation = SearchPrompt;
+                observation = SelectingPatient ? SearchPrompt : lastFindings.Recall(id);
                 return;
             }
             if (!EmergencyActive)
@@ -217,7 +221,7 @@ namespace First180.Practice
                 return;
             }
             inspected=id;
-            observation = Findings(id);
+            observation = lastFindings.Save(id,AtPatient(id));
             encounter.Note("inspect:" + id, elapsed, "Observed patient " + patientLabels[id]);
         }
         public bool PointerOverUI(Vector3 point)
