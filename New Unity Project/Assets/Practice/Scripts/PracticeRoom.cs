@@ -80,6 +80,7 @@ namespace First180.Practice
                 PlacePatients();
                 routine = ScenarioRoutine.StartFor(this);
                 if (CastStage) CastStage.Mount(routine, Visit);
+                InstallLayer();
             }
             if(incidentRoot) incidentRoot.SetActive(false);
         }
@@ -87,6 +88,7 @@ namespace First180.Practice
         {
             if(PracticeInput.Down(KeyCode.Escape)) TogglePause();
             if(scenarioId<0 || Paused || result!=null || session.loading) return;
+            if (Layer) Layer.Step(Time.deltaTime);
             if(!EmergencyActive)
             {
                 calmTime -= Time.deltaTime;
@@ -127,6 +129,7 @@ namespace First180.Practice
                 incidentRoot.SetActive(true);
             }
             audioSystem.SignalIncident(patients[0].transform);
+            if (Layer) Layer.Incident();
             feedback = session.certification ? "Incident active." : "ROOK: Walk through the scene. Look for a change in breathing, posture or movement, then check the person up close.";
             PresentInstruction();
         }
@@ -208,6 +211,7 @@ namespace First180.Practice
             if(!EmergencyActive || result!=null || encounter.DiagnosedAs<0 || Time.unscaledTime<actionCooldown) return;
             actionCooldown=Time.unscaledTime+0.3f;
             bool correct=encounter.Perform(action,elapsed);
+            if (Layer) Layer.Care(action, correct);
             audioSystem.Feedback(session.certification?true:correct);
             if(patients!=null)patients[0].GetComponent<PatientManager>().Apply(action,correct);
             if(session.certification) feedback="Action recorded.";

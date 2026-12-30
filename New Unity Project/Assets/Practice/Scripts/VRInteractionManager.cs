@@ -144,6 +144,8 @@ namespace First180.Practice
                 }
             }
             if (!triggerDown) return;
+            var prop = hit.GetComponentInParent<ScenarioProp>();
+            if (prop && prop.Use(hitDistance)) return;
             var portal=hit.GetComponentInParent<PracticePortal>();
             if (portal && portal.CanSelect(hitDistance)) portal.Use();
             else if (hit.GetComponentInParent<PracticePatient>() is PracticePatient patient) room.Inspect(patient.patientId);

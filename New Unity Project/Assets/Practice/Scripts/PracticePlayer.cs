@@ -73,6 +73,13 @@ namespace First180.Practice
                     }
                     care.Use(hit.distance<2.8f?hit.collider.GetComponentInParent<TreatmentTarget>():null,PracticeInput.Held(KeyCode.F),Time.deltaTime);
                 }
+                var prop = hit.collider.GetComponentInParent<ScenarioProp>();
+                if (prop && prop.Available(hit.distance) && (!care || !care.held))
+                {
+                    targetLabel = "E / click  " + prop.Prompt;
+                    if (click || PracticeInput.Down(KeyCode.E)) prop.Use(hit.distance);
+                    return;
+                }
                 var button=hit.collider.GetComponentInParent<SpatialButton>();
                 if(button && (click || PracticeInput.Down(KeyCode.E)))button.Invoke();
                 var portal=hit.collider.GetComponentInParent<PracticePortal>();

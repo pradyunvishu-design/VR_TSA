@@ -63,3 +63,11 @@ This log records Codex-assisted work for the team's practice copy. The team's in
 **Evidence.** See [25 actual Blender reimport frames and the source record](Cast/README.md) and [per-person measurements](Cast/Verification.md). All 24 staged model/texture hashes matched the tested outputs. The geometry verifier exercised 16,741 poses across the 12 people, evaluating both mesh levels. Reproducible C# tests covered 5,120 roster draws, 10,000 visits and all 120 orders. The six code configurations compiled and all seven scene links passed for the staged candidate. These tests do not run an Editor or certify clinical validity.
 
 **Still to capture.** In Play Mode expand `Scenario systems → Seated guests` and `People in the venue`. Frame Isla with the attending adult and the pram, a reader with a book, a diner and a walking customer. Select `PulseCastStage` and an actor's LOD group and inspect the face blendshapes. Re-enter a case and capture a second eligible adult in a different area. Check ankle/sole contact, clothing seams, torso intersections and hand positions in motion before choosing the team's final staging.
+
+## 07 • 2026-12-30 | Independent room interactions
+
+**Change.** Defined one optional room-specific activity layer behind the shared manager. A physical prop can accept a short-range click or E press on desktop and the same trigger action in VR. Both use the same reach and pause checks. Simultaneous selections have a short debounce. The shared medical equipment and patient inputs remain separate. See [the five scene hooks and ownership map](SceneActivity.md).
+
+**Why.** Separate local environmental work from shared medical rules. A scene should remain loadable while an individual feature is being built or reviewed. This change defines the integration points. The specific room activities have their own checkpoints.
+
+**Evidence and capture.** The new partial methods and both input paths passed the managed compiler checks. Select `Assets/Practice/Scenarios` in Unity's Project window to document the shared base components. Once a local layer is present, capture an actual `ScenarioProp` in Inspector beside Game view, then verify it at both sides of its reach limit with keyboard and controllers. No runtime interaction result is claimed here.
