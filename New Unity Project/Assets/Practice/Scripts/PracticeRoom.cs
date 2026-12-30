@@ -90,6 +90,7 @@ namespace First180.Practice
                 if (CastStage) CastStage.Mount(routine, Visit);
                 InstallLayer();
                 if (routine) routine.ConnectCast();
+                if (TryGetComponent<TreatmentManager>(out var care)) care.InstallCases(this);
             }
             if(incidentRoot) incidentRoot.SetActive(false);
         }

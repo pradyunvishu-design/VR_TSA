@@ -21,6 +21,7 @@ static partial class PulseTests
         Commands();
         Cases();
         Clinical();
+        Kit();
         Console.WriteLine($"PASS {checks:N0} assertions on the production C# rules. No Unity engine was run.");
     }
 

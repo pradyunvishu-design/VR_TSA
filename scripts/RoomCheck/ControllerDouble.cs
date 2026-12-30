@@ -4,6 +4,12 @@ using UnityEngine.XR;
 
 namespace First180.Practice
 {
+    internal static class EquipmentDouble
+    {
+        internal static bool TryLid(this TreatmentManager care, int side, Transform hand, bool grip, bool down) => false;
+        internal static void InterruptGrip(this TreatmentManager care, int index) { }
+    }
+
     internal sealed class ControllerHands
     {
         public static int lostIndex = -1;

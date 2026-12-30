@@ -45,6 +45,7 @@ namespace First180.Practice
             Check(!session.StartCertification(),"Certification locked without mastery");
             session.StartTraining(0);yield return LoadFinished();
             var wrongRoom=FindAnyObjectByType<PracticeRoom>();
+            yield return ResponseKitChecks.Run(wrongRoom, Check);
             PracticeSpatialQa.CheckCase(wrongRoom,Check);
             wrongRoom.BeginEmergency();PracticeSpatialQa.Approach(wrongRoom.patients[0].transform);
             wrongRoom.Inspect(0);wrongRoom.ChoosePatient(0);wrongRoom.Diagnose(0);

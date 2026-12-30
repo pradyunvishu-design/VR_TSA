@@ -1,7 +1,7 @@
 using UnityEngine;
 namespace First180.Practice
 {
-    public class TreatmentManager : MonoBehaviour
+    public partial class TreatmentManager : MonoBehaviour
     {
         public TreatmentTool held;
         public string status="Pick up equipment: E / grip. Return equipment: Q / release grip.";

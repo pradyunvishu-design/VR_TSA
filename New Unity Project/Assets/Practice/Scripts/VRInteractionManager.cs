@@ -22,6 +22,7 @@ namespace First180.Practice
         bool watching;
         void CancelHand(int index)
         {
+            if (care) care.InterruptGrip(index);
             if (hovered[index]) hovered[index].SetHover(index, false);
             hovered[index] = null;
             if (heldHand != index) return;
@@ -118,9 +119,17 @@ namespace First180.Practice
             bool found=Physics.Raycast(hand.position,hand.forward,out var hit,PracticePortal.SelectionRange,~0,QueryTriggerInteraction.Collide);
             line.SetPosition(0,hand.position);
             line.SetPosition(1,found?hit.point:hand.position+hand.forward*6);
-            ApplyHand(index, hand, found?hit.collider:null, hit.distance, trigger, trigger&&!oldTrigger, grip, grip&&!oldGrip, panelOnly);
+            bool lid = !panelOnly && care && heldHand != index && care.TryLid(index, hand, grip, grip && !oldGrip);
+            if (!lid)
+                ApplyHand(index, hand, found?hit.collider:null, hit.distance, trigger, trigger&&!oldTrigger, grip, grip&&!oldGrip, panelOnly);
+            else
+            {
+                if (hovered[index]) hovered[index].SetHover(index, false);
+                hovered[index] = null;
+                line.SetPosition(1, hand.position);
+            }
             gloves.Pose(index, device, heldHand == index && care ? care.held : null, grip, trigger,
-                panelOnly || hovered[index] || (found && hit.distance < 3.2f && !grip && !trigger));
+                panelOnly || hovered[index] || (found && hit.distance < 3.2f && !grip && !trigger), lid ? "pinch" : null);
             oldTrigger=trigger;
             oldGrip=grip;
         }

@@ -8,12 +8,12 @@ namespace First180.Practice
         enum ContactState { Normal, ApproachingSupplies, Loading, BringingKit, Delivering, ToDoor, WaitingAtDoor }
         Witness runner;
         Func<bool> lift;
-        Action<Vector3, bool> putDown;
+        Func<Vector3, bool, bool> putDown;
         Transform supplyCase;
 
         // Resolve both legs before accepting the errand. A helper must never make an
         // unreachable bag, or one already in the player's hand, disappear.
-        public bool RequestKit(CrowdBystander target, Transform supplies, Func<bool> take, Action<Vector3, bool> drop)
+        public bool RequestKit(CrowdBystander target, Transform supplies, Func<bool> take, Func<Vector3, bool, bool> drop)
         {
             if (!supplies || take == null || drop == null || navigation == null ||
                 !CanAssist(target, WitnessDuty.CollectKit)) return false;
@@ -94,7 +94,7 @@ namespace First180.Practice
             w.path.Clear();
             w.homePath.Clear();
             w.nextAction = sceneTime + 1.2f;
-            callback?.Invoke(casePoint, success);
+            if (callback != null) success = callback(casePoint, success);
             DutyFinished?.Invoke(w.role, duty, success);
         }
 
