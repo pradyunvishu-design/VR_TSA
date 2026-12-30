@@ -9,7 +9,43 @@ namespace First180.Practice
     public class LobbyConnections : MonoBehaviour
     {
         public bool Ready { get; private set; }
-        void Awake() { PracticeSession.Get().loadingHub=this; }
+        [Tooltip("Preview single-layer Editor photographs instead of the paired room views.")]
+        public bool useScenePhotos;
+        readonly Renderer[] panes = new Renderer[5];
+        bool staticView, lastPhotos;
+        PracticeSession session;
+
+        void Awake()
+        {
+            session=PracticeSession.Get();
+            session.loadingHub=this;
+        }
+
+        void LateUpdate()
+        {
+            if (!Ready || !session || staticView == session.reducedMotion && lastPhotos == useScenePhotos) return;
+            BindPanes();
+        }
+
+        void BindPanes()
+        {
+            staticView = session.reducedMotion;
+            lastPhotos = useScenePhotos;
+            foreach (var location in ScenarioCatalog.All)
+            {
+                var pane=panes[location.id];
+                if (!pane) continue;
+                var view = useScenePhotos ? null : WindowViews.Load(location.id);
+                if (!view) view = Resources.Load<Material>("LocationViews/" + location.scene);
+                if (!view && useScenePhotos) view = WindowViews.Load(location.id);
+                var original=pane.transform.parent.Find("Scenario Symbol");
+                if (original) original.gameObject.SetActive(!view);
+                pane.enabled = view;
+                if (!view) continue;
+                if (pane.sharedMaterial != view) pane.sharedMaterial = view;
+                WindowViews.SetReducedMotion(pane, staticView);
+            }
+        }
         public IEnumerator Start()
         {
             const string lobbyName = "FIRST180_Lobby";
@@ -46,6 +82,7 @@ namespace First180.Practice
                     }
                 }
             }
+            BindPanes();
             BindGalleryLettering(signs);
             GalleryDesign.Apply(lobby);
             var hub = FindAnyObjectByType<PracticeRoom>();
@@ -79,19 +116,20 @@ namespace First180.Practice
             var floor=surface.gameObject.AddComponent<MeshCollider>();
             floor.sharedMesh=mesh.sharedMesh;
         }
-        static void AddLocationView(Transform exhibit, ScenarioDefinition destination)
+        void AddLocationView(Transform exhibit, ScenarioDefinition destination)
         {
-            var image = Resources.Load<Material>("LocationViews/" + destination.scene);
-            if (!image) return;
-            var originalSymbol = exhibit.Find("Scenario Symbol");
-            if (originalSymbol) originalSymbol.gameObject.SetActive(false);
             var plate = GameObject.CreatePrimitive(PrimitiveType.Quad);
             plate.name = destination.location + " window";
             plate.transform.SetParent(exhibit,false);
             plate.transform.localPosition = new Vector3(0,3.55f,-.268f);
             plate.transform.localScale = new Vector3(2.12f,1.06f,1);
-            Destroy(plate.GetComponent<Collider>());
-            plate.GetComponent<Renderer>().sharedMaterial = image;
+            var surface=plate.GetComponent<Collider>();
+            surface.enabled=false;
+            Destroy(surface);
+            var pane=plate.GetComponent<Renderer>();
+            pane.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+            pane.receiveShadows=false;
+            panes[destination.id]=pane;
             var label = exhibit.Find("Training Label");
             if (label && label.TryGetComponent<TextMesh>(out var text)) text.text = destination.location.ToUpperInvariant();
         }

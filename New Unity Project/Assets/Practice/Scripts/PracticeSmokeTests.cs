@@ -144,6 +144,16 @@ namespace First180.Practice
             yield return new WaitForSeconds(20);
             var portals=FindObjectsByType<PracticePortal>().Where(p=>!p.returnToHub && !p.certification).ToArray();
             Check(portals.Length==5,"All five original lobby windows connected at runtime");
+            var connections = FindAnyObjectByType<LobbyConnections>();
+            foreach(var entrance in portals)
+            {
+                var place=ScenarioCatalog.All[entrance.scenarioId];
+                var window=entrance.transform.Find(place.location+" window");
+                var material=connections.useScenePhotos ? Resources.Load<Material>("LocationViews/"+place.scene) :
+                    WindowViews.Load(place.id);
+                Check(material && window && window.GetComponent<Renderer>().sharedMaterial==material &&
+                    !window.GetComponent<Collider>(),"Walk-up window shows the correct venue and leaves the trigger clear");
+            }
             if(portals.Length>0)
             {
                 portals[0].Use();
