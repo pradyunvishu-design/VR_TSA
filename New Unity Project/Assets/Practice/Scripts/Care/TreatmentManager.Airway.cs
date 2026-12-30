@@ -3,6 +3,27 @@ using GestureResult = First180.Practice.AirwayPractice.Result;
 
 namespace First180.Practice
 {
+    // A fitted cast model can refine the desktop glove without moving a
+    // treatment target, the patient's rig, or either tracked controller.
+    internal interface IDinerDisplay
+    {
+        DinerHandFit FitHand(bool abdominal, Vector3 up);
+    }
+
+    internal readonly struct DinerHandFit
+    {
+        internal readonly Vector3 Up;
+        internal readonly Quaternion Tilt;
+        internal readonly float Inset;
+
+        internal DinerHandFit(Vector3 up, float inset, float pitch = 0f, float yaw = 0f)
+        {
+            Up = up;
+            Tilt = Quaternion.Euler(pitch, yaw, 0f);
+            Inset = inset;
+        }
+    }
+
     public partial class TreatmentManager
     {
         readonly AirwayPractice blows = new AirwayPractice();
@@ -79,6 +100,10 @@ namespace First180.Practice
             }
 
             var decision = run.Evaluate(action);
+            // A completed set leaves the decision gate below before presentation.
+            // Return the desktop hand even if the user keeps the gesture selected.
+            if (frame.assisted && held.Desktop && (!frame.pressed || latched || decision != CareDecision.Recorded))
+                held.PresentAt(null, inward, frame.dt, false);
             if (decision != CareDecision.Recorded)
             {
                 // No simulated body movement on a wrong patient, premature choice or
@@ -177,8 +202,12 @@ namespace First180.Practice
                 Mathf.Abs(height)<.144f && Mathf.Abs(across)<.149f && Visible(frame.tip,site);
             bool proper = frame.target == site || corridor;
             bool near = proper || frame.target && frame.target.patientId == chosen;
-            if (frame.assisted && held.Desktop)
-                held.PresentAt(frame.pressed ? frame.target : null,inward,frame.dt,false);
+            if (frame.assisted && held.Desktop && frame.pressed)
+            {
+                var fit = SupportEngaged && stable && frame.target == site && chosen == 0 &&
+                    actor && actor is IDinerDisplay model ? model.FitHand(abdominal, up) : default;
+                held.PresentAt(frame.target, inward, frame.dt, false, fit);
+            }
             var signal = drill.Step(abdominal,frame.assisted,frame.pressed,near,proper,stance,
                 SupportEngaged,depth,height,across,frame.dt);
             progress = drill.Fraction;

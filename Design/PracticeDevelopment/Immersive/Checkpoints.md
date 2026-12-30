@@ -833,3 +833,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** The staged Mac, Windows, Quest and Editor compilation set passed after renaming an ambiguous contact action. The managed harness ran 132 sequences with scene doubles, including uneven frame timing. The longest active dining and café responses lasted 25.39 s and 34.47 s. All 68,579 procedure checks, 1,916,452 rules assertions and 11 scene checks passed. These do not measure graphics or Unity frame time.
 
 **Capture next.** During desktop rehearsal capture the café patient's pouch opening and the closed-cap attempt followed by the corrected grip. Include the Inspector showing the held item in Play Mode.
+
+## 103 • 2026-12-30 | Fit the desktop glove to the diner
+
+**Change.** Fitted the assisted glove to each adult's upper back and abdomen, aligned it with the spine during a lean, and returned it after the final gesture. The fit affects presentation only. The tracked grip, scoring sites, action counts and movement tests are unchanged.
+
+**Evidence.** [Before and after in Blender](DinerFit/DinerContact.jpg) · [Test method](DinerFit/README.md). Across 2,674 sampled placements the old gap reached 78.93 mm. The fitted silhouette overlap now ranges from 0.06 to 3.83 mm. The six managed compilation paths, 196 fitted sets, 42 view checks, 132 simulated runs, procedure checks and scene regressions passed. The 875-pose reach study remained unchanged.
+
+**Capture next.** In Relay Hall Play Mode take a side view of Olivia's upper back, then Evelyn's abdominal gesture and the return to idle. Keep the target gizmo, glove and cast profile in view. Check tracked controls separately.
