@@ -857,3 +857,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** The desktop adapter was exercised across 132 synthetic cases in addition to 132 isolated response runs. All 69,115 routing checks, interrupted-pickup, stereo and tracking guards, staged six-target managed compiles and scene regressions passed. The trigger proxies in this test cannot establish the absence of real Unity obstructions.
 
 **Capture next.** Use an unobstructed view of a cart label and the Scene view showing the pointer terminating at the handle. Then put a temporary blocker in the isolated test scene and show that the held reference stays empty.
+
+## 106 • 2026-12-30 | Leave one dressing after the pressure handoff
+
+**Change.** In the dispatch and workshop rooms, a successful pressure transfer now hides the player’s held graphic while the worker takes over or the secured dressing stays in place. The trigger, grip and return are unchanged. Interrupted transfers keep the handheld graphic.
+
+**Evidence.** [Three before and after pairs in Blender](WorkerFit/PressureHandoff.jpg) · [Measurements](WorkerFit/README.md). The isolated transfer test reproduced the duplicate on 480 of 480 baseline cases and zero of 480 with the fix. It retained all 45 early resolutions. The integrated hand, camera and care fixtures and six staged compile configurations passed.
+
+**Capture next.** In Play Mode retain the grip after transfer. Capture the inactive held visual beside the visible assisting palm in Hierarchy and Game view. Repeat after early resolution and verify the next pickup restores the item.

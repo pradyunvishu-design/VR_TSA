@@ -73,9 +73,12 @@ namespace First180.Practice
                         " Cover the pad with your second palm and trigger."));
                     break;
                 case SignalPad.Relieved:
-                    bool ok = Commit("pressure");
-                    if (ok)
+                    var pad = held;
+                    if (Commit("pressure"))
                     {
+                        // The worker's palm or secured dressing now occupies the site.
+                        // Retain the grip until release restores the tray representation.
+                        if (pad && pad.Held && pad.Art) pad.Art.gameObject.SetActive(false);
                         if (room.Visit.earlyResolution)
                             Note("pad_secured","Dressing secured over the original pad");
                         else Note("pad_handover","Worker assists with maintained pressure");
