@@ -30,7 +30,7 @@ FIXTURES = {
     "controllers": ["Hands/ControllerHands", "Hands/HeadTracking", "Hands/ControllerAim", "TreatmentTool"],
     "care": ["Encounter", "ScenarioCatalog", "Incidents/CaseMetrics", "TreatmentTarget",
              "TreatmentManager", "TreatmentTool", "Care/ToolFrame", "Care/TreatmentTool.Presentation",
-             "Care/TreatmentManager.HandActions",
+             "Care/TreatmentManager.HandActions","Showcase/RecordingStroke",
              "Care/TreatmentManager.Contacts", "Care/InjectorPractice", "Care/TreatmentManager.Injector",
              "Care/VisualCheck", "Care/TreatmentManager.Observation",
              "Care/PracticeProcedureQa", "Incidents/EmergencyDirector", "Cast/CastRoster",

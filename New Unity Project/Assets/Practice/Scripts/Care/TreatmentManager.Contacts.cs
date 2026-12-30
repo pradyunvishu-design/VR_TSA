@@ -167,7 +167,12 @@ namespace First180.Practice
             Operate(new ToolFrame(target,continuousUse,false,dt,true,pointer:lastUseRay));
         }
 
-        public void Point(Ray ray, Collider hit, bool pressed, float dt)
+        public void Point(Ray ray, Collider hit, bool pressed, float dt) =>
+            PointControls(ray,hit,pressed,dt,nextAux || (held && PracticeInput.Held(KeyCode.R)));
+
+        // Live input and the desktop recording take share visibility, reach,
+        // release edges, technique checks and the presentation of each tool.
+        internal void PointControls(Ray ray, Collider hit, bool pressed, float dt, bool second)
         {
             overlayContact=false;
             if (pressed) lastUseRay=ray;
@@ -175,7 +180,6 @@ namespace First180.Practice
             BindTargets();
             if (controller!=-1) ForgetPoint();
             controller = -1;
-            bool second = nextAux || PracticeInput.Held(KeyCode.R);
             nextAux = false;
             if (room && room.encounter==null && held.Desktop)
             {

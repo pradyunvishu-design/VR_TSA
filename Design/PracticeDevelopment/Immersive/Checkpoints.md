@@ -761,3 +761,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** All six managed targets compiled from a clean index snapshot with no warnings. The rehearsal fixture made 3,362 checks across full runs, cancellation and a missing scene at each of eleven cuts with both locked and unlocked profiles. Room adapters for all five scenes, 128,972 conversation checks, 126 board layouts and 1,916,452 rules assertions passed offline. These checks use simulated device and scene calls.
 
 **Capture next.** In Unity Play Mode, show the Gallery training record, the separate automated board and the same training record after Escape. Also test disconnecting and reconnecting a controller. No Editor screenshot was taken.
+
+## 94 • 2026-12-30 | Rehearse real grips, contacts and releases
+
+**Change.** Added desktop input sequences for the trainer, hands, dressing, band, recovery kit and winter layers. Each sample re-aims at the moving tool or patient. It passes through the same pointer reach, occlusion, position and procedural checks as live desktop input. A covered-device error uses its own short press. The recording code cannot use a keyboard button accidentally held down by the operator.
+
+**Evidence.** The staged care suite delivered 91,366 input frames at 10–144 Hz with 48 turning worktop trials and blocked and out-of-reach negatives. It checked that a cap slip costs one mistake and leaves the trainer covered, and that scored trials stay silent. 55,985 procedure checks passed in total plus 1,916,452 rules assertions. All six managed targets compiled with zero warnings. The fixtures use simulated transforms and physics.
+
+**Capture next.** In the Unity Game view, show the trainer with its blue cap still attached and ROOK’s correction, then the orange guard and the one-error attempt. In Relay Hall, show the separate grip and contact sequence while the diner changes stance. No Unity image was captured.

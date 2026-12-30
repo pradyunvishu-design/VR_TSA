@@ -62,6 +62,9 @@ namespace First180.Practice
             else worktop.ResetParcelOffset();
         }
 
+        internal Transform RecoveryPivot(Part part) =>
+            HeldRecovery && worktop && worktop.Valid && part!=Part.None ? Handle(part) : null;
+
         Transform Handle(Part part) => part switch
         {
             Part.Lid=>worktop.LidGrip,

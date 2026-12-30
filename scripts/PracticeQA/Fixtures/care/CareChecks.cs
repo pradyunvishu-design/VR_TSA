@@ -157,6 +157,7 @@ static partial class CareChecks
         RecoveryChecks();
         PocketChecks();
         VisualChecks();
+        RecordingGestures();
         Console.WriteLine("PASS " + checks + " procedure routing checks using managed scene doubles");
     }
 }
