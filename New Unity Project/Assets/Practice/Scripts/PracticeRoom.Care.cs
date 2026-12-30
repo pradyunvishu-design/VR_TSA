@@ -78,6 +78,10 @@ namespace First180.Practice
 
         internal bool CanReview(int id) => EmergencyActive && lastFindings.Has(id);
 
+        // In a scored visit there are no candidate tags or glowing inspector
+        // slots until the responder has actually checked the person in the room.
+        internal bool Identified(int id) => EmergencyActive && (!Assessment || CanReview(id));
+
         public void ChoosePatient(int id)
         {
             // Selecting a saved observation is a decision, never a fresh examination.

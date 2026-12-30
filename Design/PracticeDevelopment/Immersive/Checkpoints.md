@@ -577,3 +577,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** All six managed compile targets passed from the staged project. 1,904,827 rule checks passed with 51,440 care checks and 23,037 controller checks. The mock conversation runs also crossed 400 incident boundaries, including an ordinary reply which must give way to a silent nod. Rechecked 10,240 visit plans offline. These checks do not measure real headset discovery or speech quality.
 
 **Capture next.** Unity Editor, Relay Hall in Certification. Start a conversation during lunch, keep the Game view and Hierarchy visible and record the change in the guest’s body language. Take a second frame after an assessment with the newly visible clock. Verify no earlier caption remains. No Editor screenshot yet.
+
+## 71 • 2026-12-30 | Restore equipment text without giving away patients
+
+**Change.** WorldSignAtlas now restores missing built-in fonts on live scene instances and keeps the original lettering material. The five serialized venue files, their GUIDs and the lobby art are untouched. In Certification, names on the patient board and over a nearby person become available only from that person's own recorded check. Training retains nearby labels.
+
+**Evidence.** The scene survey found 142 labels across five rooms, including 107 with empty font references. Every label is listed once by a binder and has a renderer. Removing one registration now fails the offline scene test. All 11 scene tests, six managed builds and the rule and interaction fixtures passed. Actual glyph rendering still needs Play Mode.
+
+**Capture next.** Focus a Training cart in Game view with an equipment label selected in the Inspector. Also capture a scored scene immediately before and after checking a diner. Their marker should first appear after the check. The new Editor verification checks that original active signs have fonts and materials and no Certification tags appear at onset.

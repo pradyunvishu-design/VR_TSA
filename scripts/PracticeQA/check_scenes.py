@@ -184,6 +184,15 @@ def check_scene(path: Path, guids: dict[str, Path]) -> None:
     needed = set(actions.split())
     tools = collections.Counter(t.attr("actionId") for t in components["TreatmentTool"])
     require(all(tools[a] >= 2 for a in needed), f"{scene} missing equipment in one or both station sets")
+    # The legacy scenes rely on a runtime built-in font repair. Every label must
+    # participate, so a newly moved or duplicated label cannot silently go blank.
+    labels = {k: d.ref("m_GameObject") for k, d in docs.items() if d.kind == 102}
+    atlases = [d for d in docs.values() if d.kind == 114 and "::First180.Practice.WorldSignAtlas\n" in d.fields]
+    require(len(atlases) == 1 and labels, f"{scene} missing sign atlas")
+    bound = [REF.match(line)[1] for line in atlases[0].items("signs") if REF.match(line)]
+    require(len(bound) == len(labels) and set(bound) == set(labels), f"{scene} incomplete sign binding")
+    meshes = {d.ref("m_GameObject") for d in docs.values() if d.kind == 23 and "m_GameObject:" in d.fields}
+    require(set(labels.values()) <= meshes, f"{scene} sign has no renderer")
     for index in patients:
         targets = [t for t in components["TreatmentTarget"] if int(t.attr("patientId")) == index]
         accepted = {a for target in targets for a in target.items("actions")}

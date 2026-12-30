@@ -45,7 +45,8 @@ namespace First180.Practice
             prioritize=Select("Prioritize inspected patient","",40,537,920,90,
                 ()=>room.ChoosePatient(room.inspected),out priorityLabel,true);
             if (room.RevisingPriority) Button("Keep current selection",40,649,920,76,room.ReturnToCare);
-            else Fit("Record","Stand near a person to inspect. Earlier findings remain available for review.",
+            else Fit("Record",room.Assessment ? "Point at someone nearby and tap the trigger to add their record." :
+                "Stand near a person to inspect. Earlier findings remain available for review.",
                 40,643,920,92,28,Dim);
             ContactRow(757);
         }
@@ -59,13 +60,14 @@ namespace First180.Practice
             body.text=room.SearchFindings;
             for (int id=0; id<inspectButtons.Length; id++)
             {
-                bool present=room.CanObserve(room.patients[id].transform);
+                bool known=room.Identified(id);
+                bool present=known && room.CanObserve(room.patients[id].transform);
                 bool saved=!present && room.CanReview(id);
                 bool available=present || saved;
                 inspectButtons[id].SetAvailable(available);
                 selected[id].enabled=room.inspected==id;
                 recordNames[id].color=available?Paper:Dim;
-                recordNames[id].text=(saved?"Review patient ":"Inspect patient ")+room.patientLabels[id];
+                recordNames[id].text=known?(saved?"Review patient ":"Inspect patient ")+room.patientLabels[id]:"No record";
             }
         }
 

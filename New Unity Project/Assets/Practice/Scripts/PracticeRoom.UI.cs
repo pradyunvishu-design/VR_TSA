@@ -205,10 +205,12 @@ namespace First180.Practice
                 {
                     int patient=PatientInSlot(slot);
                     float y=259+slot*49;
-                    bool present=CanObserve(patients[patient].transform);
+                    bool known=Identified(patient);
+                    bool present=known && CanObserve(patients[patient].transform);
                     bool saved=!present && CanReview(patient);
                     GUI.enabled=present || saved;
-                    if(Button(1173,y,382,42,(saved?"Review patient ":"Inspect patient ")+patientLabels[patient])) Inspect(patient);
+                    string label=known?(saved?"Review patient ":"Inspect patient ")+patientLabels[patient]:"No record";
+                    if(Button(1173,y,382,42,label)) Inspect(patient);
                     GUI.enabled=true;
                     if(inspected==patient) Fill(new Rect(1173,y,4,42),accent);
                 }

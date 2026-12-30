@@ -111,6 +111,11 @@ namespace First180.Practice.Editor
                     var room = Object.FindAnyObjectByType<PracticeRoom>();
                     var routine = room ? room.GetComponent<ScenarioRoutine>() : null;
                     Check(room && room.scenarioId == id && routine, "Loaded routine " + id + " visit " + visit);
+                    var atlas = room.GetComponent<WorldSignAtlas>();
+                    Check(atlas && atlas.signs.Length > 0 &&
+                        atlas.signs.Where(sign => sign && sign.gameObject.activeInHierarchy)
+                            .All(sign => sign.font && sign.GetComponent<MeshRenderer>().sharedMaterial),
+                        "All active original signs have a font and lettering material");
                     var trim = room.gameObject.scene.GetRootGameObjects().Single(o => o.name == "Location art")
                         .transform.Find("Wayfinding");
                     Check(trim && trim.childCount == (id == 4 ? 6 : 4) &&
@@ -303,6 +308,8 @@ namespace First180.Practice.Editor
                     while (!room.EmergencyActive) { CheckDeadline(start, "natural onset " + id); yield return null; }
                     Check(room.elapsed < 1f, "Recognition clock starts at perceptible onset");
                     Check(room.CaseOpen == training, "Only the training interface opens records at onset");
+                    if (!training) Check(room.patients.All(p => !p.transform.Find("Patient marker").gameObject.activeInHierarchy),
+                        "No certification marker identifies any potential patient before assessment");
                     var cue = lead.transform.Find("Incident sound")?.GetComponent<AudioSource>();
                     Check(cue && cue.clip && cue.spatialBlend == 1f, "Local incident cue " + (cue ? cue.clip.name : ""));
                     float[] firstBurst = new float[cue.clip.frequency / 3];

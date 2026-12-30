@@ -182,7 +182,7 @@ namespace First180.Practice
             }
             if (sawEmergency && patientMarker && Camera.main)
             {
-                bool nearby = room.CanObserve(transform);
+                bool nearby = room.Identified(patient.patientId) && room.CanObserve(transform);
                 if (patientMarker.gameObject.activeSelf != nearby) patientMarker.gameObject.SetActive(nearby);
                 var away = patientMarker.position - Camera.main.transform.position;
                 away.y = 0f;

@@ -33,6 +33,10 @@ class TestSceneGuard(unittest.TestCase):
         self.assert_rejected(self.text.replace("  actionId: epinephrine\n", "  actionId: water\n", 1),
                              "missing equipment")
 
+    def test_missing_tray_label(self):
+        self.assert_rejected(re.sub(r"(^  signs:\n)  - .*?\n", r"\1", self.text, count=1, flags=re.M),
+                             "incomplete sign binding")
+
     def test_missing_hand(self):
         self.assert_rejected(re.sub(r"^  leftHand: .*", "  leftHand: {fileID: 0}", self.text, count=1, flags=re.M),
                              "leftHand")
