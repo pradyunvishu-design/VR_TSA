@@ -10,7 +10,7 @@ from compile import DEFAULT_PROJECT, NETSDK, DOTNET, WORK, compile_cs, environme
 from scene_layout import all_floors
 
 RULES = (
-    "Showcase/RecordingRun.cs", "Showcase/RecordingShots.cs", "Showcase/RecordingShots.Marks.cs",
+    "Showcase/RecordingRun.cs", "Showcase/RecordingTimeline.cs", "Showcase/RecordingShots.cs", "Showcase/RecordingShots.Marks.cs",
     "../Editor/VerificationSteps.cs",
     "Acoustics/CueDirectory.cs", "Acoustics/SoundPolicy.cs", "Acoustics/RehearsalFoley.cs",
     "Incidents/ActivityCadence.cs", "Incidents/OrientationWalk.cs",

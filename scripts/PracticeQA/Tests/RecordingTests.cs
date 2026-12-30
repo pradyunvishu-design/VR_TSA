@@ -48,6 +48,7 @@ static partial class PulseTests
     static void RecordingRuns()
     {
         RecordingShotsCheck();
+        FullTimeline();
         var clock=new RecordingClock();
         clock.Sample(900);
         Check(!clock.Started && clock.Elapsed==0,"Preparation is outside the recording clock");

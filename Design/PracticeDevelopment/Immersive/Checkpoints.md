@@ -873,3 +873,11 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Evidence.** All 3,373 recording-session assertions and 240 controls and progress checks passed. The new tests simulate both an absent load operation and a thrown error during recovery, followed by a delayed additive gallery, and verify that no score or preference was written. All six staged managed compilation targets passed.
 
 **Capture next.** In an isolated Play Mode session, cancel during a transition. Capture the loading state followed by the interactive gallery with the original training marks. Do not remove a shared scene to reproduce the injected test failure.
+
+## 108 • 2026-12-30 | Run the edit on an honest clock
+
+**Change.** Added a rehearsal timeline with a three-second count-in after the four full-speed preparation cases. The 150-second target includes scene loads. Each future shot has a minimum reading time. If care or loading takes longer, the timeline reports the excess and allows the real result to finish.
+
+**Evidence.** 100 synthetic full timelines covered ten frame rates, five simulated load durations and both regular and delayed care. All twelve camera paths and the candidate’s 3,013,349 portable assertions passed. These timed tests do not measure the Mac’s load time.
+
+**Capture next.** Record the count-in, gallery first frame, assessment handoff and last frame of analytics. Compare the displayed elapsed and excess time to the actual recorded duration.
