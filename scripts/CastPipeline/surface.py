@@ -8,7 +8,7 @@ from __future__ import annotations
 import bpy
 import numpy as np
 from PIL import Image
-from scipy.ndimage import map_coordinates
+from scipy.ndimage import distance_transform_edt, map_coordinates
 
 # Coordinates in a 16 × 16 atlas, origin lower left. Eight pixels of gutter
 # per chart at 2048. Head skin gets a second crop around the original 4K detail.
@@ -112,10 +112,10 @@ class Atlas:
 
     def capture_roots(self, guides, person):
         """Record original guide roots for short hair, facial hair and part lines."""
-        if person not in ("Marcus", "Ethan", "Daniel", "Evelyn", "Olivia", "Isla"):
+        if person not in ("Marcus", "Evelyn", "Olivia", "Isla"):
             return
         for obj in guides:
-            if 'flyaways' in obj.name:
+            if 'flyaways' in obj.name or (person == 'Marcus' and 'beard' not in obj.name):
                 continue
             raw = np.empty(len(obj.data.points)*3, np.float32)
             obj.data.points.foreach_get('position', raw)
@@ -124,11 +124,9 @@ class Atlas:
             roots = roots @ matrix[:3, :3].T + matrix[:3, 3]
             color = np.array(principled(obj.data.materials[0]).inputs['Base Color'].default_value[:3])
             if 'beard' in obj.name:
-                density, radius = .95, .0024
+                density, radius = .86, .0026
             elif person == 'Isla':
                 density, radius = .14, .0009
-            elif person == 'Marcus':
-                density, radius = .94, .0029
             else:
                 density, radius = .83, .0030
             self.hair_density.append((roots, color, density, radius))
@@ -282,6 +280,17 @@ class Atlas:
         rgba = pixels.reshape(size, size, 4)
         _brows_on_skin(objects, rgba)
         self._bake_roots(next(o.data for o in objects if 'exposed skin' in o.name), rgba)
+        # Extend the diffuse bake into unused texels. Each chart stays within
+        # its own tile, including after the low-detail mesh changes its seams.
+        for role in (*self.textures, "Face"):
+            x, y, w, h = [n*size//16 for n in TILES[role]]
+            tile = rgba[y:y+h, x:x+w]
+            unused = tile[:, :, 3] < .01
+            if not unused.any() or unused.all():
+                continue
+            distance, indices = distance_transform_edt(unused, return_indices=True)
+            fill = unused & (distance <= size/64)
+            tile[fill, :3] = tile[indices[0][fill], indices[1][fill], :3]
         # Keep non-cutout charts opaque. Texture alpha affects only brows, lashes and hair.
         rgba[:, :, 3] = 1
         for color, (x, y) in self.swatches.items():

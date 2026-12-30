@@ -33,13 +33,19 @@ namespace First180.Practice
                 rotationOffset = destination.localRotation * Quaternion.Inverse(reference.rotation);
                 restSource = reference.position;
                 restDestination = destination.localPosition;
-                positionScale = translate
+                positionScale = translate && source
                     ? source.parent.lossyScale.magnitude / Mathf.Max(.001f, destination.parent.lossyScale.magnitude)
                     : 0f;
             }
 
             public void Apply()
             {
+                if (!driver)
+                {
+                    bone.localPosition = restDestination;
+                    bone.localRotation = rotationOffset;
+                    return;
+                }
                 bone.localRotation = rotationOffset * driver.localRotation;
                 if (positionScale > 0f)
                     bone.localPosition = restDestination + (driver.localPosition - restSource) * positionScale;
@@ -60,7 +66,7 @@ namespace First180.Practice
         Transform head, chest, leftHand, rightHand;
         Transform hips, rightForearm, rightUpperArm;
         Vector3 baseFacing;
-        float poseWait, localSeconds, phase, blinkRemaining, speakUntil, glanceUntil;
+        float poseWait, accumulated, localSeconds, phase, blinkRemaining, speakUntil, glanceUntil;
         float glanceYaw, glancePitch, expression, talking, gestureStrength;
         int blinkIndex, talkIndex, concernIndex, gazeLeftIndex, gazeRightIndex;
         Transform lookAt;
@@ -110,14 +116,17 @@ namespace First180.Practice
                 return "Distance mesh is not lighter than the close mesh.";
 
             var source = new Dictionary<string, Transform>();
-            foreach (var item in driver.GetComponentsInChildren<Transform>(true)) source[item.name] = item;
+            if (driver)
+                foreach (var item in driver.GetComponentsInChildren<Transform>(true)) source[item.name] = item;
             motion = new JointLink[RequiredJoints.Length];
             for (int i = 0; i < motion.Length; i++)
             {
                 string key = RequiredJoints[i];
-                if (!source.TryGetValue(key, out var oldBone) || !bones.TryGetValue(key, out var newBone))
+                source.TryGetValue(key, out var oldBone);
+                if ((driver && !oldBone) || !bones.TryGetValue(key, out var newBone))
                     return "Missing joint " + key;
-                motion[i] = new JointLink(oldBone, newBone, reference.Rest(oldBone), i < 2);
+                var bind = oldBone ? reference.Rest(oldBone) : Pose.identity;
+                motion[i] = new JointLink(oldBone, newBone, bind, i < 2);
             }
             if (!Bone("AssessmentTarget") || !Bone("ThighTarget") || !Bone("ColdHandTarget") ||
                 !Bone("ClothingTarget") || !Bone("UpperArmTarget") || !Bone("WoundTarget"))
@@ -130,9 +139,16 @@ namespace First180.Practice
             rightUpperArm = Bone("UpperArm_R");
             hips = Bone("Hips");
             float proportion = (head.position.y - Anchor.position.y) / standingHeight;
-            if (proportion < .69f || proportion > 1.05f) return "FBX height does not match the source in metres.";
+            if (person.Infant)
+            {
+                if (driver || patient || head.position.y - Anchor.position.y > .22f ||
+                    Vector3.Dot(Bone("AssessmentTarget").position - head.position, Vector3.up) < .035f)
+                    return "The infant must be supine with the face up.";
+            }
+            else if (proportion < .69f || proportion > 1.05f) return "FBX height does not match the source in metres.";
 
-            var forward = Vector3.ProjectOnPlane(Bone("AssessmentTarget").position - head.position, Vector3.up);
+            var axis = person.Infant ? head.position - hips.position : Bone("AssessmentTarget").position - head.position;
+            var forward = Vector3.ProjectOnPlane(axis, Vector3.up);
             if (forward.sqrMagnitude < .00001f) return "Forward direction is ambiguous.";
             baseFacing = Anchor.InverseTransformDirection(forward.normalized);
             blinkIndex = Shape("Blink");
@@ -177,7 +193,8 @@ namespace First180.Practice
                 new LOD(.005f, new Renderer[] { distanceView })
             });
             group.fadeMode = LODFadeMode.None;
-            group.localReferencePoint = transform.InverseTransformPoint(Anchor.position + Vector3.up * standingHeight * .51f);
+            float center = Member.Infant ? .12f : standingHeight * .51f;
+            group.localReferencePoint = transform.InverseTransformPoint(Anchor.position + Vector3.up * center);
             group.size = standingHeight / Mathf.Max(.001f, Mathf.Abs(transform.lossyScale.y));
         }
 
@@ -212,11 +229,22 @@ namespace First180.Practice
             localSeconds += dt;
             if (!viewer) viewer = Camera.main;
             float distanceSquared = viewer ? (viewer.transform.position - Anchor.position).sqrMagnitude : 0f;
+            accumulated += dt;
             poseWait -= dt;
             if (!patient && distanceSquared > 144f && poseWait > 0f && !IsTalking) return;
-            dt = Mathf.Max(dt, -poseWait);
+            dt = accumulated;
+            accumulated = 0f;
             poseWait = !patient && distanceSquared > 144f ? 1f / 24f : 0f;
             foreach (var link in motion) link.Apply();
+            if (Member.Infant)
+            {
+                // The supplied sleeping pose is already supine. No walking rig, adult gestures,
+                // gaze tracking or clinical targets are allowed to drive this body.
+                float breath = Mathf.Sin(localSeconds * 2.7f + phase);
+                chest.position += Vector3.up * (.0016f * breath);
+                nearView.SetBlendShapeWeight(blinkIndex, 100f);
+                return;
+            }
             if (distanceSquared < 196f || patient || IsTalking) Express(dt);
             AnimateActivity(dt);
             if (patient) UpdateClinicalPresentation();

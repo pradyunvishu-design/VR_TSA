@@ -32,7 +32,7 @@ namespace First180.Practice
             var outfits = (Material[])art.shirts.Clone();
             for (int i = outfits.Length - 1; i > 0; i--)
             {
-                int j = Random.Range(0, i + 1);
+                int j = crowd.Next(i + 1);
                 (outfits[i], outfits[j]) = (outfits[j], outfits[i]);
             }
             int next = 0;
@@ -74,15 +74,15 @@ namespace First180.Practice
                 var original = young && role == 0 ? alternateChild : model.gameObject;
                 var outfit = original == alternateChild ? art.cast : null;
                 var walker = AddWitness(original, model.transform.localRotation, outfit, PublicJobs[id, role], start, end,
-                    Random.Range(.73f, 1.05f), Random.Range(1.5f, 3.2f), Observations[role]);
+                    Between(.73f, 1.05f) * room.Visit.activity, Between(1.5f, 3.2f), Observations[role]);
                 witnesses[2 + role] = walker;
                 walker.chatting = role == 2 || role == 3;
-                walker.gesturePhase = Random.Range(0f, 6.28f);
+                walker.gesturePhase = Between(0f, 6.28f);
                 walker.poseCountdown = role * .007f;
                 if (start != end)
                 {
-                    walker.turn = Random.value < .5f;
-                    walker.walker.Actor.position = Vector3.Lerp(start, end, Random.Range(.05f, .68f));
+                    walker.turn = crowd.Next(2) == 0;
+                    walker.walker.Actor.position = Vector3.Lerp(start, end, Between(.05f, .68f));
                     walker.walker.Face((walker.turn ? start : end) - walker.walker.Position, 1f);
                 }
                 else

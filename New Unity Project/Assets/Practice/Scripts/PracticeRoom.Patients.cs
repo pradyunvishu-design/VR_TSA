@@ -6,15 +6,11 @@ namespace First180.Practice
     {
         // Remember which eligible adult was seen last across visits in this play session.
         static readonly System.Collections.Generic.Dictionary<int, bool> lastCastSwap = new();
-        static readonly System.Collections.Generic.Dictionary<int, int> visitInAreaCycle = new();
-        static readonly System.Collections.Generic.Dictionary<int, bool> firstArea = new();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetCastHistory()
         {
             lastCastSwap.Clear();
-            visitInAreaCycle.Clear();
-            firstArea.Clear();
         }
 
         void AssignPatientCast()
@@ -55,28 +51,12 @@ namespace First180.Practice
         void PlacePatients()
         {
             AssignPatientCast();
-            // Shuffle the physical assignments only. Clinical IDs and their attached anatomy stay together.
-            int[] slots = { 0, 1, 2 };
-            for (int i = slots.Length - 1; i > 0; i--)
-            {
-                int other = Random.Range(0, i + 1);
-                (slots[i], slots[other]) = (slots[other], slots[i]);
-            }
-
-            // Rotate the search area independently of the cast and the displayed A/B/C identifiers.
-            // The two distinct areas are both represented on every visit.
-            visitInAreaCycle.TryGetValue(scenarioId, out int visit);
-            if (visit == 0) firstArea[scenarioId] = Random.value < .5f;
-            // ABBA (or BAAB) lets both alternating adult identities play both areas in four visits.
-            bool extension = visit == 0 || visit == 3 ? firstArea[scenarioId] : !firstArea[scenarioId];
-            visitInAreaCycle[scenarioId] = (visit + 1) % 4;
-            int extensionPatient = extension ? 0 : Random.Range(1, patients.Length);
-            int firstLabel = Random.Range(0, 3);
+            // Shuffle the visual assignment independently of clinical IDs and anatomy.
             foreach (var patient in patients)
             {
-                int slot = slots[patient.patientId];
-                patient.transform.position = PatientMark(patient.patientId == extensionPatient ? 3 : slot, Random.Range(0, 2));
-                string label = ((char)('A' + (slot + firstLabel) % 3)).ToString();
+                int id = patient.patientId;
+                patient.transform.position = PatientMark(Visit.marks[id], Visit.variants[id]);
+                string label = Visit.Identifier(id);
                 patientLabels[patient.patientId] = label;
                 var marker = patient.transform.Find("Patient marker");
                 if (marker && marker.TryGetComponent<TextMesh>(out var text)) text.text = "PATIENT " + label;

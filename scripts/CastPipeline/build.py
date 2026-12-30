@@ -9,13 +9,24 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 
-import bpy
 import bmesh
+import bpy
 import numpy as np
+from detail import add_expressions, curl_shells, expression_names, groom, short_shell
 from mathutils import Matrix
-
-from detail import add_expressions, curl_shells, expression_names, groom
-from rig import CAST, PRACTICE, REFERENCE, Skeleton, assign_weights, coords, edges, loop_indices, smooth
+from rig import (
+    BONES,
+    CAST,
+    PRACTICE,
+    REFERENCE,
+    Skeleton,
+    assign_weights,
+    coords,
+    edges,
+    loop_indices,
+    smooth,
+)
+from scipy.spatial import cKDTree
 from surface import Atlas
 
 DEFAULT_OUTPUT = PRACTICE / "Resources" / "PulseCast"
@@ -137,6 +148,37 @@ def clinical_masks(body, rig):
     mesh.uv_layers["Atlas"].active_render = True
 
 
+def fit_accessories(parts, rig):
+    """Bind trim, cuffs, fasteners and plackets to their actual original fabric."""
+    garments = [o for o in parts if role_of(o.name) == 'outfit']
+    weights = {o: rig.weights(o, 'outfit') for o in garments}
+    points = np.vstack([coords(o.data) for o in garments])
+    cloth = np.vstack([weights[o] for o in garments])
+    arm_columns = [i for i, key in enumerate(BONES) if key.startswith(('UpperArm','Forearm','Hand'))]
+    arm = cloth[:, arm_columns].sum(1) > .18
+    surfaces = {is_arm: (cKDTree(points[arm == is_arm]), cloth[arm == is_arm]) for is_arm in [False, True]}
+    for part in parts:
+        role = role_of(part.name)
+        if part in weights:
+            continue
+        if role in ('trim', 'sleeve'):
+            # Some assets named "Sleeve edge" actually mark waist rivets or
+            # trouser hems. Transfer from the nearest sewn layer, not the label.
+            p = coords(part.data)
+            cuff = role == 'sleeve' and np.ptp(p, axis=0).max() > .025
+            cuff |= part.name.startswith(('Rolled hem 1', 'Rolled hem 2'))
+            if rig.infant and p[:, 1].max() < -.15:
+                cuff = False
+            tree, layer = surfaces[cuff]
+            distance, index = tree.query(p, k=3)
+            blend = (distance+.0002)**-2
+            blend /= blend.sum(1, keepdims=True)
+            weights[part] = (layer[index] * blend[:, :, None]).sum(1)
+        else:
+            weights[part] = rig.weights(part, role)
+    return weights
+
+
 def make_body(base, locks, rig, lod, shader):
     parts = []
     for src in base:
@@ -175,7 +217,7 @@ def make_body(base, locks, rig, lod, shader):
     body = bpy.context.object
     body.name = f"Body_LOD{lod}"
     body.data.name = body.name
-    bpy.ops.object.vertex_group_limit_total(group_select_mode='ALL', limit=4)
+    bpy.ops.object.vertex_group_limit_total(group_select_mode='ALL', limit=2 if lod else 4)
     bpy.ops.object.vertex_group_normalize_all(lock_active=False)
     if not lod:
         assert list(body.data.shape_keys.key_blocks.keys())[1:] == list(expression_names(rig))
@@ -185,7 +227,7 @@ def make_body(base, locks, rig, lod, shader):
     assert len(body.data.materials) == 1, "A cast body must use a single shared atlas."
     assert len(body.data.uv_layers) == 1, "Remove unused source UVs."
     clinical_masks(body, rig)
-    assert all(0 < len(v.groups) <= 4 and abs(sum(g.weight for g in v.groups) - 1) < .001
+    assert all(0 < len(v.groups) <= (2 if lod else 4) and abs(sum(g.weight for g in v.groups) - 1) < .001
                for v in body.data.vertices), "Invalid skin weighting"
     return body
 
@@ -203,7 +245,7 @@ def meta_for(path, template):
 def metas(dest, fbx, png):
     meta_for(dest, (PRACTICE / "Resources.meta").read_text())
     model = REFERENCE.with_suffix('.fbx.meta').read_text()
-    model = re.sub(r"    clipAnimations:.*?    isReadable:", "    clipAnimations: []\n    isReadable:", model, flags=re.S)
+    model = re.sub(r"    clipAnimations:.*?    isReadable:", "    clipAnimations: []\n    isReadable:", model, flags=re.DOTALL)
     model = model.replace("importAnimation: 1", "importAnimation: 0").replace("optimizeBones: 1", "optimizeBones: 0")
     model = model.replace("preserveHierarchy: 0", "preserveHierarchy: 1")
     model = model.replace("importCameras: 1", "importCameras: 0").replace("importLights: 1", "importLights: 0")
@@ -211,7 +253,7 @@ def metas(dest, fbx, png):
     tex = (REFERENCE.parent / 'ShirtIndigo.png.meta').read_text()
     for key, value in {"enableMipMap": 1, "filterMode": 2, "aniso": 2, "textureCompression": 1,
                        "alphaIsTransparency": 1, "alphaTestReferenceValue": .34}.items():
-        tex = re.sub(r"(?m)^([ ]*" + key + ": ).*", lambda m: m.group(1) + str(value), tex)
+        tex = re.sub(r"(?m)^([ ]*" + key + ": ).*", r"\g<1>" + str(value), tex)
     meta_for(png, tex)
 
 
@@ -233,12 +275,17 @@ def build(name, args):
         for lod, mesh in enumerate(curl_shells(cap, guides[0], rig, atlas, args.size)):
             locks[lod].append(mesh)
         parts.remove(cap)
+    if name in ('Marcus', 'Ethan', 'Daniel'):
+        for lod, mesh in enumerate(short_shell(guides, rig, atlas, args.size)):
+            locks[lod].append(mesh)
+        parts = [o for o in parts if 'short04' not in o.name]
     for o in guides:
         bpy.data.objects.remove(o, do_unlink=True)
     if not args.reuse_texture or not atlas_path.exists():
         atlas.bake(textured, atlas_path, args.size)
+    weights = fit_accessories(parts, rig)
     for part in parts:
-        assign_weights(part, rig.weights(part, role_of(part.name)))
+        assign_weights(part, weights[part])
         part.data.uv_layers.remove(part.data.uv_layers['Source'])
         part.data.uv_layers.active = part.data.uv_layers['Atlas']
     shader = bpy.data.materials.new("PulseCast")

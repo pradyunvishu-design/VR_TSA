@@ -6,9 +6,7 @@ import numpy as np
 from mathutils import Matrix, Vector
 from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import connected_components, dijkstra
-
 from surface import texcoords
-
 
 PRACTICE = Path(__file__).resolve().parents[2] / 'New Unity Project' / 'Assets' / 'Practice'
 REFERENCE = PRACTICE / 'Characters' / 'PracticeWoman.fbx'

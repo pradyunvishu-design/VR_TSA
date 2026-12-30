@@ -2,18 +2,38 @@
 """Roundtrip an exported FBX and render review frames in Blender, never in Unity."""
 import argparse
 import math
-from pathlib import Path
 import sys
+from pathlib import Path
+
 sys.dont_write_bytecode = True
 
 import bpy
 import numpy as np
-from mathutils import Matrix, Vector
-
 from build import DEFAULT_OUTPUT
+from mathutils import Matrix, Vector
 from rig import CAST, REFERENCE, coords
 
 DINING = {"AirwayRelief", "CareReaction", "DistressLoop", "MealIdle", "MonitoringHold", "ThroatGrasp"}
+
+DOCUMENTATION = {
+    "Amara": ["face", "blink", "talk", "swelling", "CafeDistress=35", "far"],
+    "Ethan": ["RoadPressure=24"],
+    "Daniel": ["ThroatGrasp=26"],
+    "Evelyn": ["WorkshopDistress=48"],
+    "Sofia": ["TrailDistress=31"],
+    "Maya": ["back", "sit"],
+    "Noah": ["walk"],
+}
+
+# The geometry profile in PulseDressing.MakeSleeve and the span in
+# PulseCastActor.Clinical.cs. Keep these aligned when adjusting the cast masks.
+CUFF_HEIGHT = np.array([-.5, -.493, -.46, -.38, -.23, -.19, .11, .18, .38, .475, .5])
+CUFF_RADIUS = np.array([0, .79, .97, 1., .985, 1.014, .985, 1., .97, .78, 0])
+CUFF_SIDES = 18
+
+
+def cuff_width(height):
+    return .084 * max(1., height / 1.73)
 
 
 def load(path, with_anim=False):
@@ -163,11 +183,24 @@ def dressing_check(rig, mat, height):
     links.new(combine.outputs[0], alpha)
     elbow, wrist = (rig.pose.bones[k].head.copy() for k in ('Forearm_R', 'Hand_R'))
     axis = wrist - elbow
-    bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=.080 * height/1.73,
-                                       depth=.53 * axis.length, location=elbow + axis*.24)
-    wrap = bpy.context.object
+    points, faces = [], []
+    for level, (depth, radius) in enumerate(zip(CUFF_HEIGHT, CUFF_RADIUS)):
+        for i in range(CUFF_SIDES):
+            theta = math.tau * i / CUFF_SIDES
+            r = cuff_width(height)*radius
+            points.append((r*math.sin(theta), r*math.cos(theta), depth*.52*axis.length))
+            if level:
+                a, b = level*CUFF_SIDES + i, level*CUFF_SIDES + (i+1) % CUFF_SIDES
+                faces.append((a-CUFF_SIDES, a, b, b-CUFF_SIDES))
+    mesh = bpy.data.meshes.new("Cuff preview")
+    mesh.from_pydata(points, [], faces)
+    mesh.update()
+    for p in mesh.polygons:
+        p.use_smooth = True
+    wrap = bpy.data.objects.new("Covered sleeve test", mesh)
+    bpy.context.scene.collection.objects.link(wrap)
+    wrap.location = elbow + axis*.25
     wrap.rotation_euler = axis.to_track_quat("Z", "Y").to_euler()
-    wrap.modifiers.new("Rounded test cuff", 'BEVEL').width = .017
     return wrap
 
 
@@ -259,6 +292,9 @@ def render_person(args, name):
             for item in hidden.values():
                 item.hide_render = True
     scene = studio(args.samples)
+    if args.jpeg:
+        scene.render.image_settings.file_format = 'JPEG'
+        scene.render.image_settings.quality = 92
     args.output.mkdir(parents=True, exist_ok=True)
     for key in args.views:
         for bone in rig.pose.bones:
@@ -268,8 +304,10 @@ def render_person(args, name):
         primary.hide_render = key == "far"
         far.hide_render = not primary.hide_render
         body = far if primary.hide_render else primary
-        angle = {"three": -30, "side": 88, "back": 180, "face": -17, "talk": 12, "blink": 10,
+        angle = {"three": -30, "side": 88, "back": 180, "face": -17, "swelling": -17, "talk": 12, "blink": 10,
                  "sit": 53, "walk": -42}.get(key, 0)
+        if "=" not in key and key not in ('front','three','face','talk','blink','swelling','sit','walk','back','side','far'):
+            raise ValueError("Unknown review view: " + key)
         close = key in ("face", "talk", "blink", "swelling")
         if key == 'swelling':
             primary.data.shape_keys.key_blocks["LipSwelling"].value = 1
@@ -310,7 +348,9 @@ def render_person(args, name):
             target = (p.min(0) + p.max(0)) / 2
             scale = float(np.ptp(p,0).max() * 1.115)
             size = (int(args.resolution*.62), args.resolution)
-        shot(scene, rig, body, target, angle, scale, args.output / f"{name}-{key}.png", size, infant)
+        label = key.replace('=', '-')
+        ext = 'jpg' if args.jpeg else 'png'
+        shot(scene, rig, body, target, angle, scale, args.output / f"{name}-{label}.{ext}", size, infant)
         if is_workshop:
             primary.data.materials[0] = mat
             bpy.data.objects.remove(wrap, do_unlink=True)
@@ -318,12 +358,16 @@ def render_person(args, name):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('names', nargs='+', choices=list(CAST))
+    p.add_argument('names', nargs='+', choices=list(CAST) + ['all'])
     p.add_argument('--assets', type=Path, default=DEFAULT_OUTPUT)
     p.add_argument('--output', type=Path, required=True)
     p.add_argument('--samples', type=int, default=12)
+    p.add_argument('--jpeg', action='store_true', help='Write compact JPEG documentation frames directly from Cycles.')
     p.add_argument('--resolution', type=int, default=640)
     p.add_argument('--views', nargs='+', default=['front', 'face', 'three'])
+    p.add_argument('--documentation', action='store_true', help='Choose the documented views for each FBX.')
     options = p.parse_args()
-    for person in options.names:
+    for person in (CAST if options.names == ['all'] else options.names):
+        if options.documentation:
+            options.views = ['front', *DOCUMENTATION.get(person, [])]
         render_person(options, person)

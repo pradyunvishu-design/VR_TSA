@@ -22,9 +22,8 @@ namespace First180.Practice
 
     // Scene ownership avoids static references to FBX, materials or animation graphs after a visit.
     [DisallowMultipleComponent]
-    public sealed class PulseCastStage : MonoBehaviour
+    public sealed partial class PulseCastStage : MonoBehaviour
     {
-        static readonly string[] LastLead = new string[5];
         readonly Dictionary<string, MotionReference> origins = new Dictionary<string, MotionReference>();
         readonly Dictionary<string, Material> surfaces = new Dictionary<string, Material>();
         readonly Dictionary<string, GameObject> models = new Dictionary<string, GameObject>();
@@ -34,9 +33,6 @@ namespace First180.Practice
         public IReadOnlyList<PulseCastActor> Actors => faces;
         public int BoundCount => faces.Count;
         public int RosterSeed { get; private set; }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ClearVisits() => Array.Clear(LastLead, 0, LastLead.Length);
 
         public void Capture(PracticeRoom owner)
         {
@@ -50,26 +46,16 @@ namespace First180.Practice
 
         static string ModelKey(Animator source) => source.name.Replace("(Clone)", "").Trim();
 
-        public void Mount(ScenarioRoutine routine, int seed)
+        public void Mount(ScenarioRoutine routine, VisitPlan visit)
         {
-            if (!routine || faces.Count != 0 || !room) return;
-            RosterSeed = seed;
-            int scene = room.scenarioId;
-            var plan = CastRoster.Plan(scene, seed, LastLead[scene]);
+            if (!routine || faces.Count != 0 || !room || visit == null) return;
+            RosterSeed = visit.castSeed;
+            var plan = visit.cast;
             surface = Resources.Load<Shader>("PulseCastSurface");
             if (!surface || !surface.isSupported) return;
-            bool pilot = Prefab("Amara") && !Prefab("Olivia");
-            if (pilot && scene != 0) return;
-            if (pilot && LastLead[0] == "Amara")
-            {
-                LastLead[0] = null;
-                return;
-            }
-            if (pilot) plan[0] = CastRoster.Find("Amara");
             int total = Math.Min(CastRoster.WalkingCount, 3 + routine.WitnessCount);
             for (int i = 0; i < total; i++)
             {
-                if (pilot && i != 0) continue;
                 Transform actor = i < 3 ? room.patients[i].transform : routine.GetWitnessTransform(i - 3);
                 var source = actor.GetComponentInChildren<Animator>(true);
                 var prefab = Prefab(plan[i].name);
@@ -78,9 +64,10 @@ namespace First180.Practice
                 if (!mat) continue;
                 if (!origins.TryGetValue(ModelKey(source), out var reference))
                     reference = new MotionReference(source);
-                var person = MountDriver(actor, source, prefab, mat, plan[i], i, reference, routine);
-                if (person && i == 0) LastLead[scene] = person.Member.name;
+                MountDriver(actor, source, prefab, mat, plan[i], i, reference, routine);
             }
+            SeatVisitors(plan);
+            ApplyClothingVariations();
         }
 
         PulseCastActor MountDriver(Transform actor, Animator source, GameObject prefab, Material mat,

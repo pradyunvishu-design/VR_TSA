@@ -38,6 +38,8 @@ namespace First180.Practice
         RookInstructor instructor;
         ScenarioRoutine routine;
         public PulseCastStage CastStage { get; private set; }
+        public VisitPlan Visit { get; private set; }
+        float readySeconds;
         float visibleSeconds;
         float observationWait;
         bool promptedToLook;
@@ -54,21 +56,20 @@ namespace First180.Practice
             if(scenarioId>=0)
             {
                 VenueDesign.Apply(this);
-                runtimeDefinition=JsonUtility.FromJson<ScenarioDefinition>(JsonUtility.ToJson(ScenarioCatalog.All[scenarioId]));
-                runtimeDefinition.timeLimit=config?config.certificationSeconds:180;
-                earlyResponse=session.certification && (config==null || config.allowEarlyResponseVariant) && (scenarioId==1 || scenarioId==2) && Random.value>.5f;
-                if(earlyResponse)
-                {
-                    var actions=new System.Collections.Generic.List<string>(runtimeDefinition.actions);
-                    actions.Remove(scenarioId==1?"thrusts":"tourniquet");runtimeDefinition.actions=actions.ToArray();
-                }
-                encounter=new Encounter(scenarioId,session.certification,Definition);
-                calmTime=session.certification?Random.Range(config?config.onsetSeconds.x:8,config?config.onsetSeconds.y:18):2f;
+                var bounds = config ? new IncidentBounds(config.onsetSeconds.x, config.onsetSeconds.y,
+                    config.deteriorationPerSecond.x, config.deteriorationPerSecond.y, config.allowEarlyResponseVariant)
+                    : IncidentBounds.Standard;
+                Visit = session.director.Next(scenarioId, session.certification, bounds);
+                runtimeDefinition = Visit.CreateDefinition(config ? config.certificationSeconds : 180f);
+                earlyResponse = Visit.earlyResolution;
+                encounter = new Encounter(scenarioId, session.certification, Definition);
+                calmTime = Visit.openingSeconds;
                 foreach(var p in patients)
                 {
                     var state=p.GetComponent<PatientManager>();if(!state)state=p.gameObject.AddComponent<PatientManager>();
-                    state.Initialize(this,p);state.deteriorationRate=session.certification?Random.Range(config?config.deteriorationPerSecond.x:.22f,config?config.deteriorationPerSecond.y:.38f):.08f;
-                    if(session.certification && p.patientId==0)state.stability=Random.Range(75f,96f);
+                    state.Initialize(this,p);
+                    state.deteriorationRate = Visit.lossRate;
+                    if (p.patientId == 0) state.stability = Visit.stability;
                 }
                 if (!session.certification)
                 {
@@ -78,7 +79,7 @@ namespace First180.Practice
                 }
                 PlacePatients();
                 routine = ScenarioRoutine.StartFor(this);
-                if (CastStage) CastStage.Mount(routine, Random.Range(1, int.MaxValue));
+                if (CastStage) CastStage.Mount(routine, Visit);
             }
             if(incidentRoot) incidentRoot.SetActive(false);
         }
@@ -88,11 +89,12 @@ namespace First180.Practice
             if(scenarioId<0 || Paused || result!=null || session.loading) return;
             if(!EmergencyActive)
             {
-                calmTime-=Time.deltaTime;
-                if(calmTime<=0 && (!routine || routine.ReadyForIncident))
+                calmTime -= Time.deltaTime;
+                if (!routine || routine.ReadyForIncident) readySeconds += Time.deltaTime;
+                if (calmTime <= 0f && readySeconds >= Visit.reactionSeconds)
                 {
                     // A muted certification run also needs a perceptible first cue.
-                    bool needsSight = !session.certification || session.muted;
+                    bool needsSight = Visit.RequiresSight(!session.muted && audioSystem && audioSystem.isActiveAndEnabled);
                     if (needsSight)
                     {
                         var eye = Camera.main;
@@ -184,7 +186,7 @@ namespace First180.Practice
                 return;
             }
             inspected=id;
-            observation=id==0?(updatedObservation ?? Definition.symptoms):id==1?"Alert, speaking in full sentences. Small superficial hand scrape, no heavy bleeding.":"Walking and talking normally. Shaken by the incident but reports no injury.";
+            observation=id==0?(updatedObservation ?? Definition.symptoms):id==Visit.minorInjury?"Alert, speaking in full sentences. Small superficial hand scrape, no heavy bleeding.":"Walking and talking normally. Shaken by the incident but reports no injury.";
         }
         public void ChoosePatient(int id)
         {

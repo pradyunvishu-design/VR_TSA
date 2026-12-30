@@ -8,6 +8,7 @@ Shader "PULSE/Cast/Cloth and skin"
         _Cold ("Hand pallor", Range(0,1)) = 0
         _Reaction ("Facial reaction", Range(0,1)) = 0
         _Tint ("Material color", Color) = (1,1,1,1)
+        _Jacket ("Upper fabric variation", Color) = (1,1,1,0)
         _Woven ("Woven dressing", Range(0,1)) = 0
         _Stain ("Covered wound indicator", Range(0,1)) = 0
         _Bounce ("Ambient fill", Color) = (0.23,0.22,0.21,1)
@@ -24,7 +25,7 @@ Shader "PULSE/Cast/Cloth and skin"
         sampler2D _MainTex;
         half _Cutoff, _ArmLimit, _Cold;
         half _Reaction, _Woven, _Stain;
-        half4 _Bounce, _Tint;
+        half4 _Bounce, _Tint, _Jacket;
 
         // Both mesh levels use the same UV layout. UV1 is authored with the original
         // clothing weights so the treatment masks move with the actual arm and fingers.
@@ -85,6 +86,11 @@ Shader "PULSE/Cast/Cloth and skin"
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
                 half3 color = ReadAtlas(i.uv).rgb * _Tint.rgb;
+                // Only the upper-garment quadrant is eligible for a colourway change.
+                // Never recolour skin, shoes, eyes or treatment cues.
+                half garment = step(.5h, i.uv.x) * step(.5h, i.uv.y) * _Jacket.a;
+                half value = dot(color, half3(.299h,.587h,.114h));
+                color = lerp(color, _Jacket.rgb * (.22h + value * .78h), garment);
                 if (_Reaction > .001h)
                 {
                     // Use the unwrapped cheeks from the supplied MPFB atlas. This stays

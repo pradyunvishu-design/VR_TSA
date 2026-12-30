@@ -18,6 +18,7 @@ namespace First180.Practice
         {
             seat = position;
             seated = true;
+            SeatBody();
         }
 
         public void Act(VenueActivity next, float seconds, Transform target = null)
@@ -141,7 +142,9 @@ namespace First180.Practice
             var ankle = Bone(foot);
             Quaternion original = ankle.rotation;
             Vector3 goal = seat + Facing * (reach * standingHeight) + side * (standingHeight * .068f);
-            goal.y = Mathf.Max(Anchor.position.y + standingHeight * .055f, seat.y - standingHeight * .20f);
+            // Feet land at the imported sole height. The knee target stays within reach of
+            // shorter bodies when the chair is high.
+            goal.y = Mathf.Max(Anchor.position.y + standingHeight * .055f, seat.y - standingHeight * .26f);
             Reach(Bone(upper), Bone(lower), ankle, goal, Facing + Vector3.up, 1f);
             ankle.rotation = original;
         }

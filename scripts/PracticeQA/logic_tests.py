@@ -10,6 +10,7 @@ from compile import DEFAULT_PROJECT, NETSDK, DOTNET, WORK, compile_cs, environme
 
 RULES = (
     "ScenarioCatalog.cs", "Encounter.cs", "AnalyticsManager.cs", "Cast/CastRoster.cs",
+    "Incidents/EmergencyDirector.cs",
 )
 
 

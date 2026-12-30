@@ -152,6 +152,38 @@ namespace First180.Practice.Editor
                     {
                         Check(room.CastStage && room.CastStage.BoundCount >= 12 && cast.Cast && cast.Cast.Member.Adult,
                             "The supplied adult remains the clinical subject");
+                        var seats = VenueSeats.For(id);
+                        int nurseryCount = (id == 0 || id == 1) ? 1 : 0;
+                        if (Resources.Load<GameObject>("PulseCast/Isla"))
+                        {
+                            Check(room.CastStage.BoundCount == CastRoster.WalkingCount + seats.Length + nurseryCount,
+                                "Every walking, seated and stationary role has a supplied appearance");
+                            Check(bystanders.All(w => w.Cast), "No fallback bystander remains");
+                            Check(room.patients.All(p => p.GetComponent<CasePatientAnimation>().Cast),
+                                "All three assessment models are from Resting Cast");
+                            if (nurseryCount == 1)
+                            {
+                                var infant = room.CastStage.BySlot(CastRoster.Nursery);
+                                var host = room.CastStage.BySlot(CastRoster.FamilyHost);
+                                var mattress = VenueSeats.PramMattress;
+                                Check(infant && infant.Member.Infant && host && host.Member.Adult &&
+                                    !infant.GetComponentInParent<PracticePatient>() &&
+                                    (host.Anchor.position - mattress).sqrMagnitude < 2.25f * 2.25f,
+                                    "Infant in supervised pram, outside clinical role");
+                                Check(Mathf.Abs(infant.Head.position.y - infant.Bone("Hips").position.y) < .06f &&
+                                    infant.Head.position.y > mattress.y &&
+                                    infant.Bone("AssessmentTarget").position.y > infant.Head.position.y,
+                                    "Infant is horizontal, supported and face up");
+                            }
+                            for (int s = 0; s < seats.Length; ++s)
+                            {
+                                var seated = room.CastStage.BySlot(CastRoster.Nursery + s + 1);
+                                Check(seated && seated.Seated &&
+                                    Vector3.Dot(seated.Facing, seats[s].face) > .96f &&
+                                    (seated.Bone("Hips").position - seats[s].seat).sqrMagnitude < .0256f,
+                                    "Guest fits the measured seat " + s);
+                            }
+                        }
                         foreach (var actor in room.CastStage.Actors)
                         {
                             Check(actor.CloseView.sharedMesh.blendShapeCount >= 5 &&

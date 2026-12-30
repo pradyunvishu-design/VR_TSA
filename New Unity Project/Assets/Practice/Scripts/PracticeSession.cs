@@ -10,6 +10,7 @@ namespace First180.Practice
     {
         public static PracticeSession Instance { get; private set; }
         public bool certification, dashboard;
+        public readonly EmergencyDirector director = new EmergencyDirector();
         bool transitioning;
         internal LobbyConnections loadingHub;
         public bool loading => transitioning || (loadingHub && !loadingHub.Ready);

@@ -3,7 +3,6 @@ import zlib
 
 import bpy
 import numpy as np
-
 from rig import coords, loop_indices, smooth
 from surface import FACE_ORIGIN, FACE_SPAN, atlas_uv, principled, texcoords
 
@@ -45,17 +44,17 @@ def groom(obj, rig, atlas, lod, atlas_size):
     rng = np.random.default_rng(zlib.crc32((rig.name + obj.name).encode()))
     n = len(obj.data.curves)
     if 'layers' in obj.name:
-        count, segments, width = [(149, 14, .011), (55, 8, .023)][lod]
+        count, segments, width = [(154, 14, .0135), (60, 8, .024)][lod]
     elif 'flyaways' in obj.name:
         count, segments, width = [(28, 10, .0014), (0, 0, 0)][lod]
     elif 'beard' in obj.name:
-        count, segments, width = [(340, 2, .00085), (65, 1, .0012)][lod]
+        count, segments, width = [(325, 2, .00065), (65, 1, .0009)][lod]
     elif rig.name in ('Amara', 'Noah'):
         count, segments, width = [(695, 4, .0018), (125, 2, .0035)][lod]
     elif rig.name == 'Marcus':
-        count, segments, width = [(530, 2, .0013), (98, 1, .0018)][lod]
+        count, segments, width = [(345, 2, .0006), (58, 1, .0008)][lod]
     elif rig.infant:
-        count, segments, width = [(140, 2, .00046), (30, 1, .00062)][lod]
+        count, segments, width = [(115, 2, .00023), (15, 1, .00031)][lod]
     else:
         count, segments, width = [(160, 2, .0016), (24, 1, .0021)][lod]
     if not count:
@@ -71,6 +70,15 @@ def groom(obj, rig, atlas, lod, atlas_size):
                         for i in selected])
     world = np.array(obj.matrix_world)
     guide = rig.local(pos[indices] @ world[:3, :3].T + world[:3, 3])
+    if rig.name in ('Ethan', 'Daniel', 'Lucas', 'Ava', 'Maya', 'Sofia'):
+        # Thin, translucent wisps have to be attached to the hair mass. Drop
+        # individual cutout fragments that would float over the face or ears.
+        keep = ((guide[:, :, 2].min(1) - rig.eye[2]) > .042*rig.head_ratio)
+        keep |= (guide[:, :, 1].min(1) - rig.eye[1]) > .14*rig.head_ratio
+        guide = guide[keep]
+        count = len(guide)
+        if not count:
+            return None
     if rig.name in ('Amara', 'Noah'):
         guide = guide[:, :1] + (guide - guide[:, :1]) * .94
     if segments >= 7:
@@ -138,7 +146,7 @@ def expression_deltas(obj, role, rig):
             amount = 1-smooth(.013, .024, abs(dx))
         blink[:, 2] = -np.clip(dz + .0022, -.007, .010) * s * amount
         blink[:, 1] = -.0018 * s * amount
-        concern[:, 2] = -.0018 * s * np.sign(dz) * amount
+        concern[:, 2] = -.0011 * s * np.sign(dz) * amount
     if role in ('skin', 'brows'):
         brow = 1 - smooth(.003, .015, abs(dz-.016))
         brow *= (1 - smooth(.014, .029, abs(dx))) * (1 - smooth(.002, .017, dy))
@@ -210,11 +218,11 @@ def curl_shells(cap, guides, rig, atlas, size):
     opaque cutouts produces a visible grid in close-ups. Sample guide coverage
     around the original scalp instead, retaining a few loose individual curls.
     """
+    from rig import edges
     from scipy.ndimage import gaussian_filter
-    from scipy.spatial import cKDTree
     from scipy.sparse import csr_matrix
     from scipy.sparse.csgraph import connected_components
-    from rig import edges
+    from scipy.spatial import cKDTree
 
     mesh = cap.data
     p = coords(mesh)
@@ -282,6 +290,81 @@ def curl_shells(cap, guides, rig, atlas, size):
         m.update()
         m.uv_layers.new(name='Atlas').uv.foreach_set('vector', np.asarray(charts, np.float32).ravel())
         obj = bpy.data.objects.new("Curl layers", m)
+        bpy.context.scene.collection.objects.link(obj)
+        levels.append(obj)
+    return levels
+
+
+def short_shell(guides, rig, atlas, size):
+    """Fit a polar mesh through the supplied crop, preserving hairline, part and crown."""
+    from scipy.ndimage import binary_closing, gaussian_filter, maximum_filter
+    from scipy.spatial import cKDTree
+    source, palette = [], []
+    for obj in guides:
+        if 'beard' in obj.name:
+            continue
+        points = np.empty(len(obj.data.points)*3, np.float32)
+        obj.data.points.foreach_get('position', points)
+        matrix = np.array(obj.matrix_world)
+        source.append(points.reshape(-1, 3) @ matrix[:3, :3].T + matrix[:3,3])
+        palette.append(principled(obj.data.materials[0]).inputs['Base Color'].default_value[:3])
+    points = np.concatenate(source)
+    if rig.name in ("Ethan", "Daniel"):
+        # The original short crop uses low-opacity flyaways around the ears.
+        # Exclude these isolated guides from the solid shell so the cheekbone
+        # and ear stay clear. Sparse real guide ribbons still define the edge.
+        depth = (points[:, 1] - rig.eye[1])/rig.head_ratio
+        line = (.045 - .067*smooth(.046, .085, depth) + .027*smooth(.093, .111, depth)
+                - .115*smooth(.121, .162, depth))
+        points = points[(points[:, 2] - rig.eye[2])/rig.head_ratio > line]
+    center = np.array((0, rig.eye[1]+.095, rig.eye[2]+.021))
+    ray = unit(points - center)
+    angle = np.arccos(np.clip(ray[:, 2:], -1., 1.))
+    amplitude = float(angle.max() / .47)
+    uv = .5 + unit(ray[:, :2]) * angle / amplitude
+    radii = np.linalg.norm(points-center, axis=1)
+    samples = cKDTree(uv)
+    texels = size // 4
+    field = np.zeros((texels, texels))
+    x, y = np.clip((uv * texels).astype(int).T, 0, texels-1)
+    np.add.at(field, (y, x), 1.)
+    # Accumulate coverage from the real guides. Give the skin at the
+    # hairline some room to show through rather than painting a solid cap.
+    flux = gaussian_filter(field, 1.8)
+    coverage = binary_closing(flux > .12, iterations=4)
+    alpha = gaussian_filter(coverage.astype(float), 1.95)
+    detail = gaussian_filter(field, .71) / (.36 + gaussian_filter(field, 4.2))
+    tone = .59 + .47 * np.clip(detail, 0, 2.2)
+    tint = np.mean(palette, axis=0)
+    tex = np.ones((texels, texels, 4), np.float32)
+    tex[:, :, :3] = tone[:, :, None] * tint
+    tex[:, :, 3] = np.clip(alpha * (.68 + .43*detail), 0., 1.)
+    atlas.lock_texture = tex
+    levels = []
+    for resolution in (42, 22):
+        rows = np.linspace(.015, .985, resolution)
+        grid = np.stack(np.meshgrid(rows, rows), axis=2).reshape(-1, 2)
+        n = unit(grid-.5)
+        theta = np.linalg.norm(grid-.5, axis=1, keepdims=True) * amplitude
+        directions = np.column_stack((n*np.sin(theta), np.cos(theta)))
+        nearest = samples.query(grid, k=120)[1]
+        span = np.quantile(radii[nearest], .76, axis=1)
+        span = gaussian_filter(span.reshape(resolution, resolution), .58).ravel()
+        surface = center + directions * (span+.0012)[:, None]
+        # Drop the unused outside surface. Keep at least a one-ring gutter
+        # around the cutout so both LODs retain the exact same hairline.
+        keep = maximum_filter(coverage, size=2*texels//resolution+3)
+        used = keep[tuple((grid*texels).astype(int).T[::-1])]
+        start = np.arange(len(grid)).reshape(resolution, resolution)[:-1, :-1].ravel()
+        quads = start[:, None] + [0, 1, 1+resolution, resolution]
+        quads = quads[used[quads].any(1)]
+        unique, reverse = np.unique(quads, return_inverse=True)
+        m = bpy.data.meshes.new('Crop')
+        m.from_pydata(surface[unique].tolist(), [], reverse.reshape(-1, 4).tolist())
+        m.update()
+        packed = (.75, .25) + .25*grid[quads]
+        m.uv_layers.new(name='Atlas').uv.foreach_set('vector', packed.astype(np.float32).ravel())
+        obj = bpy.data.objects.new('Cropped hair', m)
         bpy.context.scene.collection.objects.link(obj)
         levels.append(obj)
     return levels

@@ -7,6 +7,8 @@ namespace First180.Practice
     public sealed partial class ScenarioRoutine : MonoBehaviour
     {
         PracticeRoom room;
+        System.Random crowd;
+        float Between(float a, float b) => Mathf.Lerp(a, b, (float)crowd.NextDouble());
         Errand lead, peer;
         Witness[] witnesses;
         bool forCare;
@@ -32,6 +34,7 @@ namespace First180.Practice
             var routine = room.gameObject.AddComponent<ScenarioRoutine>();
             routine.enabled = false;
             routine.room = room;
+            routine.crowd = new System.Random(room.Visit.crowdSeed);
             routine.ConfigureVenue(rig);
             routine.enabled = true;
             return routine;
@@ -119,7 +122,7 @@ namespace First180.Practice
             var firstProp = stations.Create(room.scenarioId, counterProp);
             var secondProp = stations.CreateAlternate(room.scenarioId, otherItem);
             var adultPatient = adult.GetComponentInParent<PracticePatient>().transform;
-            bool clinicalAtFirstStation = Random.value < .5f;
+            bool clinicalAtFirstStation = room.Visit.firstCounter;
             var first = clinicalAtFirstStation ? Lead : adultPatient;
             var second = clinicalAtFirstStation ? adultPatient : Lead;
             Vector3 wingCounter = stations.PublicCounter(room.scenarioId);

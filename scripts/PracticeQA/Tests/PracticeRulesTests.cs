@@ -15,6 +15,7 @@ static partial class PulseTests
     static void Main()
     {
         Cast();
+        Visits();
         Cases();
         Console.WriteLine($"PASS {checks:N0} assertions on the production C# rules. No Unity engine was run.");
     }
@@ -44,6 +45,11 @@ static partial class PulseTests
                 if (CastRoster.PublicVenue(scene))
                     Check(list[CastRoster.FamilyGuest].Child && list.Count(m => m.Child) == 1, "Supervised family role");
                 else Check(list.All(m => m.Adult), "No children on industrial floors");
+                var seats = CastRoster.Seated(scene, seed, list, 4);
+                Check(seats.Distinct().Count() == 4, "Individual seats get four distinct adults");
+                Check(seats.All(g => g.Adult && g != list[0] && g != list[CastRoster.FamilyHost] && g != list[11]),
+                    "Seated roles cannot duplicate the patient or nearest family");
+                Check(seats.SequenceEqual(CastRoster.Seated(scene, seed, list, 4)), "Reproducible seating");
                 previous = list[0].name;
                 pool.Add(previous);
             }

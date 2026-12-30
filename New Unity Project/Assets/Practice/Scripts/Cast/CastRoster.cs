@@ -88,6 +88,23 @@ namespace First180.Practice
             return plan;
         }
 
+        public static CastMember[] Seated(int scene, int seed, CastMember[] walking, int count)
+        {
+            if (count <= 0) return Array.Empty<CastMember>();
+            if (walking == null || walking.Length < WalkingCount)
+                throw new ArgumentException("Walking assignments are required before seating.", nameof(walking));
+            // The guest by the entrance should never look like the person the learner is looking for.
+            // Avoid the nearby supervisor and carried-item role on this side of the floor.
+            var deck = Array.FindAll(Members, m => m.Adult && m != walking[0] &&
+                m != walking[FamilyHost] && m != walking[11]);
+            var random = new Random(unchecked(seed + 7919 * (scene + 1)));
+            Shuffle(deck, random);
+            var seated = new CastMember[count];
+            for (int i = 0; i < count; ++i)
+                seated[i] = deck[i % deck.Length];
+            return seated;
+        }
+
         static CastMember[] Shuffle(CastMember[] deck, Random random)
         {
             for (int i = deck.Length - 1; i > 0; --i)
