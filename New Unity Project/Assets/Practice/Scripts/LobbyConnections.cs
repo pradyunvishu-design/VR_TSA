@@ -107,6 +107,7 @@ namespace First180.Practice
             BindGalleryLettering(signs);
             GalleryDesign.Apply(lobby);
             if (Wing) Wing.OpenFinishes(hall);
+            AmbientCrowd.SpawnForScene(lobby, -1);
             if (hub && hub.scenarioId < 0)
             {
                 hub.WelcomeVisitors(lobby);

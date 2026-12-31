@@ -100,8 +100,8 @@ namespace First180.Practice
         void OnDestroy() { landing?.Dispose(); if (rayMaterial) Destroy(rayMaterial); }
         LineRenderer Ray(Transform hand)
         {
-            var line=hand.gameObject.AddComponent<LineRenderer>();line.positionCount=2;line.startWidth=.007f;line.endWidth=.003f;
-            line.sharedMaterial=rayMaterial;line.startColor=line.endColor=new Color(.2f,.85f,.8f);return line;
+            var line=hand.gameObject.AddComponent<LineRenderer>();line.positionCount=2;line.startWidth=.010f;line.endWidth=.004f;
+            line.sharedMaterial=rayMaterial;line.startColor=line.endColor=new Color(.34f,.96f,.90f,.96f);return line;
         }
         void Update()
         {
@@ -269,6 +269,13 @@ namespace First180.Practice
             bool found=Physics.Raycast(pointer.position,pointer.forward,out var hit,PracticePortal.SelectionRange,~0,QueryTriggerInteraction.Collide);
             line.SetPosition(0,pointer.position);
             line.SetPosition(1,found?hit.point:pointer.position+pointer.forward*6);
+            bool interactive = found && (hit.collider.GetComponentInParent<SpatialButton>() || hit.collider.GetComponentInParent<PracticePortal>() ||
+                hit.collider.GetComponentInParent<ScenarioProp>() || hit.collider.GetComponentInParent<TreatmentTool>() ||
+                hit.collider.GetComponentInParent<PracticePatient>() || hit.collider.GetComponentInParent<TreatmentTarget>());
+            var rayColor = interactive ? new Color(1f,.86f,.42f,.98f) : new Color(.34f,.96f,.90f,.88f);
+            line.startColor = line.endColor = rayColor;
+            line.startWidth = interactive ? .012f : .010f;
+            line.endWidth = interactive ? .005f : .004f;
             bool support = !panelOnly && care && heldHand >= 0 && heldHand != index && care.UsingSupport();
             bool lid = !panelOnly && !support && care && heldHand != index && care.TryLid(index, hand, grip, grip && !oldGrip);
             if (!lid && !support)
@@ -316,6 +323,10 @@ namespace First180.Practice
             }
             line.SetPosition(0,hand.position);
             line.SetPosition(1,point);
+            var uiColor = face ? new Color(1f,.86f,.42f,.98f) : new Color(.34f,.96f,.90f,.92f);
+            line.startColor = line.endColor = uiColor;
+            line.startWidth = face ? .012f : .010f;
+            line.endWidth = face ? .005f : .004f;
             if (care && care.held && heldHand==index)
             {
                 if (!grip) { care.Release(); heldHand=-1; }
