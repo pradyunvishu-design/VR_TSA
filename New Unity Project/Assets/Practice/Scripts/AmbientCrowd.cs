@@ -74,15 +74,20 @@ namespace First180.Practice
             switch (scenarioId)
             {
                 case 0: return new[] { new [] { new Vector3(-3.8f,0f,1.2f), new Vector3(2.8f,0f,1.2f), new Vector3(2.8f,0f,-2.4f), new Vector3(-3.8f,0f,-2.4f) },
-                    new [] { new Vector3(4.2f,0f,-1.2f), new Vector3(4.2f,0f,2.4f), new Vector3(.5f,0f,2.4f), new Vector3(.5f,0f,-1.2f) } };
+                    new [] { new Vector3(4.2f,0f,-1.2f), new Vector3(4.2f,0f,2.4f), new Vector3(.5f,0f,2.4f), new Vector3(.5f,0f,-1.2f) },
+                    new [] { new Vector3(-5.2f,0f,-.4f), new Vector3(-1.4f,0f,2.8f), new Vector3(3.4f,0f,-.2f), new Vector3(-2.2f,0f,-3.1f) } };
                 case 1: return new[] { new [] { new Vector3(-4f,0f,-2.2f), new Vector3(4f,0f,-2.2f), new Vector3(4f,0f,2.6f), new Vector3(-4f,0f,2.6f) },
-                    new [] { new Vector3(1.5f,0f,3.4f), new Vector3(-3.5f,0f,3.4f), new Vector3(-3.5f,0f,.2f), new Vector3(1.5f,0f,.2f) } };
+                    new [] { new Vector3(1.5f,0f,3.4f), new Vector3(-3.5f,0f,3.4f), new Vector3(-3.5f,0f,.2f), new Vector3(1.5f,0f,.2f) },
+                    new [] { new Vector3(-5f,0f,.8f), new Vector3(-.4f,0f,4.1f), new Vector3(5.1f,0f,1.2f), new Vector3(.6f,0f,-3.4f) } };
                 case 2: return new[] { new [] { new Vector3(-6f,0f,2f), new Vector3(6f,0f,2f), new Vector3(6f,0f,-3f), new Vector3(-6f,0f,-3f) },
-                    new [] { new Vector3(0f,0f,-5f), new Vector3(7f,0f,-1f), new Vector3(0f,0f,4f), new Vector3(-7f,0f,-1f) } };
+                    new [] { new Vector3(0f,0f,-5f), new Vector3(7f,0f,-1f), new Vector3(0f,0f,4f), new Vector3(-7f,0f,-1f) },
+                    new [] { new Vector3(-8f,0f,.4f), new Vector3(-2f,0f,5.2f), new Vector3(8f,0f,.8f), new Vector3(2.4f,0f,-6.2f) } };
                 case 3: return new[] { new [] { new Vector3(-2.4f,0f,-2.5f), new Vector3(2.4f,0f,-2.5f), new Vector3(2.4f,0f,2.8f), new Vector3(-2.4f,0f,2.8f) },
-                    new [] { new Vector3(3.5f,0f,1.5f), new Vector3(-3.5f,0f,1.5f), new Vector3(-3.5f,0f,-1.5f), new Vector3(3.5f,0f,-1.5f) } };
+                    new [] { new Vector3(3.5f,0f,1.5f), new Vector3(-3.5f,0f,1.5f), new Vector3(-3.5f,0f,-1.5f), new Vector3(3.5f,0f,-1.5f) },
+                    new [] { new Vector3(-4.4f,0f,.2f), new Vector3(.2f,0f,3.6f), new Vector3(4.6f,0f,-.4f), new Vector3(-.8f,0f,-3.4f) } };
                 default: return new[] { new [] { new Vector3(-3.5f,0f,1.5f), new Vector3(3.5f,0f,1.5f), new Vector3(3.5f,0f,-2.5f), new Vector3(-3.5f,0f,-2.5f) },
-                    new [] { new Vector3(0f,0f,3.2f), new Vector3(4f,0f,.2f), new Vector3(0f,0f,-3.2f), new Vector3(-4f,0f,.2f) } };
+                    new [] { new Vector3(0f,0f,3.2f), new Vector3(4f,0f,.2f), new Vector3(0f,0f,-3.2f), new Vector3(-4f,0f,.2f) },
+                    new [] { new Vector3(-5.4f,0f,2.2f), new Vector3(-1.2f,0f,4.4f), new Vector3(5.2f,0f,1.6f), new Vector3(1.4f,0f,-4.1f) } };
             }
         }
 
@@ -111,13 +116,37 @@ namespace First180.Practice
             sash.transform.localPosition = new Vector3(0f, 1.15f, .11f);
             sash.transform.localScale = new Vector3(.26f, .08f, .08f);
             Paint(sash, index % 2 == 0 ? accent : shirt, false);
+            Arm(root, "Arm L", new Vector3(-.24f, 1.08f, 0f), top);
+            Arm(root, "Arm R", new Vector3(.24f, 1.08f, 0f), top);
             var legs = GameObject.CreatePrimitive(PrimitiveType.Cube);
             legs.name = "Legs";
             legs.transform.SetParent(root, false);
             legs.transform.localPosition = new Vector3(0f, .38f, 0f);
             legs.transform.localScale = new Vector3(.28f, .72f, .2f);
             Paint(legs, pants, false);
+            Shoe(root, "Shoe L", new Vector3(-.08f, .06f, .03f));
+            Shoe(root, "Shoe R", new Vector3(.08f, .06f, .03f));
             return new Walker { root = root, points = points, index = 0, speed = .7f + (index % 3) * .12f, sway = Random.value * 10f };
+        }
+
+        static void Arm(Transform root, string name, Vector3 at, Material mat)
+        {
+            var arm = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            arm.name = name;
+            arm.transform.SetParent(root, false);
+            arm.transform.localPosition = at;
+            arm.transform.localScale = new Vector3(.1f, .22f, .1f);
+            Paint(arm, mat, false);
+        }
+
+        static void Shoe(Transform root, string name, Vector3 at)
+        {
+            var shoe = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            shoe.name = name;
+            shoe.transform.SetParent(root, false);
+            shoe.transform.localPosition = at;
+            shoe.transform.localScale = new Vector3(.12f, .08f, .2f);
+            Paint(shoe, pants, false);
         }
 
         static void Paint(GameObject go, Material mat, bool collider)

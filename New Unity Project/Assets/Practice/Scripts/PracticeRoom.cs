@@ -82,6 +82,8 @@ namespace First180.Practice
             if(scenarioId>=0)
             {
                 AmbientCrowd.SpawnForScene(gameObject.scene, scenarioId);
+                if (!GetComponent<CareStage>()) gameObject.AddComponent<CareStage>();
+                VenuePresence.Install(this);
                 VenueDesign.Apply(this);
                 FixtureFit.Apply(this);
                 var bounds = config ? new IncidentBounds(config.onsetSeconds.x, config.onsetSeconds.y,

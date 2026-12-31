@@ -45,10 +45,13 @@ namespace First180.Practice
         }
 
         internal bool ShowingWalk => !string.IsNullOrEmpty(loopNote) && string.IsNullOrEmpty(observation);
-        internal string OrientationLabel => ShowingWalk ? "VISITOR LOOP" :
-            observationLeft > 0 ? "OBSERVATION" : "LOCATION BRIEF";
+        internal string OrientationLabel => ShowingWalk ? "Suggested walk" :
+            observationLeft > 0 ? "What you see" : "Look around";
         public string LocationBrief => !string.IsNullOrEmpty(observation) ? observation :
             ShowingWalk ? loopNote : Definition.normal;
+        // Training only. Certification never tells the learner that a change is coming.
+        internal string ArrivalHint => Assessment || EmergencyActive ? "" :
+            "Walk the room. Watch breathing, movement and skin. When something changes, check that person.";
 
         public bool ArrivalNeedsSight => Visit == null || Visit.RequiresSight(session && session.CanHearIncident &&
             audioSystem && audioSystem.isActiveAndEnabled && !AudioListener.pause && AudioListener.volume > 0);

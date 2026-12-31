@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.XR;
 
 namespace First180.Practice
 {
@@ -6,16 +7,25 @@ namespace First180.Practice
     {
         public System.Action action;
         public bool Available { get; private set; } = true;
+        void Awake()
+        {
+            restScale = transform.localScale;
+            scaled = true;
+        }
         int hoveringHands;
         MaterialPropertyBlock properties;
         Renderer face;
         UnityEngine.UI.Graphic graphic;
         Color rest;
+        Vector3 restScale;
+        bool scaled;
 
         internal void BindFace(UnityEngine.UI.Graphic surface, Color normal)
         {
             graphic=surface;
             rest=normal;
+            restScale=transform.localScale;
+            scaled=true;
             Paint();
         }
         static readonly int Tint = Shader.PropertyToID("_Color");
@@ -34,6 +44,13 @@ namespace First180.Practice
             if (next == hoveringHands) return;
             hoveringHands = next;
             Paint();
+            if (!scaled)
+            {
+                restScale = transform.localScale;
+                scaled = true;
+            }
+            float lift = Available && hoveringHands != 0 ? 1.035f : 1f;
+            transform.localScale = restScale * lift;
         }
 
         void Paint()
@@ -61,6 +78,17 @@ namespace First180.Practice
             var session=PracticeSession.Instance;
             if (session && session.Presenting) return;
             if (session && session.uiSounds) session.uiSounds.SelectSound();
+            if (session && session.vibration && VRInteractionManager.Active)
+            {
+                for (int hand = 0; hand < 2; hand++)
+                    if ((hoveringHands & (1 << hand)) != 0)
+                    {
+                        var device = InputDevices.GetDeviceAtXRNode(hand == 0 ? XRNode.LeftHand : XRNode.RightHand);
+                        if (device.isValid && device.TryGetHapticCapabilities(out var caps) &&
+                            caps.supportsImpulse && caps.numChannels > 0)
+                            device.SendHapticImpulse(0u, .22f, .04f);
+                    }
+            }
             action.Invoke();
         }
     }

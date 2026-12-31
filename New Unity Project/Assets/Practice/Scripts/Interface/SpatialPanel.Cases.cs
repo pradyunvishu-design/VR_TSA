@@ -7,7 +7,7 @@ namespace First180.Practice
     {
         void BuildHub()
         {
-            Fit("Entry","Walk to an exhibit or choose a session. Earn 100% on each case to unlock the assessment.",
+            Fit("Entry","Walk to a glowing window, or start a case here. Earn 100% on each training case to unlock the independent run.",
                 40,184,920,97,30,Dim);
             for(int i=0;i<5;++i)
             {
@@ -109,7 +109,8 @@ namespace First180.Practice
             taskTitle.text=room.Assessment ? $"{room.elapsed:0} s    /    {room.Definition.timeLimit:0} s" : room.TrainingStepLabel;
             body.text=showingObservation ? room.RecordedFinding : room.Assessment ?
                 string.IsNullOrEmpty(room.feedback)?"Your actions are being recorded.":room.feedback :
-                room.CurrentTrainingInstruction;
+                room.CurrentTrainingInstruction + (room.encounter!=null && CareFocus.Kind(room.encounter.NextAction).Length>0
+                    ? "  "+CareFocus.Lesson(CareFocus.Kind(room.encounter.NextAction), room.encounter.NextAction) : "");
             recordToggle.text=showingObservation?"Back to task":"View patient record";
             if (handoffLabel) handoffLabel.text=room.HandoffLabel;
             string item=treatment && treatment.held ? treatment.held.name : "";
@@ -141,7 +142,8 @@ namespace First180.Practice
             Fit("Stats",$"{attempt.stepsCompleted} / {attempt.stepsRequired} actions     {attempt.mistakes} errors     {attempt.seconds:0.0} s",
                 313,274,644,54,30,Dim);
             string note=mastered ? "Your best result is saved in the training hub." : attempt.nextPractice;
-            Fit("Practice",string.IsNullOrEmpty(note)?"Complete each step without an error.":note,
+            Fit("Practice",CareFocus.Takeaway(room.scenarioId)+"  "+
+                (string.IsNullOrEmpty(note)?"Complete each step without an error.":note),
                 40,333,920,105,30,Paper);
             Button("Retry training",40,463,453,94,()=>session.StartTraining(room.scenarioId),!mastered);
             Button("Return to hub",507,463,453,94,session.BackToHub,mastered);

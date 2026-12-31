@@ -108,6 +108,7 @@ namespace First180.Practice
             GalleryDesign.Apply(lobby);
             if (Wing) Wing.OpenFinishes(hall);
             AmbientCrowd.SpawnForScene(lobby, -1);
+            VenuePresence.InstallLobby(lobby);
             if (hub && hub.scenarioId < 0)
             {
                 hub.WelcomeVisitors(lobby);

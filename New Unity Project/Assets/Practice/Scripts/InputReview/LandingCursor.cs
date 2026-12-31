@@ -179,7 +179,7 @@ namespace First180.Practice
                 return;
             }
             int steps=hold.Ready?Segments:Segments*3/4;
-            ink.color=hold.Ready?new Color(.10f,.94f,.77f,.98f):new Color(1f,.78f,.41f,.95f);
+            ink.color=hold.Ready?new Color(.10f,.94f,.77f):new Color(1f,.78f,.41f);
             ring.positionCount=steps+1;
             var tangent=Vector3.Cross(normal,Vector3.right).normalized;
             var cross=Vector3.Cross(normal,tangent);

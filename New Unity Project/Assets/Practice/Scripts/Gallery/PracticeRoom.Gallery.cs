@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -39,6 +40,11 @@ namespace First180.Practice
             Panel(new Rect(left+272,y,1056,53));
             Label(left+294,y+7,1012,39,"WASD   Walk    Shift   Brisk    Arrows   Walk / turn    "+tools+
                 "    Esc   Settings",hintStyle);
+            if (session.best != null && Array.TrueForAll(session.best, mark => mark == 0))
+            {
+                Panel(new Rect(left+width*.5f-310,92,620,58));
+                Label(left+width*.5f-292,100,584,42,"Start here. Walk to a window. Tab looks around. E enters a case.",hintStyle);
+            }
             DrawInteractionHint();
         }
 

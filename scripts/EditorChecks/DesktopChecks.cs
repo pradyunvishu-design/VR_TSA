@@ -46,7 +46,7 @@ partial class DesktopChecks
     readonly object buttonStyle=new(),smallStyle=new(),panelCaption=new(),titleStyle=new(),accent=new();
     (bool certification,int _) session;
     readonly (int Mistakes,int _) encounter=(0,0);
-    const string OrientationLabel="",LocationBrief="",PatientPanelIdentity="",SearchFindings="",
+    const string OrientationLabel="",LocationBrief="",ArrivalHint="",PatientPanelIdentity="",SearchFindings="",
         observation="",RecordedFinding="",TrainingStepLabel="",CurrentTrainingInstruction="",feedback="",HandoffLabel="Hand off";
     readonly object result=null;
     bool SelectingPatient,SelectingCondition,showingReassessment;

@@ -28,7 +28,7 @@ namespace First180.Practice
                 {
                     0 => "Something in the room changed. Watch breathing, movement and skin. Check who needs help first.",
                     1 => "Walk up, look, and ask before you touch. I'll stay out of the working lane.",
-                    _ => "If you need the last step repeated, ask again. I will not name the condition for you."
+                    _ => "Ask for the last step if you need it. Watch the person, not me. I will not name the condition."
                 };
             }
             return topic switch

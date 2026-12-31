@@ -247,6 +247,11 @@ namespace First180.Practice
 
         bool PanelOnly => room.Paused || room.result!=null || PracticeSession.Get().dashboard;
 
+        // Read-only view of a hand's live world ray. Null while a menu owns it.
+        internal Transform AimPointer(int index) =>
+            watching && headTracked && room && layout.Usable(index) && !menuFrame && !PanelOnly && !focus.Busy(index)
+                ? pointers[index] : null;
+
         void Hand(InputDevice device,Transform hand,LineRenderer line,int index,ref bool oldTrigger,ref bool oldGrip,bool panelOnly)
         {
             if (!layout.Usable(index))
@@ -271,7 +276,8 @@ namespace First180.Practice
             line.SetPosition(1,found?hit.point:pointer.position+pointer.forward*6);
             bool interactive = found && (hit.collider.GetComponentInParent<SpatialButton>() || hit.collider.GetComponentInParent<PracticePortal>() ||
                 hit.collider.GetComponentInParent<ScenarioProp>() || hit.collider.GetComponentInParent<TreatmentTool>() ||
-                hit.collider.GetComponentInParent<PracticePatient>() || hit.collider.GetComponentInParent<TreatmentTarget>());
+                hit.collider.GetComponentInParent<PracticePatient>() || hit.collider.GetComponentInParent<TreatmentTarget>() ||
+                hit.collider.GetComponentInParent<CrowdBystander>());
             var rayColor = interactive ? new Color(1f,.86f,.42f,.98f) : new Color(.34f,.96f,.90f,.88f);
             line.startColor = line.endColor = rayColor;
             line.startWidth = interactive ? .012f : .010f;
