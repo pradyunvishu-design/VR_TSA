@@ -14,9 +14,6 @@ namespace First180.Practice
         // existing ray selection, keeping the panel itself solid.
         void Awake()
         {
-#if !PULSE_TESTS
-            if (!GetComponent<PortalGlow>()) gameObject.AddComponent<PortalGlow>();
-#endif
             if (!returnToHub || GetComponentInChildren<PortalEntryTrigger>(true)) return;
             var volume = new GameObject("Walk-in exit volume");
             volume.transform.SetParent(transform, false);

@@ -123,8 +123,6 @@ namespace First180.Practice
             Label(254,21,980,35,mode);
             if(Button(1370,15,200,44,session.muted?"Sound off":"Sound on")) session.ToggleMute();
 
-            if (scenarioId>=0 && EmergencyActive && result==null && !session.loading)
-                DrawIncidentEdge(left,width);
             bool modal=session.loading || Paused || session.dashboard || result!=null;
             float footer=HudHeight-60;
             Panel(new Rect(left,footer,width,60));
@@ -152,7 +150,6 @@ namespace First180.Practice
                 }
                 finally { GUI.enabled=prior; }
                 DrawConversation();
-                if (CaseOpen && !session.certification && result==null) DrawStepRail();
             }
             if(!modal) DrawInteractionHint();
         }
@@ -160,21 +157,14 @@ namespace First180.Practice
         {
             if (Talk && Talk.ControlsOpen) return;
             float y=HudHeight*.5f;
-            if (!desktopPlayer) desktopPlayer=FindAnyObjectByType<PracticePlayer>();
-            bool locked=!string.IsNullOrEmpty(desktopPlayer?desktopPlayer.targetLabel:null) ||
-                (scenarioId>=0 && TryGetComponent<TreatmentManager>(out var aimedCare) && aimedCare.AimedArea.Length>0);
-            float arm=locked?11f:7f;
-            Color tick=locked?accent:new Color(.92f,.97f,.96f,.92f);
-            Fill(new Rect(800-arm,y-1,6,2),tick);
-            Fill(new Rect(794+arm,y-1,6,2),tick);
-            Fill(new Rect(799,y-arm,2,6),tick);
-            Fill(new Rect(799,y-6+arm,2,6),tick);
-            Fill(new Rect(799,y-1,2,2),locked?accent:Color.white);
+            Fill(new Rect(796,y-4,8,8),new Color(.012f,.035f,.045f,.85f));
+            Fill(new Rect(798,y-2,4,4),Color.white);
             if (scenarioId>=0 && TryGetComponent<TreatmentManager>(out var care) && care.Checking && care.progress>0)
             {
                 Fill(new Rect(749,y+13,102,6),new Color(.012f,.035f,.045f,.85f));
                 Fill(new Rect(750,y+14,100*care.progress,4),accent);
             }
+            if (!desktopPlayer) desktopPlayer=FindAnyObjectByType<PracticePlayer>();
             string area=scenarioId>=0 && TryGetComponent<TreatmentManager>(out var aiming)?aiming.AimedArea:"";
             if (area.Length==0 && (!desktopPlayer || string.IsNullOrEmpty(desktopPlayer.targetLabel))) return;
             string hint=area.Length>0 ? "Pointing at    /    "+area : desktopPlayer.targetLabel;
@@ -182,32 +172,6 @@ namespace First180.Practice
             var rect=new Rect(800-w*.5f,y+24,w,38);
             Panel(rect);
             GUI.Label(rect,hint,hintStyle);
-        }
-        void DrawStepRail()
-        {
-            if (encounter==null || Definition==null || Definition.actions==null) return;
-            int n=Definition.actions.Length;
-            Panel(new Rect(28,196,430,28+n*28));
-            Label(48,202,390,24,"Care steps",panelCaption);
-            for(int i=0;i<n;i++)
-            {
-                string action=Definition.actions[i];
-                bool done=encounter.Has(action);
-                bool current=!done && encounter.NextAction==action;
-                float y=228+i*28;
-                Fill(new Rect(48,y+6,10,10),done?accent:current?new Color(.95f,.78f,.42f):new Color(.18f,.28f,.30f));
-                Label(66,y,370,26,(done?"Done   " : current?"Now    ":"Next   ")+ScenarioCatalog.Label(action),
-                    current?textStyle:smallStyle);
-            }
-        }
-        void DrawIncidentEdge(float left,float width)
-        {
-            float pulse=session.reducedMotion?.28f:.22f+.10f*Mathf.Sin(Time.unscaledTime*3.1f);
-            var tone=new Color(.72f,.22f,.16f,pulse);
-            Fill(new Rect(left,74,width,6),tone);
-            Fill(new Rect(left,HudHeight-66,width,6),tone);
-            Fill(new Rect(left,74,6,HudHeight-140),tone);
-            Fill(new Rect(left+width-6,74,6,HudHeight-140),tone);
         }
         void DrawHandRow(TreatmentManager care)
         {
@@ -237,17 +201,16 @@ namespace First180.Practice
         {
             Panel(new Rect(1150,103,430,690));
             Label(1173,125,375,45,"Training scenarios",titleStyle);
-            Label(1173,174,375,68,"Walk to a glowing window, or start a case here. Tab looks around. E enters.");
+            Label(1173,174,375,65,"Choose a case here or walk up to its exhibit in the gallery.");
             for(int i=0;i<5;i++)
             {
                 float y=250+i*65;
                 if(Button(1173,y,383,54,ScenarioCatalog.All[i].title+"   ·   "+session.best[i]+"%")) session.StartTraining(i);
                 if (session.best[i]>0) Fill(new Rect(1173,y+51,383*Mathf.Clamp01(session.best[i]/100f),3),accent);
-                Fill(new Rect(1173,y+8,8,8),session.best[i]==100?accent:new Color(.18f,.28f,.30f));
             }
             bool ready=session.CanCertify;
             if(Button(1173,597,383,56,ready?"Start certification":"Certification locked",ready)) session.StartCertification();
-            Label(1173,671,378,100,session.CanCertify?"Unlocked. Five cases, random order. No robot or correction hints.":"Finish each training case with 100% and no errors to unlock the independent run.");
+            Label(1173,671,378,100,session.CanCertify?"Unlocked. Five cases, random order. No robot or correction hints.":"Earn 100% in all five training cases to unlock certification.");
             Panel(new Rect(28,103,315,76));
             int mastered = Array.FindAll(session.best, mark => mark == 100).Length;
             Label(48,111,280,31,"Training record",textStyle);
@@ -272,23 +235,19 @@ namespace First180.Practice
             Label(48,114,389,34,Definition.location,titleStyle);
             Label(48,152,389,27,CaseOpen?"Patient records" : "Observation",smallStyle);
             if(result!=null) { DrawResult();return; }
-            Panel(new Rect(1150,103,430,CaseOpen?690:session.certification?280:360));
+            Panel(new Rect(1150,103,430,CaseOpen?690:280));
             Fill(new Rect(1150,103,430,3),accent);
             if(!CaseOpen)
             {
                 Label(1173,120,375,31,OrientationLabel,panelCaption);
                 Label(1173,156,375,92,LocationBrief);
-                if (!session.certification)
-                {
-                    Label(1173,250,375,52,ArrivalHint,smallStyle);
-                    if (Button(1173,308,382,40,"H    Ask ROOK")) AskRook();
-                }
+                if (!session.certification && Button(1173,256,382,48,"H    Ask ROOK")) AskRook();
                 return;
             }
 
             Label(1173,118,380,30,PatientPanelIdentity,panelCaption);
-            string phase=SelectingPatient?"Who needs help first?":
-                SelectingCondition?"What fits what you saw?":"Patient care";
+            string phase=SelectingPatient?"Patient assessment":
+                SelectingCondition?"Identify the condition":"Patient care";
             Label(1173,151,385,47,phase,titleStyle);
             string readout=session.certification
                 ?"Elapsed "+elapsed.ToString("0")+" s   /   Limit "+Definition.timeLimit+" s"
@@ -366,13 +325,8 @@ namespace First180.Practice
             if(!session.certification)
             {
                 Label(424,280,220,80,result.score+"%",statStyle);
-                Label(660,292,500,70,result.score==100?"Perfect run saved. This scenario counts toward certification.":"Retry with no errors and finish every step to earn 100%.");
-                Label(424,368,752,36,"Errors  "+result.mistakes+"     Actions  "+result.stepsCompleted+"/"+result.stepsRequired+"     Time  "+result.seconds.ToString("0.0")+" s",smallStyle);
-                Label(424,408,752,48,CareFocus.Takeaway(scenarioId),smallStyle);
-                string next=string.IsNullOrEmpty(result.nextPractice)?"Complete each step without an error.":result.nextPractice;
-                if(result.missingSteps!=null && result.missingSteps.Length>0)
-                    next="Missed  ·  "+ScenarioCatalog.Label(result.missingSteps[0])+".  "+next;
-                Label(424,460,752,64,next,smallStyle);
+                Label(660,292,500,90,result.score==100?"Perfect run saved. This scenario counts toward certification.":"Retry with no errors and finish every step to earn 100%.");
+                Label(424,400,752,48,"Errors  "+result.mistakes+"     Actions  "+result.stepsCompleted+"/"+result.stepsRequired+"     Time  "+result.seconds.ToString("0.0")+" s",smallStyle);
                 if(Button(424,548,360,52,"Retry this case")) session.StartTraining(scenarioId);
                 if(Button(800,548,360,52,"Back to hub")) session.BackToHub();
             }

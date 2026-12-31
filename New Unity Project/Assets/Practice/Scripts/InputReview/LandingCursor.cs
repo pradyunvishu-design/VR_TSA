@@ -159,7 +159,7 @@ namespace First180.Practice
             ring.sharedMaterial=ink;
             ring.shadowCastingMode=ShadowCastingMode.Off;
             ring.receiveShadows=false;
-            ring.startWidth=ring.endWidth=.022f;
+            ring.startWidth=ring.endWidth=.016f;
             ring.useWorldSpace=true;
         }
 

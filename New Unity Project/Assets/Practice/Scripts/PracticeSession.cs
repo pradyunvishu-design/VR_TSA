@@ -39,11 +39,6 @@ namespace First180.Practice
         internal bool LastLoadComplete { get; private set; }
         internal LobbyConnections loadingHub;
         public bool loading => transitioning || (loadingHub && !loadingHub.Ready);
-#if !PULSE_TESTS
-        float travelFx;
-        string travelLabel;
-        bool travelArrival;
-#endif
         [NonSerialized] public bool testMode;
         // The gallery doorway (or staffed station) the learner last used to start
         // a room. It survives the scene reload so leaving a case returns them to
@@ -221,99 +216,19 @@ namespace First180.Practice
         {
             transitioning=true;
             LastLoadComplete=false;
-#if !PULSE_TESTS
-            travelArrival=false;
-            travelLabel = TravelLabel(scene);
-            travelFx=0f;
-#endif
             try
             {
                 TravelSound();
-                yield return null;
-#if !PULSE_TESTS
-                if (!testMode)
-                {
-                    while (travelFx < 1f)
-                    {
-                        travelFx = Mathf.MoveTowards(travelFx, 1f, Time.unscaledDeltaTime / .32f);
-                        yield return null;
-                    }
-                }
-#endif
                 float latest=Time.realtimeSinceStartup+.16f;
+                yield return null;
                 while (uiSounds && uiSounds.ScoreFading && Time.realtimeSinceStartup<latest) yield return null;
                 var operation=SceneManager.LoadSceneAsync(scene);
                 if (operation==null) yield break;
                 while (!operation.isDone) yield return null;
                 LastLoadComplete=true;
-#if !PULSE_TESTS
-                travelArrival=true;
-                travelFx=1f;
-#endif
-#if !PULSE_TESTS
-                if (!testMode)
-                {
-                    while (travelFx > 0f)
-                    {
-                        travelFx = Mathf.MoveTowards(travelFx, 0f, Time.unscaledDeltaTime / .42f);
-                        yield return null;
-                    }
-                }
-#endif
             }
-            finally
-            {
-                transitioning=false;
-#if !PULSE_TESTS
-                travelFx=0f;
-                travelArrival=false;
-#endif
-            }
+            finally { transitioning=false; }
         }
-
-#if !PULSE_TESTS
-        string TravelLabel(string scene)
-        {
-            if (scene == ScenarioCatalog.Hub) return dashboard ? "TRAINING RECORD" : "TRAINING LOBBY";
-            for (int i = 0; i < ScenarioCatalog.All.Length; i++)
-                if (ScenarioCatalog.All[i].scene == scene) return ScenarioCatalog.All[i].title.ToUpperInvariant();
-            return "NEXT LOCATION";
-        }
-#endif
-
-#if !PULSE_TESTS
-        void OnGUI()
-        {
-            if (travelFx <= .001f || testMode) return;
-            float t = Mathf.Clamp01(travelFx);
-            Color prev = GUI.color;
-            var full = new Rect(0, 0, Screen.width, Screen.height);
-            GUI.color = new Color(.01f, .03f, .05f, .82f * t);
-            GUI.DrawTexture(full, Texture2D.whiteTexture);
-            float pulse = .5f + .5f * Mathf.Sin(Time.unscaledTime * 5.2f);
-            float size = Mathf.Lerp(140f, 280f, travelArrival ? 1f - t : t);
-            var ring = new Rect(Screen.width * .5f - size * .5f, Screen.height * .5f - size * .5f, size, size);
-            GUI.color = new Color(.20f, .92f, .84f, (.16f + .10f * pulse) * t);
-            GUI.DrawTexture(ring, Texture2D.whiteTexture);
-            float scan = Mathf.Repeat(Time.unscaledTime * .55f, 1f);
-            GUI.color = new Color(.45f, .96f, .90f, .18f * t);
-            GUI.DrawTexture(new Rect(0, Screen.height * scan, Screen.width, 3f), Texture2D.whiteTexture);
-            var inner = new Rect(ring.x + 10, ring.y + 10, ring.width - 20, ring.height - 20);
-            GUI.color = new Color(.01f, .03f, .05f, .92f * t);
-            GUI.DrawTexture(inner, Texture2D.whiteTexture);
-            GUI.color = new Color(.20f, .92f, .84f, .95f * t);
-            var label = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 18, fontStyle = FontStyle.Bold };
-            label.normal.textColor = new Color(.72f, 1f, .96f, .98f * t);
-            GUI.Label(new Rect(0, Screen.height * .5f - 54, Screen.width, 28), travelArrival ? "ARRIVING" : "DEPLOYING", label);
-            var title = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 28, fontStyle = FontStyle.Bold };
-            title.normal.textColor = new Color(.95f, .99f, 1f, .98f * t);
-            GUI.Label(new Rect(0, Screen.height * .5f - 20, Screen.width, 40), travelLabel ?? "", title);
-            var sub = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 14 };
-            sub.normal.textColor = new Color(.62f, .82f, .84f, .9f * t);
-            GUI.Label(new Rect(0, Screen.height * .5f + 24, Screen.width, 24), travelArrival ? "Scan the scene and act fast" : "Preparing simulation", sub);
-            GUI.color = prev;
-        }
-#endif
         [Serializable] class Report
         {
             public string generatedUtc,mode,scope="PULSE practice simulation. No medical qualification is issued.";

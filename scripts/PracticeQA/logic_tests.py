@@ -20,7 +20,7 @@ RULES = (
     "Hands/ControllerLayout.cs", "InputReview/LandingHold.cs",
     "Interface/PracticeOptions.cs",
     "Interface/DesktopFocus.cs",
-    "Care/VisualCheck.cs", "Care/CareFocus.cs",
+    "Care/VisualCheck.cs",
     "Incidents/DeliveryPoint.cs",
     "RookLessons/TechniqueFrame.cs",
     "Incidents/PatientFindings.cs", "Interface/PointerFocus.cs",

@@ -34,7 +34,6 @@ static partial class PulseTests
         Snapshots();
         Conversations();
         Companion();
-        CareFocusBeats();
         PersonalPanels();
         Visits();
         Witnesses();

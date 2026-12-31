@@ -92,11 +92,10 @@ namespace First180.Practice
             bool strafeDrag=PracticeInput.MouseHeld(2) && (MouseLookActive || !room.PointerOverUI(PracticeInput.Pointer));
             var look = PracticeInput.Look;
             float mouseX = look.x;
-            bool careView=CareStage.OwnsDesktopView;
-            float turn=careView?0:(PracticeInput.Held(KeyCode.RightArrow)?1:0)-(PracticeInput.Held(KeyCode.LeftArrow)?1:0);
+            float turn=(PracticeInput.Held(KeyCode.RightArrow)?1:0)-(PracticeInput.Held(KeyCode.LeftArrow)?1:0);
             transform.Rotate(0,turn*90f*Time.deltaTime,0);
-            bool mouseAim=!careView && !toggle && !strafeDrag && (MouseLookActive || PracticeInput.MouseHeld(1));
-            float tilt=careView?0:(PracticeInput.Held(KeyCode.K)?1:0)-(PracticeInput.Held(KeyCode.I)?1:0);
+            bool mouseAim=!toggle && !strafeDrag && (MouseLookActive || PracticeInput.MouseHeld(1));
+            float tilt=(PracticeInput.Held(KeyCode.K)?1:0)-(PracticeInput.Held(KeyCode.I)?1:0);
             if (mouseAim || tilt!=0)
             {
                 float sensitivity=2.1f*session.options.LookScale;

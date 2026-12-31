@@ -101,15 +101,7 @@ namespace First180.Practice
             }
             if (stage==PanelMode.Review) { RefreshReview(); return; }
             if (patientIdentity) patientIdentity.text=room.PatientPanelIdentity;
-            if (stage==PanelMode.Arrive && body)
-            {
-                body.text=room.LocationBrief;
-                var how=card!=null?card.root.Find("How to start") : null;
-                if (how && how.TryGetComponent<Text>(out var hint))
-                    hint.text=string.IsNullOrEmpty(room.ArrivalHint)
-                        ?"Look around. Check the person if something changes."
-                        :room.ArrivalHint;
-            }
+            if (stage==PanelMode.Arrive && body) body.text=room.LocationBrief;
             if (stage==PanelMode.Triage) RefreshPatients();
             if (stage==PanelMode.Decide) body.text=room.SearchFindings;
             if (stage==PanelMode.Care) RefreshCare();
@@ -139,7 +131,7 @@ namespace First180.Practice
                 PanelMode.Care=>"Patient care",
                 _=>room.Assessment?"Case recorded":"Training debrief"
             };
-            float height=stage==PanelMode.Arrive?548:stage==PanelMode.Recorded?600:876;
+            float height=stage==PanelMode.Arrive?472:stage==PanelMode.Recorded?600:876;
             card=new PulseSurface(content,title,Vector3.zero,flow.Personal?.0013f:.00114f,1000,height);
             card.Frame();
             card.Picture("PULSE",40,32,144,40,pulseWordmark);
@@ -151,10 +143,7 @@ namespace First180.Practice
                 case PanelMode.Hub: BuildHub(); break;
                 case PanelMode.Arrive:
                     body=Fit("Location",room.LocationBrief,40,185,920,144,31,Paper);
-                    Fit("How to start",string.IsNullOrEmpty(room.ArrivalHint)
-                        ?"Look around. Check the person if something changes."
-                        :room.ArrivalHint,40,336,920,88,28,Dim);
-                    ContactRow(436);
+                    ContactRow(355);
                     break;
                 case PanelMode.Triage: BuildPatients();break;
                 case PanelMode.Decide: BuildDecision();break;

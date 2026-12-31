@@ -93,10 +93,9 @@ namespace First180.Practice
                 panel.Strip("Divider",320,y+80,928,1,Line);
             }
             foot=panel.Print("Instructions","",320,632,928,30,22,Dim,false,TextAnchor.MiddleLeft,false);
-            Add("Resume",22,598,248,74,30,()=>room.TogglePause(),true);
-            Add("Recenter panel",22,684,248,60,24,Recall);
-            muteLabel=Add("Toggle sound",22,754,248,60,24,session.ToggleMute);
-            exitLabel=Add(room.PauseAction,22,824,248,62,24,room.PressPauseAction);
+            Add("Resume",22,620,248,76,30,()=>room.TogglePause(),true);
+            muteLabel=Add("Toggle sound",22,708,248,68,24,session.ToggleMute);
+            exitLabel=Add(room.PauseAction,22,788,248,78,24,room.PressPauseAction);
             overlay=FocusSurface.Mount(panel,true);
             RefreshSettings();
 
