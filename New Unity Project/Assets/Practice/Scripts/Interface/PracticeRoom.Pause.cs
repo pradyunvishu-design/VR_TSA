@@ -21,9 +21,11 @@ namespace First180.Practice
 
         // A click, grip, or crossing any return volume is just the first
         // gesture. Never let a second physics event confirm a destructive exit.
+        // Training rooms use it for the care-card shortcut, certification for
+        // a walk-in return door; both land on the same guarded pause prompt.
         internal void OfferReturn()
         {
-            if (!session || !session.certification || session.dashboard || session.loading ||
+            if (!session || session.dashboard || session.loading ||
                 session.Presenting || scenarioId<0 || Paused || result!=null) return;
             TogglePause();
             pauseDecision.Confirm(Time.unscaledTime,.65f);

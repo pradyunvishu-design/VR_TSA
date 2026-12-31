@@ -51,7 +51,7 @@ namespace First180.Practice
             title = Label("Instructor", 98, 19, 26);
             title.color = new Color(.45f, .96f, .83f);
             title.fontStyle = FontStyle.Bold;
-            title.text = "ROOK  /  TRAINING INSTRUCTOR";
+            title.text = "ROOK";
             caption = Label("Instruction", 9, 22, 84);
             canvas.sortingOrder = 20;
             Configure(VRInteractionManager.Active);

@@ -15,6 +15,7 @@ namespace First180.Practice
                 float y=296+81*i;
                 string title=ScenarioCatalog.All[i].title;
                 var grade=session.best[i];
+                card.Strip("Row",40,y,704,68,Deep);
                 Select(title+"   "+grade+"%",title,40,y,704,68,()=>session.StartTraining(id),out _);
                 Fit("Best",grade+"%",765,y,180,68,35,grade==100?Mint:Paper,true,TextAnchor.MiddleRight);
                 if (grade>0) card.Strip("Progress",40,y+65,704*grade/100f,3,Mint);
@@ -99,7 +100,7 @@ namespace First180.Practice
             Button("Review condition",40,663,453,77,room.ReviewDiagnosis);
             if (room.Assessment)
                 Select("Finish case and hand over",room.HandoffLabel,507,663,453,77,room.RequestHandoff,out handoffLabel);
-            else Button("Return to hub",507,663,453,77,session.BackToHub);
+            else Button("Return to hub",507,663,453,77,room.OfferReturn);
             ContactRow(757);
         }
 

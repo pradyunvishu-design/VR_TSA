@@ -5,6 +5,9 @@ Shader "PULSE/Places/Daylit surfaces"
         _Grain ("Oak, limestone, plaster and weave", 2D) = "gray" {}
         _Print ("Lettering and illustration", 2D) = "white" {}
         _Bounce ("Baked daylight and contacts", 2D) = "white" {}
+        _WingClipMin ("Field wing opening minimum", Vector) = (0, 0, 0, 0)
+        _WingClipMax ("Field wing opening maximum", Vector) = (0, 0, 0, 0)
+        _WingClipOn ("Field wing opening enabled", Float) = 0
     }
     SubShader
     {
@@ -22,6 +25,8 @@ Shader "PULSE/Places/Daylit surfaces"
             #include "UnityCG.cginc"
             #include "AutoLight.cginc"
             sampler2D _Grain, _Print, _Bounce;
+            float4 _WingClipMin, _WingClipMax;
+            float _WingClipOn;
 
             struct Input
             {
@@ -157,6 +162,12 @@ Shader "PULSE/Places/Daylit surfaces"
                 #endif
                 fixed4 finalColor = fixed4(c, 1);
                 UNITY_APPLY_FOG(i.fogCoord, finalColor);
+                // Optional opening for the runtime Field Skills Wing gateway.
+                // Off by default, so every other finish keeps its full surface.
+                if (_WingClipOn > .5 &&
+                    i.world.x > _WingClipMin.x && i.world.y > _WingClipMin.y && i.world.z > _WingClipMin.z &&
+                    i.world.x < _WingClipMax.x && i.world.y < _WingClipMax.y && i.world.z < _WingClipMax.z)
+                    discard;
                 return finalColor;
             }
             ENDCG

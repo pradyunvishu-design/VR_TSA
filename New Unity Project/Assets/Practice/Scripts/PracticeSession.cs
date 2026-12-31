@@ -31,6 +31,7 @@ namespace First180.Practice
             order=new int[5];
             for (int i=0;i<order.Length;i++) order[i]=(id+i)%order.Length;
             pendingId=id;
+            hasHubReturn=false;hubReturnScenario=-1;hubReturnLatched=false;
             Load(ScenarioCatalog.All[id].scene);
         }
 #endif
@@ -39,12 +40,42 @@ namespace First180.Practice
         internal LobbyConnections loadingHub;
         public bool loading => transitioning || (loadingHub && !loadingHub.Ready);
         [NonSerialized] public bool testMode;
+        // The gallery doorway (or staffed station) the learner last used to start
+        // a room. It survives the scene reload so leaving a case returns them to
+        // the same entrance instead of the hub overview spawn.
+        [NonSerialized] public bool hasHubReturn;
+        [NonSerialized] public Vector3 hubReturnPosition;
+        [NonSerialized] public float hubReturnYaw;
+        // Scenario of the exhibit doorway that was restored, or -1 for the
+        // staffed station. A restored doorway ignores entry until the learner
+        // has stepped out of its volume, so returning never bounces them back.
+        [NonSerialized] public int hubReturnScenario = -1;
+        [NonSerialized] public bool hubReturnLatched;
+        internal const float DoorwayStandOff = 2.85f;
+        internal const float StationStandOff = 1.65f;
         public int pendingId=-1, round;
         public int[] order;
         public int[] best = new int[5];
         public readonly List<CaseResult> results = new List<CaseResult>();
         public string exportStatus="";
         public const string PrefPrefix="First180Practice.v1.training.";
+        public const string WingPrefPrefix="First180Practice.v1.wing.";
+        public FieldWingProgress wing=new FieldWingProgress();
+        [NonSerialized] public int latestWingNote=-1;
+        [NonSerialized] public float wingNoticeUntil;
+        public bool WingComplete => wing.Complete;
+        public bool CollectWingNote(int id)
+        {
+            if (Presenting || !wing.Collect(id)) return false;
+            if (!testMode)
+            {
+                PlayerPrefs.SetInt(WingPrefPrefix+id,1);
+                PlayerPrefs.Save();
+            }
+            latestWingNote=id;
+            wingNoticeUntil=Time.realtimeSinceStartup+7f;
+            return true;
+        }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { Instance=null; }
         public static PracticeSession Get()
@@ -59,12 +90,17 @@ namespace First180.Practice
             DontDestroyOnLoad(gameObject);
             LoadSettings();
             for(int i=0;i<5;i++) best[i]=Mathf.Clamp(PlayerPrefs.GetInt(PrefPrefix+i,0),0,100);
+            int notes=0;
+            for(int i=0;i<FieldWingProgress.Count;i++) if(PlayerPrefs.GetInt(WingPrefPrefix+i,0)==1) notes|=1<<i;
+            wing.Restore(notes);
         }
         public bool CanCertify => !Presenting && PracticeRules.CanCertify(best);
         public void StartTraining(int id)
         {
             if(Presenting || loading || id<0 || id>=5) return;
             certification=false;dashboard=false;results.Clear();exportStatus="";pendingId=id;
+            hubReturnLatched=false;
+            CaptureGalleryEntrance(id);
             Load(ScenarioCatalog.All[id].scene);
         }
         public bool StartCertification()
@@ -72,8 +108,68 @@ namespace First180.Practice
             if(!CanCertify || loading) return false;
             certification=true;dashboard=false;results.Clear();exportStatus="";round=0;
             order=PracticeRules.ShuffledOrder(new System.Random());pendingId=order[round];
+            hubReturnLatched=false;
+            CaptureCertificationEntrance();
             Load(ScenarioCatalog.All[pendingId].scene);
             return true;
+        }
+        // Walking through a doorway or pressing its prompt records that exact
+        // exhibit. Selecting a room from the training record or HUD resolves
+        // the same doorway so the return trip always reads as "back outside
+        // this room" rather than an unexplained teleport across the gallery.
+        internal void RememberHubEntrance(PracticePortal portal)
+        {
+            if (!portal || portal.returnToHub || portal.certification) return;
+            Vector3 position = portal.transform.TransformPoint(new Vector3(0f, .1f, -DoorwayStandOff));
+            hubReturnPosition = position;
+            // Exhibits face outward into the hall, so standing in front of one
+            // to re-enter the gallery means looking back along its own forward
+            // axis. Face the learner into the hall instead of at the glass.
+            hubReturnYaw = portal.transform.eulerAngles.y + 180f;
+            hubReturnScenario = portal.scenarioId;
+            hubReturnLatched = false;
+            hasHubReturn = true;
+        }
+        void CaptureGalleryEntrance(int id)
+        {
+            foreach (var portal in FindObjectsByType<PracticePortal>())
+            {
+                if (portal && !portal.certification && !portal.returnToHub && portal.scenarioId == id)
+                {
+                    RememberHubEntrance(portal);
+                    return;
+                }
+            }
+        }
+        void CaptureCertificationEntrance()
+        {
+            var station = GameObject.Find("Gallery | training record");
+            hubReturnScenario = -1;
+            hubReturnLatched = false;
+            if (!station)
+            {
+                // Certification launched outside the gallery has no station to
+                // return to. Fall back to the hub's authored overview spawn.
+                hasHubReturn = false;
+                return;
+            }
+            hubReturnPosition = station.transform.TransformPoint(new Vector3(0f, .1f, -StationStandOff));
+            hubReturnYaw = station.transform.eulerAngles.y + 180f;
+            hasHubReturn = true;
+        }
+        internal bool IsLatchedReturnDoorway(PracticePortal portal) =>
+            hubReturnLatched && hasHubReturn && portal && !portal.returnToHub && !portal.certification &&
+            hubReturnScenario >= 0 && portal.scenarioId == hubReturnScenario;
+        internal void ReleaseHubReturnLatch() => hubReturnLatched = false;
+        internal void RestoreHubEntrance(PracticePlayer player)
+        {
+            if (!player || !hasHubReturn || dashboard) return;
+            Vector3 position = hubReturnPosition;
+            if (Physics.Raycast(position + Vector3.up * 1.25f, Vector3.down, out var floor, 6f,
+                    ~0, QueryTriggerInteraction.Ignore))
+                position.y = floor.point.y + .1f;
+            player.Teleport(position, hubReturnYaw);
+            hubReturnLatched = hubReturnScenario >= 0;
         }
         public void Record(CaseResult result)
         {

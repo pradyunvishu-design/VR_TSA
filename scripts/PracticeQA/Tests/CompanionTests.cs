@@ -44,5 +44,25 @@ static partial class PulseTests
         Check(RookGuide.Candidate(-1,.94f,1.5f)==Vector3.Zero,"Bad index");
         Check(RookGuide.Candidate(1,.94f,float.NaN)==Vector3.Zero,"Invalid eye position");
         Check(!RookGuide.Clear(new Vector3(float.NaN),Vector3.Zero,.94f),"Invalid anchor");
+
+        Check(RookGuide.ArrivalSpin(0,true)==0 && RookGuide.ArrivalSpin(.9f,false)==0 &&
+            RookGuide.ArrivalSpin(0,false)==360f && RookGuide.ArrivalSpin(.45f,false)>0 &&
+            RookGuide.ArrivalSpin(.45f,false)<360f,"Arrival spin eases out and respects reduced motion");
+        var drift=RookGuide.HoverDrift(1.4f);
+        Check(drift.Length()<.09f && RookGuide.HoverDrift(float.NaN)==Vector3.Zero,"Hover stays on station");
+        for (int scene=0; scene<5; scene++)
+        {
+            string open=RookBrief.Opening(scene);
+            Check(open.Length is >=40 and <=180 && open.IndexOf("assistant",StringComparison.OrdinalIgnoreCase)<0 &&
+                open.IndexOf("how can I",StringComparison.OrdinalIgnoreCase)<0,"Field brief, not a chatbot");
+            for (int beat=0; beat<12; beat++)
+            {
+                string line=RookBrief.Topic(scene,beat,beat%2==0,ScenarioCatalog.All[scene].normal);
+                Check(line.Length is >=24 and <=180 && !line.Contains("epinephrine") &&
+                    !line.Contains("anaphylaxis",StringComparison.OrdinalIgnoreCase),"Instructor never names the treatment");
+            }
+        }
+        Check(RookBrief.Allowed(false,false) && !RookBrief.Allowed(true,false) && !RookBrief.Allowed(false,true),
+            "No instructor questions in certification or rehearsal");
     }
 }

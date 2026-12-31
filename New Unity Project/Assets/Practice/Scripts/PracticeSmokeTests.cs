@@ -226,6 +226,7 @@ namespace First180.Practice
                     gallery.transform.parent.parent.Cast<Transform>().Count(t => t.name == GalleryDesign.Group) == 1,
                     "The gallery mount is idempotent");
                 yield return GalleryChecks.Run(hub, Check);
+                yield return WingExplorationChecks(session, hub);
                 var entries=FindObjectsByType<PracticePortal>().Where(p=>!p.certification && !p.returnToHub).ToArray();
                 Require(entries.Select(p=>p.scenarioId).OrderBy(id=>id).SequenceEqual(Enumerable.Range(0,5)),
                     "All five distinct gallery exhibits are available for ray checks");
@@ -306,6 +307,24 @@ namespace First180.Practice
                 yield return CompleteCase(i);
                 Check(session.best[i]==100,"Perfect equipment-based training saves transient mastery: "+i);
             }
+            // A finished training case keeps its labelled return door usable via
+            // the same walk-in volume that E/click and XR trigger already use.
+            var debriefRoom=FindAnyObjectByType<PracticeRoom>();
+            var debriefExit=FindObjectsByType<PracticePortal>().FirstOrDefault(p=>p.returnToHub);
+            var debriefTrigger=debriefExit ? debriefExit.GetComponentInChildren<PortalEntryTrigger>(true) : null;
+            var debriefPlayer=FindAnyObjectByType<PracticePlayer>();
+            Check(debriefRoom && debriefRoom.result!=null && debriefExit && debriefTrigger,
+                "Finished training keeps a walk-in return doorway");
+            if (debriefTrigger && debriefPlayer)
+            {
+                debriefTrigger.SendMessage("OnTriggerEnter",debriefPlayer.GetComponent<Collider>(),
+                    SendMessageOptions.DontRequireReceiver);
+                yield return null;
+                yield return WaitForLoad(session);
+            }
+            Check(SceneManager.GetActiveScene().name==ScenarioCatalog.Hub &&
+                !session.certification && !session.dashboard && session.best[4]==100,
+                "The return doorway leaves a finished training case");
             Check(session.CanCertify,"Five perfect training results unlock certification");
             if (!session.CanCertify) yield break;
             bool started=session.StartCertification();
@@ -371,6 +390,8 @@ namespace First180.Practice
                 lobbyRig.ApplyHand(1, lobbyRig.rightHand, exhibit, PracticePortal.SelectionRange + 1,
                     true, true, false, false, false);
                 Check(!session.loading, "Headset selection rejects an out-of-reach portal " + id);
+                var doorway=entry.transform.TransformPoint(new Vector3(0,.1f,-PracticeSession.DoorwayStandOff));
+                float doorwayYaw=entry.transform.eulerAngles.y+180f;
                 yield return WalkToExhibit(entry);
                 yield return LoadFinished();
                 var current=FindAnyObjectByType<PracticeRoom>();
@@ -384,9 +405,51 @@ namespace First180.Practice
                 var roomRig = FindAnyObjectByType<VRInteractionManager>();
                 roomRig.ApplyHand(0, roomRig.leftHand, exit.GetComponent<Collider>(), 4,
                     true, true, false, false, false);
-                yield return LoadFinished();
+                yield return null;
+                yield return WaitForLoad(session);
                 Check(SceneManager.GetActiveScene().name==ScenarioCatalog.Hub,"Return entrance opens hub "+id);
+                var hubPlayer=FindAnyObjectByType<PracticePlayer>();
+                var doorwayPortal=FindObjectsByType<PracticePortal>().FirstOrDefault(p=>!p.certification && !p.returnToHub && p.scenarioId==id);
+                Check(doorwayPortal && session.IsLatchedReturnDoorway(doorwayPortal),
+                    "Returned doorway starts latched against re-entry "+id);
+                if (doorwayPortal) doorwayPortal.Use();
+                Check(!session.loading && SceneManager.GetActiveScene().name==ScenarioCatalog.Hub,
+                    "Immediate selection of the returned doorway is ignored "+id);
+                Check(hubPlayer && Vector3.Distance(new Vector3(hubPlayer.transform.position.x,0,hubPlayer.transform.position.z),
+                    new Vector3(doorway.x,0,doorway.z))<.45f &&
+                    Quaternion.Angle(hubPlayer.transform.rotation,Quaternion.Euler(0,doorwayYaw,0))<3f,
+                    "Return places the learner back at the same doorway, facing the hall "+id);
+                yield return new WaitForSeconds(.4f);
+                Check(!session.loading && SceneManager.GetActiveScene().name==ScenarioCatalog.Hub &&
+                    FindAnyObjectByType<PracticeRoom>().scenarioId<0,
+                    "Doorway return does not immediately re-enter the exhibit "+id);
+                // Walking forward out of the doorway must continue into the hall,
+                // not step back into the exhibit trigger.
+                var hubBody=hubPlayer.GetComponent<CharacterController>();
+                for(int step=0;step<10 && !session.loading;step++)
+                {
+                    hubBody.Move(hubPlayer.transform.forward*.1f+Vector3.down*.02f);
+                    yield return new WaitForFixedUpdate();
+                }
+                yield return new WaitForSeconds(.2f);
+                Check(!session.loading && SceneManager.GetActiveScene().name==ScenarioCatalog.Hub &&
+                    FindAnyObjectByType<PracticeRoom>().scenarioId<0,
+                    "Walking forward after doorway return continues into the hall "+id);
             }
+            // The side menu has no physical entry step. It must still resolve the
+            // same exhibit doorway so leaving a case feels spatially consistent.
+            session.StartTraining(2);yield return LoadFinished();
+            session.BackToHub();yield return LoadFinished();
+            var menuPortal=FindObjectsByType<PracticePortal>().First(p=>!p.certification && !p.returnToHub && p.scenarioId==2);
+            var menuDoorway=menuPortal.transform.TransformPoint(new Vector3(0,.1f,-PracticeSession.DoorwayStandOff));
+            var menuPlayer=FindAnyObjectByType<PracticePlayer>();
+            Check(menuPlayer && Vector3.Distance(new Vector3(menuPlayer.transform.position.x,0,menuPlayer.transform.position.z),
+                new Vector3(menuDoorway.x,0,menuDoorway.z))<.45f &&
+                Quaternion.Angle(menuPlayer.transform.rotation,Quaternion.Euler(0,menuPortal.transform.eulerAngles.y+180f,0))<3f,
+                "Menu-started case returns to that case's exhibit doorway, facing the hall");
+            var certStation=GameObject.Find("Gallery | training record");
+            var certDoorway=certStation ? certStation.transform.TransformPoint(new Vector3(0,.1f,-PracticeSession.StationStandOff)) : Vector3.zero;
+            float certYaw=certStation ? certStation.transform.eulerAngles.y+180f : 0f;
             started=session.StartCertification();
             Check(started,"Mastery permits a second certification attempt");
             if (!started) yield break;
@@ -410,6 +473,12 @@ namespace First180.Practice
             session.best=(int[])priorBest.Clone();
             session.BackToHub();yield return LoadFinished();yield return new WaitForSeconds(3);
             Check(SceneManager.GetActiveScene().name==ScenarioCatalog.Hub,"Returning to lobby remains stable without movement");
+            var finalPlayer=FindAnyObjectByType<PracticePlayer>();
+            Check(finalPlayer && Vector3.Distance(
+                new Vector3(finalPlayer.transform.position.x,0,finalPlayer.transform.position.z),
+                new Vector3(certDoorway.x,0,certDoorway.z))<.5f &&
+                Quaternion.Angle(finalPlayer.transform.rotation,Quaternion.Euler(0,certYaw,0))<3f,
+                "Certification return places the learner back at the training record station, facing the hall");
         }
         void CheckLobbyEnclosure()
         {
@@ -417,6 +486,9 @@ namespace First180.Practice
             bool walls = true, floor = true, roof = true;
             for (int i = 0; i < 64; i++)
             {
+                // The south arc (around 180 degrees) is opened into the Field
+                // Skills Wing; the rest of the ring still seals the gallery.
+                if (Mathf.Abs(Mathf.DeltaAngle(i * 360f / 64, 180f)) < 20f) continue;
                 var radial = Quaternion.Euler(0, i * 360f / 64, 0) * Vector3.forward;
                 var perimeter = centre + radial * 13.5f;
                 walls &= Physics.Raycast(perimeter + Vector3.up * 6, radial, out var wallHit, 2)
@@ -426,8 +498,121 @@ namespace First180.Practice
                 roof &= Physics.Raycast(perimeter + Vector3.up * 7.3f, Vector3.up, out var roofHit, 1)
                     && roofHit.collider.name == "Sealed roof";
             }
-            Check(walls && floor && roof, "Gallery perimeter has continuous walls, visible floor and a sealed roof");
+            Check(walls && floor && roof, "Gallery perimeter has continuous walls, visible floor and a sealed roof outside the wing gateway");
             Check(!GameObject.Find("Floating Stair 01"), "The gallery uses a single level without stairs");
+            CheckWingEnclosure();
+        }
+
+        void CheckWingEnclosure()
+        {
+            var lobby = SceneManager.GetSceneByName("FIRST180_Lobby");
+            var wing = GalleryWing.Active;
+            var links = FindAnyObjectByType<LobbyConnections>();
+            Check(wing && links && links.Wing == wing && wing.gameObject.scene == lobby &&
+                wing.transform.parent == null && wing.transform.position.sqrMagnitude < .0001f,
+                "Field Skills Wing is installed in the additive lobby");
+            Transform hall = null;
+            foreach (var root in lobby.GetRootGameObjects())
+                if (root.name == "PULSE - TRAINING LOBBY") hall = root.transform;
+            bool retired = true;
+            foreach (var name in new[] { "Perimeter wall 16", "Perimeter wall 17", "Perimeter wall 18" })
+            {
+                var wall = hall ? hall.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == name) : null;
+                retired &= wall && !wall.gameObject.activeSelf;
+            }
+            Check(retired, "Field wing opens the south gallery wall by retiring its three perimeter segments");
+            bool gatewayOpen = wing && wing.CollidersInstalled > 0;
+            // Sweep a walker-sized capsule through the doorway, not only a
+            // waist-high ray, so skirting or a rail across the opening fails.
+            foreach (float x in new[] { -3.5f, 0f, 3.5f })
+                for (float z = -8.4f; z >= -11.6f; z -= .2f)
+                    gatewayOpen &= !Physics.CheckCapsule(new Vector3(x, .55f, z), new Vector3(x, 1.35f, z), .25f,
+                        ~0, QueryTriggerInteraction.Ignore);
+            gatewayOpen &= Physics.Raycast(new Vector3(0f, 4.65f, -8.4f), Vector3.back, out var lintel, 4f,
+                ~0, QueryTriggerInteraction.Ignore) && lintel.collider.name == "Field Wing Gateway Lintel";
+            foreach (float x in new[] { -4.55f, 4.55f })
+                gatewayOpen &= Physics.Raycast(new Vector3(x, 1.2f, -11.5f), Vector3.forward, out var post, 3f,
+                    ~0, QueryTriggerInteraction.Ignore) && post.collider.name == "Field Wing Gateway Post";
+            Check(gatewayOpen, "Field wing gateway is open at walking height and framed by its posts and lintel");
+            int clipped = 0;
+            var finishes = hall ? hall.Find(GalleryDesign.Group) : null;
+            if (finishes)
+                foreach (var finish in finishes.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    if (finish.name != "Porcelain wall and timber ledger" &&
+                        finish.name != "Welcome and institute inscription") continue;
+                    var block = new MaterialPropertyBlock();
+                    finish.GetPropertyBlock(block);
+                    var material = finish.sharedMaterial;
+                    if (material && material.HasProperty("_WingClipOn") && material.HasProperty("_WingClipMin") &&
+                        material.HasProperty("_WingClipMax") && block.GetFloat("_WingClipOn") > .5f) clipped++;
+                }
+            Check(clipped == 2, "Field wing gateway masks both gallery finish layers across the opening");
+            bool floor = true, roof = true, walls = true;
+            foreach (var point in new[] { new Vector3(0, 0, -12.5f), new Vector3(-3, 0, -16f),
+                new Vector3(3, 0, -20f), new Vector3(0, 0, -28f), new Vector3(-7, 0, -29), new Vector3(7, 0, -29) })
+            {
+                floor &= Physics.Raycast(point + Vector3.up * 1.2f, Vector3.down, out var floorHit, 1.8f) &&
+                    floorHit.collider.name == "Field Wing Floor";
+                roof &= Physics.Raycast(point + Vector3.up * 1.2f, Vector3.up, out var roofHit, 4.5f) &&
+                    roofHit.collider.name == "Field Wing Roof";
+            }
+            walls &= Physics.Raycast(new Vector3(-8f, 1.2f, -20f), Vector3.left, out var lw, 2f) && lw.collider.name == "Field Wing Wall";
+            walls &= Physics.Raycast(new Vector3(8f, 1.2f, -20f), Vector3.right, out var rw, 2f) && rw.collider.name == "Field Wing Wall";
+            walls &= Physics.Raycast(new Vector3(0f, 1.2f, -34f), Vector3.back, out var sw, 2f) && sw.collider.name == "Field Wing Wall";
+            walls &= Physics.Raycast(new Vector3(-7.2f, 1.2f, -11f), Vector3.forward, out var nw1, 3f) && nw1.collider.name == "Field Wing Wall";
+            walls &= Physics.Raycast(new Vector3(7.2f, 1.2f, -11f), Vector3.forward, out var nw2, 3f) && nw2.collider.name == "Field Wing Wall";
+            Check(floor && roof && walls, "Field wing is floored, roofed and enclosed on all sides");
+            Check(wing && Enumerable.Range(0, FieldWingProgress.Count).All(i => wing.PostProp(i) &&
+                wing.PostProp(i).Available(2f)) && wing.PostProp(FieldWingProgress.Count) == null &&
+                wing.SignsInstalled >= 8 && wing.transform.GetComponentsInChildren<TextMesh>(true).All(s =>
+                    s.font && s.GetComponent<MeshRenderer>().sharedMaterial.shader.name == "FIRST180/World lettering"),
+                "Five reachable field posts and their atlas lettering are installed");
+        }
+
+        IEnumerator WingExplorationChecks(PracticeSession session, PracticeRoom hub)
+        {
+            var wing = GalleryWing.Active;
+            if (!wing) yield break;
+            var bestBefore = (int[])session.best.Clone();
+            var player = FindAnyObjectByType<PracticePlayer>();
+            var body = player ? player.GetComponent<CharacterController>() : null;
+            Require(player && body, "Wing exploration has a walking player");
+            for (int step = 0; step < 80 && player.transform.position.z > -13f; step++)
+            {
+                body.Move(Vector3.back * .18f + Vector3.down * .04f);
+                if (step % 6 == 0) yield return new WaitForFixedUpdate();
+            }
+            yield return new WaitForFixedUpdate();
+            Check(player.transform.position.z < -11.8f && Mathf.Abs(player.transform.position.y) < .6f,
+                "Walking south through the gateway enters the Field Skills Wing on its floor");
+            var prop = wing.PostProp(0);
+            var availableMarker = wing.PostMarker(0) ? wing.PostMarker(0).sharedMaterial : null;
+            var pedestal = prop ? prop.GetComponent<Collider>() : null;
+            var origin = new Vector3(-6.5f, 1.5f, -12.3f);
+            var aim = (new Vector3(-6.5f, .55f, -14.5f) - origin).normalized;
+            bool reachable = Physics.Raycast(origin, aim, out var postHit, 4f, ~0, QueryTriggerInteraction.Ignore) &&
+                postHit.collider.GetComponentInParent<ScenarioProp>() == prop && prop.Available(postHit.distance);
+            Check(reachable && pedestal, "Field post 01 is selectable from the public aisle within reach");
+            bool first = reachable && prop.Use(postHit.distance);
+            Check(first && session.wing.Has(0) && wing.PostsLogged == 1 && session.latestWingNote == 0 &&
+                session.wingNoticeUntil > Time.realtimeSinceStartup &&
+                session.wing.NextHint.Contains(FieldWingProgress.Title(1)),
+                "Logging a field post records the note, toast and next guide hint");
+            Check(!prop.Use(1f) && wing.PostsLogged == 1, "A logged field post cannot be logged again");
+            for (int i = 1; i < FieldWingProgress.Count; i++)
+            {
+                var other = wing.PostProp(i);
+                Check(other && other.Use(1.5f) && session.wing.Has(i), "Field post " + (i + 1) + " logs its note");
+            }
+            Check(wing.Complete && session.WingComplete && session.wing.NextHint.Contains("complete") &&
+                wing.BeaconLight && wing.BeaconLight.color.g > wing.BeaconLight.color.r &&
+                wing.PostMarker(0) && wing.PostMarker(0).sharedMaterial != availableMarker &&
+                wing.PostMarker(0).sharedMaterial.name == "PULSE | Field post logged",
+                "Completing the Field Guide turns the beacon and logged markers to their finished look");
+            Check(session.best.SequenceEqual(bestBefore) && !session.CanCertify && session.results.Count == 0 &&
+                hub.Stations && hub.Stations.Mastered == 0,
+                "Field Guide exploration leaves training mastery and certification untouched");
         }
 
         IEnumerator WalkToExhibit(PracticePortal entry)

@@ -18,6 +18,18 @@ namespace First180.Practice
         public string targetLabel="";
         void Start() { spawn=transform.position; }
         public void ReleaseView() => SetMouseLook(false);
+        public void Teleport(Vector3 position, float yaw)
+        {
+            if (!body) body=GetComponent<CharacterController>();
+            bool wasEnabled=body && body.enabled;
+            if (body) body.enabled=false;
+            transform.SetPositionAndRotation(position,Quaternion.Euler(0f,yaw,0f));
+            spawn=position;
+            pitch=0f;
+            if (view) view.transform.localRotation=Quaternion.identity;
+            if (body) body.enabled=wasEnabled;
+            Physics.SyncTransforms();
+        }
         void SetMouseLook(bool active)
         {
             if (!active && !ownsCursor) return;
@@ -96,7 +108,11 @@ namespace First180.Practice
             if (!body) body=GetComponent<CharacterController>();
             var controller=body;
             vertical=controller.isGrounded?-2f:Mathf.Max(-30,vertical-20*Time.deltaTime);
-            Vector3 displacement=(transform.TransformDirection(Vector3.ClampMagnitude(move,1))*speed*session.options.Speed+Vector3.up*vertical)*Time.deltaTime;
+            // Hold Shift to cover the larger gallery and south wing briskly. It
+            // is a pace modifier only: the controller still resolves the same
+            // collisions and walk-in exhibit triggers.
+            bool brisk=PracticeInput.Held(KeyCode.LeftShift)||PracticeInput.Held(KeyCode.RightShift);
+            Vector3 displacement=(transform.TransformDirection(Vector3.ClampMagnitude(move,1))*speed*session.options.Speed*(brisk?1.6f:1f)+Vector3.up*vertical)*Time.deltaTime;
             if (strafeDrag && !toggle) displacement+=transform.right*(mouseX*.08f);
             controller.Move(displacement);
             if(transform.position.y < -8) { controller.enabled=false;transform.position=spawn;controller.enabled=true; }
@@ -174,6 +190,11 @@ namespace First180.Practice
                 }
             }
             if (clickedScenery) SetMouseLook(true);
+            if (targetLabel.Length==0 && room && room.AskRookInView(view.transform,out var rookHint))
+            {
+                targetLabel=rookHint;
+                if (click || PracticeInput.Down(KeyCode.E)) room.AskRook();
+            }
         }
     }
 }

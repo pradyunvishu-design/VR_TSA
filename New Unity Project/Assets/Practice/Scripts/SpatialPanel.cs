@@ -121,8 +121,8 @@ namespace First180.Practice
             fill=null;
             if (stage==PanelMode.Paused) { BuildSettings();return; }
             if (stage==PanelMode.Review) { BuildReview();return; }
-            string chapter=stage==PanelMode.Hub ? "TRAINING HUB" :
-                room.Assessment ? "CERTIFICATION     /     "+(session.round+1)+" OF 5" : "TRAINING";
+            string chapter=stage==PanelMode.Hub ? "Training hub" :
+                room.Assessment ? "Certification  ·  "+(session.round+1)+" of 5" : "Training";
             string title=stage switch {
                 PanelMode.Hub=>"Your training record",
                 PanelMode.Arrive=>room.Definition.location,
@@ -133,11 +133,11 @@ namespace First180.Practice
             };
             float height=stage==PanelMode.Arrive?472:stage==PanelMode.Recorded?600:876;
             card=new PulseSurface(content,title,Vector3.zero,flow.Personal?.0013f:.00114f,1000,height);
-            card.Strip("Top rule",0,0,1000,6,Mint);
+            card.Frame();
             card.Picture("PULSE",40,32,144,40,pulseWordmark);
-            Fit("Chapter",chapter,215,24,745,55,27,Mint,true,TextAnchor.MiddleRight);
-            Fit("Page title",title,40,95,920,63,47,Paper,true);
-            card.Strip("Divider",40,172,920,2,Hairline);
+            Fit("Chapter",chapter,215,28,745,50,22,Dim,false,TextAnchor.MiddleRight);
+            Fit("Page title",title,40,96,920,60,46,Paper,true);
+            card.Strip("Divider",40,170,920,1,Line);
             switch(stage)
             {
                 case PanelMode.Hub: BuildHub(); break;
@@ -185,8 +185,9 @@ namespace First180.Practice
 
         void ContactRow(float y)
         {
-            Button("Talk or use phone",40,y,508,78,()=>room.Talk?.ToggleControls());
-            Select("Hide panel","Hide   ·   B / Y to recall",560,y,400,78,()=>flow.Fold(),out _);
+            Button("Talk or use phone",40,y,360,78,()=>room.Talk?.ToggleControls());
+            Button("Ask ROOK",412,y,248,78,room.AskRook);
+            Select("Hide panel","Hide   ·   B / Y to recall",672,y,288,78,()=>flow.Fold(),out _);
         }
         internal bool Covers(Vector3 from,Vector3 subject) => overlay && overlay.isActiveAndEnabled && card!=null &&
             FocusSurface.Between(card.root,from,subject);

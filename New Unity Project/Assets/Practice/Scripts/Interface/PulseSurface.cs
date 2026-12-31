@@ -15,6 +15,9 @@ namespace First180.Practice
         internal static readonly Color Mint = new Color32(117,237,211,255);
         internal static readonly Color Brass = new Color32(248,201,132,255);
         internal static readonly Color Hairline = new Color32(57,90,94,255);
+        internal static readonly Color Rail = new Color32(15,43,53,255);
+        internal static readonly Color RailPick = new Color32(24,61,71,255);
+        internal static readonly Color Line = new Color32(44,78,86,255);
         internal readonly RectTransform root;
         internal readonly Canvas canvas;
         internal readonly Font type;
@@ -102,6 +105,22 @@ namespace First180.Practice
             var t=fill.rectTransform;
             t.sizeDelta=new Vector2(Mathf.Max(0f,measure),t.sizeDelta.y);
             fill.enabled=measure>0;
+        }
+
+        /// <summary>Thin frame around the panel edge. Default is 3px mint.</summary>
+        internal void Frame(string name="Frame",float thickness=3f,Color? color=null)
+        {
+            Color c=color??Mint;
+            Strip(name+" top",0,0,width,thickness,c);
+            Strip(name+" bottom",0,height-thickness,width,thickness,c);
+            Strip(name+" left",0,0,thickness,height,c);
+            Strip(name+" right",width-thickness,0,thickness,height,c);
+        }
+
+        /// <summary>Optional vertical rail/background strip (e.g. settings sidebar).</summary>
+        internal Image RailStrip(string name,float x,float y,float w,float h,Color? color=null)
+        {
+            return Strip(name,x,y,w,h,color??Rail);
         }
     }
 }

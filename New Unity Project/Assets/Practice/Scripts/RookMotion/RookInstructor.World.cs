@@ -10,8 +10,10 @@ namespace First180.Practice
         TreatmentManager care;
         RookGesture pending;
         Transform focus;
-        bool needsAnchor, pointing;
-        float nextCheck;
+        Vector3 perch;
+        bool needsAnchor, pointing, arriving, perched;
+        float nextCheck, arriveAge, hoverClock;
+        int briefBeat;
         public RookMotion Companion => motion;
         public RookGesture Response => pending;
 
@@ -32,7 +34,6 @@ namespace First180.Practice
             pending=cue;
             pointing=false;
             focus=null;
-            needsAnchor=true;
             nextCheck=0;
             if (!motion) return;
             motion.ReducedMotion=session.reducedMotion;
@@ -46,6 +47,21 @@ namespace First180.Practice
                 room.encounter?.NextAction is "safety" or "monitor")
                 Present(room.CurrentTrainingInstruction,RookGesture.Attend);
             else Present(string.IsNullOrEmpty(caption.text) ? room.feedback : caption.text,pending);
+        }
+
+        internal void Ask()
+        {
+            if (!isActiveAndEnabled || !session || !RookBrief.Allowed(session.certification,session.Presenting) ||
+                !room || room.Suspended) return;
+            if (room.EmergencyActive && room.CaseOpen && !room.SelectingPatient && !room.SelectingCondition &&
+                !string.IsNullOrEmpty(room.CurrentTrainingInstruction))
+            {
+                Repeat();
+                return;
+            }
+            string line=RookBrief.Topic(room.scenarioId,briefBeat++,room.EmergencyActive,room.LocationBrief);
+            if (string.IsNullOrEmpty(line)) return;
+            Present(line,RookGesture.Explain);
         }
 
         void OnDisable()
@@ -76,17 +92,20 @@ namespace First180.Practice
             {
                 if (robot.gameObject.activeSelf) robot.gameObject.SetActive(false);
                 needsAnchor=true;
+                perched=arriving=false;
                 return;
             }
             var eye=Camera.main;
             var head=eye.transform;
+            float dt=Time.unscaledDeltaTime;
+            hoverClock+=dt;
             float distance=(robot.position-head.position).sqrMagnitude;
             if (needsAnchor || Time.unscaledTime>=nextCheck || distance<1.24f*1.24f)
             {
                 nextCheck=Time.unscaledTime+.14f;
                 Vector3 forward=Vector3.ProjectOnPlane(head.forward,Vector3.up);
                 if (forward.sqrMagnitude<.001f) forward=Vector3.Cross(head.right, Vector3.up);
-                if (forward.sqrMagnitude<.001f) { robot.gameObject.SetActive(false); return; }
+                if (forward.sqrMagnitude<.001f) { robot.gameObject.SetActive(false); perched=false; return; }
                 Quaternion gaze=Quaternion.LookRotation(forward.normalized,Vector3.up);
                 var target=Landmark();
                 bool hasTarget=target && target.gameObject.activeInHierarchy;
@@ -95,23 +114,28 @@ namespace First180.Practice
                         room.patients[0].transform.position+Vector3.up*1.24f : head.position;
                 Axis relative=Local(protectedPoint);
                 float half=spatial ? .83f : Mathf.Atan(Mathf.Tan(.5f*eye.fieldOfView*Mathf.Deg2Rad)*eye.aspect);
-                // Keep a chosen spot in the room until it would get between the learner and
-                // their work. Never drag the companion through furniture to catch the camera.
-                bool keep=robot.gameObject.activeSelf && Safe(robot.position);
+                // Hold a station like a Ghost or BD-1. Re-pick only when that
+                // perch would sit in the working lane, too close, or blocked.
+                bool keep=perched && robot.gameObject.activeSelf && Safe(perch);
                 if (!keep)
                 {
+                    perched=false;
                     robot.gameObject.SetActive(false);
-                    if (needsAnchor)
+                    for(int i=0;i<RookGuide.Options;i++)
                     {
-                        for(int i=0;i<RookGuide.Options;i++)
-                        {
-                            var p=RookGuide.Candidate(i,half,head.position.y);
-                            var aim=head.position+gaze*new Vector3(p.X,p.Y,p.Z);
-                            if (!Safe(aim)) continue;
-                            robot.SetPositionAndRotation(aim,Quaternion.LookRotation(aim-head.position));
-                            robot.gameObject.SetActive(true);
-                            break;
-                        }
+                        var p=RookGuide.Candidate(i,half,head.position.y);
+                        var aim=head.position+gaze*new Vector3(p.X,p.Y,p.Z);
+                        if (!Safe(aim)) continue;
+                        perch=aim;
+                        perched=true;
+                        arriving=!session.reducedMotion;
+                        arriveAge=0f;
+                        Vector3 from=aim-Vector3.up*.38f;
+                        robot.SetPositionAndRotation(from,Quaternion.LookRotation(aim-head.position));
+                        robot.gameObject.SetActive(true);
+                        if (pending is RookGesture.Attend or RookGesture.Explain)
+                            motion.Cue(RookGesture.Celebrate,1.2f);
+                        break;
                     }
                 }
                 needsAnchor=false;
@@ -137,15 +161,40 @@ namespace First180.Practice
                 {
                     if (!RookGuide.Clear(Local(v),relative,half)) return false;
                     Vector3 viewport=eye.WorldToViewportPoint(v);
-                    if (viewport.y<.335f || viewport.y>.691f || viewport.z<=0f) return false;
+                    if (viewport.z<=0f || viewport.y<.12f || viewport.y>.88f) return false;
                     int mask=Physics.DefaultRaycastLayers;
                     return !Physics.CheckSphere(v,RookGuide.Radius,mask,QueryTriggerInteraction.Ignore) &&
                         !Physics.Linecast(head.position,v,mask,QueryTriggerInteraction.Ignore);
                 }
             }
-            if (robot.gameObject.activeSelf && !session.reducedMotion)
-                robot.rotation=Quaternion.Slerp(robot.rotation,Quaternion.LookRotation(robot.position-head.position),
-                    1f-Mathf.Exp(-6f*Time.unscaledDeltaTime));
+            if (!robot.gameObject.activeSelf) return;
+            Vector3 hover=perch;
+            if (!session.reducedMotion && perched)
+            {
+                Vector3 away=Vector3.ProjectOnPlane(perch-head.position,Vector3.up);
+                Vector3 right=away.sqrMagnitude>.001f ? Vector3.Cross(Vector3.up,away.normalized) : head.right;
+                var drift=RookGuide.HoverDrift(hoverClock);
+                hover=perch+right*drift.X+Vector3.up*drift.Y+away.normalized*drift.Z;
+            }
+            if (arriving)
+            {
+                arriveAge+=dt;
+                float t=Mathf.Clamp01(arriveAge/.9f);
+                t*=t*(3f-2f*t);
+                robot.position=Vector3.Lerp(perch-Vector3.up*.38f,hover,t);
+                if (arriveAge>=.9f) arriving=false;
+            }
+            else robot.position=Vector3.Lerp(robot.position,hover,1f-Mathf.Exp(-4.2f*dt));
+            var lookTarget=Landmark();
+            Vector3 face;
+            if (elapsed<2.1f) face=robot.position-head.position;
+            else if (lookTarget) face=robot.position-lookTarget.position;
+            else face=-Vector3.ProjectOnPlane(head.forward,Vector3.up);
+            if (face.sqrMagnitude<.001f) face=robot.position-head.position;
+            Quaternion look=Quaternion.LookRotation(face.normalized);
+            if (arriving) look=Quaternion.AngleAxis(RookGuide.ArrivalSpin(arriveAge,session.reducedMotion),Vector3.up)*look;
+            robot.rotation=session.reducedMotion ? look :
+                Quaternion.Slerp(robot.rotation,look,1f-Mathf.Exp(-4.5f*dt));
         }
     }
 }

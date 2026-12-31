@@ -17,6 +17,7 @@ namespace UnityEngine
     }
     static class Time { public static float timeScale=1, realtimeSinceStartup; }
     static class Random { public static int state=11; }
+    public struct Vector3 { public float x,y,z; }
     static class Debug
     {
         public static readonly List<string> messages=new List<string>();
@@ -48,6 +49,14 @@ public partial class PracticeSession : Handle
     public int[] best={96,99,0,100,55}, order={1,2,3,4,0};
     public readonly List<CaseResult> results=new List<CaseResult>{Prior};
     public EmergencyDirector director {get; private set;}=new EmergencyDirector();
+    public bool hasHubReturn;
+    public Vector3 hubReturnPosition;
+    public float hubReturnYaw;
+    public int hubReturnScenario=-1;
+    public bool hubReturnLatched;
+    public First180.Practice.FieldWingProgress wing=new First180.Practice.FieldWingProgress();
+    public int latestWingNote=-1;
+    public float wingNoticeUntil;
 }
 public class Transform : Handle
 {

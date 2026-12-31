@@ -100,7 +100,7 @@ namespace First180.Practice
                 }
                 if (!session.certification)
                 {
-                    feedback = "Observe the room. I’ll guide you when someone needs help.";
+                    feedback = RookBrief.Opening(scenarioId);
                     instructor = gameObject.AddComponent<RookInstructor>();
                     instructor.Present(feedback,RookGesture.Attend);
                 }
@@ -135,7 +135,11 @@ namespace First180.Practice
                 else TogglePause();
             }
             if(scenarioId<0 || Paused || result!=null || session.loading) return;
-            if (!session.Presenting && instructor && PracticeInput.Down(KeyCode.H) && !(Talk && Talk.OwnsInput)) RepeatInstruction();
+            if (!session.Presenting && instructor && PracticeInput.Down(KeyCode.H) && !(Talk && Talk.OwnsInput))
+            {
+                if (CaseOpen) RepeatInstruction();
+                else instructor.Ask();
+            }
             if (Layer) Layer.Step(Time.deltaTime);
             TickVisit();
             CheckPendingInspection();
@@ -204,6 +208,24 @@ namespace First180.Practice
         internal void RepeatInstruction()
         {
             if (instructor && !session.certification) instructor.Repeat();
+        }
+        internal void AskRook()
+        {
+            if (instructor && !session.certification) instructor.Ask();
+        }
+        internal bool AskRookInView(Transform eye, out string hint)
+        {
+            hint="";
+            if (!eye || !instructor || session.certification || result!=null) return false;
+            var audio=GetComponent<PracticeAudio>();
+            var body=audio ? audio.robot : null;
+            if (!body || !body.gameObject.activeInHierarchy) return false;
+            Vector3 to=body.position-eye.position;
+            float range=to.magnitude;
+            if (range<0.4f || range>4.2f) return false;
+            if (Vector3.Dot(eye.forward,to/range)<.91f) return false;
+            hint="H / E  Ask ROOK";
+            return true;
         }
         void PresentInstruction(RookGesture cue=RookGesture.Explain)
         {

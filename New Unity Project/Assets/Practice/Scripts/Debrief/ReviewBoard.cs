@@ -96,14 +96,17 @@ namespace First180.Practice
         internal void Compose(string status = "")
         {
             items.Clear();
-            Block("Top edge", 0, 0, Width, 7, Accent);
+            Block("Top edge", 0, 0, Width, 4, Accent);
+            Block("Left edge", 0, 0, 4, Height, Accent);
+            Block("Right edge", Width - 4, 0, 4, Height, Accent);
+            Block("Bottom edge", 0, Height - 4, Width, 4, Accent);
             items.Add(new BoardItem { name = "PULSE", face = BoardFace.Brand, x = 48, y = 36, w = 170, h = 47 });
             string chapter = recording ? "AUTOMATED REHEARSAL" :
-                !certification ? "TRAINING REVIEW" : guide ? "SCORING" :
-                timeline ? "INCIDENT TIMELINE" : page == 0 ? "PRACTICE ASSESSMENT" : "CASE REVIEW";
+                !certification ? "Training review" : guide ? "Scoring" :
+                timeline ? "Incident timeline" : page == 0 ? "Practice assessment" : "Case review";
             Write("Chapter", chapter, 267, 32, 865, 53, 30, Muted, true);
-            Write("Section", page == 0 ? "DEBRIEF   /   " + cases.Count + " RECORDED" :
-                "CASE   " + page + "   /   " + cases.Count, 1160, 32, 612, 53, 30, Accent, true, BoardFace.Right);
+            Write("Section", page == 0 ? "Debrief  ·  " + cases.Count + " recorded" :
+                "Case  " + page + "  ·  " + cases.Count, 1160, 32, 612, 53, 30, Accent, true, BoardFace.Right);
             Block("Header rule", 48, 108, 1724, 2, Fine);
             if (guide) Guide();
             else if (page == 0) Summary();

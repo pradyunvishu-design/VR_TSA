@@ -69,6 +69,7 @@ partial class DesktopChecks
     void ReviewDiagnosis()=>calls++;
     void RequestHandoff()=>calls++;
     void RepeatInstruction()=>calls++;
+    void AskRook()=>calls++;
     void DrawResult()=>throw new Exception("Unexpected result");
     T GetComponent<T>() where T:new()=>new();
     void DrawHandRow(TreatmentManager care)

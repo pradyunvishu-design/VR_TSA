@@ -9,6 +9,7 @@ namespace First180.Practice
     public class LobbyConnections : MonoBehaviour
     {
         public bool Ready { get; private set; }
+        public GalleryWing Wing { get; private set; }
         AsyncOperation adding;
         internal bool Adding=>adding!=null && !adding.isDone;
         [Tooltip("Preview single-layer Editor photographs instead of the paired room views.")]
@@ -71,9 +72,15 @@ namespace First180.Practice
             adding=SceneManager.LoadSceneAsync(lobbyName,LoadSceneMode.Additive);
             yield return adding;
             var lobby=SceneManager.GetSceneByName(lobbyName);
+            var hub = FindAnyObjectByType<PracticeRoom>();
+            // The optional exploration wing opens the south wall of the lobby.
+            // Build it before the sign scan so its lettering joins the atlas.
+            Wing = GalleryWing.Build(lobby, hub && hub.scenarioId < 0 ? hub : null);
             var signs=new List<TextMesh>();
+            Transform hall = null;
             foreach(var root in lobby.GetRootGameObjects())
             {
+                if (root.name == "PULSE - TRAINING LOBBY") hall = root.transform;
                 signs.AddRange(root.GetComponentsInChildren<TextMesh>(true));
                 foreach(var camera in root.GetComponentsInChildren<Camera>(true)) camera.enabled=false;
                 foreach(var listener in root.GetComponentsInChildren<AudioListener>(true)) listener.enabled=false;
@@ -99,12 +106,17 @@ namespace First180.Practice
             BindPanes();
             BindGalleryLettering(signs);
             GalleryDesign.Apply(lobby);
-            var hub = FindAnyObjectByType<PracticeRoom>();
+            if (Wing) Wing.OpenFinishes(hall);
             if (hub && hub.scenarioId < 0)
             {
                 hub.WelcomeVisitors(lobby);
                 hub.OpenGallery(lobby);
             }
+            // Re-enter the gallery at the doorway the learner left from. Applying
+            // it before Ready clears session.loading keeps input and the trigger
+            // volumes from seeing a one-frame stop at the overview spawn.
+            var player = FindAnyObjectByType<PracticePlayer>();
+            if (player && !session.dashboard) session.RestoreHubEntrance(player);
             Ready=true;
         }
         void BindGalleryLettering(List<TextMesh> signs)

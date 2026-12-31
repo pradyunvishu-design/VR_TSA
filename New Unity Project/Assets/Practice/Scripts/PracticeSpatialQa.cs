@@ -25,6 +25,15 @@ namespace First180.Practice
                 var status=session.exportStatus;
                 int pending=session.pendingId, round=session.round;
                 bool exam=session.certification, dashboard=session.dashboard, mute=session.muted;
+                bool hadReturn=session.hasHubReturn;
+                Vector3 returnAt=session.hubReturnPosition;
+                float returnYaw=session.hubReturnYaw;
+                int returnScenario=session.hubReturnScenario;
+                bool returnLatched=session.hubReturnLatched;
+                var originalWing=session.wing;
+                int wingMask=originalWing.Mask;
+                int wingLatest=session.latestWingNote;
+                float wingUntil=session.wingNoticeUntil;
                 float scale=Time.timeScale;
                 bool background=Application.runInBackground;
                 var random=UnityEngine.Random.state;
@@ -45,6 +54,15 @@ namespace First180.Practice
                     session.dashboard=dashboard;
                     session.muted=mute;
                     session.exportStatus=status;
+                    session.hasHubReturn=hadReturn;
+                    session.hubReturnPosition=returnAt;
+                    session.hubReturnYaw=returnYaw;
+                    session.hubReturnScenario=returnScenario;
+                    session.hubReturnLatched=returnLatched;
+                    session.wing=originalWing;
+                    session.wing.Restore(wingMask);
+                    session.latestWingNote=wingLatest;
+                    session.wingNoticeUntil=wingUntil;
                     session.testMode=false;
                 };
                 var freshDirector=new EmergencyDirector();
@@ -53,6 +71,12 @@ namespace First180.Practice
                 session.director=freshDirector;
                 session.order=null;
                 session.results.Clear();
+                session.wing=new FieldWingProgress();
+                session.latestWingNote=-1;
+                session.wingNoticeUntil=0f;
+                session.hasHubReturn=false;
+                session.hubReturnScenario=-1;
+                session.hubReturnLatched=false;
             }
 
             public void Dispose()

@@ -43,5 +43,27 @@ namespace First180.Practice
             return action is "epinephrine" or "pressure" or "tourniquet" or "shelter" or
                 "protect" or "backblows" or "thrusts" or "preserve" or "monitor";
         }
+
+        // Small station drift only. The Clear() volume already forbids a close,
+        // centre-screen companion, so this never walks ROOK into the working lane.
+        internal static Vector3 HoverDrift(float clock)
+        {
+            if (!float.IsFinite(clock)) return default;
+            return new Vector3(
+                .055f * MathF.Sin(clock * .62f),
+                .038f * MathF.Sin(clock * 1.07f),
+                .042f * MathF.Cos(clock * .62f));
+        }
+
+        // One ease-out turn on arrival. Pose math stays inside its envelope;
+        // the carrier applies this yaw in the world.
+        internal static float ArrivalSpin(float age, bool reduced)
+        {
+            if (reduced || !float.IsFinite(age) || age >= .9f) return 0f;
+            if (age <= 0f) return 360f;
+            float t = age / .9f;
+            float remain = 1f - t;
+            return 360f * remain * remain;
+        }
     }
 }

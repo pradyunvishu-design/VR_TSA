@@ -90,8 +90,9 @@ def main():
         refs = list((qa.NETSDK / "packs/Microsoft.NETCore.App.Ref").glob("*/ref/net8.0/*.dll"))
         target = work / "SmokeChecks.dll"
         walk = qa.DEFAULT_PROJECT / "Assets/Practice/Scripts/Incidents/OrientationWalk.cs"
+        wing = qa.DEFAULT_PROJECT / "Assets/Practice/Scripts/Gallery/FieldWingProgress.cs"
         qa.compile_cs(target, [source, HERE / "SmokeChecks.cs", HERE / "SmokeLaunchChecks.cs", HERE / "DesktopChecks.cs",
-                               HERE / "OrientationChecks.cs", walk], refs, [], executable=True)
+                               HERE / "OrientationChecks.cs", walk, wing], refs, [], executable=True)
         target.with_suffix(".runtimeconfig.json").write_text(json.dumps({"runtimeOptions": {
             "tfm": "net8.0", "framework": {"name": "Microsoft.NETCore.App", "version": "8.0.0"}}}))
         subprocess.run([str(qa.DOTNET), str(target)], cwd=work, env=qa.environment(), check=True)
