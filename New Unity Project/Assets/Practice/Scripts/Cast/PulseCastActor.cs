@@ -67,6 +67,7 @@ namespace First180.Practice
         Transform hips, rightForearm, rightUpperArm;
         Vector3 baseFacing;
         float poseWait, accumulated, localSeconds, phase, blinkRemaining, speakUntil, glanceUntil;
+        float faceDetail = 1f, turnLead, balance, kneeDip;
         float glanceYaw, glancePitch, expression, talking, gestureStrength;
         int blinkIndex, talkIndex, concernIndex, gazeLeftIndex, gazeRightIndex;
         Transform lookAt;
@@ -235,11 +236,15 @@ namespace First180.Practice
             if (!viewer) viewer = Camera.main;
             float distanceSquared = viewer ? (viewer.transform.position - Anchor.position).sqrMagnitude : 0f;
             accumulated += dt;
-            poseWait -= dt;
+            // A visible actor's root moves every frame, so the skeleton must too.
+            // Keep the reduced budget for distant, unseen background activity.
+            bool hidden = !patient && distanceSquared > 144f && !CallerVisible;
+            poseWait = hidden ? poseWait - dt : 0f;
             if (!patient && distanceSquared > 144f && poseWait > 0f) return;
             dt = accumulated;
             accumulated = 0f;
-            poseWait = !patient && distanceSquared > 144f ? 1f / 24f : 0f;
+            poseWait = hidden ? Mathf.Max(0f, poseWait + 1f / 24f) : 0f;
+            BeginPoseChange(dt);
             GalleryWalk?.Restore();
             foreach (var link in motion) link.Apply();
             GalleryWalk?.Pose(false);
@@ -252,9 +257,12 @@ namespace First180.Practice
                 nearView.SetBlendShapeWeight(blinkIndex, 100f);
                 return;
             }
+            faceDetail = patient ? 1f : Ease((196f - distanceSquared) / 52f);
             if (distanceSquared < 196f || patient) Express(dt);
+            FollowStride(dt);
             RetargetVenueArms(dt);
             AnimateActivity(dt);
+            FinishPoseChange(dt);
             FitFeet(dt);
             ClearTorso();
             if (patient)
@@ -268,6 +276,107 @@ namespace First180.Practice
             AlignWitnessPhone();
         }
 
+        // Preserve the last rendered pose only at a hand-off. Normal motion
+        // and sustained contacts have no filter delay or transform history.
+        struct ArmStart
+        {
+            Quaternion shoulder, elbow, wrist;
+
+            public void Read(VenueArm arm)
+            {
+                shoulder = arm.upper.localRotation;
+                elbow = arm.elbow.localRotation;
+                wrist = arm.wrist.localRotation;
+            }
+
+            public void Blend(VenueArm arm, float w, Vector3 clearance)
+            {
+                arm.upper.localRotation = Quaternion.Slerp(shoulder, arm.upper.localRotation, w);
+                arm.elbow.localRotation = Quaternion.Slerp(elbow, arm.elbow.localRotation, w);
+                arm.wrist.localRotation = Quaternion.Slerp(wrist, arm.wrist.localRotation, w);
+                if (clearance.sqrMagnitude > .000001f)
+                    Aim(arm.upper, arm.wrist, arm.wrist.position - arm.upper.position + clearance, 1f);
+            }
+        }
+
+        ArmStart fromLeft, fromRight;
+        Quaternion fromHead, fromChest;
+        float transition, transitionDuration;
+        bool hasPose, clinicalPose, hadLoad;
+
+        void BeginPoseChange(float dt)
+        {
+            if (Member.Infant || !venueLeft.marker || !venueRight.marker) return;
+            bool clinical = patient && room.EmergencyActive;
+            bool onset = clinical && !clinicalPose;
+            bool released = hadLoad && !clinical && !seated && routine &&
+                !routine.ReadVenueArms(this, out _, out _).Carry;
+            if (hasPose && dt < .18f && (onset || !clinical && (changingTask || released)))
+            {
+                fromLeft.Read(venueLeft);
+                fromRight.Read(venueRight);
+                fromHead = head.localRotation;
+                fromChest = chest.localRotation;
+                transition = 0f;
+                transitionDuration = onset ? room.scenarioId switch
+                {
+                    0 => .43f, 1 => .18f, 4 => .52f, _ => .32f
+                } : .19f;
+            }
+            changingTask = false;
+            hasPose = true;
+            clinicalPose = clinical;
+        }
+
+        void FinishPoseChange(float dt)
+        {
+            hadLoad = armPose.Carry;
+            if (transition >= transitionDuration) return;
+            transition += dt;
+            if (transition >= transitionDuration) return;
+            float w = Ease(transition / transitionDuration);
+            head.localRotation = Quaternion.Slerp(fromHead, head.localRotation, w);
+            chest.localRotation = Quaternion.Slerp(fromChest, chest.localRotation, w);
+            // Seated prop contacts are solved later by SeatedVisitor.
+            if (seated || armPose.Carry || armPose.Reach.HasValue) return;
+            bool lead = clinicalPose && patient.patientId == 0;
+            // Wrap around the jacket before closing the hands toward the ribs.
+            float arc = lead && (room.scenarioId == 0 || room.scenarioId == 4)
+                ? standingHeight * .05f * (4f * w * (1f - w)) : 0f;
+            Vector3 side = (rightUpperArm.position - venueLeft.upper.position).normalized;
+            // The fitted pressure pose owns the free hand from the first frame.
+            if (!lead || (room.scenarioId != 2 && room.scenarioId != 3))
+                fromLeft.Blend(venueLeft, w, (Facing * .75f - side) * arc);
+            fromRight.Blend(venueRight, w, (Facing * .75f + side) * arc);
+        }
+
+        // Work in the previous foot-contact frame. Filter the transfer of mass,
+        // never the planted ankle, held object, or the route's root transform.
+        void FollowStride(float dt)
+        {
+            if (leftFoot == null || seated || (patient && room.EmergencyActive)) return;
+            var forward = Facing;
+            var lateral = Vector3.Cross(Vector3.up, forward);
+            float turn = Vector3.SignedAngle(previousYaw * Vector3.forward, forward, Vector3.up);
+            bool following = walking && !settling && dt > 0f && dt < .18f;
+            float phaseArc = following ? Mathf.Sin(stepPhase * Mathf.PI) * walkWeight : 0f;
+            float shift = stance == leftFoot ? Mathf.Sign(leftFoot.rest.x) : Mathf.Sign(rightFoot.rest.x);
+            float lead = dt > 0f && dt < .18f && Mathf.Abs(turn) < 56f ? Mathf.Clamp(turn / dt * .043f, -9f, 9f) : 0f;
+            float ease = 1f - Mathf.Exp(-15f * dt);
+            turnLead = Mathf.Lerp(turnLead, lead, ease);
+            balance = Mathf.Lerp(balance, phaseArc * shift, ease);
+            kneeDip = Mathf.Lerp(kneeDip, following ? walkWeight - phaseArc : 0f, ease);
+            if (Mathf.Abs(turnLead) + Mathf.Abs(balance) + kneeDip < .001f) return;
+            float amplitude = SpeechReduced ? .28f : 1f;
+            float twist = -turnLead * .44f - balance * (armPose.Carry ? .65f : 2f);
+            hips.position += (lateral * (.006f * balance) - Vector3.up * (.0065f * kneeDip))
+                * (standingHeight * amplitude);
+            chest.rotation = Quaternion.AngleAxis(twist * amplitude, Vector3.up)
+                * Quaternion.AngleAxis(-balance * .85f * amplitude, forward) * chest.rotation;
+            head.rotation = Quaternion.AngleAxis((turnLead - twist) * amplitude, Vector3.up)
+                * Quaternion.AngleAxis(balance * .64f * amplitude, forward) * head.rotation;
+        }
+
         void Express(float dt)
         {
             bool distressed = InDistress;
@@ -279,20 +388,27 @@ namespace First180.Practice
             Vector3 delta = target - head.position;
             float angle = Vector3.SignedAngle(Facing, Vector3.ProjectOnPlane(delta, Vector3.up), Vector3.up);
             float up = Mathf.Atan2(delta.y, Mathf.Max(.05f, Vector3.ProjectOnPlane(delta, Vector3.up).magnitude)) * Mathf.Rad2Deg;
-            if (Mathf.Abs(angle) > 94f || distressed) { angle = 0f; up = 0f; }
+            // Release attention at the edge of the field of view without a
+            // left/right jump when the viewer crosses behind the actor.
+            float attention = distressed ? 0f : 1f - Ease((Mathf.Abs(angle) - 76f) / 18f);
+            angle *= attention;
+            up *= attention;
             float sway = SpeechReduced && !distressed ? 0f : Mathf.Sin(localSeconds * 1.39f + phase);
             float speed = 1f - Mathf.Exp(-5.5f * dt);
             glanceYaw = Mathf.Lerp(glanceYaw, Mathf.Clamp(angle * .68f, -38f, 38f) + 2f * sway, speed);
             glancePitch = Mathf.Lerp(glancePitch, Mathf.Clamp(up * .6f, -14f, 16f), speed);
             var right = Vector3.Cross(Vector3.up, Facing);
-            var gaze = Quaternion.AngleAxis(glanceYaw, Vector3.up) * Quaternion.AngleAxis(-glancePitch, right);
+            var gaze = Quaternion.AngleAxis(glanceYaw * faceDetail, Vector3.up)
+                * Quaternion.AngleAxis(-glancePitch * faceDetail, right);
             head.rotation = gaze * head.rotation;
             AimCompanion(up, right, speed);
             if (!patient || !room.EmergencyActive)
             {
-                float breath = Mathf.Sin(localSeconds * 1.73f + phase);
-                chest.rotation = Quaternion.AngleAxis(breath * .65f, right) * chest.rotation;
-                hips.position += right * (.004f * Mathf.Sin(localSeconds * .81f + phase));
+                float cycle = localSeconds * (1.62f + .16f * Mathf.Cos(phase)) + phase;
+                float breath = Mathf.Sin(cycle) + .14f * Mathf.Sin(2f * cycle);
+                float rest = faceDetail * (SpeechReduced ? .30f : 1f) * (1f - walkWeight);
+                chest.rotation = Quaternion.AngleAxis(breath * .73f * rest, right) * chest.rotation;
+                hips.position += right * (.004f * rest * Mathf.Sin(localSeconds * .81f + phase));
             }
             blinkRemaining -= dt;
             if (blinkRemaining < 0f) blinkRemaining = Range(2.2f, 6.8f);

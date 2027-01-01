@@ -15,6 +15,8 @@ namespace First180.Practice
         public bool Seated => seated;
         public VenueActivity Activity => activity;
 
+        bool changingTask;
+
         public void Sit(Vector3 position)
         {
             seat = position;
@@ -28,6 +30,7 @@ namespace First180.Practice
             if (next != VenueActivity.Phone) StowWitnessPhone();
             if (activity != next || localSeconds >= activityEnd)
             {
+                changingTask |= activityWeight > .01f;
                 activityStart = localSeconds;
                 activityWeight = 0f;
             }
@@ -40,6 +43,7 @@ namespace First180.Practice
         public void EndActivity()
         {
             StowWitnessPhone();
+            changingTask |= activity == VenueActivity.Phone;
             activityEnd = localSeconds;
             speakUntil = localSeconds;
         }
@@ -55,7 +59,8 @@ namespace First180.Practice
                     // Choking arms must actually come down after relief. Continue
                     // supporting a dressed arm even during a successful handover.
                     float rest = room.scenarioId switch { 1 => 0f, 2 or 3 => .98f, _ => .54f };
-                    float goalWeight = condition && condition.treated ? rest : 1f;
+                    bool easing = room.scenarioId == 4 ? protectedHand : condition && condition.treated;
+                    float goalWeight = easing ? rest : 1f;
                     supportWeight = Mathf.MoveTowards(supportWeight, goalWeight, dt * 1.45f);
                     SupportPatient(Mathf.SmoothStep(0f, 1f, supportWeight));
                 }
@@ -139,7 +144,10 @@ namespace First180.Practice
             Vector3 front = Facing;
             Vector3 right = (Bone("Thigh_R").position - Bone("Thigh_L").position).normalized;
             hips.position = seat + Vector3.up * (.053f * standingHeight) + front * .032f;
-            float sway = .012f * Mathf.Sin(localSeconds * 1.16f + phase);
+            float sway = SpeechReduced ? 0f : .008f * Mathf.Sin(localSeconds * 1.16f + phase);
+            float lean = SpeechReduced ? 0f : .80f * Mathf.Sin(localSeconds * .67f + phase);
+            chest.rotation = Quaternion.AngleAxis(lean, front) * chest.rotation;
+            head.rotation = Quaternion.AngleAxis(-.7f * lean, front) * head.rotation;
             chest.rotation = Quaternion.AngleAxis(6f + sway * 90f, Vector3.Cross(Vector3.up, front)) * chest.rotation;
             SeatLeg("Thigh_L", "Shin_L", "Foot_L", -right, tuckFeet ? .124f : .25f);
             SeatLeg("Thigh_R", "Shin_R", "Foot_R", right, tuckFeet ? .110f : .224f);
@@ -177,14 +185,7 @@ namespace First180.Practice
             var fingertips = Bone("ColdHandTarget");
             if (room.scenarioId == 1)
             {
-                Vector3 neck = Bone("Neck").position;
-                Vector3 hint = forward * .74f - up * .9f;
-                Reach(arm, elbow, leftHand, neck + first * (forward * .60f - side * .34f + up * .065f),
-                    hint - side * .36f, weight);
-                Reach(rightUpperArm, rightForearm, rightHand, neck + first * (forward * .57f + side * .34f - up * .16f),
-                    hint + side * .36f, weight);
-                Aim(leftHand, fingertips, side + up * .24f - forward * .18f, weight);
-                if (palm) Aim(rightHand, palm, -side + up * .12f + forward * .11f, weight);
+                DinerHands(side, up, forward, first);
                 return;
             }
             if (room.scenarioId == 2 || room.scenarioId == 3)
@@ -199,13 +200,15 @@ namespace First180.Practice
             }
             if (room.scenarioId == 4)
             {
+                // The exposed hand comes up first. Keep the settled dressing fit.
+                float cradle = protectedHand ? weight : weight - .42f * weight * (1f - weight);
                 Reach(arm, elbow, leftHand, chest.position + first * (forward - side * .21f + up * .09f),
                     forward * .4f - up * .9f - side * .65f, weight);
                 Aim(leftHand, fingertips, forward * .65f + side * .34f + up * .58f, weight);
                 Reach(rightUpperArm, rightForearm, rightHand,
                     leftHand.position + first * (side * .43f + forward * .04f - up * .24f),
-                    forward * .4f - up * .9f + side * .65f, weight);
-                if (palm) Aim(rightHand, palm, -side + up * .08f - forward * .11f, weight);
+                    forward * .4f - up * .9f + side * .65f, cradle);
+                if (palm) Aim(rightHand, palm, -side + up * .08f - forward * .11f, cradle);
                 return;
             }
         }

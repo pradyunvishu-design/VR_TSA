@@ -34,8 +34,10 @@ namespace First180.Practice
         PracticePatient patient;
         PatientManager state;
         TreatmentManager treatment;
-        Beat previous;
-        float poseTime, previousTime, blendTime, previousRate = 1f;
+        // A second action may arrive before the first crossfade completes.
+        // Retain the whole outgoing mix, including each clip's playback time.
+        readonly float[] outgoing = new float[7], clocks = new float[7];
+        float poseTime, blendTime = BlendSeconds;
         int observedActions;
         bool sawEmergency, showedRelief;
         string castAppearance;
@@ -200,9 +202,8 @@ namespace First180.Practice
             // Keep the treatment target steady while its tool is held.
             float dt = lead && treatment && treatment.progress > 0f ? 0f : Time.deltaTime;
             poseTime += dt * Rate(CurrentBeat);
-            previousTime += dt * previousRate;
             blendTime += dt;
-            SamplePose();
+            SamplePose(dt);
         }
 
         void AdvanceLead()
@@ -258,24 +259,27 @@ namespace First180.Practice
         void Play(Beat beat)
         {
             if (!clips[(int)beat]) return;
-            previous = CurrentBeat;
-            previousTime = poseTime;
-            previousRate = Rate(previous);
+            for (int i = 0; i < poses.Length; ++i)
+                outgoing[i] = poses[i].IsValid() ? mixer.GetInputWeight(i) : 0f;
             CurrentBeat = beat;
-            poseTime = 0;
+            poseTime = outgoing[(int)beat] > 0f && blendTime < BlendSeconds ? clocks[(int)beat] : 0f;
             blendTime = 0;
         }
 
-        void SamplePose()
+        void SamplePose(float dt = 0f)
         {
             int current = (int)CurrentBeat;
-            int outgoing = (int)previous;
-            float weight = outgoing == current ? 1f : Mathf.Clamp01(blendTime / BlendSeconds);
+            float weight = Mathf.Clamp01(blendTime / BlendSeconds);
+            clocks[current] = poseTime;
             for (int i = 0; i < poses.Length; i++)
-                if (poses[i].IsValid())
-                    mixer.SetInputWeight(i, i == current ? weight : i == outgoing ? 1f - weight : 0f);
-            SetClipTime(CurrentBeat, poseTime);
-            if (weight < 1f) SetClipTime(previous, previousTime);
+            {
+                if (!poses[i].IsValid()) continue;
+                float mix = outgoing[i] * (1f - weight) + (i == current ? weight : 0f);
+                mixer.SetInputWeight(i, mix);
+                if (mix <= 0f) continue;
+                if (i != current) clocks[i] += dt * Rate((Beat)i);
+                SetClipTime((Beat)i, clocks[i]);
+            }
             graph.Evaluate(0);
 
             foreach (var binding in bindings)

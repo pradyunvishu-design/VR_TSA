@@ -13,7 +13,7 @@ namespace First180.Practice
 
         Beat[] rhythm;
         int beatCount;
-        float beatLength, speechStarted, eyeSign, glanceAt, nextGlanceAt, glanceSide, speechNod, lastFaceAt;
+        float beatLength, speechStarted, eyeSign, eyeOffset, glanceAt, nextGlanceAt, glanceSide, speechNod, lastFaceAt;
         float[] speechLevels;
         internal int SpeechToken { get; private set; }
         static bool SpeechReduced => PracticeSession.Instance && PracticeSession.Instance.reducedMotion;
@@ -131,7 +131,8 @@ namespace First180.Practice
                 distressed && room.scenarioId == 0 ? .18f + .08f * sway : 0f;
             // Returning from the distant, unanimated face must not replay a
             // syllable or nod that finished outside the expression radius.
-            if (localSeconds - lastFaceAt > .12f)
+            bool fresh = localSeconds - lastFaceAt > .12f;
+            if (fresh)
             {
                 talking = jaw;
                 speechNod = 0f;
@@ -141,7 +142,8 @@ namespace First180.Practice
             if (talking < .001f) talking = 0f;
 
             // Identify the authored _R side rather than assuming importer parity.
-            if (eyeSign == 0f)
+            bool firstLook = eyeSign == 0f;
+            if (firstLook)
                 eyeSign = venueLeft.upper && Vector3.Dot(Vector3.Cross(Vector3.up, Facing),
                     rightUpperArm.position - venueLeft.upper.position) < 0f ? -1f : 1f;
             bool engaged = speaking || activity == VenueActivity.Listening || lookAt && localSeconds < glanceUntil;
@@ -172,7 +174,9 @@ namespace First180.Practice
 
             blink = Ease(1.04f * blink);
             float target = (angle - glanceYaw) / 48f + .055f * sway + .24f * glance;
-            float eyes = eyeSign * Mathf.Clamp(target, -.68f, .68f) * (1f - .90f * blink);
+            float response = firstLook || fresh || SpeechReduced ? 1f : 1f - Mathf.Exp(-28f * dt);
+            eyeOffset = Mathf.Lerp(eyeOffset, Mathf.Clamp(target, -.68f, .68f), response);
+            float eyes = eyeSign * eyeOffset * (1f - .90f * blink);
             nearView.SetBlendShapeWeight(blinkIndex, 100f * blink);
             nearView.SetBlendShapeWeight(talkIndex, 100f * talking);
             nearView.SetBlendShapeWeight(gazeLeftIndex, Mathf.Max(0f, -eyes * 100f));

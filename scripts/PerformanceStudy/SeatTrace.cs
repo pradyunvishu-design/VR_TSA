@@ -114,6 +114,9 @@ namespace First180.Practice
         void StowWitnessPhone() { }
         bool AnimateWitnessPhone(float t) => false;
         bool AnimateHeldItem(float t, float w) => false;
+        const float faceDetail = 1f, walkWeight = 0f;
+        bool protectedHand = false;
+        void DinerHands(Vector3 side, Vector3 up, Vector3 front, float span) { }
         void PositionDiner(float dt) { }
         static float Ease(float x) { x = Mathf.Clamp01(x); return x * x * (3f - 2f * x); }
         static readonly Dictionary<string, List<(string key, string parent, Vector3 at)>> imported = new();

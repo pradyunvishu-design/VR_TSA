@@ -143,6 +143,7 @@ namespace First180.Practice
         Vector3 acrossBody, pickupAnchor, mealPosition;
         float tableHeight, tableDistance, pickupTime, liftTime, reachAmount, shelfWeight, mapLift, breadFall;
         bool atCounter, holdingMeal, followingBread;
+        float shoulderSwing, forearmSwing;
         Vector3 breadStart;
 
         void CaptureVenueArms()
@@ -206,6 +207,10 @@ namespace First180.Practice
                 "Evelyn" => .55f, "Noah" => .47f, "Sofia" => .38f, "Amara" => .39f,
                 "Daniel" => .33f, "Ethan" or "Olivia" => .31f, "Marcus" => .34f, _ => .39f
             };
+            // Keep the distance-driven cadence. Let a relaxed elbow trail its
+            // shoulder a little, especially as a walker stops at a counter.
+            shoulderSwing = Mathf.Lerp(shoulderSwing, armPose.Swing, 1f - Mathf.Exp(-24f * dt));
+            forearmSwing = Mathf.Lerp(forearmSwing, shoulderSwing, 1f - Mathf.Exp(-16f * dt));
             PlaceCompanionArms(dt, front, splay, ref companionArms);
             if (companionArms) return;
             PlaceVenueArm(venueLeft, -1f, centre, front, splay);
@@ -270,12 +275,13 @@ namespace First180.Practice
                 lifting && !gripping ? Ease((.40f - liftTime) / .24f) : 1f;
             if ((!atCounter && (!gripping || !armPose.Carry)) || blend < 1f)
             {
-                float swing = sign * armPose.Swing;
+                float swing = sign * shoulderSwing;
+                float lower = sign * forearmSwing;
                 float talk = sign < 0f ? armPose.Gesture : 0f;
                 Aim(arm.upper, arm.elbow, Vector3.down + outward * splay +
                     front * (.52f * talk + .38f * swing), 1f);
                 Aim(arm.elbow, arm.wrist, Vector3.down * (1f - talk) + front *
-                    (.15f + .95f * talk + .30f * swing) + outward * .022f, 1f);
+                    (.15f + .95f * talk + .30f * lower + .07f * Mathf.Max(0f, lower)) + outward * .022f, 1f);
                 if (!atCounter || blend < .0001f) return;
             }
 

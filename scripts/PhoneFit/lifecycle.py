@@ -74,7 +74,6 @@ def main():
     replacements = {
         "public bool activeInHierarchy = true;": "public bool activeInHierarchy = true; public bool activeSelf => activeInHierarchy;",
         "public const float Deg2Rad =": "public const float PI = MathF.PI; public static float Sin(float t) => MathF.Sin(t); public const float Deg2Rad =",
-        "public void SetLocalPositionAndRotation(": "public void SetPositionAndRotation(Vector3 p, Quaternion r) { position = p; rotation = r; } public void SetLocalPositionAndRotation(",
     }
     for start, end in replacements.items():
         assert geometry.count(start) == 1
