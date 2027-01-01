@@ -154,7 +154,7 @@ namespace UnityEngine
 }
 namespace First180.Practice
 {
-    public class PracticeRoom:Component { public int scenarioId;public PulseCastStage CastStage; }
+    public class PracticeRoom:Component { public int scenarioId;public PulseCastStage CastStage;public Transform court; }
     public class PulseCastStage:Component { public readonly List<PulseCastActor> Actors=new(); }
     public class PulseCastActor:Component { public Transform Anchor=>transform; }
     public class PracticePatient:Component {}

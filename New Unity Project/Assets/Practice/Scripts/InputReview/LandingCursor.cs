@@ -52,7 +52,7 @@ namespace First180.Practice
         {
             var point=hit.point;
             return hit.collider && hit.normal.y>.90f &&
-                LandingPolicy.Allows(room.scenarioId,hit.collider.name,new Point(point.x,point.y,point.z));
+                LandingPolicy.Allows(room.scenarioId,hit.collider.name,new Point(point.x,point.y,point.z),room.court != null);
         }
 
         bool Supported(Vector3 point,float radius)

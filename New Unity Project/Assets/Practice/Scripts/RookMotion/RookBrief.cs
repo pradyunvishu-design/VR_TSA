@@ -10,11 +10,11 @@ namespace First180.Practice
 
         internal static string Opening(int scenario) => scenario switch
         {
-            0 => "Switchback Coffee. Walk the floor. I'll hold this side of the aisle — watch the counter and reading room, not me.",
-            1 => "Relay Hall. Follow the tray line. I'll stay off your working side while you read how people move.",
-            2 => "Parcel Exchange. Walk the loading lane. I'll keep to your left. Watch the crew, not the robot.",
-            3 => "Fabrication Workshop. I'll hover off the benches. Walk the floor and watch how the work actually runs.",
-            4 => "North Ridge. I'll hold the lee side of the path. Walk the refuge, then look out along the marked trail.",
+            0 => "Follow the arrows into the café. Watch customers as they pick up their drinks.",
+            1 => "Follow the arrows into Relay Hall. Look along the lunch line and between the tables.",
+            2 => "Stay in the marked walking lane. Watch the crew as they sort parcels.",
+            3 => "Take the aisle between the benches. Watch how the team uses the machines.",
+            4 => "Follow the markers toward the refuge. Watch how each hiker moves.",
             _ => ""
         };
 
@@ -27,15 +27,15 @@ namespace First180.Practice
                 return topic switch
                 {
                     0 => "Something in the room changed. Watch breathing, movement and skin. Check who needs help first.",
-                    1 => "Walk up, look, and ask before you touch. I'll stay out of the working lane.",
+                    1 => "Approach the person and ask what happened before you touch them.",
                     _ => "If you need the last step repeated, ask again. I will not name the condition for you."
                 };
             }
             return topic switch
             {
-                0 => string.IsNullOrEmpty(location) ? Opening(scenario) : location + " Walk it. I stay off to the side.",
+                0 => string.IsNullOrEmpty(location) ? Opening(scenario) : location,
                 1 => "Look for a change in breathing, movement or appearance. Don't wait for someone to announce it.",
-                _ => "Ask me if you want another look at the room. I will not hover in your face or do the work."
+                _ => "Find a response cart as you explore. You may need to come back for supplies."
             };
         }
 

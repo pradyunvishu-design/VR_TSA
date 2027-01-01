@@ -17,7 +17,7 @@ namespace First180.Practice
         PulseSurface card;
         PanelMode stage;
         PanelFlow flow;
-        Text body,patientIdentity,equipment,taskTitle,priorityLabel,handoffLabel,recordToggle;
+        Text routeTitle,body,patientIdentity,equipment,taskTitle,priorityLabel,handoffLabel,recordToggle;
         Image fill;
         SpatialButton prioritize;
         readonly SpatialButton[] inspectButtons = new SpatialButton[3];
@@ -104,7 +104,11 @@ namespace First180.Practice
             }
             if (stage==PanelMode.Review) { RefreshReview(); return; }
             if (patientIdentity) patientIdentity.text=room.PatientPanelIdentity;
-            if (stage==PanelMode.Arrive && body) body.text=room.LocationBrief;
+            if (stage==PanelMode.Arrive && body)
+            {
+                body.text=room.LocationBrief;
+                if (routeTitle) routeTitle.text=room.RouteAction;
+            }
             if (stage==PanelMode.Triage) RefreshPatients();
             if (stage==PanelMode.Decide) body.text=room.SearchFindings;
             if (stage==PanelMode.Care) { RefreshCare();RefreshSupplies(); }
@@ -143,7 +147,7 @@ namespace First180.Practice
                 PanelMode.Care=>"Patient care",
                 _=>room.Assessment?"Case recorded":"Training debrief"
             };
-            float height=stage==PanelMode.Arrive?472:stage==PanelMode.Recorded?600:876;
+            float height=stage==PanelMode.Arrive?(room.CanScout?566:472):stage==PanelMode.Recorded?600:876;
             card=new PulseSurface(content,title,Vector3.zero,flow.Personal?.0013f:.00114f,1000,height);
             card.RailStrip("Header",0,0,1000,90);
             card.Frame();
@@ -161,7 +165,9 @@ namespace First180.Practice
                 case PanelMode.Hub: BuildHub(); break;
                 case PanelMode.Arrive:
                     body=Fit("Location",room.LocationBrief,40,185,920,144,31,Paper);
-                    ContactRow(355);
+                    if (room.CanScout)
+                        Select("Scout route",room.RouteAction,40,335,920,78,room.ToggleScout,out routeTitle,true);
+                    ContactRow(room.CanScout?445:355);
                     break;
                 case PanelMode.Triage: BuildPatients();break;
                 case PanelMode.Decide: BuildDecision();break;

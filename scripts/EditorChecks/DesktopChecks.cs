@@ -79,6 +79,9 @@ partial class DesktopChecks
     void ReviewDiagnosis()=>calls++;
     void RequestHandoff()=>calls++;
     void RepeatInstruction()=>calls++;
+    bool CanScout => false;
+    string RouteAction => "";
+    void ToggleScout() => calls++;
     void AskRook()=>calls++;
     T GetComponent<T>() where T:new()=>new();
     void DrawHandRow(TreatmentManager care,float row=452)

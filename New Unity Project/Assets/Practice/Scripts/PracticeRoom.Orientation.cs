@@ -45,9 +45,9 @@ namespace First180.Practice
         }
 
         internal bool ShowingWalk => !string.IsNullOrEmpty(loopNote) && string.IsNullOrEmpty(observation);
-        internal string OrientationLabel => ShowingWalk ? "VISITOR LOOP" :
+        internal string OrientationLabel => Scouting ? routeLabel : AtEntrance ? "FIRST MOVE" : ShowingWalk ? "VISITOR LOOP" :
             observationLeft > 0 ? "OBSERVATION" : "LOCATION BRIEF";
-        public string LocationBrief => !string.IsNullOrEmpty(observation) ? observation :
+        public string LocationBrief => Scouting ? routeHint : AtEntrance ? entranceHint : !string.IsNullOrEmpty(observation) ? observation :
             ShowingWalk ? loopNote : Definition.normal;
 
         public bool ArrivalNeedsSight => Visit == null || Visit.RequiresSight(session && session.CanHearIncident &&

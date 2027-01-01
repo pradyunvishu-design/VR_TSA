@@ -1,6 +1,6 @@
 # PULSE • Start here
 
-**AI-assisted practice branch, 1 January 2027 UTC** · [Treatment challenges and CPR](SkillReview/README.md) · [Panels and ROOK in motion](PanelReview/README.md) · [16 Mac Unity captures](MacReview/PULSE-Unity-Mac.pdf) · [Latest Play Mode checks](SkillReview/PlayMode.txt) · [Illustrated report](../ScenarioRoutines/PULSE-development-report.pdf) · [Full screenshot archive](../ExpandedVenues/PULSE-documentation-and-screenshots.zip) · [Change log](Checkpoints.md)
+**AI-assisted practice branch, 1 January 2027 UTC** · [New map areas and Scout route](CourtReview/README.md) · [Treatment challenges and CPR](SkillReview/README.md) · [Panels and ROOK in motion](PanelReview/README.md) · [16 Mac Unity captures](MacReview/PULSE-Unity-Mac.pdf) · [Latest Play Mode checks](SkillReview/PlayMode.txt) · [Illustrated report](../ScenarioRoutines/PULSE-development-report.pdf) · [Full screenshot archive](../ExpandedVenues/PULSE-documentation-and-screenshots.zip) · [Change log](Checkpoints.md)
 
 The first challenge is noticing when an everyday activity turns into an emergency. Pick a location in the gallery, follow a customer or worker and look for a change. In Training, ROOK travels with you, then offers one step at a time when the incident is visible. In Certification, a sound can draw attention from outside your view. The robot stays out of the scene.
 
@@ -30,6 +30,7 @@ The repository includes the models Unity needs to import. Blender source archive
 | Review technique | Look for the white marker and the bracket on the Training meter. Each case has an independent precision score. Only five perfect care results unlock Certification. |
 | Manage the care panel | Choose Details for the patient record and additional controls. Collapse restores the compact view. A controller ray highlights the active control. Press the trigger to select. |
 | Choose a location | Approach an entrance, use E or select the corresponding window. The five Training topics are available in any order. |
+| Scout a map | Before an emergency, press M or choose Scout route. Collect three gold rings or press M again to leave. Training only. |
 | Look for a change | Explore freely or follow the optional route. Watch for changes in motion and breathing. Try again muted to compare the visual cues. |
 | Ask a person | Face them and tap C. Choose a question or delegate a job. On supported players, hold V for a short request. The Mac Editor uses the manual controls. |
 | Examine and use objects | E to inspect or pick up. F to check or use. Follow ROOK’s placement and motion instructions. Press H to repeat a Training prompt. T opens the simulated phone. It cannot dial a live number. |

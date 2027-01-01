@@ -1,5 +1,11 @@
 Shader "PULSE/Places/Glazing"
 {
+    Properties
+    {
+        _WingClipMin ("Opening minimum", Vector) = (0,0,0,0)
+        _WingClipMax ("Opening maximum", Vector) = (0,0,0,0)
+        _WingClipOn ("Opening enabled", Float) = 0
+    }
     SubShader
     {
         Tags { "Queue"="Transparent" "RenderType"="Transparent" "IgnoreProjector"="True" }
@@ -14,6 +20,8 @@ Shader "PULSE/Places/Glazing"
             #pragma multi_compile_instancing
             #include "UnityCG.cginc"
 
+            float4 _WingClipMin, _WingClipMax;
+            float _WingClipOn;
             struct Input
             {
                 float4 vertex : POSITION;
@@ -40,6 +48,8 @@ Shader "PULSE/Places/Glazing"
             fixed4 frag(Output i) : SV_Target
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
+                if (_WingClipOn > .5 && all(i.world > _WingClipMin.xyz) && all(i.world < _WingClipMax.xyz))
+                    discard;
                 half3 eye = normalize(_WorldSpaceCameraPos - i.world);
                 half edge = 1 - saturate(abs(dot(normalize(i.normal), eye)));
                 half squared = edge * edge;

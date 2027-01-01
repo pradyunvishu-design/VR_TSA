@@ -8,10 +8,16 @@ namespace First180.Practice
     internal static class LandingPolicy
     {
         const float Radius = .25f; // CharacterController radius in the six playable scenes.
+        // Door centres and clear widths are shared by the visible arch, collision and landing.
+        internal static float Entrance(int id) => id switch { 0 => -.75f, 1 => .45f, 2 => 3.53f, 3 => -3.45f, _ => 3.65f };
+        internal static float Opening(int id) => id switch { 0 => 3.12f, 1 => 2.94f, 2 => 1.03f, 3 => 1.01f, _ => 1.15f };
+        internal const float Threshold = -26.3f;
+        internal const float CourtDepth = 7.6f;
+        internal const string CourtFloor = "Arrival court floor";
         const float Seam = -10f;
         const float Tolerance = .005f;
 
-        internal static bool Allows(int id, string colliderName, Vector3 point)
+        internal static bool Allows(int id, string colliderName, Vector3 point, bool hasCourt=false)
         {
             if (id < -1 || id > 4 || string.IsNullOrEmpty(colliderName) ||
                 float.IsNaN(point.Y) || float.IsInfinity(point.Y)) return false;
@@ -34,6 +40,13 @@ namespace First180.Practice
                 }
             }
 
+            float offset = Math.Abs(point.X-Entrance(id));
+            if (colliderName == CourtFloor)
+                return hasCourt && Near(point.Y,0) && z >= Threshold-CourtDepth+Radius && z <= Threshold+Tolerance &&
+                    offset <= 5.9f-Radius && (z <= Threshold-.58f || offset < Opening(id)-Radius);
+            // Support samples at the threshold can straddle both slabs.
+            if (hasCourt && z < Threshold+Radius && z >= Threshold-Tolerance && offset < Opening(id)-Radius)
+                return Near(point.Y,0) && colliderName==(id==4 ? "Packed snow walking surface" : "Concourse floor");
             // North care bays and the wider public concourses meet flush. Inset the
             // outside edges and two exposed corners only, never the internal seam.
             float southHalfWidth = id == 2 ? 10.55f : id == 4 ? 10f : 10.19f;

@@ -118,6 +118,7 @@ namespace First180.Practice
                         Debug.LogWarning("PULSE retained the original cart setup. Review stock before assessment.", this);
                 }
                 VenueWayfinding.Apply(this);
+                ArrivalCourt.Install(this, session);
                 Talk=gameObject.AddComponent<RoomTalk>();
                 Talk.Install(this);
                 if (session.Presenting) Talk.UseScriptedControls();
@@ -143,6 +144,7 @@ namespace First180.Practice
                 else instructor.Ask();
             }
             if (Layer) Layer.Step(Time.deltaTime);
+            if (ExploreStep()) return;
             TickVisit();
             CheckPendingInspection();
         }
@@ -159,6 +161,7 @@ namespace First180.Practice
         public void BeginEmergency()
         {
             if(scenarioId<0 || EmergencyActive) return;
+            CloseRoute();
             if (Talk) Talk.EndOrdinaryConversation();
             if (routine) routine.InterruptForCare();
             EmergencyActive=true;elapsed=0;

@@ -1,0 +1,63 @@
+UTC: 2027-01-01T06:14:49.1579040Z
+Selected lines from the rendered Play Mode integration run
+PASS Wrong placement requests a silent, ray-transparent correction from the team rig
+PASS Walk available on arrival 0
+PASS Walk through the new arch 0
+PASS Walk back into the arrival area 0
+PASS Training stop 0 in 0
+PASS Leave walk 0
+PASS Resume at cart 0
+PASS Training stop 1 in 0
+PASS Training stop 2 in 0
+PASS Route grants no care credit or penalties 0
+PASS Walk available on arrival 1
+PASS Walk through the new arch 1
+PASS Walk back into the arrival area 1
+PASS Training stop 0 in 1
+PASS Leave walk 1
+PASS Resume at cart 1
+PASS Training stop 1 in 1
+PASS Training stop 2 in 1
+PASS Route grants no care credit or penalties 1
+PASS Walk available on arrival 2
+PASS Walk through the new arch 2
+PASS Walk back into the arrival area 2
+PASS Training stop 0 in 2
+PASS Leave walk 2
+PASS Resume at cart 2
+PASS Training stop 1 in 2
+PASS Training stop 2 in 2
+PASS Route grants no care credit or penalties 2
+PASS Walk available on arrival 3
+PASS Walk through the new arch 3
+PASS Walk back into the arrival area 3
+PASS Training stop 0 in 3
+PASS Leave walk 3
+PASS Resume at cart 3
+PASS Training stop 1 in 3
+PASS Training stop 2 in 3
+PASS Route grants no care credit or penalties 3
+PASS Walk available on arrival 4
+PASS Walk through the new arch 4
+PASS Walk back into the arrival area 4
+PASS Training stop 0 in 4
+PASS Leave walk 4
+PASS Resume at cart 4
+PASS Training stop 1 in 4
+PASS Training stop 2 in 4
+PASS Route grants no care credit or penalties 4
+PASS Five perfect training results unlock certification
+PASS No walk available during certification 4
+PASS No walk available during certification 3
+PASS No walk available during certification 2
+PASS No walk available during certification 0
+PASS No walk available during certification 1
+PASS Perfect certification earns practice CERTIFIED
+
+PlayerController crossings from the routine run
+PLAYER_CROSSING_PASS=Cafe_Anaphylaxis / 64 half-metre steps
+PLAYER_CROSSING_PASS=Dining_ObstructedAirways / 67 half-metre steps
+PLAYER_CROSSING_PASS=Road_Hemorrhaging / 73 half-metre steps
+PLAYER_CROSSING_PASS=Workshop_LostLimb / 69 half-metre steps
+PLAYER_CROSSING_PASS=Trail_Frostbite / 73 half-metre steps
+PULSE_ROUTINES_PASS

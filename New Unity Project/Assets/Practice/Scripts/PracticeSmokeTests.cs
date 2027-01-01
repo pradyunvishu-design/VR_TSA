@@ -304,6 +304,7 @@ namespace First180.Practice
             for(int i=0;i<5;i++)
             {
                 session.StartTraining(i);yield return LoadFinished();
+                yield return ScoutWalk(i);
                 yield return CompleteCase(i);
                 Check(session.best[i]==100,"Perfect equipment-based training saves transient mastery: "+i);
             }
@@ -337,6 +338,8 @@ namespace First180.Practice
                 var examRoom=FindAnyObjectByType<PracticeRoom>();
                 Check(Enumerable.Range(0,3).All(slot => examRoom.patientLabels[examRoom.PatientInSlot(slot)] == ((char)('A'+slot)).ToString()),
                     "Triage button slots follow visible patient letters in case " + id);
+                examRoom.ToggleScout();
+                Check(!examRoom.CanScout && !examRoom.Scouting, "No walk available during certification "+id);
                 examRoom.BeginEmergency();
                 Check(!examRoom.GetComponent<RookInstructor>() && !examRoom.GetComponent<PracticeAudio>().robot.gameObject.activeInHierarchy,
                     "Instructor hidden throughout certification case "+id);
@@ -737,6 +740,37 @@ namespace First180.Practice
             yield return null;
             yield return WaitForLoad(PracticeSession.Get());
             yield return new WaitForSeconds(.3f);
+        }
+        IEnumerator ScoutWalk(int id)
+        {
+            var room=FindAnyObjectByType<PracticeRoom>();
+            var player=FindAnyObjectByType<PracticePlayer>();
+            Require(room && room.court && room.CanScout && player,"Walk available on arrival "+id);
+            var start=player.transform.position;
+            var body=player.GetComponent<CharacterController>();
+            room.ToggleScout();
+            for (int i=0;i<110;i++) body.Move(new Vector3(0,-.02f,.067f));
+            Check(player.transform.position.z > -24.9f,"Walk through the new arch "+id);
+            for (int i=0;i<110;i++) body.Move(new Vector3(0,-.02f,-.067f));
+            Check(player.transform.position.z < -31.5f,"Walk back into the arrival area "+id);
+            yield return null;
+            for (int k=0;k<3;k++)
+            {
+                player.Teleport(room.ScoutTarget+Vector3.up*.04f,0);
+                yield return null;
+                yield return null;
+                Check(room.Scouting==(k<2) && !room.EmergencyActive,"Training stop "+k+" in "+id);
+                if (k!=0) continue;
+                Vector3 next=room.ScoutTarget;
+                room.ToggleScout();
+                Check(!room.Scouting,"Leave walk "+id);
+                yield return null;
+                room.ToggleScout();
+                Check(room.Scouting && room.ScoutTarget==next,"Resume at cart "+id);
+            }
+            Check(room.encounter.Step==0 && room.encounter.Mistakes==0 && room.elapsed==0,
+                "Route grants no care credit or penalties "+id);
+            player.Teleport(start,0);
         }
         IEnumerator CompleteCase(int id)
         {

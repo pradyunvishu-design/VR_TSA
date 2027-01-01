@@ -100,7 +100,7 @@ namespace First180.Practice
             }
         }
 
-        static bool Install(Transform art, string venue)
+        internal static bool Install(Transform art, string venue, string groupName = Group)
         {
             var model = Resources.Load<GameObject>("Places/" + venue);
             var surface = Resources.Load<Material>("Places/" + venue + " Finish");
@@ -110,7 +110,7 @@ namespace First180.Practice
                 Debug.LogWarning($"PULSE: missing venue finish for {venue}. Keeping the original scenery.", art);
                 return false;
             }
-            var root = new GameObject(Group).transform;
+            var root = new GameObject(groupName).transform;
             root.SetParent(art, false);
             var instance = UnityEngine.Object.Instantiate(model, root, false);
             if (!Align(root, instance.transform))

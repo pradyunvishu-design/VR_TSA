@@ -216,7 +216,7 @@ namespace First180.Practice
             string look=desktopPlayer && desktopPlayer.MouseLookActive?"Tab   Free cursor":"Tab   Mouse look";
             string controls=modal?"Personal practice simulation. Times and scores are for this exercise.":
                 look+"      WASD   Walk      Arrows   Walk / turn      "+
-                (scenarioId<0?"Walk up or press E to enter":"E   Inspect / pick up      F   Check / use      Q   Return"+
+                (scenarioId<0?"Walk up or press E to enter":CanScout?"E   Inspect      C   Talk      M   Scout route      H   Ask ROOK":"E   Inspect / pick up      F   Check / use      Q   Return"+
                     (session.certification?"":"      H   Ask ROOK"))+"      Esc   Pause";
             Label(28,footer+15,1540,32,controls,smallStyle);
             if(session.loading)
@@ -364,13 +364,14 @@ namespace First180.Practice
             Label(48,114,389,34,Definition.location,titleStyle);
             Label(48,152,389,27,CaseOpen?"Patient records" : "Observation",smallStyle);
             if (CaseOpen && !SelectingPatient && !SelectingCondition && !careDetails) { CompactCare();return; }
-            Panel(new Rect(1150,103,430,CaseOpen?690:280));
+            Panel(new Rect(1150,103,430,CaseOpen?690:CanScout?280:217));
 
             if(!CaseOpen)
             {
                 Label(1173,120,375,31,OrientationLabel,panelCaption);
                 Label(1173,156,375,92,LocationBrief);
                 if (!session.certification && Button(1173,256,382,48,"H    Ask ROOK")) AskRook();
+                if (CanScout && Button(1173,315,382,48,"M    "+RouteAction,true,Face.Centre)) ToggleScout();
                 return;
             }
 

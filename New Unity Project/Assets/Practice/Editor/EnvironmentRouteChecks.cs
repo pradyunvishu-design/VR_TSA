@@ -164,7 +164,7 @@ namespace First180.Practice.Editor
                 foreach (var direction in directions)
                 {
                     var next = cell + direction;
-                    if (Mathf.Abs(next.x)>19 || next.y < -53 || next.y>17 || !visited.Add(next)) continue;
+                    if (Mathf.Abs(next.x)>19 || next.y < -68 || next.y>17 || !visited.Add(next)) continue;
                     if (previous != null) previous[next] = cell;
                     pending.Enqueue(next);
                 }
