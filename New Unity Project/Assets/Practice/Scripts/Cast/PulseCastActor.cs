@@ -87,7 +87,8 @@ namespace First180.Practice
         public int Slot => roleIndex;
         public bool IsTalking => localSeconds < speakUntil;
         public bool InDistress => patient && patient.patientId == 0 && room.EmergencyActive &&
-            condition && !condition.treated && !condition.stabilized;
+            condition && !condition.stabilized && (!condition.treated ||
+                (room.scenarioId == 4 && condition.Course != null && !condition.Course.Protected));
 
         public Transform Bone(string key) => bones.TryGetValue(key, out var value) ? value : null;
 
@@ -258,6 +259,14 @@ namespace First180.Practice
                 return;
             }
             faceDetail = patient ? 1f : Ease((196f - distanceSquared) / 52f);
+            if (patient && patient.patientId == 0 && room.EmergencyActive && condition)
+            {
+                // Match the existing response stages. Do not snap to a neutral
+                // face as soon as the player finishes an intervention.
+                bool worker = room.scenarioId == 2 || room.scenarioId == 3;
+                gestureStrength = condition.Stage == PatientStage.Responding ? .68f :
+                    worker ? .38f : room.scenarioId == 4 ? .31f : .14f;
+            }
             if (distanceSquared < 196f || patient) Express(dt);
             FollowStride(dt);
             RetargetVenueArms(dt);

@@ -15,12 +15,17 @@ namespace First180.Practice
         readonly bool bleed;
         float answerDelay;
         bool active, effective, pressure, sheltered, protectedFingers, missed;
-        bool pressureContact;
+        bool pressureContact, padReady;
         public bool PressureMaintained => pressure || pressureContact;
-        public void DirectContact(bool steady)
+
+        // Temporary visual response during the pad hand-off. Only the validated
+        // action can award control. Losing contact can reveal new seepage again.
+        public bool FreshBleeding => active && bleed && !BleedingControlled && !padReady;
+        public void DirectContact(bool steady, bool ready = false)
         {
             if (!active || !bleed || Escalated || pressure || BleedingControlled) return;
             pressureContact = steady;
+            padReady = steady && ready && id == 2 && visit.earlyResolution;
         }
         public void SetFlowStopped()
         {
@@ -98,7 +103,7 @@ namespace First180.Practice
                     Respond(.65f);
                     break;
                 case "pressure" when bleed:
-                    pressureContact = false;
+                    pressureContact = padReady = false;
                     pressure = true;
                     if (id == 2 && visit.earlyResolution)
                     {
@@ -161,7 +166,7 @@ namespace First180.Practice
                 // Training retains the critical warning while giving time to retry.
                 float floor = visit.certification ? 0f : 25f;
                 Stability = Math.Max(floor, Stability - visit.lossRate * intensity * dt);
-                if (bleed && !BleedingControlled)
+                if (FreshBleeding)
                     BloodLoss = Math.Min(1f, BloodLoss + (PressureMaintained ? .00068f : id == 3 ? .0044f : .0036f) * dt);
                 if (id == 4 && !sheltered)
                     Exposure = Math.Min(1f, Exposure + dt * (.0016f + visit.weather * .0012f));

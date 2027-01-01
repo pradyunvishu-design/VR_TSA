@@ -11,6 +11,10 @@ namespace First180.Practice
         readonly Material material;
         readonly Mesh mesh;
         readonly float width;
+        static readonly int Stain = Shader.PropertyToID("_Stain");
+        static readonly int Fresh = Shader.PropertyToID("_Fresh");
+        BeatClock pulse;
+        float saturation, wetness, beat;
 
         internal PulseDressing(Transform owner, Shader shader, Color dye, float width, string label)
         {
@@ -31,6 +35,24 @@ namespace First180.Practice
 
         public bool Visible => sleeve && sleeve.gameObject.activeSelf;
 
+        // Cloth retains its history. A held pad or tightening band changes
+        // fresh seepage, never the area that has already absorbed fluid.
+        internal float WetCloth(PatientCourse state, float tension, float dt, bool reduced)
+        {
+            if (state == null || dt <= 0f) return saturation;
+            float flow = !state.FreshBleeding ? 0f : state.PressureMaintained ? .58f : 1f;
+            flow *= 1f - .75f * Mathf.Clamp01(tension);
+            float extent = .48f + .51f * (1f - Mathf.Exp(-10f * Mathf.Max(0f, state.BloodLoss - .07f)));
+            if (extent > saturation)
+                saturation = Mathf.MoveTowards(saturation, extent, dt * .82f * flow);
+            wetness = Mathf.MoveTowards(wetness, flow, dt * (flow > wetness ? 3.2f : 1.65f));
+            // Use the same rate and hitch handling as the patient's sound, even on mute.
+            if (pulse.Advance(dt, state.HeartRate, true) && flow > 0f) beat = 1f;
+            else beat *= Mathf.Exp(-7f * dt);
+            material.SetFloat(Fresh, wetness * (reduced ? .86f : .76f + .24f * beat));
+            return saturation;
+        }
+
         public void Place(bool visible, Vector3 start, Vector3 end, Vector3 front, float stain = 0f)
         {
             if (sleeve.gameObject.activeSelf != visible) sleeve.gameObject.SetActive(visible);
@@ -43,7 +65,7 @@ namespace First180.Practice
             if (toward.sqrMagnitude < .0001f) toward = Vector3.Cross(up, Vector3.forward);
             sleeve.SetPositionAndRotation((start + end) * .5f, Quaternion.LookRotation(toward.normalized, up));
             sleeve.localScale = new Vector3(width, length, width);
-            material.SetFloat("_Stain", stain);
+            material.SetFloat(Stain, stain);
         }
 
         public void Dispose()

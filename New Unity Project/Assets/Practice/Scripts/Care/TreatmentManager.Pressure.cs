@@ -74,6 +74,7 @@ namespace First180.Practice
                     Emit("care.pad");
                     break;
                 case SignalPad.Ready:
+                    room.Primary?.Course?.DirectContact(true, ready: true);
                     bool first = room.Visit.earlyResolution;
                     string instruction = first ? "No new bleeding. Keep the pad in place and secure it." :
                         "Bleeding continues. Have the responsive worker help hold the pad as you prepare the next device.";

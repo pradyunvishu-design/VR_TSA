@@ -15,6 +15,8 @@ static partial class CareChecks
             Expect(d.care.Portable(),"Idle supplies must travel from the response cart");
             d.Aim(d.wound,true,false,hz);
             Expect(!d.care.Portable(),"No transfer while holding pressure");
+            Expect(d.room.Primary.Course.FreshBleeding != d.room.Visit.earlyResolution,
+                "The visible response must match the ready signal");
             d.care.EnterOverlay();
             PracticeInput.auxiliary=true;
             for (int i=0;i<hz;i++) d.care.OverlayTick(true,d.dt);
@@ -23,6 +25,7 @@ static partial class CareChecks
             Expect(d.care.CarryingContact(),"A continuous hold must allow handoff after the menu closes");
             for (int i=0;i<hz;i++) d.care.OverlayTick(false,d.dt);
             Expect(!d.care.DirectPressure && d.attempt.Mistakes==1,"Releasing pressure in a menu must be observed");
+            Expect(d.room.Primary.Course.FreshBleeding,"Losing pressure in an overlay restores fresh bleeding");
             for (int i=0;i<hz;i++) d.care.OverlayTick(true,d.dt);
             Expect(!d.care.DirectPressure,"A menu cannot begin a new care gesture");
             d=new Drill(exam,false,hz);
@@ -54,6 +57,7 @@ static partial class CareChecks
             Expect(d.care.DirectPressure && d.care.PressureTransferred && d.attempt.Has("pressure") &&
                 d.attempt.Mistakes==0 && c.PressureMaintained,"No transfer");
             Expect(c.BleedingControlled==d.room.Visit.earlyResolution,"Wrong outcome");
+            Expect(c.FreshBleeding != c.BleedingControlled,"Visible flow contradicts the handover");
             if (d.room.Visit.earlyResolution)
             {
                 ++early;
@@ -76,6 +80,7 @@ static partial class CareChecks
             d.Xr(true,false,hz/3,0,false);
             Expect(!d.care.DirectPressure && !d.room.Primary.Course.PressureMaintained && d.attempt.Mistakes==0,
                 "Tracking loss penalized");
+            Expect(d.room.Primary.Course.FreshBleeding,"Lost XR tracking left the pad visually active");
             d.Xr(false,false);
             d.Xr(true,false,hz);
             d.Xr(false,false,hz/2);

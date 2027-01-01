@@ -12,7 +12,9 @@ Shader "PULSE/Cast/Cloth and skin"
         _Tint ("Material color", Color) = (1,1,1,1)
         _Jacket ("Upper fabric variation", Color) = (1,1,1,0)
         _Woven ("Woven dressing", Range(0,1)) = 0
-        _Stain ("Covered wound indicator", Range(0,1)) = 0
+        _Stain ("Absorbed stain", Range(0,1)) = 0
+        _Fresh ("Fresh seepage", Range(0,1)) = 0
+        _Pallor ("Cheek desaturation", Range(0,1)) = 0
         _Bounce ("Ambient fill", Color) = (0.23,0.22,0.21,1)
     }
 
@@ -26,7 +28,7 @@ Shader "PULSE/Cast/Cloth and skin"
         #include "UnityCG.cginc"
         sampler2D _MainTex;
         half _Cutoff, _ArmLimit, _Cold;
-        half _Reaction, _Woven, _Stain, _FocusFade;
+        half _Reaction, _Woven, _Stain, _Fresh, _Pallor, _FocusFade;
         half4 _Bounce, _Tint, _Jacket, _OuterLayer;
 
         // Short opaque dither transition for spectators only. Both eyes, mesh
@@ -117,14 +119,36 @@ Shader "PULSE/Cast/Cloth and skin"
                     color += redness * half3(.20h, .012h, .026h);
                     color.gb *= 1 - redness * .27h;
                 }
+                if (_Pallor > .001h)
+                {
+                    float2 cheek = float2(i.uv.x - .592, abs(i.uv.y - .316) - .083);
+                    half mask = 1 - smoothstep(.020, .077, length(cheek * float2(.92, 1.3)));
+                    color = lerp(color, value.xxx * 1.08h, mask * _Pallor * .62h);
+                }
                 if (_Woven > .5h)
                 {
                     float thread = i.uv.y * 38;
                     float weave = .033 * cos(thread * 6.283) * saturate(1 - 2*fwidth(thread));
                     color *= .96 + weave + .04 * cos(i.uv.y * 31.4);
-                    float2 patch = (i.uv.xy - .5) * float2(2.5, 1);
-                    half cover = 1 - smoothstep(.18h, .33h, length(patch) / max(.001h, _Stain));
-                    color = lerp(color, half3(.51h, .115h, .14h), cover * saturate(_Stain * 3));
+                    if (_Stain > .001h)
+                    {
+                        // A fixed pattern in the sleeve UVs follows the arm through
+                        // every pose. Only the wet centre changes with the pulse.
+                        float2 p = (i.uv.xy - .5) * float2(2.14, 1);
+                        float2 fibres = sin(p.yx * float2(48, 32) + p * 9);
+                        p += .017 * fibres + .009 * sin(p.yx * 95 + fibres * 2);
+                        p.x += .18 * p.y;
+                        float radial = length(p);
+                        float wick = length((p + float2(.048, .084)) * float2(1.55, .76));
+                        float edge = min(radial, wick + .038) / max(.02h, _Stain);
+                        float feather = max(.025, fwidth(edge));
+                        half tint = (1 - smoothstep(.25 - feather, .39 + feather, edge)) * saturate(_Stain * 5);
+                        half core = 1 - smoothstep(.105, .32, edge);
+                        half wet = _Fresh * (1 - smoothstep(.02, .11 + .19 * _Fresh, edge));
+                        half3 dye = lerp(half3(.47h,.175h,.14h), half3(.235h,.056h,.059h), core);
+                        dye = lerp(dye, half3(.64h,.067h,.079h), wet);
+                        color = lerp(color, dye * (.96h + weave), tint);
+                    }
                 }
                 half3 cold = half3(.82h, .84h, .85h);
                 color = lerp(color, cold, saturate(_Cold * i.uv.w) * .76h);

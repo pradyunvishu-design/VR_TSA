@@ -6,6 +6,7 @@ namespace First180.Practice
     {
         static readonly int ArmLimit = Shader.PropertyToID("_ArmLimit");
         static readonly int Cold = Shader.PropertyToID("_Cold");
+        static readonly int Pallor = Shader.PropertyToID("_Pallor");
         static readonly int Reaction = Shader.PropertyToID("_Reaction");
 
         Transform assessment, upperArm, wound, thigh, back, abdomen, coldHand, clothing;
@@ -14,7 +15,7 @@ namespace First180.Practice
         PulseDressing armCover, handCover, controlBand;
         int swellingIndex = -1, observed;
         bool protectedHand, underPressure, bandSecured;
-        float lastArm = 2f, lastCold, lastFlush;
+        float lastArm = 2f, lastCold, lastFlush, lastPallor;
         public bool ForearmConcealed => lastArm < 1f && armCover != null && armCover.Visible;
         TrailCareArt layers;
         bool insulated;
@@ -139,12 +140,8 @@ namespace First180.Practice
                 Vector3 line = rightHand.position - elbow;
                 Vector3 root = elbow + line * (workshop ? -.01f : .15f);
                 Vector3 end = elbow + line * (workshop ? .51f : .62f);
-                float mark = condition.bleedingControlled ? .17f :
-                    Mathf.Clamp(.46f + condition.bloodLoss * 2f + Mathf.Sin(localSeconds * 4f) * .07f, .34f, 1f);
-                bool held = condition.Course != null && condition.Course.PressureMaintained;
-                if (held) mark *= .61f;
-                if (!condition.bleedingControlled && ActiveBand != null)
-                    mark *= 1f - .48f * ActiveBand.Tension;
+                float mark = armCover.WetCloth(condition.Course, ActiveBand?.Tension ?? 0f,
+                    room.Suspended ? 0f : Time.deltaTime, SpeechReduced);
                 PositionBleedingSites(root,end,forward);
                 armCover.Place(true, root, end, PadNormal, mark);
             }
@@ -175,7 +172,18 @@ namespace First180.Practice
 
         void SetSymptoms(float arm, float cold, float flush)
         {
-            if (lastArm == arm && lastCold == cold && Mathf.Approximately(lastFlush, flush)) return;
+            // Keep the worker visibly affected during handoff, even after control.
+            float pallor = lastPallor;
+            if (armCover != null && condition && condition.Course != null && !room.Suspended)
+            {
+                float target = .30f + .7f * Mathf.Clamp01((condition.Course.Strain - .15f) * 1.6f);
+                if (condition.treated) target = Mathf.Min(.38f, lastPallor);
+                pallor = Mathf.MoveTowards(pallor, target, Time.deltaTime * (target > pallor ? .35f : .045f));
+            }
+            if (lastArm == arm && lastCold == cold && Mathf.Approximately(lastFlush, flush)
+                && Mathf.Approximately(lastPallor, pallor)) return;
+            lastPallor = pallor;
+            symptoms.SetFloat(Pallor, pallor);
             lastArm = arm;
             lastCold = cold;
             lastFlush = flush;

@@ -74,6 +74,48 @@ static partial class PulseTests
             else Check(aid.BloodLoss==control.BloodLoss && aid.Stability==control.Stability &&
                 !aid.PressureMaintained,"Unrelated condition");
         }
+        int early = 0;
+        foreach (int id in new[] { 2, 3 })
+        for (int seed = 0; seed < 30; seed++)
+        {
+            var visit = EmergencyDirector.Rehearse(id,true,seed);
+            var course = new PatientCourse(visit);
+            var definition = visit.CreateDefinition(180);
+            string Read() => PatientFindings.Describe(definition,course,null);
+            Check(!course.FreshBleeding, "No bleeding before onset");
+            course.Begin();
+            course.DirectContact(true);
+            Check(course.FreshBleeding, "Initial pad contact must not stop visible flow");
+            course.DirectContact(true, ready: true);
+            Check(course.FreshBleeding != visit.earlyResolution && !course.BleedingControlled && !course.Treated,
+                "Holding is distinct from securing");
+            float atReady = course.BloodLoss;
+            course.Advance(.6f);
+            Check((course.BloodLoss > atReady) == course.FreshBleeding,
+                "Visible bleeding and the loss counter diverged during pressure");
+            if (visit.earlyResolution)
+            {
+                early++;
+                Check(Read().Contains("while the pad is held"), "Temporary response missing from findings");
+            }
+            course.DirectContact(false);
+            float atRelease = course.BloodLoss;
+            course.Advance(.6f);
+            Check(course.BloodLoss > atRelease, "Loss must resume after premature pad release");
+            Check(course.FreshBleeding && !course.PressureMaintained && !Read().Contains("while the pad is held"),
+                "Interrupted pressure should restore active signs");
+            course.DirectContact(true, ready: true);
+            course.Apply("pressure");
+            Check(course.FreshBleeding != visit.earlyResolution, "Wrong flow after handover");
+            if (!visit.earlyResolution) course.SetFlowStopped();
+            float lost = course.BloodLoss;
+            course.DirectContact(false);
+            course.Advance(.8f);
+            Check(!course.FreshBleeding && course.BloodLoss == lost,
+                "Secured dressing or successful band must stay controlled");
+        }
+        Check(early > 0 && early < 30, "Both pressure outcomes were exercised");
+        Console.WriteLine("PASS visible bleeding matches pad contact, interruption, handover and control");
         Console.WriteLine("PASS maintained pressure, loss, transfer, joint exclusions and early control");
     }
 }

@@ -33,6 +33,9 @@ namespace First180.Practice
                 return encounter.RecoveryRequired ?
                     "No fresh bleeding. The worker is pale. Staff have brought a covered package and case." :
                     "No fresh bleeding. Staff report there is no safely recovered package.";
+            if (scene.id == 2 && course.PressureMaintained && !course.FreshBleeding && !course.BleedingControlled)
+                return "No fresh blood is visible while the pad is held in place." +
+                    (course.Stage == PatientStage.Critical ? " Their responses are weaker." : "");
             if (course.BleedingControlled && !course.Treated)
                 return "No fresh blood is appearing. The worker is still pale.";
             if (course.Stage is PatientStage.Holding or PatientStage.Responding)
