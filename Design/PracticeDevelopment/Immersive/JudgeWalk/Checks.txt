@@ -1,0 +1,109 @@
+PULSE  /  Practice QA  /  Unity 6000.5.10f1
+Selected log lines and check summaries. Scripted input, no hardware measurements.
+
+CHECK guest
+CHECK arrived T0
+CHECK natural onset T0
+CHECK rescue T0
+SCORE T0 100 XP 200
+CHECK arrived T1
+CHECK natural onset T1
+CHECK rescue T1
+SCORE T1 100 XP 400
+CHECK arrived T2
+CHECK natural onset T2
+CHECK rescue T2
+SCORE T2 100 XP 600
+CHECK arrived T3
+CHECK natural onset T3
+CHECK rescue T3
+SCORE T3 100 XP 800
+CHECK arrived T4
+CHECK natural onset T4
+CHECK rescue T4
+SCORE T4 100 XP 1000
+CHECK earned assessment
+CHECK arrived C2
+CHECK no hints
+CHECK natural onset C2
+CHECK rescue C2
+SCORE C2 100 XP 1000
+CHECK arrived C4
+CHECK no hints
+CHECK natural onset C4
+CHECK rescue C4
+SCORE C4 100 XP 1000
+CHECK arrived C1
+CHECK no hints
+CHECK natural onset C1
+CHECK rescue C1
+SCORE C1 100 XP 1000
+CHECK arrived C3
+CHECK no hints
+CHECK natural onset C3
+CHECK rescue C3
+SCORE C3 100 XP 1000
+CHECK arrived C0
+CHECK no hints
+CHECK natural onset C0
+CHECK rescue C0
+SCORE C0 100 XP 1000
+CHECK assessment report
+CHECK timeout receipt
+WALK COMPLETE
+
+Unity routine checks
+2073 passed
+PULSE_ROUTINES_PASS
+
+Offline suites
+PracticeQA/logic_tests
+PASS wearer permission, slider grip, interrupted travel and assisted access at nine frame rates
+PASS 3,040,796 assertions on the production C# rules. No Unity engine was run.
+PracticeQA/check_scenes
+PASS FIRST180_Lobby • five uniquely named entrances
+PASS 7 enabled scenes and 798 distinct asset GUIDs. Serialized checks only.
+EditorChecks/check
+PASS idle and capture queue, Record/Export/ResetTraining spies, independent reports and output errors
+PASS nested waits, cancellation, disposal, exceptions, prerequisites and restored session
+SkillTrack/check
+PASS SkillChecks (54 C# sources)
+PASS 30065 skill checks across 5 scenarios, both modes and 8 input rates
+SpeechPanel/check
+PASS 1151280 poses, 2302620 stereo eye checks, 20 travel returns, 3505211 assertions
+Home 739430, lower shift 347065, upper 64785, centre gap ≥ 0.339 m, max centre angle 35.9 degrees
+SmallTalk/check
+PASS 1,280 staged encounters • 430 planned calls • 87 occasional concerns
+PASS 31,955 checks • 43 lines reached • managed checks only
+GaitStudy/check
+PASS Gait (6 C# sources)
+
+Stereo caption projections
+PASS CaptionChecks (9 C# sources)
+Pitch 0, yaw 0   before 8.17%   after 0.00%
+Pitch 6, yaw 0   before 22.91%   after 0.00%
+Pitch 6, yaw 12   before 55.77%   after 0.00%
+Crossing 0.55 m   0/10950 eyes with overlap   upper bound 0.00%   cleared 0 poses by recall
+Crossing 0.80 m   0/10950 eyes with overlap   upper bound 0.00%   cleared 0 poses by recall
+Crossing 1.15 m   0/10950 eyes with overlap   upper bound 0.00%   cleared 0 poses by recall
+PASS 1151280 poses, 2302620 stereo eye checks, 20 travel returns, 3505211 assertions
+Home 739430, lower shift 347065, upper 64785, centre gap ≥ 0.339 m, max centre angle 35.9 degrees
+
+Compile targets
+Checking mac code paths (New Unity Project)
+PASS Assembly-CSharp (273 C# sources)
+Checking mac-new code paths (New Unity Project)
+PASS Assembly-CSharp (273 C# sources)
+Checking win code paths (New Unity Project)
+PASS Assembly-CSharp (273 C# sources)
+Checking quest code paths (New Unity Project)
+PASS Assembly-CSharp (273 C# sources)
+Checking editor code paths (New Unity Project)
+PASS Assembly-CSharp (273 C# sources)
+PASS Assembly-CSharp-Editor (29 C# sources)
+Checking editor-win code paths (New Unity Project)
+PASS Assembly-CSharp (273 C# sources)
+PASS Assembly-CSharp-Editor (29 C# sources)
+
+PULSE_MAC_RELEASE_BUILT
+Mac app signature verified with codesign --verify --deep --strict

@@ -203,8 +203,10 @@ namespace First180.Practice
             {
                 string stars=attempt.completed ? $"   ·   {attempt.skillStars}/3 stars" : "";
                 string best=attempt.skillBest>=0 ? $"   ·   Best {attempt.skillBest}%" : "";
+                // Keep the suggested correction on screen even with a skill score.
+                string correction=!mastered && !string.IsNullOrEmpty(note) ? "\n"+note : "";
                 note=(attempt.completed?"Precision ":"Partial precision ")+attempt.precision+"%"+stars+
-                    "   ·   Best streak "+attempt.cleanStreak+best;
+                    "   ·   Best streak "+attempt.cleanStreak+best+correction;
             }
             int next=room.NextPractice;
             if (mastered)

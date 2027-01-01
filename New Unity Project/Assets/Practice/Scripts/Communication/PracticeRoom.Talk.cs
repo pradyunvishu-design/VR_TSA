@@ -21,7 +21,7 @@ namespace First180.Practice
                 }
                 Panel(new Rect(28,193,430,59));
                 if (Button(35,200,214,45,session.voiceInput?"C   Talk   /   Hold V":"C   Talk")) Talk.ToggleControls();
-                if (Button(255,200,196,45,"T   Training phone")) Talk.OpenPhone();
+                if (Button(255,200,196,45,"T   Practice phone")) Talk.OpenPhone();
                 return;
             }
             // Keyboard shortcuts and clicks call the same listener-bound actions as speech.
@@ -44,7 +44,7 @@ namespace First180.Practice
                         return;
                     }
                 if (Button(x+14,592,198,44,Talk.RequestPage?"G   Questions":"G   Requests")) Talk.SwitchPage();
-                if (Button(x+218,592,198,44,"T   Training phone")) Talk.OpenPhone();
+                if (Button(x+218,592,198,44,"T   Practice phone")) Talk.OpenPhone();
                 return;
             }
             if (Talk.dial.Page==PracticeDial.Mode.ShareLocation)

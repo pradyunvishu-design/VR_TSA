@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace UnityEngine
 {
-    public enum TextAnchor { MiddleCenter,UpperLeft }
+    public enum TextAnchor { MiddleCenter,UpperLeft,MiddleLeft }
     public class RectTransform : Transform
     {
         public int reads;
@@ -32,7 +32,7 @@ namespace First180.Practice
     class SpatialButton : MonoBehaviour { public void SetAvailable(bool available){} }
     class PulseSurface
     {
-        public const int Paper=0,Mint=1,Brass=2,Hairline=3,Sea=4;
+        public const int Paper=0,Mint=1,Brass=2,Hairline=3,Sea=4,Line=5,Ink=6,Deep=7;
         public RectTransform root;
         public PulseSurface(Transform parent,string name,Vector3 centre,float scale,float w,float h)
         {
@@ -99,7 +99,7 @@ namespace First180.Practice
             card.height=height;
             var eye=Camera.main.transform;
             var flat=Quaternion.LookRotation(Vector3.ProjectOnPlane(eye.forward,Vector3.up));
-            card.SetPositionAndRotation(eye.position+flat*new Vector3(-.704f,.401f,1.60f),flat);
+            card.SetPositionAndRotation(eye.position+flat*CaptionAnchor,flat);
         }
     }
     public sealed partial class RoomTalk : MonoBehaviour

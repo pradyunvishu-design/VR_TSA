@@ -67,7 +67,10 @@ namespace First180.Practice
                 return;
             }
             bool active = localSeconds < activityEnd;
-            activityWeight = Mathf.MoveTowards(activityWeight, active ? 1f : 0f, dt * 4.6f);
+            // Let a startled witness raise a hand quickly, then lower it more
+            // gradually. Keep the original onset time and contact animations.
+            float pace = activity == VenueActivity.Startle ? (active ? 3.1f : 2.5f) : 4.6f;
+            activityWeight = Mathf.MoveTowards(activityWeight, active ? 1f : 0f, dt * pace);
             gestureStrength = room.EmergencyActive && (activity == VenueActivity.Startle ||
                 activity == VenueActivity.MakeSpace || activity == VenueActivity.Phone) ? activityWeight * .72f : 0f;
             if (activityWeight <= 0f) { activity = VenueActivity.Idle; return; }
@@ -109,8 +112,14 @@ namespace First180.Practice
                 case VenueActivity.ReturningTray:
                     goal = chest.position + front * (.40f + .047f * beat) + right * (.16f + .08f * Mathf.Cos(t * 3.4f))
                         - up * (.10f + .04f * Mathf.Sin(t * 2f));
-                    if (interest && (interest.position - chest.position).sqrMagnitude < .85f)
-                        goal = Vector3.Lerp(goal, interest.position, .7f);
+                    // Blend the reach out as a worker leaves the counter. A
+                    // hard cutoff pops the wrist back to the idle pose in one frame.
+                    if (interest)
+                    {
+                        float distanceSq=(interest.position-chest.position).sqrMagnitude;
+                        float reach=1f-Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.44f,.85f,distanceSq));
+                        goal=Vector3.Lerp(goal,interest.position,.7f*reach);
+                    }
                     Reach(rightUpperArm, rightForearm, rightHand, goal, outward, w);
                     head.rotation = Quaternion.AngleAxis(11f * w, lean) * head.rotation;
                     break;

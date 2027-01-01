@@ -261,12 +261,20 @@ namespace First180.Practice
                 Fill(new Rect(750,y+14,100*care.progress,4),accent);
             }
             if (!desktopPlayer) desktopPlayer=FindAnyObjectByType<PracticePlayer>();
-            string area=scenarioId>=0 && TryGetComponent<TreatmentManager>(out var aiming)?aiming.AimedArea:"";
-            if (area.Length==0 && (!desktopPlayer || string.IsNullOrEmpty(desktopPlayer.targetLabel))) return;
-            string hint=area.Length>0 ? "Pointing at    /    "+area : desktopPlayer.targetLabel;
+            var aiming=scenarioId>=0 ? GetComponent<TreatmentManager>() : null;
+            string area=aiming ? aiming.AimedArea : "";
+            string hint=desktopPlayer ? desktopPlayer.targetLabel : "";
+            // During a procedure the tool's own step controls take precedence.
+            // A generic use/inspect prompt can contradict a cap, grip or release.
+            if(aiming && (aiming.held || aiming.Checking))
+                hint=area.Length>0 ? "Aiming at    /    "+area : "";
+            if(string.IsNullOrEmpty(hint)) return;
             float w=Mathf.Min(560,hintStyle.CalcSize(new GUIContent(hint)).x+38);
-            var rect=new Rect(800-w*.5f,y+24,w,38);
-            Panel(rect);
+            // This hint is passive. It must not swallow a click on the
+            // person or block the sightline used to detect an incident.
+            float top=scenarioId<0 ? HudHeight-148 : Mathf.Min(y+115,HudHeight-344);
+            var rect=new Rect(800-w*.5f,top,w,38);
+            PaintPanel(rect);
             GUI.Label(rect,hint,hintStyle);
         }
         void DrawHandRow(TreatmentManager care,float row=452)
@@ -509,7 +517,7 @@ namespace First180.Practice
             float y=(HudHeight-height)*.5f;
             Sheet(420,y,760,height);
             Label(456,y+28,657,34,exam?"Certification   /   Case "+(session.round+1)+" of 5":"Training   /   "+Definition.title,panelCaption);
-            Label(456,y+79,558,54,exam?"Case complete":result.score==100?"Scenario mastered":"Training debrief",titleStyle);
+            Label(456,y+79,558,54,exam?ReviewTotals.Receipt(result):result.score==100?"Scenario mastered":"Training debrief",titleStyle);
             if (!exam)
             {
                 Label(1003,y+61,157,72,result.score+"%",statStyle);

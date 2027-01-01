@@ -194,10 +194,10 @@ namespace First180.Practice
                 if (room.encounter.Has("call"))
                 {
                     if (held.Art) held.Art.SetCallActive(true);
-                    status="Training line connected.";
+                    status="Simulated call connected.";
                     return;
                 }
-                if (!room.Talk) { status="Training phone unavailable."; return; }
+                if (!room.Talk) { status="Practice phone unavailable."; return; }
                 if (!room.Talk.ControlsOpen) room.Talk.OpenPhone();
                 // RoomTalk owns the pending/connected notices, including helper calls.
                 status="Simulation handset";

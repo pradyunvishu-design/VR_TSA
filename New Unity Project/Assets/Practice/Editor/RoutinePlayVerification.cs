@@ -478,6 +478,22 @@ namespace First180.Practice.Editor
                                 Skin("handDressing").enabled && !Skin("coldFingers").enabled,
                                 "Protection replaced cold fingers with the fitted dressing");
                     }
+                    // A completed treatment loop should have displayed a guide
+                    // only for Training. Its empty centre must leave the contact
+                    // visible, and no guide geometry may consume a pointer hit.
+                    var guide = room.transform.Find("Training • placement guide");
+                    Check(training ? guide != null : guide == null, "Placement guide is Training-only " + id);
+                    if (guide)
+                    {
+                        var mesh = guide.GetComponent<MeshFilter>().sharedMesh;
+                        Check(!guide.GetComponent<Collider>() && mesh && mesh.vertexCount > 0 &&
+                              mesh.vertices.All(point => point.sqrMagnitude > .65f),
+                              "Placement guide has a clear centre and no hit area");
+                        Check(!guide.GetComponent<Renderer>().enabled, "Guide clears after treatment");
+                    }
+                    Check(Object.FindObjectsByType<TreatmentTarget>().All(site =>
+                        !site.TryGetComponent<Renderer>(out var render) || !render.enabled),
+                        "No solid target over the patient");
                     if (room.Assessment) room.Complete();
                     Check(session.results.Count == 1 && session.results[0] == room.result && !session.dashboard,
                         "A single genuine case record, without awarding certification");

@@ -1,6 +1,7 @@
 """Run the production headset transcript and caption layout without a camera or devices."""
 from pathlib import Path
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -25,10 +26,12 @@ def require(name, *expected):
 
 
 def configure(tmp):
-    require("SpatialPanel", "height=stage==PanelMode.Arrive?472:stage==PanelMode.Recorded?600:876",
+    require("SpatialPanel", "extra=string.IsNullOrEmpty(objective)?0:86",
+            "height=stage==PanelMode.Arrive?(room.CanScout||introButton?566:472)+extra:"
+            "stage==PanelMode.Recorded?(room.Assessment?600:700):876",
             "newPulseSurface(content,title,Vector3.zero,flow.Personal?.0013f:.00114f,1000,height)")
     require("RookInstructor", "root.pivot=Vector2.zero", "root.localScale=Vector3.one*.00142f",
-            "facing*newVector3(-.704f,.401f,1.60f)", "card.anchoredPosition=spatial?Vector2.zero:")
+            "card.anchoredPosition=spatial?Vector2.zero:")
     require("RookLessons/RookInstructor.Lesson", "newVector2(760,open?192:134)")
     require("Interface/PulseSurface", "root.sizeDelta=newVector2(w,h)", "root.localScale=Vector3.one*scale")
     require("Interface/FocusSurface", "canvas.sortingOrder=interactive?240:210")
@@ -45,11 +48,17 @@ def configure(tmp):
     # Use the original message choice, visibility accessors and panel pose.
     board=source("SpatialPanel")
     coach=source("RookInstructor")
+    # Use the actual headset card anchor, including when the companion changes sides.
+    offsets=re.findall(r"facing\s*\*\s*(new Vector3\([-0-9f.,\s]+\))",coach)
+    if len(offsets)!=1:
+        raise AssertionError("Recheck ROOK's world-space caption obstacle")
     policy=source("Acoustics/SoundPolicy")
     code=policy[policy.index("    internal static class Transcript"):policy.index("    internal static class ScoreRegion")]
     for name,text in [("SpatialPanel",board),("RookInstructor",coach)]:
         code+="partial class "+name+" {\n"
         code+=next(line for line in text.splitlines() if "internal RectTransform CaptionObstacle" in line)+"\n"
+        if name=="RookInstructor":
+            code+="        static Vector3 CaptionAnchor=>"+offsets[0]+";\n"
         if name=="SpatialPanel":
             code+=text[text.index("        public void Recenter()"):text.index("        void Update()")]
         code+="}\n"

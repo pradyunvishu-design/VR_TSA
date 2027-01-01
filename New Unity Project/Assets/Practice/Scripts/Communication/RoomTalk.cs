@@ -327,7 +327,7 @@ namespace First180.Practice
             if (connectionWaiting) AcknowledgeConnection();
             if (personal.Step(dt,true,room.encounter.Has("call"),false))
             {
-                if (room.TryAction("call")) Notify("Training line connected. Location shared in the simulation.");
+                if (room.TryAction("call")) Notify("Simulated call connected. Location shared.");
             }
             if (dial.Open && room.encounter.Has("call")) CloseControls();
             if (!phone.Pending || !CanCommunicate) return;

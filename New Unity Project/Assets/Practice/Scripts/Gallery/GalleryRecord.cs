@@ -6,7 +6,7 @@ namespace First180.Practice
     {
         static readonly string[] ItemNames = {
             "Protective gloves", "Pressure pad", "Windlass trainer",
-            "Training phone", "Dry gauze", "Observation card"
+            "Practice phone", "Dry gauze", "Observation card"
         };
         readonly int[] saved={-1,-1,-1,-1,-1};
         public int Count { get; private set; }

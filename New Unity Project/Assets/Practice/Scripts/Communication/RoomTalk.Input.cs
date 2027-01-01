@@ -115,8 +115,8 @@ namespace First180.Practice
             if (!dial.Start(room.EmergencyActive,room.encounter.Has("call") || personal.Pending))
             {
                 CloseControls();
-                Notify(!room.EmergencyActive ? "Training phone · No incident reported." :
-                    personal.Pending?"Training line connecting.":"Training line connected.");
+                Notify(!room.EmergencyActive ? "Practice phone · No incident reported." :
+                    personal.Pending?"Connecting simulated call…":"Simulated call connected.");
                 return;
             }
             UpdateChoices();
@@ -139,9 +139,9 @@ namespace First180.Practice
                     if (personal.Start(room.encounter.Has("call"),room.Visit.seed+3))
                     {
                         room.AcknowledgeSituation();
-                        room.encounter.Note("personal_call",room.elapsed,"Training line · "+room.Definition.location,
+                        room.encounter.Note("personal_call",room.elapsed,"Simulated call · "+room.Definition.location,
                             ActionKind.Communication);
-                        Notify("Connecting the training line…");
+                        Notify("Connecting simulated call…");
                     }
                     CloseControls();
                     return;

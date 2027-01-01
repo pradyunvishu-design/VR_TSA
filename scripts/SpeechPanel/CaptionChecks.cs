@@ -248,7 +248,7 @@ namespace First180.Practice
                     robot.card.SetPositionAndRotation(instructor,turn);
                 }
                 Console.WriteLine($"Crossing {shift.z:F2} m   {overlaps}/{count*2} eyes with overlap   upper bound {worst:F2}%   cleared {recalled} poses by recall");
-                Need(shift.z>.81f ? overlaps<=80 && worst<70 : overlaps==0,"unexpected turning coverage");
+                Need(overlaps==0,"unexpected turning coverage");
                 eye.rotation=Quaternion.Euler(5,28,0);
                 board.Recenter();
                 robot.Set(192);
@@ -260,7 +260,9 @@ namespace First180.Practice
         void Sweep(float height)
         {
             var home=new Vector3(-4.5f,height,2.25f);
-            foreach(var (panel,lesson) in new[]{(0,0),(472,0),(876,0),(876,134),(876,192),(0,192)})
+            // Arrival variants, assessment receipt, training debrief and active care.
+            foreach(int panel in new[]{0,472,558,566,652,600,700,876})
+            foreach(int lesson in new[]{0,134,192})
             {
                 eye.position=home;
                 eye.rotation=Quaternion.identity;
@@ -300,7 +302,7 @@ namespace First180.Practice
                 Travel(options.EyeHeight);
                 Sweep(options.EyeHeight);
             }
-            Need(poses==287820 && travel==20,"incomplete geometry sweep");
+            Need(poses==1151280 && travel==20,"incomplete geometry sweep");
             Console.WriteLine($"PASS {poses} poses, {eyes} stereo eye checks, {travel} travel returns, {checks} assertions");
             Console.WriteLine($"Home {same}, lower shift {poses-same-upper}, upper {upper}, centre gap ≥ {gap:F3} m, max centre angle {maxAngle:F1} degrees");
         }
