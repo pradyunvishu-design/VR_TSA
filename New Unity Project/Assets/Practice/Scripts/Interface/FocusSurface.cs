@@ -103,13 +103,18 @@ namespace First180.Practice
             var dir=root.InverseTransformVector(ray.direction);
             if (!PanelPoint.Hit(new Point3(from.x,from.y,from.z),new Point3(dir.x,dir.y,dir.z),
                 face.width,root.rect.height,out at)) return false;
-            end=root.TransformPoint(new Vector3(at.X,at.Y,0));
+            Vector3 contact=root.TransformPoint(new Vector3(at.X,at.Y,0));
+            if (!face.glass.Contains(face.glass.rectTransform.InverseTransformPoint(contact))) return false;
+            end=contact;
             for(int i=buttons.Length-1;i>=0;i--)
             {
                 var b=buttons[i];
                 if (!b || !b.isActiveAndEnabled) continue;
                 var t=b.transform as RectTransform;
-                if (!t || !t.rect.Contains(t.InverseTransformPoint(end))) continue;
+                if (!t) continue;
+                Vector2 local=t.InverseTransformPoint(end);
+                if (!t.rect.Contains(local)) continue;
+                if (b.TryGetComponent<RoundedFace>(out var tile) && !tile.Contains(local)) continue;
                 button=b;
                 break;
             }

@@ -80,6 +80,7 @@ namespace First180.Practice
             review.Compose(notice);
             ClearDesktopButtons();
             card = new PulseSurface(content, "Results", Vector3.zero, .001f, ReviewBoard.Width, ReviewBoard.Height);
+            card.Frame(2.5f, Color.Lerp(Hairline, Mint, .48f));
             foreach (var item in review.items)
             {
                 switch (item.face)

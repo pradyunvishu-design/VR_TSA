@@ -175,7 +175,7 @@ namespace First180.Practice
             if (note<0 || note>=FieldWingProgress.Count || Time.realtimeSinceStartup>=session.wingNoticeUntil) return;
             float w=Mathf.Min(740f,width-80f), h=84, x=left+(width-w)*.5f, y=HudHeight-174f;
             Panel(new Rect(x,y,w,h));
-            Fill(new Rect(x,y,4,h),accent);
+            Round(new Rect(x+8,y+20,3,h-40),accent,1.5f);
             Label(x+22,y+9,w-44,26,"Field note logged   "+session.wing.Logged+" / "+FieldWingProgress.Count,panelCaption);
             Label(x+22,y+37,w-44,h-42,FieldWingProgress.Note(note),smallStyle);
         }

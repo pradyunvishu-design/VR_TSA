@@ -101,8 +101,9 @@ namespace First180.Practice
         {
             bool band=r.width>=1599;
             if(band){ Fill(r,night);return; }
-            Round(r,ink,7);
-            Round(r,PulseSurface.Line,7,1f);
+            float radius=Mathf.Min(26f,Mathf.Min(r.width,r.height)*.32f);
+            Round(r,ink,radius);
+            Round(r,PulseSurface.Hairline,radius,1.25f);
         }
 
         enum Face { Row, Centre, Action, Tab, Quiet, Danger }
@@ -121,11 +122,13 @@ namespace First180.Practice
                 if(!selectable) color=PulseSurface.Deep;
                 else if(hot) color=role==Face.Action?Color.Lerp(accent,PulseSurface.Paper,down?.8f:.4f):
                     Color.Lerp(color==Color.clear?ink:color,accent,down?.32f:.14f);
-                Round(box,color,5);
+                bool circular=glyph>=0 && role==Face.Centre;
+                float radius=circular?h*.5f:Mathf.Min(16f,h*.30f);
+                Round(box,color,radius);
                 if (hot)
                 {
-                    float mark=Mathf.Min(48f,w*.42f);
-                    Round(new Rect(x+(w-mark)*.5f,y+h-4,mark,3),role==Face.Action?night:accent,1.5f);
+                    float mark=Mathf.Min(48f,w*(circular?.25f:.42f));
+                    Round(new Rect(x+(w-mark)*.5f,y+h-(circular?7:5),mark,3),role==Face.Action?night:accent,1.5f);
                 }
                 if (glyph>=0) Symbol(glyph,role==Face.Tab?x+26:x+w*.5f,y+h*.5f,hot?accent:PulseSurface.Paper);
             }
@@ -294,7 +297,7 @@ namespace First180.Practice
         {
             float y=(HudHeight-584)*.5f;
             Sheet(315,y,970,584);
-            Round(new Rect(327,y+12,304,560),night,5);
+            Round(new Rect(327,y+12,304,560),night,17);
             Label(351,y+41,254,54,"Training record",titleStyle);
             int mastered=0;
             foreach(int value in session.best) if(value==100) mastered++;
@@ -522,7 +525,7 @@ namespace First180.Practice
             Sheet(80,112,1440,672);
             var totals=ReviewTotals.Read(session.results,session.certification);
             bool passed=totals.practicePass;
-            Fill(new Rect(82,114,1436,62),plate);
+            Round(new Rect(82,114,1436,62),plate,16);
             Fill(new Rect(91,124,5,40),passed?accent:new Color(1f,.7f,.39f));
             Label(114,122,1340,44,totals.Title(session.certification)+
                 (session.certification?"  ·  practice assessment":""),titleStyle);
@@ -544,7 +547,7 @@ namespace First180.Practice
             for(int i=0;i<n;i++)
             {
                 var r=session.results[i];float y=372+i*42;
-                if(i%2==0) Fill(new Rect(103,y-2,1388,39),plate);
+                if(i%2==0) Round(new Rect(103,y-2,1388,39),plate,11);
                 Label(114,y,410,37,ScenarioCatalog.All[r.scenario].title);
                 Label(555,y,145,37,r.priority+"%");Label(740,y,145,37,r.diagnosis+"%");Label(915,y,130,37,r.quality+"%");
                 Label(1060,y,150,37,r.seconds.ToString("0.0")+"s");Label(1250,y,180,37,r.mistakes+(r.escalated?" / escalated":r.timedOut?" / timeout":""));
@@ -575,7 +578,7 @@ namespace First180.Practice
             float offset=(HudHeight-900f)*.5f;
             float top=102+offset;
             Sheet(223,top,1154,696);
-            Round(new Rect(236,top+13,278,670),night,11);
+            Round(new Rect(236,top+13,278,670),night,17);
             GUI.DrawTexture(new Rect(259,top+36,139,39),pulseWordmark,ScaleMode.ScaleToFit);
             string mode=session.certification?"Certification":scenarioId<0?"Training hub":"Training";
             Label(263,top+84,222,30,mode+"   /   Paused",smallStyle);
@@ -585,7 +588,7 @@ namespace First180.Practice
                 if (i==settingsPage)
                 {
                     var tab=new Rect(251,y,248,53);
-                    Round(tab,PulseSurface.RailPick);
+                    Round(tab,PulseSurface.RailPick,15);
                     Round(new Rect(303,y+47,48,3),accent,1.5f);
                     Symbol(i,277,y+26,accent);
                     Label(303,y+12,186,32,PracticeOptions.Sections[i],panelCaption);

@@ -96,10 +96,6 @@ namespace First180.Practice
         internal void Compose(string status = "")
         {
             items.Clear();
-            Block("Top edge", 0, 0, Width, 4, Accent);
-            Block("Left edge", 0, 0, 4, Height, Accent);
-            Block("Right edge", Width - 4, 0, 4, Height, Accent);
-            Block("Bottom edge", 0, Height - 4, Width, 4, Accent);
             items.Add(new BoardItem { name = "PULSE", face = BoardFace.Brand, x = 48, y = 36, w = 170, h = 47 });
             string chapter = recording ? "AUTOMATED REHEARSAL" :
                 !certification ? "Training review" : guide ? "Scoring" :

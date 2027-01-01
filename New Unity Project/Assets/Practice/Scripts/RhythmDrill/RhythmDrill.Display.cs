@@ -42,7 +42,7 @@ namespace First180.Practice
         void Build()
         {
             panel = new PulseSurface(transform, "CPR • cadence station", Vector3.zero, .001f, Width, Height);
-            panel.Frame("Rim", 2);
+            panel.Frame(2);
             panel.Strip("Practice desk", 27, 117, 410, 510, Rail);
             panel.Strip("Title rule", 28, 91, 1224, 2, Hairline);
             panel.Strip("Time track", 28, 91, 1224, 4, Deep);

@@ -17,7 +17,7 @@ namespace First180.Practice
         string lastCaption;
         readonly RawImage[] models=new RawImage[3];
         readonly int[] shown=new int[3];
-        Image plinth;
+        Image plinth, trayDivider;
         readonly bool[] stickCaptured=new bool[2], tiltUsed=new bool[2];
         int lastSkill=-1, lastRun=-1;
         float gripPromptUntil;
@@ -53,7 +53,7 @@ namespace First180.Practice
                 if(room.WorkspaceOpen) room.focusCare.StepBack();
                 else room.focusCare.Enter();
             },out trayAction);
-            tray.Strip("Divider",23,83,618,2,CareRule);
+            trayDivider=tray.Strip("Divider",23,83,618,2,CareRule);
             for(int i=0;i<3;i++)
             {
                 int direction=i-1;
@@ -88,19 +88,19 @@ namespace First180.Practice
             instrument.Strip("Scale",27,89,478,10,Hairline);
             if(!room.Assessment)
             {
-                instrument.Strip("Diagram backing",-152,0,152,193,Ink);
+                instrument.Strip("Diagram backing",-164,0,152,193,Ink);
                 var shape=new GameObject("Motion diagram",typeof(RectTransform),typeof(CanvasRenderer));
                 shape.layer=instrument.root.gameObject.layer;
                 var r=(RectTransform)shape.transform;
                 r.SetParent(instrument.root,false);
                 r.anchorMin=r.anchorMax=r.pivot=new Vector2(0,1);
                 r.sizeDelta=new Vector2(80,80);
-                r.anchoredPosition=new Vector2(-139,-35);
+                r.anchoredPosition=new Vector2(-151,-35);
                 r.localScale=Vector3.one*1.55f;
                 diagram=shape.AddComponent<TechniqueGraphic>();
                 diagram.raycastTarget=false;
                 targetBand=instrument.Strip("Target band",27,79,478,28,new Color32(65,145,109,255));
-                contactFill=instrument.Strip("Movement progress",0,185,1,8,Mint);
+                contactFill=instrument.Strip("Movement progress",26,178,1,6,Mint);
                 streak=instrument.Print("Run","",25,121,490,56,26,Dim);
             }
             needle=instrument.Strip("Marker",27,70,7,46,Paper);
@@ -136,7 +136,7 @@ namespace First180.Practice
             foldTray.gameObject.SetActive(focus.HasSupplies);
             foldTitle.gameObject.SetActive(focus.HasSupplies);
             trayAction.text=open ? "Step back" : "Focus";
-            stockHint.enabled=plinth.enabled=show;
+            stockHint.enabled=plinth.enabled=trayDivider.enabled=show;
             bool multiple=focus.DisplaySlot(1)>=0;
             bool pair=focus.DisplaySlot(-1)<0 && multiple;
             stockHint.text=Time.unscaledTime<gripPromptUntil || !multiple ?
@@ -243,7 +243,7 @@ namespace First180.Practice
             diagram.SetVerticesDirty();
             targetBand.rectTransform.anchoredPosition=new Vector2(27+478*skill.TargetMin,-79);
             ResizeBar(targetBand,478*(skill.TargetMax-skill.TargetMin));
-            ResizeBar(contactFill,532*skill.Progress);
+            ResizeBar(contactFill,480*skill.Progress);
             int run=skill.Streak*2+(skill.InZone?1:0);
             if(lastRun==run && lastCaption==diagram.path.caption) return;
             lastRun=run;
