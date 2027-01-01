@@ -70,7 +70,7 @@ namespace First180.Practice
                 room=FindAnyObjectByType<PracticeRoom>();
                 if (room) tools=room.GetComponent<TreatmentManager>();
             }
-            if (!room || room.Paused || room.result!=null || session.dashboard || session.loading ||
+            if (!room || room.Paused || room.DesktopRecordOpen || room.result!=null || session.dashboard || session.loading ||
                 (PracticeInput.Down(KeyCode.Escape) && !(room.Talk && room.Talk.OwnsInput)))
             {
                 LeaveWorld();

@@ -172,8 +172,8 @@ namespace UnityEngine
         public Vector3 center;
         public void Move(Vector3 delta) { }
     }
-    public class Shader : Object { public bool isSupported = true; }
-    public class Material : Object { public Shader shader; public Color color; public Material(Shader shader) { this.shader = shader; } }
+    public class Shader : Object { public bool isSupported = true; public int renderQueue = 4120; }
+    public class Material : Object { public int renderQueue; public Shader shader; public Color color; public Material(Shader shader) { this.shader = shader; } }
     public struct Color { public Color(float r, float g, float b) { } }
     public class MeshRenderer : Component
     {
@@ -184,7 +184,7 @@ namespace UnityEngine
     }
     public class LineRenderer : MeshRenderer
     {
-        public int positionCount;
+        public int positionCount, sortingOrder;
         public float startWidth, endWidth;
         public Color startColor, endColor;
         public void SetPosition(int i, Vector3 p) { }

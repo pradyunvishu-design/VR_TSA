@@ -39,6 +39,27 @@ static partial class PulseTests
         Check(Task(true,false,true) && card.Current==PanelMode.Decide,"Identify");
         card.Fold();
         Check(Task(true,false,false) && card.Current==PanelMode.Care,"Care");
+        Check(!card.CareDetails && !card.Findings,"Start care with the compact surface");
+        card.ToggleFindings();
+        Check(!card.Findings,"A compact card cannot secretly switch to the record");
+        card.ToggleDetails();
+        card.ToggleFindings();
+        Check(card.CareDetails && card.Findings,"Inspect the care record on demand");
+        Check(!card.Show(true,false,false,false,false,false,true,false,false,true),"Call replaces the care card");
+        Check(Task(true,false,false) && card.Findings,"Call preserves the open record");
+        Check(card.Show(true,true,false,false,false,false,true,false,false,false),"Pause while reading");
+        card.ToggleDetails();
+        Check(Task(true,false,false) && card.CareDetails && card.Findings,"Pause preserves the record");
+        card.Fold();
+        card.ToggleDetails();
+        card.Recall();
+        Check(card.Findings && card.CareDetails,"Recall restores the same card");
+        card.ToggleDetails();
+        Check(!card.CareDetails && !card.Findings,"Return to the active task");
+        card.ToggleDetails();
+        card.ToggleFindings();
+        Check(Task(true,true,false) && Task(true,false,false) && !card.CareDetails && !card.Findings,
+            "Changing patient clears the previous record and restores compact care");
         foreach(int rate in new[]{15,24,60,72,90,120,144})
         {
             ConfirmPress latch=default;

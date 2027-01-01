@@ -12,18 +12,26 @@ namespace First180.Practice
         SpatialButton choose, leave;
         Text chooseTitle, leaveTitle, handHint;
 
-        void BuildHandRow()
+        float trayWidth;
+
+        void BuildEquipment(float x,float y)
         {
+            trayWidth=card.width-2*x;
+            card.Strip("Equipment tray",x,y,trayWidth,116,Deep);
+            equipment=Fit("Equipment","",x+20,y+3,trayWidth-40,105,28,Paper);
+            fill=card.Strip("Contact time",x,y+110,1,6,Mint);
             choosingHands = false;
-            choose = Select("Hand poses","Hand poses",714,442,232,87,() => choosingHands = true,out chooseTitle);
-            leave = Select("Close poses","Back",782,466,178,70,() => choosingHands = false,out leaveTitle);
-            handHint = Fit("Grip hint","Grip a pose and hold it. Release to put your hand down.",
-                48,428,900,36,25,Mint);
+            choose = Select("Hand poses","Hand poses",x+trayWidth-246,y+13,232,84,() => choosingHands = true,out chooseTitle);
+            const float gap=8;
+            float step=(trayWidth+gap)/(poses.Length+1);
+            leave = Select("Close poses","Back",x+step*poses.Length,y+37,step-gap,72,() => choosingHands = false,out leaveTitle);
+            handHint = Fit("Grip hint","Hold the grip on a pose. Release to put your hand down.",
+                x+10,y,trayWidth-20,36,25,Mint);
             for (int i=0;i<poses.Length;++i)
             {
                 string label = TreatmentManager.HandLabel(i);
                 // A trigger click is never a substitute for gripping a pose.
-                poses[i] = Select("Grip "+label,label,40+185*i,466,178,70,() =>
+                poses[i] = Select("Grip "+label,label,x+step*i,y+37,step-gap,72,() =>
                     handHint.text = "Use the grip beside your middle finger and keep holding.",out poseTitles[i]);
             }
         }
@@ -34,7 +42,7 @@ namespace First180.Practice
             bool ready = !occupied && treatment;
             bool open = ready && choosingHands;
             equipment.gameObject.SetActive(!open);
-            float width = ready ? 635 : 880;
+            float width = trayWidth-(ready?285:40);
             if (equipment.rectTransform.sizeDelta.x != width)
                 equipment.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,width);
             Visible(choose,chooseTitle,ready && !open);

@@ -50,6 +50,7 @@ namespace First180.Practice
     public partial class PracticeRoom
     {
         public bool CaseOpen=>EmergencyActive;
+        internal bool DesktopRecordOpen=>false;
         public RoomTalk Talk;
         public void HoldForFocus(){Paused=true;}
         // The room fixtures have no instructor in the interaction lane.

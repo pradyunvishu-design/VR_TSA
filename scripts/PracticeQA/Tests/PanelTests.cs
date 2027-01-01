@@ -45,12 +45,12 @@ static partial class PulseTests
             }
             for(int i=0;i<12;i++) Sample(20+196*(i%3),172+108*(i/3),189,100);
             for(int i=0;i<7;i++) Sample(18,102+72*i,588,66);
-            Sample(512,13,94,64);
+            Sample(478,13,128,64);
             Sample(18,622,286,70);
             Sample(310,622,296,70);
         }
         foreach(var dir in new[]{-Vector3.UnitZ,Vector3.UnitY,new Vector3(float.NaN),
-            Vector3.UnitX*2000+Vector3.UnitZ,Vector3.UnitY*2000+Vector3.UnitZ})
+            new Vector3(0,0,float.PositiveInfinity),Vector3.UnitX*2000+Vector3.UnitZ,Vector3.UnitY*2000+Vector3.UnitZ})
             Check(!PanelPoint.Hit(-Vector3.UnitZ,dir,624,714,out _),"Off-surface input routed");
         for(int i=0;i<2;i++)
         {
@@ -65,6 +65,16 @@ static partial class PulseTests
             Check(!f.Busy(i),"Trigger stuck");
             f.Update(i,true,false,false,true,true);
             Check(f.Busy(i) && !f.Captured(i),"Menu grip leaked");
+            f.Update(i,false,true,true,true,false);
+            f.Update(i,false,true,false,false,false);
+            Check(f.Captured(i) && !f.Busy(1-i),"Overlapping trigger leaked when the menu grip ended");
+            f.Update(i,false,false,false,true,true);
+            Check(f.Busy(i) && !f.Captured(i),"Fresh grip leaked during release of a captured trigger");
+            f.Update(i,false,false,false,false,false);
+            Check(!f.Busy(i),"Release both controls restores world input");
+            f.Update(i,false,true,true,true,true);
+            Check(!f.Busy(i),"Clean world gesture swallowed");
+            f.Update(i,true,true,true,false,false);
             f.Cancel(i);
             Check(!f.Busy(i),"Lost controller did not reset");
         }

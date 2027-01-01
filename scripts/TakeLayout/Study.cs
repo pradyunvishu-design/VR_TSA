@@ -9,6 +9,7 @@ namespace First180.Practice
     // review selection, phone states and IMGUI calls come from project sources.
     internal sealed class PracticeSession
     {
+        public bool GalleryUnavailable=>false;
         public bool muted,testMode=false,dashboard=false,certification=false,loading,Presenting=false;
         public PracticeOptions options=new();
         public void ToggleMute()=>throw new Exception();
@@ -36,8 +37,18 @@ namespace First180.Practice
             Transcript.Read(place,seconds,true,true,status,Speaker,Caption,out title,out line);
         public static implicit operator bool(TalkState t)=>t!=null;
     }
+    static class PulseSurface
+    {
+        public static readonly Color Ink=Color.white, Deep=Ink, Dim=Ink, Mint=Ink, Paper=Ink, RailPick=Ink, Line=Ink;
+    }
     public partial class PracticeRoom
     {
+        static void Symbol(int glyph,float x,float y,Color tint) { }
+        static void Round(Rect rect, Color tint,float radius=9,float stroke=0) => GUI.DrawTexture(rect,Texture2D.whiteTexture);
+        static void PaintPanel(Rect rect) => GUI.DrawTexture(rect,Texture2D.whiteTexture);
+        bool CursorLocked=>false;
+        GUIStyle PaintButton(float x,float y,float w,float h,Face role,int glyph) =>
+            role==Face.Tab ? tabStyle : role==Face.Action ? actionButton : role==Face.Row ? buttonStyle : centreButton;
         internal PracticeSession session=new();
         internal TalkState Talk=new();
         internal bool Paused=true,EmergencyActive;

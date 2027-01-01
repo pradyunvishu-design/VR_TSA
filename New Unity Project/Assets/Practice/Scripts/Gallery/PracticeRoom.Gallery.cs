@@ -6,6 +6,7 @@ namespace First180.Practice
     public partial class PracticeRoom
     {
         bool galleryMenu, fieldGuideOpen;
+        internal bool DesktopRecordOpen => scenarioId<0 && session && !GalleryVisible && !session.dashboard;
         public GalleryStations Stations { get; private set; }
         internal bool GalleryVisible => Stations && Stations.ProgressReady && !galleryMenu && session && !session.GalleryUnavailable;
 
@@ -16,7 +17,13 @@ namespace First180.Practice
 
         internal void ToggleGallery()
         {
-            if (Stations && Stations.ProgressReady && !Suspended) galleryMenu=!galleryMenu;
+            if (!Stations || !Stations.ProgressReady || Suspended) return;
+            galleryMenu=!galleryMenu;
+            if (galleryMenu && !VRInteractionManager.Active)
+            {
+                if (!desktopPlayer) desktopPlayer=FindAnyObjectByType<PracticePlayer>();
+                if (desktopPlayer) desktopPlayer.ReleaseView();
+            }
         }
 
         void DrawOpenGallery(float left,float width)
@@ -28,7 +35,7 @@ namespace First180.Practice
             Panel(new Rect(left+24,24,205,61));
             GUI.DrawTexture(new Rect(left+35,29,183,51),pulseWordmark,ScaleMode.ScaleToFit);
             float side=left+width-246;
-            Panel(new Rect(side,24,222,61));
+            Panel(new Rect(side,24,222,124));
             if (Button(side+7,31,208,47,"H    Training record")) ToggleGallery();
             if (Button(side+7,94,208,47,fieldGuideOpen?"Close map":"Map & field guide")) fieldGuideOpen=!fieldGuideOpen;
             if (fieldGuideOpen) { DrawFieldGuide(left); DrawCampusMap(left); }
@@ -44,8 +51,8 @@ namespace First180.Practice
             float y=HudHeight-73;
             string tools=equipment ? "F   Inspect    Q   Return item" :
                 captured ? "Tab   Free cursor    E   Interact" : "Click   Select    Tab   Mouse look";
-            Panel(new Rect(left+272,y,1056,53));
-            Label(left+294,y+7,1012,39,"WASD   Walk    Shift   Brisk    Arrows   Walk / turn    "+tools+
+            Panel(new Rect(272,y,1056,53));
+            Label(294,y+7,1012,39,"WASD   Walk    Shift   Brisk    Arrows   Walk / turn    "+tools+
                 "    Esc   Settings",hintStyle);
             DrawInteractionHint();
         }
@@ -83,7 +90,7 @@ namespace First180.Practice
         {
             float x=left+28, y=385, w=315, h=Mathf.Max(360,HudHeight-385-85);
             Panel(new Rect(x,y,w,h));
-            Label(x+18,y+8,w-36,24,"CAMPUS MAP",panelCaption);
+            Label(x+18,y+8,w-36,24,"Campus map",panelCaption);
             Label(x+w-38,y+8,22,24,"N",panelCaption);
             const float xMin=-15f,xMax=15f,zMin=-36f,zMax=19f;
             float areaW=w-76, areaH=h-56;

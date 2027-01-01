@@ -46,10 +46,11 @@ def check(out):
         "using UnityEngine;\nnamespace First180.Practice { public partial class PracticeRoom {\n"
         + part("PracticeRoom.Care", "internal void CoachTechnique(", "public void Complete(")
         + part("PracticeRoom.UI", "internal string CurrentTrainingInstruction", "void DrawResult(")
-        + part("PracticeRoom", "internal void RepeatInstruction()", "public const string SearchPrompt")
+        + part("PracticeRoom", "internal void RepeatInstruction()", "internal void AskRook()")
+        + part("PracticeRoom", "void PresentInstruction(", "public const string SearchPrompt")
         + "} public partial class RookInstructor {\n"
         + part("RookInstructor", "public void Present(", "void Configure(")
-        + part("RookMotion/RookInstructor.World", "internal void Repeat()", "void OnDisable()")
+        + part("RookMotion/RookInstructor.World", "internal void Repeat()", "internal void Ask()")
         + "} }\n")
 
     files = fixture.FIXTURES["care"] + [

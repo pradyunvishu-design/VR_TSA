@@ -22,7 +22,7 @@ namespace First180.Practice
         TreatmentManager care;PracticeRoom room;
         readonly bool[] usingTool = new bool[2];
         LineRenderer leftRay,rightRay;
-        Material rayMaterial;
+        Material rayMaterial,panelRayMaterial;
         SpatialPanel panelUI;
         readonly SpatialButton[] hovered = new SpatialButton[2];
         readonly ControllerHands gloves = new ControllerHands();
@@ -90,18 +90,40 @@ namespace First180.Practice
         {
             room=FindAnyObjectByType<PracticeRoom>();care=room.GetComponent<TreatmentManager>();
             panelUI=room.GetComponent<SpatialPanel>();
-            rayMaterial = new Material(Resources.Load<Shader>("PracticePanelSurface")) {color = new Color(.2f,.85f,.8f)};
+            rayMaterial = new Material(Resources.Load<Shader>("PracticePanelSurface")) {color = new Color(.28f,.87f,.87f)};
+            // Personal panels render above the world. Only a ray used on that
+            // layer should render above the panel instead of vanishing behind it.
+            var ink=Resources.Load<Shader>("CommunicationSurface");
+            if (ink && ink.isSupported)
+                panelRayMaterial=new Material(ink){color=rayMaterial.color,renderQueue=ink.renderQueue+1};
             leftRay=Ray(leftHand);rightRay=Ray(rightHand);
             gloves.Hide(0, leftHand);
             gloves.Hide(1, rightHand);
             body=GetComponent<CharacterController>();
             landing=new LandingCursor(room,head,body);
         }
-        void OnDestroy() { landing?.Dispose(); if (rayMaterial) Destroy(rayMaterial); }
+        void OnDestroy()
+        {
+            landing?.Dispose();
+            if (rayMaterial) Destroy(rayMaterial);
+            if (panelRayMaterial) Destroy(panelRayMaterial);
+        }
+        void SetRayLayer(LineRenderer line,bool panel)
+        {
+            bool overlay=panel && panelRayMaterial;
+            var material=overlay ? panelRayMaterial : rayMaterial;
+            if (line.sharedMaterial==material) return;
+            line.sharedMaterial=material;
+            line.sortingOrder=overlay ? 241 : 0;
+        }
         LineRenderer Ray(Transform hand)
         {
-            var line=hand.gameObject.AddComponent<LineRenderer>();line.positionCount=2;line.startWidth=.007f;line.endWidth=.003f;
-            line.sharedMaterial=rayMaterial;line.startColor=line.endColor=new Color(.2f,.85f,.8f);return line;
+            var line=hand.gameObject.AddComponent<LineRenderer>();
+            line.positionCount=2;
+            line.startWidth=.0026f;
+            line.endWidth=.0018f;
+            line.sharedMaterial=rayMaterial;
+            return line;
         }
         void Update()
         {
@@ -299,11 +321,14 @@ namespace First180.Practice
             SpatialButton face=null;
             // A world gesture already in progress can cross a side card.
             // Only fresh presses on visible controls become UI actions.
-            bool side=!panelOnly && !conversation && panelUI && (!trigger || down || focus.Captured(index)) &&
+            bool side=!panelOnly && !conversation && panelUI && (!trigger || down || grab || focus.Captured(index)) &&
                 panelUI.SideControl(index,ray,out face,out point);
             if (!personal && !side && panelUI) panelUI.HideCursor(index);
             bool modal=personal || conversation || side;
-            focus.Update(index,modal,trigger,down,grip,grab);
+            // The first hand may close or rebuild a panel before the other ray
+            // is sampled. Consume simultaneous fresh presses on the old surface.
+            focus.Update(index,modal || selectedControl,trigger,down,grip,grab);
+            SetRayLayer(line,modal);
             if (!modal && !focus.Busy(index)) return false;
             if (care) care.CancelSurvey(index);
             if (personal) face=panelUI.PointControl(index,ray,out point);

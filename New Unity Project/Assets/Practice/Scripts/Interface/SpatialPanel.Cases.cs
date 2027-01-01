@@ -88,16 +88,40 @@ namespace First180.Practice
             Select("Hide panel","Hide   ·   B / Y to recall",506,754,454,82,()=>flow.Fold(),out _);
         }
 
+        void ToggleCareSize()
+        {
+            if (stage!=PanelMode.Care || room.Suspended) return;
+            flow.ToggleDetails();
+            // Replace the visible surface and its hit plane together. Keep the
+            // same world anchor so the player can look back to the same spot.
+            Build();
+        }
+
+        void BuildCompactCare()
+        {
+            card=new PulseSurface(content,"Patient care",Vector3.zero,.00114f,900,478);
+            card.RailStrip("Header",0,0,900,78);
+            card.Frame();
+            patientIdentity=Fit("Patient","",28,12,382,54,30,Mint,true);
+            taskTitle=Fit("Status","",418,12,454,54,26,Paper,false,TextAnchor.MiddleRight);
+            body=Fit("Details","",28,86,844,134,30,Paper);
+            BuildEquipment(28,228);
+            Select("Care details","Details",28,366,142,86,ToggleCareSize,out _,true);
+            Select("Review condition","Condition",180,366,172,86,room.ReviewDiagnosis,out _);
+            Select("Talk or use phone","Talk / phone",362,366,152,86,()=>room.Talk?.ToggleControls(),out _);
+            if (room.Assessment)
+                Select("Finish case and hand over",room.HandoffLabel,524,366,216,86,room.RequestHandoff,out handoffLabel);
+            else Button("Ask ROOK",524,366,216,86,room.AskRook);
+            Select("Hide panel","Hide\nB / Y",750,366,122,86,()=>flow.Fold(),out _);
+        }
+
         void BuildCare()
         {
             patientIdentity=Fit("Patient","",40,186,450,51,28,Mint,true);
             taskTitle=Fit("Status","",498,186,462,51,26,Dim,true,TextAnchor.MiddleRight);
             body=Fit("Details","",40,249,920,167,31,Paper,false,TextAnchor.UpperLeft);
-            card.Strip("Equipment tray",40,429,920,116,Deep);
-            equipment=Fit("Equipment","",60,432,880,105,28,Paper);
-            BuildHandRow();
-            fill=card.Strip("Contact time",40,539,1,6,Mint);
-            Select("View patient record","",40,573,453,77,()=>showingObservation=!showingObservation,out recordToggle);
+            BuildEquipment(40,429);
+            Select("View patient record","",40,573,453,77,()=>flow.ToggleFindings(),out recordToggle);
             Button("Change patient",507,573,453,77,room.ReviewPatient);
             Button("Review condition",40,663,453,77,room.ReviewDiagnosis);
             if (room.Assessment)
@@ -109,20 +133,28 @@ namespace First180.Practice
         void RefreshCare()
         {
             taskTitle.text=room.Assessment ? $"{room.elapsed:0} s    /    {room.Definition.timeLimit:0} s" : room.TrainingStepLabel;
-            body.text=showingObservation ? room.RecordedFinding : room.Assessment ?
+            body.text=flow.Findings ? room.RecordedFinding : room.Assessment ?
                 string.IsNullOrEmpty(room.feedback)?"Your actions are being recorded.":room.feedback :
                 room.CurrentTrainingInstruction;
-            recordToggle.text=showingObservation?"Back to task":"View patient record";
+            if (recordToggle) recordToggle.text=flow.Findings?"Back to task":"View patient record";
             if (handoffLabel) handoffLabel.text=room.HandoffLabel;
             string item=treatment && treatment.held ? treatment.held.name : "";
             string area=treatment?treatment.AimedArea:"";
-            if (!string.IsNullOrEmpty(area)) item+="    /    "+area;
-            RefreshHandRow(!string.IsNullOrEmpty(item) || treatment && treatment.Checking);
-            equipment.text=string.IsNullOrEmpty(item) ?
-                room.CoachHands ? "Choose Hand poses and grip the motion you want to practice." :
-                "Grip equipment or choose a hand pose. Trigger to use." :
-                item+"\n"+treatment.status;
-            ResizeBar(fill,treatment?920*Mathf.Clamp01(treatment.progress):0);
+            bool checking=treatment && treatment.Checking;
+            RefreshHandRow(item.Length!=0 || checking);
+            if (checking && item.Length==0) equipment.text="Checking patient";
+            else if (item.Length==0)
+                equipment.text=room.CoachHands ? "Choose Hand poses and grip a pose." :
+                    "Grip to pick up. Trigger to use.";
+            else
+            {
+                string status=treatment.status??"";
+                if (!string.IsNullOrEmpty(area)) item+="  ·  "+area;
+                if (status==body.text || status.Length==0) equipment.text=item;
+                else if (status.StartsWith(item,System.StringComparison.Ordinal)) equipment.text=status;
+                else equipment.text=item+"\n"+status;
+            }
+            ResizeBar(fill,treatment?trayWidth*Mathf.Clamp01(treatment.progress):0);
         }
 
         void BuildRecord()

@@ -8,7 +8,18 @@ partial class DesktopChecks
 {
     sealed record Rect(float x,float y,float width,float height);
     sealed record Color(float r,float g,float b);
-    sealed class TreatmentManager { }
+    enum Face { Row, Centre, Action, Tab, Quiet, Danger }
+    static class PulseSurface { public static readonly object Line=new(); }
+    static class Mathf
+    {
+        public static float Max(float a,float b)=>Math.Max(a,b);
+        public static float CeilToInt(float n)=>(int)Math.Ceiling(n);
+        public static float Clamp01(float n)=>Math.Clamp(n,0,1);
+    }
+    static void Round(Rect rect,object tint,float radius) { }
+    static object PaintButton(float x,float y,float w,float h,Face face,int glyph)=>null;
+    bool CursorLocked=>false;
+    sealed class TreatmentManager { public string status=""; }
     sealed class Channel
     {
         public bool open,closing;
@@ -45,10 +56,9 @@ partial class DesktopChecks
     readonly string[] patientLabels={"A","B","C"};
     readonly object buttonStyle=new(),smallStyle=new(),panelCaption=new(),titleStyle=new(),accent=new();
     (bool certification,int _) session;
-    readonly (int Mistakes,int _) encounter=(0,0);
+    readonly (int Mistakes,int Step,int RequiredSteps) encounter=(0,1,4);
     const string OrientationLabel="",LocationBrief="",PatientPanelIdentity="",SearchFindings="",
         observation="",RecordedFinding="",TrainingStepLabel="",CurrentTrainingInstruction="",feedback="",HandoffLabel="Hand off";
-    readonly object result=null;
     bool SelectingPatient,SelectingCondition,showingReassessment;
     bool CaseOpen=>true;
     bool RevisingPriority=>true;
@@ -70,9 +80,8 @@ partial class DesktopChecks
     void RequestHandoff()=>calls++;
     void RepeatInstruction()=>calls++;
     void AskRook()=>calls++;
-    void DrawResult()=>throw new Exception("Unexpected result");
     T GetComponent<T>() where T:new()=>new();
-    void DrawHandRow(TreatmentManager care)
+    void DrawHandRow(TreatmentManager care,float row=452)
     {
         if (Button(0,0,100,32,"Hand poses")) calls++;
     }
@@ -90,10 +99,10 @@ partial class DesktopChecks
         foreach(bool prior in new[]{false,true})
         foreach(bool exam in new[]{false,true})
         foreach(int channel in new[]{0,1,2})
-        foreach(int page in new[]{0,1,2})
+        foreach(int page in new[]{0,1,2,3})
         foreach(bool synthetic in new[]{false,true})
         {
-            var ui=new DesktopChecks {SelectingPatient=page==0, SelectingCondition=page==1, session=(exam,0)};
+            var ui=new DesktopChecks {SelectingPatient=page==0, SelectingCondition=page==1, careDetails=page==3, session=(exam,0)};
             ui.Talk.open=channel==1;
             ui.Talk.closing=channel==2;
             GUI.enabled=prior;
@@ -106,11 +115,12 @@ partial class DesktopChecks
                 bool allowed=prior && (button=="Talk command" || channel==0 && button!="No record");
                 GUI.click=button;
                 ui.showingReassessment=false;
+                ui.careDetails=page==3;
                 ui.calls=pings=0;
                 ui.Paint();
                 ++trials;
                 if (GUI.enabled!=prior || state!=allowed || pings!=(allowed?1:0) ||
-                    ui.calls+(ui.showingReassessment?1:0)!=pings)
+                    ui.calls+(ui.showingReassessment?1:0)+(ui.careDetails!=(page==3)?1:0)!=pings)
                     throw new Exception($"Parent gate leaked for {button}, mode {channel}, page {page}");
             }
             GUI.click="throw";

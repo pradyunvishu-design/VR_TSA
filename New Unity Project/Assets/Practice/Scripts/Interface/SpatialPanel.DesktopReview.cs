@@ -36,7 +36,7 @@ namespace First180.Practice
         {
             if (!DesktopReport)
             {
-                if (desktopHover) ClearHover();
+                if (desktopHover || neutral || keyboard) ClearHover();
                 RestoreLens();
                 return;
             }
@@ -83,9 +83,7 @@ namespace First180.Practice
                 keyboard = true;
             }
             var face = keyboard ? desktopActions[tab] :
-                overlay.Point(0, eye.ScreenPointToRay(pointer), out _);
-            overlay.Hide(0);
-            overlay.Hide(1);
+                overlay.MouseTarget(eye.ScreenPointToRay(pointer));
             if (desktopHover != face)
             {
                 if (desktopHover) desktopHover.SetHover(0, false);

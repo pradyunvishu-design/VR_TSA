@@ -7,17 +7,17 @@ namespace First180.Practice
     /// <summary>Fixed world-space lettering shared by the gallery, tabletop and wrist.</summary>
     internal sealed class PulseSurface
     {
-        internal static readonly Color Paper = new Color32(243,249,247,255);
-        internal static readonly Color Dim = new Color32(183,209,210,255);
-        internal static readonly Color Ink = new Color32(9,27,35,255);
-        internal static readonly Color Sea = new Color32(21,49,58,255);
-        internal static readonly Color Deep = new Color32(13,38,46,255);
-        internal static readonly Color Mint = new Color32(117,237,211,255);
+        internal static readonly Color Paper = new Color32(242,247,252,255);
+        internal static readonly Color Dim = new Color32(181,199,216,255);
+        internal static readonly Color Ink = new Color32(24,35,47,255);
+        internal static readonly Color Sea = new Color32(45,61,78,255);
+        internal static readonly Color Deep = new Color32(31,45,60,255);
+        internal static readonly Color Mint = new Color32(72,222,222,255);
         internal static readonly Color Brass = new Color32(248,201,132,255);
-        internal static readonly Color Hairline = new Color32(57,90,94,255);
-        internal static readonly Color Rail = new Color32(15,43,53,255);
-        internal static readonly Color RailPick = new Color32(24,61,71,255);
-        internal static readonly Color Line = new Color32(44,78,86,255);
+        internal static readonly Color Hairline = new Color32(70,92,110,255);
+        internal static readonly Color Rail = new Color32(17,28,40,255);
+        internal static readonly Color RailPick = new Color32(25,75,88,255);
+        internal static readonly Color Line = new Color32(56,76,94,255);
         internal readonly RectTransform root;
         internal readonly Canvas canvas;
         internal readonly Font type;
@@ -111,10 +111,10 @@ namespace First180.Practice
             fill.enabled=measure>0;
         }
 
-        /// <summary>Thin frame around the panel edge. Default is 3px mint.</summary>
-        internal void Frame(string name="Frame",float thickness=3f,Color? color=null)
+        /// <summary>Thin frame around the panel edge. Keep the outline quieter than a focused control.</summary>
+        internal void Frame(string name="Frame",float thickness=1.5f,Color? color=null)
         {
-            Color c=color??Mint;
+            Color c=color??Hairline;
             Strip(name+" top",0,0,width,thickness,c);
             Strip(name+" bottom",0,height-thickness,width,thickness,c);
             Strip(name+" left",0,0,thickness,height,c);

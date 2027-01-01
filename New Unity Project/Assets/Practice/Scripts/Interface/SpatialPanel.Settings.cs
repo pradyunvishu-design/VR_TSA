@@ -56,21 +56,19 @@ namespace First180.Practice
 
         void BuildSettings()
         {
-            var panel=new PulseSurface(content,"Personal settings",Vector3.zero,.00118f,1280,900);
-            panel.RailStrip("Sidebar",0,0,292,900,Deep);
-            panel.Strip("Sidebar edge",292,86,2,814,Line);
-            panel.RailStrip("Header",0,0,1280,86);
+            var panel=new PulseSurface(content,"Personal settings",Vector3.zero,.00118f,1280,832);
             panel.Frame();
-            panel.Picture("PULSE",22,22,132,42,pulseWordmark);
-            panel.Print("Title","Settings",168,22,280,42,34,Paper,true);
-            panel.Print("State","Paused",980,24,270,40,28,Mint,true,TextAnchor.MiddleRight);
+            panel.RailStrip("Sidebar",14,14,292,804,Rail);
+            panel.Picture("PULSE",42,42,154,44,pulseWordmark);
+            string mode=session.certification?"Certification":room.scenarioId<0?"Training hub":"Training";
+            panel.Print("State",mode+"   /   Paused",42,96,252,40,22,Dim);
             for (int i=0;i<tabs.Length;i++)
             {
                 int pageIndex=i;
-                float y=108+i*78;
-                tabs[i]=panel.Strip("Selection fill",22,y,248,68,RailPick);
-                panel.Strip("Selection bar",0,0,6,68,Mint).transform.SetParent(tabs[i].transform,false);
-                var nav=panel.Press(PracticeOptions.Sections[i],22,y,248,68,Color.clear,()=>
+                float y=166+i*84;
+                tabs[i]=panel.Strip("Selection fill",30,y,260,72,RailPick);
+                panel.Strip("Selection bar",0,0,5,72,Mint).transform.SetParent(tabs[i].transform,false);
+                var nav=panel.Press(PracticeOptions.Sections[i],30,y,260,72,Color.clear,()=>
                 {
                     if (selectionFrame==Time.frameCount || !room.Paused || session.loading) return;
                     selectionFrame=Time.frameCount;
@@ -79,30 +77,35 @@ namespace First180.Practice
                     RefreshSettings();
                 });
                 nav.GetComponent<Collider>().enabled=false;
-                tabLabels[i]=panel.Print("Section",PracticeOptions.Sections[i],44,y,210,68,28,Paper);
+                tabLabels[i]=panel.Print("Section",PracticeOptions.Sections[i],54,y,218,72,28,Paper);
             }
-            section=panel.Print("Page","",340,103,448,54,32,Paper,true);
-            panel.Print("Controls","Select a row or use – / +",800,104,408,52,23,Dim,false,TextAnchor.MiddleRight);
-            panel.Strip("Section rule",320,164,928,2,Line);
+            panel.Strip("Actions divider",42,434,236,2,Line);
+            muteLabel=Add("Toggle sound",30,466,260,72,26,()=>
+            {
+                room.CancelPauseDecision();
+                session.ToggleMute();
+            });
+            exitLabel=Add(room.PauseAction,30,550,260,72,26,room.PressPauseAction);
+            section=panel.Print("Page","",340,28,640,66,43,Paper,true);
+            Add("Close",1162,24,82,72,43,()=>room.TogglePause()).text="×";
+            panel.Strip("Section rule",340,110,904,2,Line);
             for (int i=0;i<PracticeOptions.Rows;++i)
             {
                 int row=i;
-                float y=181+i*97;
-                // Register the row first. FocusSurface checks front to back,
-                // so a hit on a stepper always performs exactly one change.
-                Click("Adjust "+row,320,y,912,84,Color.clear,()=>Change(row,1));
-                keys[i]=panel.Print("Preference","",340,y,416,84,30,Paper);
-                panel.Strip("Value chip",774,y+7,436,70,Deep);
-                Add("–",774,y+7,76,70,36,()=>Change(row,-1));
-                values[i]=panel.Print("Value","",854,y+7,276,70,28,Mint,true,TextAnchor.MiddleCenter);
-                Add("+",1134,y+7,76,70,36,()=>Change(row,1));
-                panel.Strip("Divider",320,y+90,912,2,Line);
+                float y=130+i*96;
+                // The stepper and label polygons never overlap. A press near the
+                // edge of the minus control must not advance in the other direction.
+                panel.Strip("Preference row",340,y,904,84,Deep);
+                Click("Adjust "+row,340,y,438,84,Color.clear,()=>Change(row,1));
+                keys[i]=panel.Print("Preference","",360,y,412,84,29,Paper);
+                Add("–",784,y+6,80,72,36,()=>Change(row,-1));
+                values[i]=panel.Print("Value","",870,y,276,84,28,Mint,true,TextAnchor.MiddleCenter);
+                Add("+",1152,y+6,80,72,36,()=>Change(row,1));
             }
-            panel.RailStrip("Explanation",320,695,912,171,Deep);
-            foot=panel.Print("Instructions","",344,705,864,151,26,Dim,false,TextAnchor.MiddleLeft,true);
-            Add("Resume",22,620,248,76,30,()=>room.TogglePause(),true);
-            muteLabel=Add("Toggle sound",22,708,248,68,24,session.ToggleMute);
-            exitLabel=Add(room.PauseAction,22,788,248,78,24,room.PressPauseAction);
+            foot=panel.Print("Instructions","",340,608,904,104,25,Dim,false,TextAnchor.MiddleLeft,true);
+            panel.Strip("Footer divider",340,722,904,2,Line);
+            panel.Print("Settings storage","Saved on this device.",340,738,578,72,25,Dim);
+            Add("Resume",980,738,264,72,30,()=>room.TogglePause(),true);
             overlay=FocusSurface.Mount(panel,true);
             RefreshSettings();
 
@@ -152,7 +155,8 @@ namespace First180.Practice
             }
             foot.color=room.AskingForConfirmation ? Brass : Dim;
             foot.text=room.AskingForConfirmation ? room.PauseQuestion : PracticeOptions.Details(room.settingsPage,true);
-            muteLabel.text=session.muted?"Enable sound":"Mute sound";
+            muteLabel.text=session.muted?"Unmute audio":"Mute audio";
+            exitLabel.color=room.AskingForConfirmation ? Brass : Paper;
             exitLabel.text=room.PauseAction;
         }
     }

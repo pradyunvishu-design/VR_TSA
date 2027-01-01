@@ -68,7 +68,7 @@ def methods():
         "void Paint(){",
         between(ui, "bool prior=GUI.enabled;", "DrawConversation();"),
         "DrawConversation();}",
-        between(ui, "void DrawCase()", "// Both displays identify"),
+        between(ui, "bool careDetails;", "// Both displays identify"),
         "}",
         "partial class SmokeChecks {",
         between(smoke, "bool ownsHost, documentCorrection;", "IEnumerator Exercise(PracticeSession"),

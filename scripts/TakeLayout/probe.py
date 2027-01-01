@@ -42,7 +42,10 @@ def adapter(folder):
     # Only the pause menu is in scope from the legacy HUD. Isolate its production
     # styles, helpers and body verbatim, without compiling unrelated scene systems.
     ui = read("PracticeRoom.UI")
-    pause = (ui[:ui.index("        void OnDestroy()")] +
+    # Keep real font, text and control layout. The probe supplies the drawing
+    # primitives, so it needs no GPU, mouse state or Unity matrix transforms.
+    pause = (ui[:ui.index("        static void Round(")] +
+             ui[ui.index("        enum Face "):ui.index("        GUIStyle PaintButton(")] +
              ui[ui.index("        static void Fill("):ui.index("        void OnGUI()")] +
              ui[ui.index("        internal int settingsPage;"):])
     out = folder/"Pause.cs"

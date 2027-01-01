@@ -22,6 +22,10 @@ namespace UnityEngine
         public static float Min(float a,float b)=>Math.Min(a,b);
         public static float Clamp01(float n)=>Math.Clamp(n,0,1);
     }
+    public record Color32(byte red,byte green,byte blue,byte alpha)
+    {
+        public static implicit operator Color(Color32 c)=>new(c.red/255f,c.green/255f,c.blue/255f,c.alpha/255f);
+    }
     public record Color(float r,float g,float b,float a=1) { public static Color white=new(1,1,1); }
     public record Rect(float x,float y,float w,float h);
     public record Vector3(float x,float y,float z=0);

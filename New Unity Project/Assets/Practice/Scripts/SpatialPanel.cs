@@ -24,7 +24,6 @@ namespace First180.Practice
         readonly Text[] recordNames = new Text[3];
         readonly Image[] selected = new Image[3];
         float nextRefresh;
-        bool showingObservation;
 
         void Start()
         {
@@ -90,7 +89,6 @@ namespace First180.Practice
             if (stage!=flow.Current)
             {
                 stage=flow.Current;
-                showingObservation=false;
                 Recenter();
                 Build();
             }
@@ -121,6 +119,12 @@ namespace First180.Practice
             fill=null;
             if (stage==PanelMode.Paused) { BuildSettings();return; }
             if (stage==PanelMode.Review) { BuildReview();return; }
+            if (stage==PanelMode.Care && !flow.CareDetails)
+            {
+                BuildCompactCare();
+                overlay=FocusSurface.Mount(card,true);
+                return;
+            }
             string chapter=stage==PanelMode.Hub ? "Training hub" :
                 room.Assessment ? "Certification  ·  "+(session.round+1)+" of 5" : "Training";
             string title=stage switch {
@@ -136,7 +140,12 @@ namespace First180.Practice
             card.RailStrip("Header",0,0,1000,90);
             card.Frame();
             card.Picture("PULSE",40,25,144,40,pulseWordmark);
-            Fit("Chapter",chapter,215,20,745,50,26,Mint,false,TextAnchor.MiddleRight);
+            if (stage==PanelMode.Care)
+            {
+                Fit("Chapter",chapter,214,20,456,50,26,Mint);
+                Select("Compact care","Compact",712,11,248,68,ToggleCareSize,out _);
+            }
+            else Fit("Chapter",chapter,215,20,745,50,26,Mint,false,TextAnchor.MiddleRight);
             Fit("Page title",title,40,100,920,60,43,Paper,true);
             card.Strip("Divider",40,170,920,2,Line);
             switch(stage)

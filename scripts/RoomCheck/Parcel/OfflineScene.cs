@@ -186,12 +186,12 @@ namespace UnityEngine
         public Rendering.ReflectionProbeUsage reflectionProbeUsage;
         public Rendering.LightProbeUsage lightProbeUsage;
     }
-    public class Shader : Object { }
+    public class Shader : Object { public bool isSupported = true; public int renderQueue = 4120; }
     public struct Color { public Color(float r, float g, float b) { } }
-    public class Material : Object { public Material(Shader shader) { } public Color color; }
+    public class Material : Object { public int renderQueue; public Material(Shader shader) { } public Color color; }
     public class LineRenderer : Component
     {
-        public int positionCount;
+        public int positionCount, sortingOrder;
         public float startWidth,endWidth;
         public Color startColor,endColor;
         public Material sharedMaterial;

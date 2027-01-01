@@ -19,15 +19,15 @@ namespace First180.Practice
                     Label(48,300,390,height,message,textStyle);
                 }
                 Panel(new Rect(28,193,430,59));
-                if (Button(35,200,214,45,"C   Talk    /    Hold V")) Talk.ToggleControls();
+                if (Button(35,200,214,45,session.voiceInput?"C   Talk   /   Hold V":"C   Talk")) Talk.ToggleControls();
                 if (Button(255,200,196,45,"T   Training phone")) Talk.OpenPhone();
                 return;
             }
             // Keyboard shortcuts and clicks call the same listener-bound actions as speech.
             float x=28;
             Panel(new Rect(x,193,430,458));
-            Fill(new Rect(x,193,430,3),accent);
-            Label(x+18,202,283,36,Talk.dial.Open?"SIMULATION ONLY":Talk.Recipient,panelCaption);
+            Fill(new Rect(x+18,242,394,1),PulseSurface.Line);
+            Label(x+18,202,283,36,Talk.dial.Open?"Practice phone":Talk.Recipient,panelCaption);
             if (Button(x+300,202,115,36,"C   Close"))
             {
                 Talk.CloseControls();
@@ -50,7 +50,7 @@ namespace First180.Practice
             {
                 Label(x+25,268,370,63,"Where is the emergency?",titleStyle);
                 Label(x+25,336,370,62,Definition.location,textStyle);
-                if (Button(x+18,463,393,68,"Enter   Share location in simulation")) Talk.Keypad(11);
+                if (Button(x+18,463,393,68,"Enter    Share location in simulation",true,Face.Action)) Talk.Keypad(11);
             }
             else
             {
@@ -58,7 +58,7 @@ namespace First180.Practice
                 for(int i=0;i<12;i++)
                 {
                     int key=RoomTalk.KeyAt(i);
-                    if (Button(x+16+(i%3)*134,315+(i/3)*65,129,57,RoomTalk.PadText(key)))
+                    if (Button(x+16+(i%3)*134,315+(i/3)*65,129,57,RoomTalk.PadText(key),true,key==11?Face.Action:Face.Centre))
                     {
                         Talk.Keypad(key);
                         return;

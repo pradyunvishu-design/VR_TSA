@@ -48,6 +48,54 @@ static partial class PulseTests
         Check(RookGuide.ArrivalSpin(0,true)==0 && RookGuide.ArrivalSpin(.9f,false)==0 &&
             RookGuide.ArrivalSpin(0,false)==360f && RookGuide.ArrivalSpin(.45f,false)>0 &&
             RookGuide.ArrivalSpin(.45f,false)<360f,"Arrival spin eases out and respects reduced motion");
+        // The same carrier persists through captions, talk, teleport and the
+        // result screen. Each visible frame advances it exactly once.
+        foreach(int hz in new[]{12,24,30,60,72,90,120,144})
+        foreach(bool mastered in new[]{false,true})
+        foreach(bool reduced in new[]{false,true})
+        {
+            var motion=new RookTurns();
+            for (int phase=0;phase<2;phase++)
+            {
+                float previous=360f;
+                for (int frame=0;frame<hz*4;frame++)
+                {
+                    motion.Advance(1f/hz,reduced,phase==1,mastered);
+                    if (!reduced && (phase==0 || mastered))
+                    {
+                        Check(motion.Remaining<=previous && previous-motion.Remaining<60f,
+                              "Carrier skipped or reversed a spin frame");
+                        if(frame==0) Check(motion.Remaining==360f,"Start of full turn");
+                        previous=motion.Remaining;
+                    }
+                    else Check(motion.Remaining==0f,"Unexpected spin");
+                }
+                Check(motion.Remaining==0f,"The companion settles");
+            }
+            Check(motion.Arrivals==(reduced?0:1) && motion.Victories==(!reduced && mastered?1:0),
+                  "One arrival and one optional victory per visit");
+        }
+        var interrupted=new RookTurns();
+        interrupted.Advance(.01f,false,false,false);
+        interrupted.Advance(.01f,true,false,false);
+        interrupted.Advance(.01f,false,false,false);
+        Check(interrupted.Remaining==0f && interrupted.Arrivals==1,"Reduced motion cancels a turn permanently");
+        foreach (float aspect in new[]{4f/3,1.6f,16f/9,21f/9,32f/9})
+        foreach (bool result in new[]{false,true})
+        {
+            float tan=MathF.Tan(35f*MathF.PI/180f)*aspect, half=MathF.Atan(tan);
+            int visible=0;
+            for(int slot=0;slot<RookGuide.Options;slot++)
+            {
+                var a=RookGuide.PanelCandidate(slot,half,1.6f,result,false);
+                if (!RookGuide.Clear(a,Vector3.Zero,half)) continue;
+                float screenX=.5f+.5f*a.X/(a.Z*tan);
+                Check(result ? screenX>.09f && screenX<.18f : screenX>.34f && screenX<.37f,
+                      "Robot obscured by panel");
+                visible++;
+            }
+            Check(visible>=2,"No alternate desktop station beside a menu");
+        }
         var drift=RookGuide.HoverDrift(1.4f);
         Check(drift.Length()<.09f && RookGuide.HoverDrift(float.NaN)==Vector3.Zero,"Hover stays on station");
         for (int scene=0; scene<5; scene++)

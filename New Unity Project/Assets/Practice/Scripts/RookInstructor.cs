@@ -42,14 +42,22 @@ namespace First180.Practice
             group.blocksRaycasts = false;
             group.interactable = false;
             card = Element("Guidance", root.transform, 0, 0, 760, 134);
-            card.gameObject.AddComponent<Image>().color = new Color(.025f, .075f, .095f, .97f);
+            var background = card.gameObject.AddComponent<Image>();
+            background.color = new Color32(24,35,47,249);
+            background.raycastTarget = false;
+            var rail = Element("Accent", card, 0, 0, 4, 0);
+            rail.anchorMax = Vector2.up;
+            var line = rail.gameObject.AddComponent<Image>();
+            line.color = new Color32(72,222,222,255);
+            line.raycastTarget = false;
             portrait = Element("Heart robot", card, 8, 5, 124, 124).gameObject.AddComponent<RawImage>();
+            portrait.raycastTarget = false;
             var atlas = Resources.Load<Texture2D>("RookAnimation");
             animatedPortrait = atlas && atlas.width == FramePixels * FramesPerGesture && atlas.height == FramePixels * AtlasRows;
             portrait.texture = animatedPortrait ? atlas : Resources.Load<Texture2D>("RookInstructor");
             UpdatePortrait();
             title = Label("Instructor", 98, 19, 26);
-            title.color = new Color(.45f, .96f, .83f);
+            title.color = new Color32(72,222,222,255);
             title.fontStyle = FontStyle.Bold;
             title.text = "ROOK";
             caption = Label("Instruction", 9, 22, 84);
@@ -90,10 +98,10 @@ namespace First180.Practice
             TrackCheckCue(cue);
             title.text = cue switch
             {
-                RookGesture.Correct => "ROOK    /    TRY AGAIN",
-                RookGesture.Celebrate => "ROOK    /    WELL DONE",
-                RookGesture.Attend => "ROOK    /    OBSERVE",
-                _ => "ROOK    /    TRAINING"
+                RookGesture.Correct => "ROOK   ·   Try again",
+                RookGesture.Celebrate => "ROOK   ·   Well done",
+                RookGesture.Attend => "ROOK   ·   Observe",
+                _ => "ROOK   ·   Training"
             };
             Respond(cue);
             elapsed = 0;
@@ -172,6 +180,8 @@ namespace First180.Practice
                 && (!room.Talk || !room.Talk.ControlsOpen)
                 && !room.Suspended && elapsed < duration;
             canvas.enabled = visible;
+            // The guide remains in the room when text expires or Talk takes
+            // focus. A finished case freezes care, but leaves the debrief live.
             CompanionTick(visible);
             ShowTechnique(visible);
             if (!visible) return;

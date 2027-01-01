@@ -10,9 +10,14 @@ namespace First180.Practice
         TreatmentManager care;
         RookGesture pending;
         Transform focus;
-        Vector3 perch;
-        bool needsAnchor, pointing, arriving, perched;
-        float nextCheck, arriveAge, hoverClock;
+        Vector3 perch, stationOrigin;
+        bool pointing, perched, showingResult, talking;
+        float nextCheck, hoverClock;
+        Quaternion bearing;
+        RookTurns turns;
+        public int ArrivalPlays => turns.Arrivals;
+        public int VictoryPlays => turns.Victories;
+        public float SpinDegreesRemaining => turns.Remaining;
         int briefBeat;
         public RookMotion Companion => motion;
         public RookGesture Response => pending;
@@ -37,6 +42,8 @@ namespace First180.Practice
             nextCheck=0;
             if (!motion) return;
             motion.ReducedMotion=session.reducedMotion;
+            if (room.result != null && room.result.completed && room.result.score < 100)
+                cue = RookGesture.Attend;
             motion.Cue(cue,cue==RookGesture.Celebrate?3.5f:1.85f);
         }
 
@@ -66,7 +73,7 @@ namespace First180.Practice
 
         void OnDisable()
         {
-            if (robot) robot.gameObject.SetActive(false);
+            Park();
             if (canvas) canvas.enabled=false;
         }
 
@@ -77,124 +84,164 @@ namespace First180.Practice
                 room.SelectingPatient,room.SelectingCondition,visit.SelectedPatient,visit.NextAction,room.Suspended)) return null;
             string action=visit.NextAction;
             if (action=="monitor") return null;
-            if (action=="epinephrine" && care.HasPersonalDevice && !care.held)
+            if (action=="epinephrine" && care.HasPersonalDevice && care.PersonalTrainer && !care.held)
                 return care.PocketOpen ? care.PersonalTrainer.transform : care.ZipTarget;
             var site=care.SiteFor(visit.SelectedPatient,action);
             return site && site.isActiveAndEnabled ? site.transform : null;
         }
 
-        void CompanionTick(bool visible)
+        void Park()
+        {
+            if (robot && robot.gameObject.activeSelf) robot.gameObject.SetActive(false);
+            perched=false;
+        }
+
+        void CompanionTick(bool captionVisible)
         {
             if (!motion || !robot) return;
             motion.Paused=room.Paused;
             motion.ReducedMotion=session.reducedMotion;
-            if (!visible || session.certification || !Camera.main)
+            var eye=Camera.main;
+            if (!eye || session.certification || session.loading || session.dashboard ||
+                session.landingPreview || room.Paused)
             {
-                if (robot.gameObject.activeSelf) robot.gameObject.SetActive(false);
-                needsAnchor=true;
-                perched=arriving=false;
+                Park();
+                nextCheck=0;
                 return;
             }
-            var eye=Camera.main;
-            var head=eye.transform;
+
+            bool finished=room.result!=null;
+            bool conversation=room.Talk && room.Talk.ControlsOpen;
+            bool changed=finished!=showingResult || conversation!=talking;
+            showingResult=finished;
+            talking=conversation;
             float dt=Time.unscaledDeltaTime;
-            hoverClock+=dt;
-            float distance=(robot.position-head.position).sqrMagnitude;
-            if (needsAnchor || Time.unscaledTime>=nextCheck || distance<1.24f*1.24f)
+            var head=eye.transform;
+            Vector3 toRobot=robot.position-head.position;
+            // React to snap turns and travel immediately. The more expensive
+            // room and patient clearance tests need only run around 7 Hz.
+            if (changed || Time.unscaledTime>=nextCheck ||
+                perched && (toRobot.sqrMagnitude<1.24f*1.24f || Vector3.Dot(head.right,toRobot)>-.32f))
             {
                 nextCheck=Time.unscaledTime+.14f;
-                Vector3 forward=Vector3.ProjectOnPlane(head.forward,Vector3.up);
-                if (forward.sqrMagnitude<.001f) forward=Vector3.Cross(head.right, Vector3.up);
-                if (forward.sqrMagnitude<.001f) { robot.gameObject.SetActive(false); perched=false; return; }
-                Quaternion gaze=Quaternion.LookRotation(forward.normalized,Vector3.up);
-                var target=Landmark();
-                bool hasTarget=target && target.gameObject.activeInHierarchy;
-                Vector3 protectedPoint=hasTarget ? target.position :
-                    room.EmergencyActive && room.patients.Length>0 && room.patients[0] ?
-                        room.patients[0].transform.position+Vector3.up*1.24f : head.position;
-                Axis relative=Local(protectedPoint);
-                float half=spatial ? .83f : Mathf.Atan(Mathf.Tan(.5f*eye.fieldOfView*Mathf.Deg2Rad)*eye.aspect);
-                // Hold a station like a Ghost or BD-1. Re-pick only when that
-                // perch would sit in the working lane, too close, or blocked.
-                bool keep=perched && robot.gameObject.activeSelf && Safe(perch);
-                if (!keep)
+                var target=captionVisible ? Landmark() : null;
+                if (target && !target.gameObject.activeInHierarchy) target=null;
+                if (!FindStation(eye,target)) { Park(); return; }
+                if (focus!=target || !target)
                 {
-                    perched=false;
-                    robot.gameObject.SetActive(false);
-                    for(int i=0;i<RookGuide.Options;i++)
-                    {
-                        var p=RookGuide.Candidate(i,half,head.position.y);
-                        var aim=head.position+gaze*new Vector3(p.X,p.Y,p.Z);
-                        if (!Safe(aim)) continue;
-                        perch=aim;
-                        perched=true;
-                        arriving=!session.reducedMotion;
-                        arriveAge=0f;
-                        Vector3 from=aim-Vector3.up*.38f;
-                        robot.SetPositionAndRotation(from,Quaternion.LookRotation(aim-head.position));
-                        robot.gameObject.SetActive(true);
-                        if (pending is RookGesture.Attend or RookGesture.Explain)
-                            motion.Cue(RookGesture.Celebrate,1.2f);
-                        break;
-                    }
-                }
-                needsAnchor=false;
-                if (focus!=target || !hasTarget)
-                {
-                    if (pointing) motion.Cue(RookGesture.Attend);
+                    if (pointing && motion.CurrentGesture==RookGesture.Point) motion.Cue(RookGesture.Attend);
                     focus=target;
                     pointing=false;
                 }
-                if (!pointing && hasTarget && robot.gameObject.activeSelf && elapsed>1.25f &&
-                    relative.Z>.1f && Vector3.Distance(robot.position,target.position)<4f)
+                if (!pointing && target && elapsed>1.25f && duration-elapsed>.35f &&
+                    Vector3.Dot(head.forward,target.position-head.position)>.1f &&
+                    Vector3.Distance(robot.position,target.position)<4f)
                 {
                     motion.PointAt(target,Mathf.Min(3.5f,duration-elapsed));
                     pointing=true;
                 }
+            }
+            if (!perched) return;
 
-                Axis Local(Vector3 v)
-                {
-                    Vector3 a=Quaternion.Inverse(gaze)*(v-head.position);
-                    return new Axis(a.x,a.y,a.z);
-                }
-                bool Safe(Vector3 v)
-                {
-                    if (!RookGuide.Clear(Local(v),relative,half)) return false;
-                    Vector3 viewport=eye.WorldToViewportPoint(v);
-                    if (viewport.z<=0f || viewport.y<.12f || viewport.y>.88f) return false;
-                    int mask=Physics.DefaultRaycastLayers;
-                    return !Physics.CheckSphere(v,RookGuide.Radius,mask,QueryTriggerInteraction.Ignore) &&
-                        !Physics.Linecast(head.position,v,mask,QueryTriggerInteraction.Ignore);
-                }
-            }
-            if (!robot.gameObject.activeSelf) return;
+            bool reduced=session.reducedMotion;
+            turns.Advance(dt,reduced,finished,finished && room.result.score==100);
             Vector3 hover=perch;
-            if (!session.reducedMotion && perched)
+            if (!reduced)
             {
-                Vector3 away=Vector3.ProjectOnPlane(perch-head.position,Vector3.up);
-                Vector3 right=away.sqrMagnitude>.001f ? Vector3.Cross(Vector3.up,away.normalized) : head.right;
+                hoverClock+=dt;
                 var drift=RookGuide.HoverDrift(hoverClock);
-                hover=perch+right*drift.X+Vector3.up*drift.Y+away.normalized*drift.Z;
+                hover+=head.right*drift.X+Vector3.up*drift.Y+head.forward*drift.Z;
+                // The turn also lifts the body a little without entering the work area.
+                float arc=Mathf.Sin(turns.Remaining*Mathf.Deg2Rad*.5f);
+                hover+=Vector3.up*(arc*.065f);
             }
-            if (arriving)
+            robot.position=reduced ? perch : Vector3.Lerp(robot.position,hover,1f-Mathf.Exp(-7f*dt));
+
+            // The rig faces local -Z. Hold a separate neutral bearing so that
+            // shortest-path interpolation cannot swallow the full 360° turn.
+            // RookPose handles the head and arm tracking for the remaining arc.
+            Vector3 back=robot.position-head.position;
+            if (pointing && focus && motion.CurrentGesture==RookGesture.Point)
+                back=Vector3.RotateTowards(back,robot.position-focus.position,.62f,0f);
+            Quaternion look=Quaternion.LookRotation(back);
+            bearing=reduced ? look : Quaternion.Slerp(bearing,look,1f-Mathf.Exp(-7f*dt));
+            robot.rotation=Quaternion.AngleAxis(turns.Remaining,Vector3.up)*bearing;
+        }
+
+        bool FindStation(Camera eye,Transform target)
+        {
+            var head=eye.transform;
+            Quaternion gaze=head.rotation;
+            Quaternion inverse=Quaternion.Inverse(gaze);
+            float half=spatial ? .83f : Mathf.Atan(Mathf.Tan(.5f*eye.fieldOfView*Mathf.Deg2Rad)*eye.aspect);
+            Axis tool=target ? Local(target.position) : default;
+            Axis face=default, hands=default;
+            if (!showingResult && room.EmergencyActive && room.patients.Length>0 && room.patients[0])
             {
-                arriveAge+=dt;
-                float t=Mathf.Clamp01(arriveAge/.9f);
-                t*=t*(3f-2f*t);
-                robot.position=Vector3.Lerp(perch-Vector3.up*.38f,hover,t);
-                if (arriveAge>=.9f) arriving=false;
+                Vector3 origin=room.patients[0].transform.position;
+                face=Local(origin+Vector3.up*1.55f);
+                hands=Local(origin+Vector3.up*.99f);
             }
-            else robot.position=Vector3.Lerp(robot.position,hover,1f-Mathf.Exp(-4.2f*dt));
-            var lookTarget=Landmark();
-            Vector3 face;
-            if (elapsed<2.1f) face=robot.position-head.position;
-            else if (lookTarget) face=robot.position-lookTarget.position;
-            else face=-Vector3.ProjectOnPlane(head.forward,Vector3.up);
-            if (face.sqrMagnitude<.001f) face=robot.position-head.position;
-            Quaternion look=Quaternion.LookRotation(face.normalized);
-            if (arriving) look=Quaternion.AngleAxis(RookGuide.ArrivalSpin(arriveAge,session.reducedMotion),Vector3.up)*look;
-            robot.rotation=session.reducedMotion ? look :
-                Quaternion.Slerp(robot.rotation,look,1f-Mathf.Exp(-4.5f*dt));
+            // Keep a world anchor while it stays beside the player. During
+            // conversation leave the left menu free. At debrief use the margin.
+            bool sideMenu=!spatial && !showingResult && (talking || room.Talk && room.Talk.CaptionsVisible);
+            if (perched)
+            {
+                // Walk alongside the learner. Ignore a small lean, and slide
+                // toward the next clear station without chasing head rotation.
+                Vector3 travel=Vector3.ProjectOnPlane(head.position-stationOrigin,Vector3.up);
+                if (Safe(perch))
+                {
+                    if (!session.reducedMotion && travel.sqrMagnitude>.04f && travel.sqrMagnitude<1.21f &&
+                        Safe(perch+travel))
+                    {
+                        perch+=travel;
+                        stationOrigin=head.position;
+                    }
+                    return true;
+                }
+            }
+            for(int i=0;i<RookGuide.Options;i++)
+            {
+                var p=showingResult || sideMenu
+                    ? RookGuide.PanelCandidate(i,half,head.position.y,showingResult,spatial)
+                    : RookGuide.Candidate(i,half,head.position.y);
+                Vector3 aim=head.position+gaze*new Vector3(p.X,p.Y,p.Z);
+                if (!Safe(aim)) continue;
+                perch=aim;
+                stationOrigin=head.position;
+                perched=true;
+                bearing=Quaternion.LookRotation(aim-head.position);
+                robot.SetPositionAndRotation(perch,bearing);
+                if (!robot.gameObject.activeSelf) robot.gameObject.SetActive(true);
+                return true;
+            }
+            return false;
+
+            Axis Local(Vector3 point)
+            {
+                Vector3 v=inverse*(point-head.position);
+                return new Axis(v.x,v.y,v.z);
+            }
+
+            bool Safe(Vector3 point)
+            {
+                Axis local=Local(point);
+                if (!RookGuide.Clear(local,tool,half) ||
+                    face.Z>0 && !RookGuide.Clear(local,face,half) ||
+                    hands.Z>0 && !RookGuide.Clear(local,hands,half)) return false;
+                var view=eye.WorldToViewportPoint(point);
+                if (view.z<=0f || view.y<.16f || view.y>.84f) return false;
+                if (!spatial)
+                {
+                    if (showingResult && (view.x>.18f || view.x<.09f)) return false;
+                    if (sideMenu && view.x<.34f) return false;
+                    if (!showingResult && (view.y<.40f || view.y>.63f)) return false;
+                }
+                int mask=Physics.DefaultRaycastLayers;
+                return !Physics.CheckSphere(point,RookGuide.Radius,mask,QueryTriggerInteraction.Ignore) &&
+                    !Physics.Linecast(head.position,point,mask,QueryTriggerInteraction.Ignore);
+            }
         }
     }
 }

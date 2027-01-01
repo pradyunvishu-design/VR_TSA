@@ -10,6 +10,8 @@ namespace First180.Practice
         internal PanelMode Current { get; private set; }
         internal bool Personal => Current is PanelMode.Paused or PanelMode.Recorded or PanelMode.Review;
         internal bool Folded { get; private set; }
+        internal bool CareDetails { get; private set; }
+        internal bool Findings { get; private set; }
         PanelMode work;
         internal bool Show(bool xr,bool paused,bool dashboard,bool recorded,bool hub,bool gallery,
             bool incident,bool searching,bool diagnosis,bool occupied)
@@ -22,6 +24,7 @@ namespace First180.Practice
             {
                 work=mode;
                 Folded=false;
+                CareDetails=Findings=false;
             }
             return xr && (Personal || !occupied && !(hub && gallery) && !Folded);
         }
@@ -30,6 +33,16 @@ namespace First180.Practice
             if (Current is PanelMode.Arrive or PanelMode.Triage or PanelMode.Decide or PanelMode.Care) Folded=true;
         }
         internal void Recall()=>Folded=false;
+        internal void ToggleDetails()
+        {
+            if (Current!=PanelMode.Care || Folded) return;
+            CareDetails=!CareDetails;
+            Findings=false;
+        }
+        internal void ToggleFindings()
+        {
+            if (Current==PanelMode.Care && CareDetails && !Folded) Findings=!Findings;
+        }
     }
 
     // The case handoff and the pause screen each own a separate instance.

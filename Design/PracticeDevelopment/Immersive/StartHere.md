@@ -1,8 +1,8 @@
 # PULSE • Start here
 
-**AI-assisted practice branch, 1 January 2027 UTC** · [16 Mac Unity captures](MacReview/PULSE-Unity-Mac.pdf) · [Play Mode checks](MacReview/PlayMode.txt) · [Illustrated report](../ScenarioRoutines/PULSE-development-report.pdf) · [Full screenshot archive](../ExpandedVenues/PULSE-documentation-and-screenshots.zip) · [Change log](Checkpoints.md)
+**AI-assisted practice branch, 1 January 2027 UTC** · [New panels and ROOK in motion](PanelReview/README.md) · [16 Mac Unity captures](MacReview/PULSE-Unity-Mac.pdf) · [Latest Play Mode checks](PanelReview/PlayMode.txt) · [Illustrated report](../ScenarioRoutines/PULSE-development-report.pdf) · [Full screenshot archive](../ExpandedVenues/PULSE-documentation-and-screenshots.zip) · [Change log](Checkpoints.md)
 
-The first challenge is noticing when an everyday activity turns into an emergency. Pick a location in the gallery, follow a customer or worker and look for a change. In Training, ROOK waits for a view of the incident and offers one step at a time. In Certification, a sound can draw attention from outside your view. The robot stays out of the scene.
+The first challenge is noticing when an everyday activity turns into an emergency. Pick a location in the gallery, follow a customer or worker and look for a change. In Training, ROOK travels with you, then offers one step at a time when the incident is visible. In Certification, a sound can draw attention from outside your view. The robot stays out of the scene.
 
 ## Open a clean review copy
 
@@ -24,6 +24,8 @@ The repository includes the models Unity needs to import. Blender source archive
 | Goal | Desktop |
 | --- | --- |
 | Move and aim | WASD to move. Click the floor or press Tab for mouse look. Press Tab to use the cursor. Left and right arrows turn. I and K aim up and down. |
+| Use the menus | Press Esc for Movement, Access and Sound. Use Reduce motion under Movement to skip ROOK's turns. In the gallery, H opens the training record. |
+| Manage the care panel | Choose Details for the patient record and additional controls. Collapse restores the compact view. A controller ray highlights the active control. Press the trigger to select. |
 | Choose a location | Approach an entrance, use E or select the corresponding window. The five Training topics are available in any order. |
 | Look for a change | Explore freely or follow the optional route. Watch for changes in motion and breathing. Try again muted to compare the visual cues. |
 | Ask a person | Face them and tap C. Choose a question or delegate a job. On supported players, hold V for a short request. The Mac Editor uses the manual controls. |

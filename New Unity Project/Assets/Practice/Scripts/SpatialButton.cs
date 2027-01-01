@@ -7,6 +7,25 @@ namespace First180.Practice
         public System.Action action;
         public bool Available { get; private set; } = true;
         int hoveringHands;
+        internal bool Pressed { get; private set; }
+        float releaseAt;
+
+        void OnDisable()
+        {
+            StopAllCoroutines();
+            hoveringHands=0;
+            Pressed=false;
+            Paint();
+        }
+
+        System.Collections.IEnumerator Flash()
+        {
+            Pressed=true;
+            Paint();
+            while (Time.unscaledTime<releaseAt) yield return null;
+            Pressed=false;
+            Paint();
+        }
         MaterialPropertyBlock properties;
         Renderer face;
         UnityEngine.UI.Graphic graphic, edge;
@@ -41,11 +60,11 @@ namespace First180.Practice
         {
             if (graphic)
             {
-                bool hover=Available && hoveringHands!=0;
+                bool hover=Available && (hoveringHands!=0 || Pressed);
                 if (edge) edge.enabled=hover;
                 graphic.color=!Available ? PulseSurface.Deep : !hover ? rest :
-                    rest == PulseSurface.Mint ? Color.Lerp(rest, PulseSurface.Paper, .55f) :
-                    Color.Lerp(rest, PulseSurface.Mint, .19f);
+                    rest == PulseSurface.Mint ? Color.Lerp(rest, PulseSurface.Paper, Pressed ? .88f : .48f) :
+                    Color.Lerp(rest, PulseSurface.Mint, Pressed ? .38f : .18f);
                 return;
             }
             if (!face) face = GetComponent<Renderer>();
@@ -64,6 +83,11 @@ namespace First180.Practice
             var session=PracticeSession.Instance;
             if (session && session.Presenting) return;
             if (session && session.uiSounds) session.uiSounds.SelectSound();
+            if (graphic)
+            {
+                releaseAt=Time.unscaledTime+.13f;
+                if (!Pressed) StartCoroutine(Flash());
+            }
             action.Invoke();
         }
     }

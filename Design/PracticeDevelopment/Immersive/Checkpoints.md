@@ -1141,3 +1141,21 @@ A helper may be too far away. **T** or **Training phone** opens an independent, 
 **Packaging.** The first build produced a malformed property list after the microphone copy was inserted. The speech build callback now emits UTF-8 without a byte order mark and writes the Apple document type without an empty internal subset. The Mac build checks the signature before reporting success. The plist regression fixture, native privacy guard and extracted ZIP signature passed. The rebuilt app launched at 1280 × 720 with all five portals connected. Forward movement, turning and strafing were observed in the player. The training record and mouse look toggle were also exercised during desktop review.
 
 **Limits.** The app is ad hoc signed for local practice. The window title still uses the existing Unity product name. The Mac had no working OpenXR runtime. Headset comfort, tracked controllers, microphone recognition, audible mix, Windows player performance, clinical accuracy and competition eligibility need independent review. Keep ROOK silent. The no-spend statement in checkpoint 137 applies to that verification only. Earlier approved Gemini preview speech stays local to the Editor and is excluded from the player and version control. Use captions or team recordings. The scripted rehearsal still needs a real, timed recording.
+
+## 141 • 2027-01-01 UTC | Settings and pointer
+
+[Captures 01–04](PanelReview/README.md#01--movement-settings) show the settings layout, a simulated right controller hovering and selecting Access, and the training record. In the Practice scripts, the desktop UI and spatial controls now share the dark surface and cyan feedback. Opening the record releases mouse look and blocks world movement. Fixed icons drifting at Retina resolution and the pointer disappearing behind personal controls. The beam switches back to world rendering when the hand leaves panel interaction. No lobby geometry changed.
+
+## 142 • 2027-01-01 UTC | ROOK and care
+
+[Captures 05–10](PanelReview/README.md#05--rook-on-standby) and the [short clip](PanelReview/ROOK-Unity.mp4) document the instructor, Talk, phone, corrections, patient details and mastery. RookInstructor and RookGuide retain a separate facing direction and count turns per room. A Unity probe previously found ROOK facing away at 3.1 seconds and missing at 3.6 seconds with the phone open. On retest it faced the player at both points and remained visible at 16.5 seconds. Arrival plays once. A perfect result earns a second turn. Reduced motion cancels turns and hover. ROOK can step out when no placement is clear, during pause or travel, and stays out of Certification.
+
+The care card opens compactly after assessment. Details expands the record and Collapse returns to care. Spatial routine checks exercised the round trip ten times without a score or error change. Numeric buttons and conversation actions share input ownership with the case panel, preventing a release from selecting something behind the menu.
+
+## 143 • 2027-01-01 UTC | Independent review and Mac player
+
+[Captures 11–13](PanelReview/README.md#11--independent-assessment) cover the timer and both automated results. Removed the duplicate acknowledgement in compact assessment. [Final Play Mode run](PanelReview/PlayMode.txt) passed 632 checks. The earlier screenshot run passed 636 with a different case mix. The final batch suites passed 3,353 assertions and 1,851 routine checks. Unity Search logged an indexing exception during batch startup. The routine suite still completed, and the final live run logged no exception.
+
+Offline checks passed for 648 desktop click cases, 543 layout states, 42,768 panel rays and 34,939 sampled robot poses. The parcel and trail test doubles now support the panel beam material and render order. Layout uses proxy font metrics. The smallest estimated type at 720p is 13.6 pixels. Start at 1600 × 900 or higher for a desktop review.
+
+Verified the Mac archive and the extracted app signature. The local player opened the gallery with all five entrances. This Mac had no OpenXR runtime. Use a headset to test both hands, depth, legibility and comfort during turns. The screenshot sequence uses simulated input. The clip is an Editor frame sequence and does not measure performance. No build, private voices, credentials or capture helper belong in Git.

@@ -20,7 +20,7 @@ namespace First180.Practice
         internal static bool Hit(Vector3 origin,Vector3 direction,float width,float height,out Vector2 point)
         {
             point=default;
-            if (!(origin.Z<0f && direction.Z>1e-6f)) return false;
+            if (!(origin.Z<0f && direction.Z>1e-6f && float.IsFinite(direction.Z) && width>0 && height>0)) return false;
             float scale=-origin.Z/direction.Z;
             float x=origin.X+direction.X*scale;
             float y=origin.Y+direction.Y*scale;
@@ -40,10 +40,13 @@ namespace First180.Practice
         internal void Update(int index,bool menu,bool trigger,bool down,bool grip,bool grab)
         {
             int bit=1<<index;
+            // If the menu disappears during a click, a second input that
+            // overlaps the click must not become a world gesture on release.
+            bool reserve=menu || Busy(index);
             if (!trigger) masked&=~bit;
-            else if (menu && down) masked|=bit;
+            else if (reserve && down) masked|=bit;
             if (!grip) gripping&=~bit;
-            else if (menu && grab) gripping|=bit;
+            else if (reserve && grab) gripping|=bit;
         }
         internal void Cancel(int index)
         {

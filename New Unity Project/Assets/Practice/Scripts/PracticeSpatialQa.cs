@@ -235,6 +235,17 @@ namespace First180.Practice
             var rig=Object.FindAnyObjectByType<VRInteractionManager>();
             var panel=room.GetComponent<SpatialPanel>();
             int score=room.encounter.Step, errors=room.encounter.Mistakes;
+            panel.RefreshPanel(true);
+            var details=Button(panel,"Care details");
+            check(details && details.Available,"Care starts with an accessible compact panel");
+            if (details) details.Invoke();
+            panel.RefreshPanel(true);
+            var collapse=Button(panel,"Compact care");
+            check(collapse && Button(panel,"View patient record"),"Details opens the full record controls");
+            if (collapse) collapse.Invoke();
+            panel.RefreshPanel(true);
+            check(Button(panel,"Care details") && room.encounter.Step==score && room.encounter.Mistakes==errors,
+                "Returning to compact care preserves the attempt");
             for (int i=0; i<TreatmentManager.HandActionCount; ++i)
             {
                 panel.RefreshPanel(true);
