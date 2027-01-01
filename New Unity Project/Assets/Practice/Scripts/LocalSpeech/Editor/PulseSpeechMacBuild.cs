@@ -37,7 +37,22 @@ namespace First180.Practice
                 "PULSE uses the microphone only when you choose to speak to a witness.");
             changed |= Fill(dict, "NSSpeechRecognitionUsageDescription",
                 "PULSE recognizes short commands on this Mac. You can use controls instead.");
-            if (changed) doc.Save(file);
+            if (changed)
+            {
+                // XmlDocument.Save can add a UTF-8 BOM and an empty [] subset to
+                // Apple's DTD. Unity's bundle signer and plutil reject that output.
+                var settings = new XmlWriterSettings {
+                    Encoding = new System.Text.UTF8Encoding(false), Indent = true
+                };
+                using (var writer = XmlWriter.Create(file, settings))
+                {
+                    writer.WriteStartDocument();
+                    if (doc.DocumentType != null)
+                        writer.WriteDocType("plist", doc.DocumentType.PublicId, doc.DocumentType.SystemId, null);
+                    doc.DocumentElement.WriteTo(writer);
+                    writer.WriteEndDocument();
+                }
+            }
             return changed;
         }
 

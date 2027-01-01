@@ -5,9 +5,9 @@ namespace First180.Practice
 {
     public partial class PracticeRoom
     {
-        bool galleryMenu;
+        bool galleryMenu, fieldGuideOpen;
         public GalleryStations Stations { get; private set; }
-        internal bool GalleryVisible => Stations && Stations.ProgressReady && !galleryMenu;
+        internal bool GalleryVisible => Stations && Stations.ProgressReady && !galleryMenu && session && !session.GalleryUnavailable;
 
         internal void OpenGallery(Scene scene)
         {
@@ -30,8 +30,16 @@ namespace First180.Practice
             float side=left+width-246;
             Panel(new Rect(side,24,222,61));
             if (Button(side+7,31,208,47,"H    Training record")) ToggleGallery();
-            DrawFieldGuide(left);
-            DrawCampusMap(left);
+            if (Button(side+7,94,208,47,fieldGuideOpen?"Close map":"Map & field guide")) fieldGuideOpen=!fieldGuideOpen;
+            if (fieldGuideOpen) { DrawFieldGuide(left); DrawCampusMap(left); }
+            else if (!equipment && !captured && session.wing!=null && session.wing.Logged==0 &&
+                session.best[0]+session.best[1]+session.best[2]+session.best[3]+session.best[4]==0)
+            {
+                float x=left+24;
+                Sheet(x,100,326,139);
+                Label(x+17,114,292,32,"Start here",panelCaption);
+                Label(x+17,146,292,85,"Walk to a window with WASD. Press Tab to look around and E to enter.",textStyle);
+            }
             DrawWingNotice(left,width);
             float y=HudHeight-73;
             string tools=equipment ? "F   Inspect    Q   Return item" :
@@ -53,7 +61,7 @@ namespace First180.Practice
             Label(x+18,y+12,190,32,"Field Guide",textStyle);
             string count=session.wing.Logged+" / "+FieldWingProgress.Count;
             Label(x+190,y+13,105,30,count,textStyle);
-            Label(x+18,y+46,w-36,24,"SOUTH WING  /  FIVE FIELD POSTS",panelCaption);
+            Label(x+18,y+46,w-36,24,"South wing   /   Five field posts",panelCaption);
             for (int i=0;i<FieldWingProgress.Count;i++)
             {
                 bool logged=session.wing.Has(i);
@@ -161,7 +169,7 @@ namespace First180.Practice
             float w=Mathf.Min(740f,width-80f), h=84, x=left+(width-w)*.5f, y=HudHeight-174f;
             Panel(new Rect(x,y,w,h));
             Fill(new Rect(x,y,4,h),accent);
-            Label(x+22,y+9,w-44,26,"FIELD NOTE LOGGED   "+session.wing.Logged+" / "+FieldWingProgress.Count,panelCaption);
+            Label(x+22,y+9,w-44,26,"Field note logged   "+session.wing.Logged+" / "+FieldWingProgress.Count,panelCaption);
             Label(x+22,y+37,w-44,h-42,FieldWingProgress.Note(note),smallStyle);
         }
     }

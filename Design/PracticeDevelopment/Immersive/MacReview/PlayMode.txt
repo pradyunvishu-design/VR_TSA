@@ -1,0 +1,634 @@
+UTC: 2027-01-01T03:05:00.5584310Z
+PASS Open, unpaused training hub
+PASS Ready gallery and sign atlas
+PASS Gallery signs respect depth behind menus and use a valid font atlas
+PASS Gallery walking surface matches shallow visible geometry: Gallery Floor
+PASS Gallery walking surface matches shallow visible geometry: Inset Floor
+PASS Gallery walking surface matches shallow visible geometry: Tree Well
+PASS Gallery walking surface matches shallow visible geometry: Soil Bed
+PASS Gallery perimeter has continuous walls, visible floor and a sealed roof outside the wing gateway
+PASS The gallery uses a single level without stairs
+PASS Field Skills Wing is installed in the additive lobby
+PASS Field wing opens the south gallery wall by retiring its three perimeter segments
+PASS Field wing gateway is open at walking height and framed by its posts and lintel
+PASS Field wing gateway masks both gallery finish layers across the opening
+PASS Field wing is floored, roofed and enclosed on all sides
+PASS Five reachable field posts and their atlas lettering are installed
+PASS Five distinct visitors on the gallery floor and rear bench
+PASS The decorative layer is aligned, loaded and adds no physics to the walking path
+PASS The gallery mount is idempotent
+PASS Gallery installs both interactive exhibits
+PASS Gallery record and certification agree at zero mastery
+PASS Progress record first hit 0
+PASS Progress record first hit 1
+PASS Progress record first hit 2
+PASS Progress record first hit 3
+PASS Progress record first hit 4
+PASS Progress record first hit 5
+PASS Certification on the physical panel at full mastery
+PASS Demo case opens from handle
+PASS Demo case open
+PASS Demo item available 0
+PASS Demo item in hand 0
+PASS Gallery return 0
+PASS Demo item available 1
+PASS Demo item in hand 1
+PASS Gallery return 1
+PASS Demo item available 2
+PASS Demo item in hand 2
+PASS Gallery return 2
+PASS Demo item available 3
+PASS Demo item in hand 3
+PASS Gallery return 3
+PASS Demo item available 4
+PASS Demo item in hand 4
+PASS Gallery return 4
+PASS Demo item available 5
+PASS Demo item in hand 5
+PASS Gallery return 5
+PASS Equipment exploration leaves mastery unchanged
+PASS Wing exploration has a walking player
+PASS Walking south through the gateway enters the Field Skills Wing on its floor
+PASS Field post 01 is selectable from the public aisle within reach
+PASS Logging a field post records the note, toast and next guide hint
+PASS A logged field post cannot be logged again
+PASS Field post 2 logs its note
+PASS Field post 3 logs its note
+PASS Field post 4 logs its note
+PASS Field post 5 logs its note
+PASS Completing the Field Guide turns the beacon and logged markers to their finished look
+PASS Field Guide exploration leaves training mastery and certification untouched
+PASS All five distinct gallery exhibits are available for ray checks
+PASS World ray selects visible gallery exhibit Obstructed Airways
+PASS World ray selects visible gallery exhibit Lost Limb
+PASS World ray selects visible gallery exhibit Anaphylaxis
+PASS World ray selects visible gallery exhibit Frostbite
+PASS World ray selects visible gallery exhibit Traumatic Hemorrhaging
+PASS Certification locked without mastery
+PASS Two portable cases on original response carts
+PASS Complete field equipment pack
+PASS Both glove resources
+PASS Lid bounds and a single press for simultaneous input
+PASS Lid bounds and a single press for simultaneous input
+PASS Both independent lids settled
+PASS Both response kits have matching reachable stock 0
+PASS Both response kits have matching reachable stock 1
+PASS Both response kits have matching reachable stock 2
+PASS Both response kits have matching reachable stock 3
+PASS Both response kits have matching reachable stock 4
+PASS Both response kits have matching reachable stock 5
+PASS A removed dressing locks only its own lid
+PASS Dressing returns to its own slot
+PASS Single hand owns hinge
+PASS Interrupted grip recovers the last stable lid position
+PASS Closed cases can be sent and cannot be selected through their lids
+PASS Opposite grip keeps the original hand and equipment
+PASS Original hand can return its tool after the other hand tries to grab
+PASS Personal pause target selected directly through room geometry
+PASS Pause has a selectable spatial Resume button
+PASS Paused hand 0 selects Resume while still gripping equipment
+PASS Modal spatial input blocks world pickup for hand 0
+PASS Personal pause target selected directly through room geometry
+PASS Pause has a selectable spatial Resume button
+PASS Paused hand 1 selects Resume while still gripping equipment
+PASS Modal spatial input blocks world pickup for hand 1
+PASS ROOK instruction dispatch does not assign a voice clip
+PASS Breathing and room ambience remain configured during caption-only guidance
+PASS Spatial triage requires inspection before prioritization
+PASS Live bedside card uses its own plane without rotating the user
+PASS Spatial inspection selects the displayed A/B/C slot 0
+PASS Desktop and spatial patient records agree with inspected person and findings: A
+PASS Live bedside card uses its own plane without rotating the user
+PASS Spatial inspection selects the displayed A/B/C slot 1
+PASS Desktop and spatial patient records agree with inspected person and findings: B
+PASS Live bedside card uses its own plane without rotating the user
+PASS Spatial inspection selects the displayed A/B/C slot 2
+PASS Desktop and spatial patient records agree with inspected person and findings: C
+PASS Bystander inspection cannot replace selected patient findings during care
+PASS Placement test begins with the safety equipment in hand
+PASS Only an actual reply can give permission
+PASS Scene sweep reached both sides of the patient
+PASS One observation does not complete the check
+PASS Live observations completed in order
+PASS Practice permission before wrong placement
+PASS Owner's pouch opens after permission
+PASS Training shows how to grip this device
+PASS The placement test uses the held trainer and a different body site
+PASS Wrong placement does not change patient stability or activate the trainer
+PASS Wrong placement requests a silent, ray-transparent correction from the team rig
+PASS Animated ROOK card shows the placement correction
+PASS Wrong anatomical placement penalized without advancing
+PASS Technique error prevents mastery without counting as harm
+PASS Scene loaded 0
+PASS Microphone inactive on entry
+PASS Ask the observed patient without committing a priority
+PASS A fully obstructed diner gives a silent answer
+PASS A mistyped practice number cannot award credit
+PASS Equipment and contact target for safety in room 0
+PASS Only an actual reply can give permission
+PASS Scene sweep reached both sides of the patient
+PASS One observation does not complete the check
+PASS Live observations completed in order
+PASS Equipment and contact target for call in room 0
+PASS Taking the handset only opens the local practice keypad
+PASS The simulation requires location confirmation
+PASS Connecting is not the same as connected
+PASS One confirmed simulated call
+PASS Owner can release personal device
+PASS Equipment and contact target for epinephrine in room 0
+PASS Equipment and contact target for monitor in room 0
+PASS Only an actual reply can give permission
+PASS One observation does not complete the check
+PASS Live observations completed in order
+PASS All real treatment handlers finish 0
+PASS Patient stabilized 0
+PASS Perfect equipment-based training saves transient mastery: 0
+PASS Scene loaded 1
+PASS Microphone inactive on entry
+PASS Ask the observed patient without committing a priority
+PASS A fully obstructed diner gives a silent answer
+PASS A mistyped practice number cannot award credit
+PASS Equipment and contact target for safety in room 1
+PASS Only an actual reply can give permission
+PASS Scene sweep reached both sides of the patient
+PASS One observation does not complete the check
+PASS Live observations completed in order
+PASS Equipment and contact target for call in room 1
+PASS Taking the handset only opens the local practice keypad
+PASS The simulation requires location confirmation
+PASS Connecting is not the same as connected
+PASS One confirmed simulated call
+PASS Equipment and contact target for backblows in room 1
+PASS Deliberate support from the correct side
+PASS Diner posture settled
+PASS Equipment and contact target for thrusts in room 1
+PASS Deliberate support from the correct side
+PASS Diner posture settled
+PASS Equipment and contact target for monitor in room 1
+PASS Only an actual reply can give permission
+PASS One observation does not complete the check
+PASS Live observations completed in order
+PASS All real treatment handlers finish 1
+PASS Patient stabilized 1
+PASS Perfect equipment-based training saves transient mastery: 1
+PASS Scene loaded 2
+PASS Microphone inactive on entry
+PASS Ask the observed patient without committing a priority
+PASS A fully obstructed diner gives a silent answer
+PASS A mistyped practice number cannot award credit
+PASS Equipment and contact target for safety in room 2
+PASS Only an actual reply can give permission
+PASS Scene sweep reached both sides of the patient
+PASS One observation does not complete the check
+PASS Live observations completed in order
+PASS Equipment and contact target for call in room 2
+PASS Taking the handset only opens the local practice keypad
+PASS The simulation requires location confirmation
+PASS Connecting is not the same as connected
+PASS One confirmed simulated call
+PASS Equipment and contact target for pressure in room 2
+PASS Equipment and contact target for tourniquet in room 2
+PASS Equipment and contact target for monitor in room 2
+PASS Only an actual reply can give permission
+PASS One observation does not complete the check
+PASS Live observations completed in order
+PASS All real treatment handlers finish 2
+PASS Patient stabilized 2
+PASS Perfect equipment-based training saves transient mastery: 2
+PASS Scene loaded 3
+PASS Microphone inactive on entry
+PASS Ask the observed patient without committing a priority
+PASS A fully obstructed diner gives a silent answer
+PASS A mistyped practice number cannot award credit
+PASS Equipment and contact target for safety in room 3
+PASS Only an actual reply can give permission
+PASS Scene sweep reached both sides of the patient
+PASS One observation does not complete the check
+PASS Live observations completed in order
+PASS Equipment and contact target for call in room 3
+PASS Taking the handset only opens the local practice keypad
+PASS The simulation requires location confirmation
+PASS Connecting is not the same as connected
+PASS One confirmed simulated call
+PASS Equipment and contact target for pressure in room 3
+PASS Equipment and contact target for tourniquet in room 3
+PASS Equipment and contact target for preserve in room 3
+PASS Separate sealed compartment and closed lid
+PASS Equipment and contact target for monitor in room 3
+PASS Only an actual reply can give permission
+PASS One observation does not complete the check
+PASS Live observations completed in order
+PASS All real treatment handlers finish 3
+PASS Patient stabilized 3
+PASS Perfect equipment-based training saves transient mastery: 3
+PASS Scene loaded 4
+PASS Microphone inactive on entry
+PASS Ask the observed patient without committing a priority
+PASS A fully obstructed diner gives a silent answer
+PASS A mistyped practice number cannot award credit
+PASS Equipment and contact target for safety in room 4
+PASS Only an actual reply can give permission
+PASS Scene sweep reached both sides of the patient
+PASS One observation does not complete the check
+PASS Live observations completed in order
+PASS Equipment and contact target for call in room 4
+PASS Taking the handset only opens the local practice keypad
+PASS The simulation requires location confirmation
+PASS Connecting is not the same as connected
+PASS One confirmed simulated call
+PASS Equipment and contact target for shelter in room 4
+PASS Equipment and contact target for protect in room 4
+PASS Equipment and contact target for monitor in room 4
+PASS Only an actual reply can give permission
+PASS One observation does not complete the check
+PASS Live observations completed in order
+PASS All real treatment handlers finish 4
+PASS Patient stabilized 4
+PASS Perfect equipment-based training saves transient mastery: 4
+PASS Finished training keeps a walk-in return doorway
+PASS The return doorway leaves a finished training case
+PASS Five perfect training results unlock certification
+PASS Certification starts after mastery
+PASS Triage button slots follow visible patient letters in case 4
+PASS Instructor hidden throughout certification case 4
+PASS Certification onset has no instructor feedback
+PASS Scene loaded 4
+PASS Microphone inactive on entry
+PASS Ask the observed patient without committing a priority
+PASS A fully obstructed diner gives a silent answer
+PASS A mistyped practice number cannot award credit
+PASS Equipment and contact target for safety in room 4
+PASS Only an actual reply can give permission
+PASS Scene sweep reached both sides of the patient
+PASS One observation does not complete the check
+PASS Live observations completed in order
+PASS Equipment and contact target for call in room 4
+PASS Taking the handset only opens the local practice keypad
+PASS The simulation requires location confirmation
+PASS Connecting is not the same as connected
+PASS One confirmed simulated call
+PASS Equipment and contact target for shelter in room 4
+PASS Equipment and contact target for protect in room 4
+PASS Equipment and contact target for monitor in room 4
+PASS Only an actual reply can give permission
+PASS One observation does not complete the check
+PASS Live observations completed in order
+PASS All real treatment handlers finish 4
+PASS Patient stabilized 4
+PASS Triage button slots follow visible patient letters in case 3
+PASS Instructor hidden throughout certification case 3
+PASS Certification onset has no instructor feedback
+PASS Scene loaded 3
+PASS Microphone inactive on entry
+PASS Ask the observed patient without committing a priority
+PASS A fully obstructed diner gives a silent answer
+PASS A mistyped practice number cannot award credit
+PASS Equipment and contact target for safety in room 3
+PASS Only an actual reply can give permission
+PASS Scene sweep reached both sides of the patient
+PASS One observation does not complete the check
+PASS Live observations completed in order
+PASS Equipment and contact target for call in room 3
+PASS Taking the handset only opens the local practice keypad
+PASS The simulation requires location confirmation
+PASS Connecting is not the same as connected
+PASS One confirmed simulated call
+PASS Equipment and contact target for pressure in room 3
+PASS Equipment and contact target for tourniquet in room 3
+PASS Equipment and contact target for monitor in room 3
+PASS Only an actual reply can give permission
+PASS One observation does not complete the check
+PASS Live observations completed in order
+PASS All real treatment handlers finish 3
+PASS Patient stabilized 3
+PASS Triage button slots follow visible patient letters in case 2
+PASS Instructor hidden throughout certification case 2
+PASS Certification onset has no instructor feedback
+PASS Scene loaded 2
+PASS Microphone inactive on entry
+PASS Ask the observed patient without committing a priority
+PASS A fully obstructed diner gives a silent answer
+PASS A mistyped practice number cannot award credit
+PASS Equipment and contact target for safety in room 2
+PASS Only an actual reply can give permission
+PASS Scene sweep reached both sides of the patient
+PASS One observation does not complete the check
+PASS Live observations completed in order
+PASS Equipment and contact target for call in room 2
+PASS Taking the handset only opens the local practice keypad
+PASS The simulation requires location confirmation
+PASS Connecting is not the same as connected
+PASS One confirmed simulated call
+PASS Equipment and contact target for pressure in room 2
+PASS Equipment and contact target for tourniquet in room 2
+PASS Equipment and contact target for monitor in room 2
+PASS Only an actual reply can give permission
+PASS One observation does not complete the check
+PASS Live observations completed in order
+PASS All real treatment handlers finish 2
+PASS Patient stabilized 2
+PASS Triage button slots follow visible patient letters in case 0
+PASS Instructor hidden throughout certification case 0
+PASS Certification onset has no instructor feedback
+PASS Scene loaded 0
+PASS Microphone inactive on entry
+PASS Ask the observed patient without committing a priority
+PASS A fully obstructed diner gives a silent answer
+PASS A mistyped practice number cannot award credit
+PASS Equipment and contact target for safety in room 0
+PASS Only an actual reply can give permission
+PASS Scene sweep reached both sides of the patient
+PASS One observation does not complete the check
+PASS Live observations completed in order
+PASS Equipment and contact target for call in room 0
+PASS Taking the handset only opens the local practice keypad
+PASS The simulation requires location confirmation
+PASS Connecting is not the same as connected
+PASS One confirmed simulated call
+PASS Owner can release personal device
+PASS Equipment and contact target for epinephrine in room 0
+PASS Equipment and contact target for monitor in room 0
+PASS Only an actual reply can give permission
+PASS One observation does not complete the check
+PASS Live observations completed in order
+PASS All real treatment handlers finish 0
+PASS Patient stabilized 0
+PASS Triage button slots follow visible patient letters in case 1
+PASS Instructor hidden throughout certification case 1
+PASS Certification onset has no instructor feedback
+PASS Scene loaded 1
+PASS Microphone inactive on entry
+PASS Ask the observed patient without committing a priority
+PASS A fully obstructed diner gives a silent answer
+PASS A mistyped practice number cannot award credit
+PASS Equipment and contact target for safety in room 1
+PASS Only an actual reply can give permission
+PASS Scene sweep reached both sides of the patient
+PASS One observation does not complete the check
+PASS Live observations completed in order
+PASS Equipment and contact target for call in room 1
+PASS Taking the handset only opens the local practice keypad
+PASS The simulation requires location confirmation
+PASS Connecting is not the same as connected
+PASS One confirmed simulated call
+PASS Equipment and contact target for backblows in room 1
+PASS Deliberate support from the correct side
+PASS Diner posture settled
+PASS Equipment and contact target for monitor in room 1
+PASS Only an actual reply can give permission
+PASS One observation does not complete the check
+PASS Live observations completed in order
+PASS All real treatment handlers finish 1
+PASS Patient stabilized 1
+PASS Certification visits all5 exactly once
+PASS Final analytics receives five cases
+PASS Perfect certification earns practice CERTIFIED
+PASS Scored review board fits the installed adjustable display
+PASS Summary shows actual practice eligibility and score
+PASS Both rays reach Review first case
+PASS Both rays reach Review first case
+PASS Both rays reach Review case 2
+PASS Both rays reach Review case 2
+PASS Both rays reach Review case 3
+PASS Both rays reach Review case 3
+PASS Both rays reach Review case 4
+PASS Both rays reach Review case 4
+PASS Both rays reach Review case 5
+PASS Both rays reach Review case 5
+PASS Both rays reach How scoring works
+PASS Both rays reach How scoring works
+PASS Both rays reach Export analytics
+PASS Both rays reach Export analytics
+PASS Both rays reach Return to hub
+PASS Both rays reach Return to hub
+PASS Spatial analytics page navigation 1
+PASS PULSE wordmark is visible on the spatial results board and passes through pointer input
+PASS Spatial analytics page reports the recorded case and metrics for 4
+PASS Spatial page has bounded, fit-to-width text 1
+PASS Both rays reach Back to summary
+PASS Both rays reach Back to summary
+PASS Both rays reach Incident timeline
+PASS Both rays reach Incident timeline
+PASS Both rays reach Review next case
+PASS Both rays reach Review next case
+PASS Both rays reach Export analytics
+PASS Both rays reach Export analytics
+PASS Both rays reach Return to hub
+PASS Both rays reach Return to hub
+PASS Timeline available
+PASS Both rays reach Full log
+PASS Both rays reach Full log
+PASS Both rays reach Later events
+PASS Both rays reach Later events
+PASS Both rays reach Back to summary
+PASS Both rays reach Back to summary
+PASS Both rays reach Case details
+PASS Both rays reach Case details
+PASS Both rays reach Export analytics
+PASS Both rays reach Export analytics
+PASS Both rays reach Return to hub
+PASS Both rays reach Return to hub
+PASS Can open every event from the case
+PASS The timeline opens at the actual first event
+PASS Timeline returns to the same case
+PASS Spatial analytics page navigation 2
+PASS PULSE wordmark is visible on the spatial results board and passes through pointer input
+PASS Spatial analytics page reports the recorded case and metrics for 3
+PASS Spatial page has bounded, fit-to-width text 2
+PASS Both rays reach Back to summary
+PASS Both rays reach Back to summary
+PASS Both rays reach Incident timeline
+PASS Both rays reach Incident timeline
+PASS Both rays reach Review next case
+PASS Both rays reach Review next case
+PASS Both rays reach Export analytics
+PASS Both rays reach Export analytics
+PASS Both rays reach Return to hub
+PASS Both rays reach Return to hub
+PASS Timeline available
+PASS Both rays reach Full log
+PASS Both rays reach Full log
+PASS Both rays reach Later events
+PASS Both rays reach Later events
+PASS Both rays reach Back to summary
+PASS Both rays reach Back to summary
+PASS Both rays reach Case details
+PASS Both rays reach Case details
+PASS Both rays reach Export analytics
+PASS Both rays reach Export analytics
+PASS Both rays reach Return to hub
+PASS Both rays reach Return to hub
+PASS Can open every event from the case
+PASS The timeline opens at the actual first event
+PASS Timeline returns to the same case
+PASS Spatial analytics page navigation 3
+PASS PULSE wordmark is visible on the spatial results board and passes through pointer input
+PASS Spatial analytics page reports the recorded case and metrics for 2
+PASS Spatial page has bounded, fit-to-width text 3
+PASS Both rays reach Back to summary
+PASS Both rays reach Back to summary
+PASS Both rays reach Incident timeline
+PASS Both rays reach Incident timeline
+PASS Both rays reach Review next case
+PASS Both rays reach Review next case
+PASS Both rays reach Export analytics
+PASS Both rays reach Export analytics
+PASS Both rays reach Return to hub
+PASS Both rays reach Return to hub
+PASS Timeline available
+PASS Both rays reach Full log
+PASS Both rays reach Full log
+PASS Both rays reach Later events
+PASS Both rays reach Later events
+PASS Both rays reach Back to summary
+PASS Both rays reach Back to summary
+PASS Both rays reach Case details
+PASS Both rays reach Case details
+PASS Both rays reach Export analytics
+PASS Both rays reach Export analytics
+PASS Both rays reach Return to hub
+PASS Both rays reach Return to hub
+PASS Can open every event from the case
+PASS The timeline opens at the actual first event
+PASS Timeline returns to the same case
+PASS Spatial analytics page navigation 4
+PASS PULSE wordmark is visible on the spatial results board and passes through pointer input
+PASS Spatial analytics page reports the recorded case and metrics for 0
+PASS Spatial page has bounded, fit-to-width text 4
+PASS Both rays reach Back to summary
+PASS Both rays reach Back to summary
+PASS Both rays reach Incident timeline
+PASS Both rays reach Incident timeline
+PASS Both rays reach Review next case
+PASS Both rays reach Review next case
+PASS Both rays reach Export analytics
+PASS Both rays reach Export analytics
+PASS Both rays reach Return to hub
+PASS Both rays reach Return to hub
+PASS Timeline available
+PASS Both rays reach Full log
+PASS Both rays reach Full log
+PASS Both rays reach Later events
+PASS Both rays reach Later events
+PASS Both rays reach Back to summary
+PASS Both rays reach Back to summary
+PASS Both rays reach Case details
+PASS Both rays reach Case details
+PASS Both rays reach Export analytics
+PASS Both rays reach Export analytics
+PASS Both rays reach Return to hub
+PASS Both rays reach Return to hub
+PASS Can open every event from the case
+PASS The timeline opens at the actual first event
+PASS Timeline returns to the same case
+PASS Spatial analytics page navigation 5
+PASS PULSE wordmark is visible on the spatial results board and passes through pointer input
+PASS Spatial analytics page reports the recorded case and metrics for 1
+PASS Spatial page has bounded, fit-to-width text 5
+PASS Both rays reach Back to summary
+PASS Both rays reach Back to summary
+PASS Both rays reach Incident timeline
+PASS Both rays reach Incident timeline
+PASS Both rays reach Export analytics
+PASS Both rays reach Export analytics
+PASS Both rays reach Return to hub
+PASS Both rays reach Return to hub
+PASS Timeline available
+PASS Both rays reach Full log
+PASS Both rays reach Full log
+PASS Both rays reach Later events
+PASS Both rays reach Later events
+PASS Both rays reach Back to summary
+PASS Both rays reach Back to summary
+PASS Both rays reach Case details
+PASS Both rays reach Case details
+PASS Both rays reach Export analytics
+PASS Both rays reach Export analytics
+PASS Both rays reach Return to hub
+PASS Both rays reach Return to hub
+PASS Can open every event from the case
+PASS The timeline opens at the actual first event
+PASS Timeline returns to the same case
+PASS Right-hand trigger returns from the last case to the spatial summary
+PASS Export includes the totals shown on the review board
+PASS Analytics export round-trips all five cases and action histories
+PASS Review studio loads in place of the heavy gallery on the dashboard
+PASS World entrance cannot dismiss the certification dashboard
+PASS All five original lobby windows connected at runtime
+PASS Walk-up window shows the correct venue and leaves the trigger clear
+PASS Walk-up window shows the correct venue and leaves the trigger clear
+PASS Walk-up window shows the correct venue and leaves the trigger clear
+PASS Walk-up window shows the correct venue and leaves the trigger clear
+PASS Walk-up window shows the correct venue and leaves the trigger clear
+PASS Original exhibit loaded 0
+PASS Headset selection rejects an out-of-reach portal 0
+PASS Walking from the hub spawn activates the intended entrance: Anaphylaxis
+PASS Original exhibit opens matching case 0
+PASS Return entrance present 0
+PASS Paused room ignores world entrance 0
+PASS Return entrance opens hub 0
+PASS Returned doorway starts latched against re-entry 0
+PASS Immediate selection of the returned doorway is ignored 0
+PASS Return places the learner back at the same doorway, facing the hall 0
+PASS Doorway return does not immediately re-enter the exhibit 0
+PASS Walking forward after doorway return continues into the hall 0
+PASS Original exhibit loaded 1
+PASS Headset selection rejects an out-of-reach portal 1
+PASS Walking from the hub spawn activates the intended entrance: Obstructed Airways
+PASS Original exhibit opens matching case 1
+PASS Return entrance present 1
+PASS Paused room ignores world entrance 1
+PASS Return entrance opens hub 1
+PASS Returned doorway starts latched against re-entry 1
+PASS Immediate selection of the returned doorway is ignored 1
+PASS Return places the learner back at the same doorway, facing the hall 1
+PASS Doorway return does not immediately re-enter the exhibit 1
+PASS Walking forward after doorway return continues into the hall 1
+PASS Original exhibit loaded 2
+PASS Headset selection rejects an out-of-reach portal 2
+PASS Walking from the hub spawn activates the intended entrance: Traumatic Hemorrhaging
+PASS Original exhibit opens matching case 2
+PASS Return entrance present 2
+PASS Paused room ignores world entrance 2
+PASS Return entrance opens hub 2
+PASS Returned doorway starts latched against re-entry 2
+PASS Immediate selection of the returned doorway is ignored 2
+PASS Return places the learner back at the same doorway, facing the hall 2
+PASS Doorway return does not immediately re-enter the exhibit 2
+PASS Walking forward after doorway return continues into the hall 2
+PASS Original exhibit loaded 3
+PASS Headset selection rejects an out-of-reach portal 3
+PASS Walking from the hub spawn activates the intended entrance: Lost Limb
+PASS Original exhibit opens matching case 3
+PASS Return entrance present 3
+PASS Paused room ignores world entrance 3
+PASS Return entrance opens hub 3
+PASS Returned doorway starts latched against re-entry 3
+PASS Immediate selection of the returned doorway is ignored 3
+PASS Return places the learner back at the same doorway, facing the hall 3
+PASS Doorway return does not immediately re-enter the exhibit 3
+PASS Walking forward after doorway return continues into the hall 3
+PASS Original exhibit loaded 4
+PASS Headset selection rejects an out-of-reach portal 4
+PASS Walking from the hub spawn activates the intended entrance: Frostbite
+PASS Original exhibit opens matching case 4
+PASS Return entrance present 4
+PASS Paused room ignores world entrance 4
+PASS Return entrance opens hub 4
+PASS Returned doorway starts latched against re-entry 4
+PASS Immediate selection of the returned doorway is ignored 4
+PASS Return places the learner back at the same doorway, facing the hall 4
+PASS Doorway return does not immediately re-enter the exhibit 4
+PASS Walking forward after doorway return continues into the hall 4
+PASS Menu-started case returns to that case's exhibit doorway, facing the hall
+PASS Mastery permits a second certification attempt
+PASS Certification timeout records an incomplete case 0
+PASS Certification timeout records an incomplete case 1
+PASS Certification timeout records an incomplete case 2
+PASS Certification timeout records an incomplete case 3
+PASS Certification timeout records an incomplete case 4
+PASS Failed certification reports missed priority, diagnosis and timeouts
+PASS Returning to lobby remains stable without movement
+PASS Certification return places the learner back at the training record station, facing the hall
+Hardware VR and manual controller gestures not tested.
+Editor automation: PASS

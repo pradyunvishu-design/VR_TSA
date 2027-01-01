@@ -19,11 +19,11 @@ namespace First180.Practice
         void Install(int side)
         {
             var dial=new PulseSurface(watch.Frame,"Elapsed time",Vector3.zero,WristMount.Scale,240,240);
-            dial.Strip("Accent",12,8,216,5,Mint);
-            dial.Print("Brand","PULSE",4,15,232,43,35,Mint,true,TextAnchor.MiddleCenter);
+            dial.Frame(thickness:3f);
+            dial.Print("Brand","PULSE",4,13,232,43,35,Mint,true,TextAnchor.MiddleCenter);
             time[side]=dial.Print("Clock","",0,57,240,88,69,Paper,true,TextAnchor.MiddleCenter);
-            dial.Strip("Key",5,154,230,78,Sea);
-            button[side]=dial.Print("Command","",6,154,228,78,43,Mint,true,TextAnchor.MiddleCenter);
+            dial.Strip("Key",8,154,224,78,Sea);
+            button[side]=dial.Print("Command","",8,154,224,78,43,Paper,true,TextAnchor.MiddleCenter);
             last[side]=-2;
             state[side]=null;
         }
@@ -45,17 +45,24 @@ namespace First180.Practice
                 watch.Sample(head,false,dt);
                 return 0;
             }
-            if (!time[index] || time[index].transform.parent!=watch.Frame) Install(index);
+            // The label lives on the canvas beneath the glance frame. Comparing
+            // its direct parent with Frame would build a new dial every visible frame.
+            if (!time[index] || !time[index].transform.IsChildOf(watch.Frame)) Install(index);
             int seconds=room.CaseOpen?Mathf.Clamp(Mathf.FloorToInt(room.elapsed),0,5999):-1;
             if (seconds!=last[index])
             {
                 last[index]=seconds;
                 time[index].text=seconds<0?"--:--":$"{seconds/60:00}:{seconds%60:00}";
             }
-            string status=room.Talk.WaitingForCall ? "WAIT" :
-                room.encounter!=null && room.encounter.Has("call") ? "ON LINE" : index==0?"X PHONE":"A PHONE";
-            if (status!=state[index]) state[index]=button[index].text=status;
-            bool active=status=="X PHONE" || status=="A PHONE";
+            bool pending=room.Talk.WaitingForCall;
+            bool connected=room.encounter!=null && room.encounter.Has("call");
+            bool active=!pending && !connected;
+            string status=pending ? "Wait" : connected ? "On line" : index==0 ? "X  Phone" : "A  Phone";
+            if (status!=state[index])
+            {
+                state[index]=button[index].text=status;
+                button[index].color=active ? Mint : Paper;
+            }
             watch.Unit.SetControl(active && current.lower?1f:0f);
             return active?1<<index:0;
         }

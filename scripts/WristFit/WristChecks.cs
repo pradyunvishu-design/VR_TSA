@@ -288,6 +288,11 @@ namespace First180.Practice
                 Motion(left,hz);
             }
             Allocation();
+            var leftHand=new Setup(true,90);
+            var rightHand=new Setup(false,90);
+            leftHand.Place(new Vector3(-.04f,-.19f,.36f));
+            rightHand.Place(new Vector3(.04f,-.19f,.36f));
+            ReadoutChecks.Run(leftHand.hand,rightHand.hand,leftHand.eye,rightHand.eye);
             Console.WriteLine($"PASS {attempts} mounted samples / {assertions} checks. No managed allocation in steady glance.");
         }
     }

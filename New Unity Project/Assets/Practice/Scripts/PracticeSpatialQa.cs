@@ -256,7 +256,7 @@ namespace First180.Practice
             panel.RefreshPanel(VRInteractionManager.Active);
         }
 
-        public static void CheckCase(PracticeRoom room,Action<bool,string> check)
+        public static System.Collections.IEnumerator CheckCase(PracticeRoom room,Action<bool,string> check)
         {
             var rig=Object.FindAnyObjectByType<VRInteractionManager>();
             var panel=room.GetComponent<SpatialPanel>();
@@ -277,6 +277,9 @@ namespace First180.Practice
             check(!care.held && !first.Held,"Original hand can return its tool after the other hand tries to grab");
             for (int index=0;index<2;index++)
             {
+                // A settings press consumes the current frame for both hands.
+                // Release the first hand before testing the next pause episode.
+                if (index!=0) yield return null;
                 var hand=index==0?rig.leftHand:rig.rightHand;
                 rig.ApplyHand(index,hand,firstCollider,1,false,false,true,true,false);
                 room.TogglePause();
@@ -336,7 +339,7 @@ namespace First180.Practice
                 }
                 check(inspect && room.inspected==room.PatientInSlot(slot) && prioritize && prioritize.Available,
                       "Spatial inspection selects the displayed A/B/C slot "+slot);
-                string expected="PATIENT "+(char)('A'+slot)+"  /  INSPECTED";
+                string expected="Patient "+(char)('A'+slot)+"  ·  inspected";
                 var labels=panel.GetComponentsInChildren<Text>();
                 check(room.PatientPanelIdentity==expected && labels.Any(label=>label.text==expected)
                       && room.observation.Length>0 && labels.Any(label=>label.text.Contains(room.observation)),

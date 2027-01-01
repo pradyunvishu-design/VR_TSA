@@ -49,7 +49,28 @@ namespace First180.Practice
                 WindowViews.SetReducedMotion(pane, staticView);
             }
         }
+        // Terminal failure is distinct from readiness. A learner can use the
+        // case list, but rehearsal cannot restore a profile into a broken hub.
+        public bool Failed { get; private set; }
         public IEnumerator Start()
+        {
+            var setup = ConnectGallery();
+            while (true)
+            {
+                bool more;
+                try { more = setup.MoveNext(); }
+                catch (System.Exception error)
+                {
+                    Failed = true;
+                    Debug.LogException(error, this);
+                    break;
+                }
+                if (!more) break;
+                yield return setup.Current;
+            }
+        }
+
+        IEnumerator ConnectGallery()
         {
             // The training shell already owns the player, camera and input. At handoff it
             // only needs the review environment. Reload the original gallery on return.
@@ -65,13 +86,13 @@ namespace First180.Practice
             const string lobbyName = "FIRST180_Lobby";
             if (!Application.CanStreamedLevelBeLoaded(lobbyName))
             {
-                Debug.LogError("FIRST180_Lobby is unavailable. The training menu can still open scenarios.");
-                Ready = true;
-                yield break;
+                throw new System.InvalidOperationException("Gallery scene missing. Training is available from the menu.");
             }
             adding=SceneManager.LoadSceneAsync(lobbyName,LoadSceneMode.Additive);
+            if (adding == null) throw new System.InvalidOperationException("Gallery load was rejected.");
             yield return adding;
             var lobby=SceneManager.GetSceneByName(lobbyName);
+            if (!lobby.isLoaded) throw new System.InvalidOperationException("Gallery did not finish loading.");
             var hub = FindAnyObjectByType<PracticeRoom>();
             // The optional exploration wing opens the south wall of the lobby.
             // Build it before the sign scan so its lettering joins the atlas.

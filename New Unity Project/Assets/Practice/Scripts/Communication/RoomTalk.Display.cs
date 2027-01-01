@@ -21,15 +21,17 @@ namespace First180.Practice
         void BuildMenu()
         {
             menu=new PulseSurface(transform,"Conversation controls",Vector3.zero,.00131f,624,714);
-            title=menu.Print("Recipient","",24,14,473,62,32,Paper,true);
-            Button("Close",512,13,94,64,"Close",()=>CloseControls(),out _);
-            menu.Strip("Rule",22,87,580,2,Hairline);
+            menu.Strip("Header",0,0,624,90,Sea);
+            menu.Frame();
+            title=menu.Print("Recipient","",24,14,440,62,32,Paper,true);
+            Button("Close",478,13,128,64,"Close",CloseControls,out _,accent:true);
+            menu.Strip("Rule",18,88,588,2,Hairline);
             for(int i=0;i<7;i++)
             {
                 int j=i;
-                actions[i]=Button("Message "+i,18,102+72*i,588,66,"",()=>Pick(j),out lines[i]);
+                actions[i]=Button("Message "+i,18,102+72*i,588,66,"",()=>Pick(j),out lines[i],bold:false);
             }
-            dialText=menu.Print("Display","",14,98,596,64,36,Brass,true,TextAnchor.MiddleCenter);
+            dialText=menu.Print("Display","",14,98,596,64,36,Mint,true,TextAnchor.MiddleCenter);
             phonePrompt=menu.Print("Prompt","Where is the emergency?",30,180,564,100,34,Paper,true,
                 TextAnchor.MiddleCenter,true);
             place=menu.Print("Location",room.Definition.location,24,277,576,112,38,Mint,true,TextAnchor.MiddleCenter,true);
@@ -37,15 +39,16 @@ namespace First180.Practice
             {
                 int key=KeyAt(i);
                 keys[i]=Button("Key "+key,20+196*(i%3),172+108*(i/3),189,100,
-                    PadText(key),()=>Keypad(key),out numbers[i]);
+                    PadText(key),()=>Keypad(key),out numbers[i],key<10?36:27,accent:key>=10);
             }
-            more=Button("Change channel",18,622,286,70,"",SwitchPage,out change);
-            phoneButton=Button("Phone",310,622,296,70,"Training phone",OpenPhone,out _);
+            more=Button("Change channel",18,622,286,70,"",SwitchPage,out change,accent:true);
+            phoneButton=Button("Phone",310,622,296,70,"Practice phone",OpenPhone,out _);
             focusPlane=FocusSurface.Mount(menu,true);
-            SpatialButton Button(string label,float x,float y,float w,float h,string value,System.Action click,out Text face)
+            SpatialButton Button(string label,float x,float y,float w,float h,string value,System.Action click,out Text face,
+                int pixels=27,bool bold=true,bool accent=false)
             {
                 var b=menu.Press(label,x,y,w,h,Sea,click);
-                face=menu.Print("Label "+label,value,x+8,y,w-16,h,27,Mint,true,TextAnchor.MiddleCenter,true);
+                face=menu.Print("Label "+label,value,x+12,y,w-24,h,pixels,accent?Mint:Paper,bold,TextAnchor.MiddleCenter,true);
                 return b;
             }
         }
@@ -70,7 +73,7 @@ namespace First180.Practice
                 if (visible && i==11) numbers[i].text=confirm?"Share location":"Dial";
             }
             dialText.gameObject.SetActive(dial.Open);
-            if (dial.Open) dialText.text=confirm?"Training line":DialLabel;
+            if (dial.Open) dialText.text=confirm?"Practice line":DialLabel;
             phonePrompt.gameObject.SetActive(confirm);
             place.gameObject.SetActive(confirm);
             change.text=dial.Open?"Return":RequestPage?"Ask a question":"Requests";
@@ -152,6 +155,7 @@ namespace First180.Practice
             if (subtitles==null)
             {
                 subtitles=new PulseSurface(transform,"Conversation captions",Vector3.zero,CaptionScale,CaptionWidth,CaptionHeight);
+                subtitles.Strip("Speaker rail",0,0,5,CaptionHeight,Mint);
                 speaker=subtitles.Print("Speaker","",22,5,696,42,26,Mint,true);
                 line=subtitles.Print("Words","",22,45,696,99,28,Paper,false,TextAnchor.UpperLeft,true);
                 FocusSurface.Mount(subtitles,false);

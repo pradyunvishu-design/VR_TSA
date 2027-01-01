@@ -7,7 +7,7 @@ namespace First180.Practice
     {
         void BuildHub()
         {
-            Fit("Entry","Walk to an exhibit or choose a session. Earn 100% on each case to unlock the assessment.",
+            Fit("Entry",session.GalleryUnavailable ? "Gallery unavailable. Select a case or retry the gallery." : "Walk to an exhibit or choose a session. Earn 100% on each case to unlock the assessment.",
                 40,184,920,97,30,Dim);
             for(int i=0;i<5;++i)
             {
@@ -15,15 +15,17 @@ namespace First180.Practice
                 float y=296+81*i;
                 string title=ScenarioCatalog.All[i].title;
                 var grade=session.best[i];
-                card.Strip("Row",40,y,704,68,Deep);
-                Select(title+"   "+grade+"%",title,40,y,704,68,()=>session.StartTraining(id),out _);
-                Fit("Best",grade+"%",765,y,180,68,35,grade==100?Mint:Paper,true,TextAnchor.MiddleRight);
+                card.Strip("Best score",756,y,204,68,Deep);
+                Select(title+"   "+grade+"%",title,40,y,704,68,()=>session.StartTraining(id),out var name);
+                name.alignment=TextAnchor.MiddleLeft;
+                Fit("Best",grade+"%",768,y,174,68,32,grade==100?Mint:Paper,true,TextAnchor.MiddleRight);
                 if (grade>0) card.Strip("Progress",40,y+65,704*grade/100f,3,Mint);
             }
             bool open=session.CanCertify;
             Button(open?"Start certification":"Certification locked",40,726,553,95,
                 ()=>session.StartCertification(),open,open);
-            Button("Back to gallery",605,726,355,95,room.ToggleGallery);
+            if (session.GalleryUnavailable) Button("Retry gallery",605,726,355,95,session.BackToHub);
+            else Button("Back to gallery",605,726,355,95,room.ToggleGallery);
         }
 
         void PatientStrip()

@@ -112,6 +112,7 @@ namespace UnityEngine
     public struct Quaternion
     {
         Numerics.Quaternion rotation;
+        public static Quaternion identity => new() { rotation = Numerics.Quaternion.Identity };
         public static Quaternion Euler(float x, float y, float z)
         {
             const float rad = MathF.PI / 180;
@@ -151,6 +152,7 @@ namespace UnityEngine
     public enum QueryTriggerInteraction { Ignore, Collide }
     public static class Physics
     {
+        public static void SyncTransforms() { } // Injected hits use the current transform immediately.
         public static Vector3 gravity = Vector3.down * 9.81f;
         public static RaycastHit next;
         public static bool Raycast(Ray ray, out RaycastHit hit, float reach, int mask, QueryTriggerInteraction query)
@@ -199,7 +201,7 @@ namespace UnityEngine
     public static class Application { public static bool isFocused = true; }
     public enum CursorLockMode { Locked, None }
     public static class Cursor { public static CursorLockMode lockState; public static bool visible; }
-    public enum KeyCode { I,K,R,C,T,Escape, A,D,W,S,UpArrow,DownArrow,LeftArrow,RightArrow,Tab,E,F,Q }
+    public enum KeyCode { I,K,R,C,T,Escape, A,D,W,S,UpArrow,DownArrow,LeftArrow,RightArrow,Tab,E,F,Q,LeftShift,RightShift }
     public static class SubsystemManager { public static void GetSubsystems<T>(List<T> systems) { } }
 }
 

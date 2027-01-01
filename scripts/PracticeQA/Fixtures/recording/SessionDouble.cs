@@ -173,7 +173,7 @@ namespace First180.Practice
         public float elapsed;
         public void TogglePause() { CancelPauseDecision(); Paused=!Paused; }
     }
-    public sealed class LobbyConnections:UnityEngine.MonoBehaviour { public bool Ready,Adding; }
+    public sealed class LobbyConnections:UnityEngine.MonoBehaviour { public bool Ready,Adding,Failed; }
     public static class VRInteractionManager { public static bool Active; }
     public partial class PracticeSession
     {

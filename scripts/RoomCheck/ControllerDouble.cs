@@ -15,7 +15,7 @@ namespace First180.Practice
         internal static void Scan(this TreatmentManager care, Ray ray, int index, bool pressed, float dt) { }
         internal static void Tracked(this TreatmentManager care, int index, Transform held, Transform other,
             bool trigger, bool assist, float dt, Transform pointer=null) { }
-        internal static SpatialButton sideFace;
+        internal static SpatialButton sideFace=null;
         internal static bool SideControl(this SpatialPanel panel,int index,Ray ray,out SpatialButton button,out Vector3 point)
         { button=sideFace;point=default;return button; }
         internal static SpatialButton gripFace=null;
@@ -47,7 +47,15 @@ namespace First180.Practice
         internal static void InterruptGrip(this TreatmentManager care, int index) { }
     }
 
-    public partial class PracticeRoom { public bool CaseOpen=>EmergencyActive; public RoomTalk Talk; public void HoldForFocus(){Paused=true;} }
+    public partial class PracticeRoom
+    {
+        public bool CaseOpen=>EmergencyActive;
+        public RoomTalk Talk;
+        public void HoldForFocus(){Paused=true;}
+        // The room fixtures have no instructor in the interaction lane.
+        internal bool AskRookInView(Transform eye, out string hint) { hint=""; return false; }
+        internal void AskRook() => throw new System.InvalidOperationException("Unexpected instructor input");
+    }
     public class RoomTalk : Component
     {
         public bool ControlsOpen;

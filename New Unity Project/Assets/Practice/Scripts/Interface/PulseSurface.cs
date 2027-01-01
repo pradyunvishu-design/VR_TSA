@@ -95,7 +95,11 @@ namespace First180.Practice
             collider.center=new Vector3(w*.5f,-h*.5f,-1.4f);
             collider.size=new Vector3(w,h,2.8f);
             var button=face.gameObject.AddComponent<SpatialButton>();
-            button.BindFace(face,tint);
+            // Keep the focus mark inside its target. The collider and hit
+            // rectangle never move, even when both controllers point at it.
+            var edge=Strip("Focus edge",0,0,5,h,tint==Mint?Ink:Mint);
+            edge.rectTransform.SetParent(face.rectTransform,false);
+            button.BindFace(face,tint,edge);
             button.action=run;
             return button;
         }

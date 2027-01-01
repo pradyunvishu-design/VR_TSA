@@ -9,7 +9,8 @@ namespace First180.Practice
         FocusSurface overlay;
         readonly Text[] keys=new Text[PracticeOptions.Rows], values=new Text[PracticeOptions.Rows];
         readonly Image[] tabs=new Image[PracticeOptions.Pages];
-        Text muteLabel,exitLabel,foot;
+        readonly Text[] tabLabels=new Text[PracticeOptions.Pages];
+        Text muteLabel,exitLabel,foot,section;
         int selectionFrame=-1;
 
         internal bool PersonalControl()
@@ -56,10 +57,10 @@ namespace First180.Practice
         void BuildSettings()
         {
             var panel=new PulseSurface(content,"Personal settings",Vector3.zero,.00118f,1280,900);
-            panel.Frame();
             panel.RailStrip("Sidebar",0,0,292,900,Deep);
-            panel.Strip("Sidebar edge",292,0,2,900,Line);
-            panel.Strip("Header",0,0,1280,86,Rail);
+            panel.Strip("Sidebar edge",292,86,2,814,Line);
+            panel.RailStrip("Header",0,0,1280,86);
+            panel.Frame();
             panel.Picture("PULSE",22,22,132,42,pulseWordmark);
             panel.Print("Title","Settings",168,22,280,42,34,Paper,true);
             panel.Print("State","Paused",980,24,270,40,28,Mint,true,TextAnchor.MiddleRight);
@@ -68,7 +69,7 @@ namespace First180.Practice
                 int pageIndex=i;
                 float y=108+i*78;
                 tabs[i]=panel.Strip("Selection fill",22,y,248,68,RailPick);
-                panel.Strip("Selection bar",22,y,6,68,Mint).transform.SetParent(tabs[i].transform,true);
+                panel.Strip("Selection bar",0,0,6,68,Mint).transform.SetParent(tabs[i].transform,false);
                 var nav=panel.Press(PracticeOptions.Sections[i],22,y,248,68,Color.clear,()=>
                 {
                     if (selectionFrame==Time.frameCount || !room.Paused || session.loading) return;
@@ -78,21 +79,27 @@ namespace First180.Practice
                     RefreshSettings();
                 });
                 nav.GetComponent<Collider>().enabled=false;
-                panel.Print("Section",PracticeOptions.Sections[i],44,y,210,68,28,Paper,false,TextAnchor.MiddleLeft);
+                tabLabels[i]=panel.Print("Section",PracticeOptions.Sections[i],44,y,210,68,28,Paper);
             }
-            panel.Strip("Section rule",320,136,928,1,Line);
+            section=panel.Print("Page","",340,103,448,54,32,Paper,true);
+            panel.Print("Controls","Select a row or use – / +",800,104,408,52,23,Dim,false,TextAnchor.MiddleRight);
+            panel.Strip("Section rule",320,164,928,2,Line);
             for (int i=0;i<PracticeOptions.Rows;++i)
             {
                 int row=i;
-                float y=156+i*92;
-                keys[i]=panel.Print("Preference","",340,y+10,430,56,30,Paper,false,TextAnchor.MiddleLeft);
-                panel.Strip("Value chip",820,y+8,390,60,Deep);
-                Add("–",820,y+8,72,60,36,()=>Change(row,-1));
-                values[i]=panel.Print("Value","",896,y+8,238,60,28,Mint,true,TextAnchor.MiddleCenter);
-                Add("+",1138,y+8,72,60,36,()=>Change(row,1));
-                panel.Strip("Divider",320,y+80,928,1,Line);
+                float y=181+i*97;
+                // Register the row first. FocusSurface checks front to back,
+                // so a hit on a stepper always performs exactly one change.
+                Click("Adjust "+row,320,y,912,84,Color.clear,()=>Change(row,1));
+                keys[i]=panel.Print("Preference","",340,y,416,84,30,Paper);
+                panel.Strip("Value chip",774,y+7,436,70,Deep);
+                Add("–",774,y+7,76,70,36,()=>Change(row,-1));
+                values[i]=panel.Print("Value","",854,y+7,276,70,28,Mint,true,TextAnchor.MiddleCenter);
+                Add("+",1134,y+7,76,70,36,()=>Change(row,1));
+                panel.Strip("Divider",320,y+90,912,2,Line);
             }
-            foot=panel.Print("Instructions","",320,632,928,30,22,Dim,false,TextAnchor.MiddleLeft,false);
+            panel.RailStrip("Explanation",320,695,912,171,Deep);
+            foot=panel.Print("Instructions","",344,705,864,151,26,Dim,false,TextAnchor.MiddleLeft,true);
             Add("Resume",22,620,248,76,30,()=>room.TogglePause(),true);
             muteLabel=Add("Toggle sound",22,708,248,68,24,session.ToggleMute);
             exitLabel=Add(room.PauseAction,22,788,248,78,24,room.PressPauseAction);
@@ -101,7 +108,13 @@ namespace First180.Practice
 
             Text Add(string name,float x,float y,float w,float h,int size,System.Action run,bool accent=false)
             {
-                var button=panel.Press(name,x,y,w,h,accent?Mint:Sea,()=>
+                Click(name,x,y,w,h,accent?Mint:Sea,run);
+                return panel.Print("Control",name,x+8,y,w-16,h,size,accent?Ink:Paper,true,TextAnchor.MiddleCenter);
+            }
+
+            void Click(string name,float x,float y,float w,float h,Color tint,System.Action run)
+            {
+                var button=panel.Press(name,x,y,w,h,tint,()=>
                 {
                     if (selectionFrame==Time.frameCount || !room.Paused || session.loading) return;
                     selectionFrame=Time.frameCount;
@@ -112,7 +125,6 @@ namespace First180.Practice
                 // The local plane is the input surface. Trigger shapes on its
                 // buttons are retained for Editor inspection and dispatch tests.
                 button.GetComponent<Collider>().enabled=false;
-                return panel.Print("Control",name,x+8,y,w-16,h,size,accent?Ink:Paper,true,TextAnchor.MiddleCenter);
             }
         }
 
@@ -124,13 +136,21 @@ namespace First180.Practice
 
         void RefreshSettings()
         {
-            for (int i=0;i<tabs.Length;i++) tabs[i].gameObject.SetActive(room.settingsPage==i);
+            section.text=PracticeOptions.Sections[room.settingsPage];
+            for (int i=0;i<tabs.Length;i++)
+            {
+                bool current=room.settingsPage==i;
+                tabs[i].gameObject.SetActive(current);
+                tabLabels[i].fontStyle=current?FontStyle.Bold:FontStyle.Normal;
+                tabLabels[i].color=current?Mint:Paper;
+            }
             for (int i=0;i<keys.Length;i++)
             {
                 Choice option=PracticeOptions.At(room.settingsPage,i);
                 keys[i].text=PracticeOptions.Name(option);
                 values[i].text=session.options.Value(option);
             }
+            foot.color=room.AskingForConfirmation ? Brass : Dim;
             foot.text=room.AskingForConfirmation ? room.PauseQuestion : PracticeOptions.Details(room.settingsPage,true);
             muteLabel.text=session.muted?"Enable sound":"Mute sound";
             exitLabel.text=room.PauseAction;

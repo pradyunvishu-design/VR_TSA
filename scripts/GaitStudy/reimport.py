@@ -171,17 +171,19 @@ if __name__ == "__main__":
     runs = [(60, False)]
     if args.dense and not args.steps:
         runs.extend([(12, False), (24, False), (30, False), (60, True), (90, False), (120, False)])
-    total = 0
+    total, contacts = 0, 0
     for rate, mirror in runs:
         visits = list(cases(rate, args.steps, mirror))
         run(cmd, visits, args.steps)
         if not args.steps:
+            from footstep import verify as verify_steps
             from sole_metrics import inspect
 
             total += inspect(visits)
+            contacts += verify_steps(visits)
             if args.render and rate == 60 and not mirror:
                 from proof import render
 
                 render(visits)
     if total:
-        print("PASS", total, "sole frames on two mesh levels")
+        print("PASS", total, "sole frames on two mesh levels and", contacts, "step requests")

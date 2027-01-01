@@ -133,11 +133,12 @@ namespace First180.Practice
             };
             float height=stage==PanelMode.Arrive?472:stage==PanelMode.Recorded?600:876;
             card=new PulseSurface(content,title,Vector3.zero,flow.Personal?.0013f:.00114f,1000,height);
+            card.RailStrip("Header",0,0,1000,90);
             card.Frame();
-            card.Picture("PULSE",40,32,144,40,pulseWordmark);
-            Fit("Chapter",chapter,215,28,745,50,22,Dim,false,TextAnchor.MiddleRight);
-            Fit("Page title",title,40,96,920,60,46,Paper,true);
-            card.Strip("Divider",40,170,920,1,Line);
+            card.Picture("PULSE",40,25,144,40,pulseWordmark);
+            Fit("Chapter",chapter,215,20,745,50,26,Mint,false,TextAnchor.MiddleRight);
+            Fit("Page title",title,40,100,920,60,43,Paper,true);
+            card.Strip("Divider",40,170,920,2,Line);
             switch(stage)
             {
                 case PanelMode.Hub: BuildHub(); break;
@@ -176,7 +177,7 @@ namespace First180.Practice
             // owns pointing, so a nearby table cannot block its buttons.
             button.GetComponent<Collider>().enabled=false;
             button.SetAvailable(available);
-            caption=Fit("Label",label,x+16,y+5,w-32,h-10,31,primary?Ink:Paper,true,TextAnchor.MiddleCenter);
+            caption=Fit("Label",label,x+16,y+5,w-32,h-10,31,!available?Dim:primary?Ink:Paper,true,TextAnchor.MiddleCenter);
             return button;
         }
 
@@ -185,9 +186,12 @@ namespace First180.Practice
 
         void ContactRow(float y)
         {
-            Button("Talk or use phone",40,y,360,78,()=>room.Talk?.ToggleControls());
-            Button("Ask ROOK",412,y,248,78,room.AskRook);
-            Select("Hide panel","Hide   ·   B / Y to recall",672,y,288,78,()=>flow.Fold(),out _);
+            // The assessment has no coach. Keep both independent controls
+            // available without exposing a disabled hint or an empty slot.
+            bool guided=!room.Assessment;
+            Button("Talk or use phone",40,y,guided?360:454,78,()=>room.Talk?.ToggleControls());
+            if (guided) Button("Ask ROOK",412,y,248,78,room.AskRook);
+            Select("Hide panel","Hide  ·  B / Y to recall",guided?672:506,y,guided?288:454,78,()=>flow.Fold(),out _);
         }
         internal bool Covers(Vector3 from,Vector3 subject) => overlay && overlay.isActiveAndEnabled && card!=null &&
             FocusSurface.Between(card.root,from,subject);

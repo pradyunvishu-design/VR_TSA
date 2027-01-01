@@ -172,6 +172,8 @@ namespace First180.Practice
                     Stop("Rehearsal cancelled.");
                 if (!leaving && !Flat(Camera.main)) Stop("Headset connected. Rehearsal stopped.");
                 if (!leaving && Time.timeScale!=1f) Stop("Restore normal simulation speed.");
+                if (!leaving && !session.LoadingScene && session.GalleryUnavailable)
+                    Stop("The gallery is unavailable.");
                 if (leaving) { Leave();return; }
                 double now=Now;
                 if (session.loading)

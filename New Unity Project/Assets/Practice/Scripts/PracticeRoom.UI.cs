@@ -14,9 +14,9 @@ namespace First180.Practice
         static float HudScale => Mathf.Max(.01f, Mathf.Min(Screen.width / 1600f, Screen.height / 900f));
         static float HudLeft => (Screen.width - 1600f * HudScale) * .5f;
         static float HudHeight => Screen.height / HudScale;
-        readonly Color ink=new Color(0.04f,0.08f,0.10f,0.97f);
-        readonly Color plate=new Color(0.07f,0.14f,0.17f,0.96f);
-        readonly Color accent=new Color(0.31f,0.82f,0.78f);
+        readonly Color ink=PulseSurface.Ink;
+        readonly Color plate=PulseSurface.Deep;
+        readonly Color accent=PulseSurface.Mint;
         bool showingReassessment, choosingHands;
         PracticePlayer desktopPlayer;
         void Styles()
@@ -24,16 +24,16 @@ namespace First180.Practice
             if(titleStyle!=null) return;
             pulseWordmark=Resources.Load<Texture2D>("PulseWordmark");
             titleStyle=new GUIStyle(GUI.skin.label){fontSize=28,fontStyle=FontStyle.Bold,wordWrap=true};titleStyle.normal.textColor=Color.white;
-            textStyle=new GUIStyle(GUI.skin.label){fontSize=19,wordWrap=true};textStyle.normal.textColor=new Color(0.86f,0.91f,0.95f);
-            smallStyle=new GUIStyle(textStyle){fontSize=17};
+            textStyle=new GUIStyle(GUI.skin.label){fontSize=19,wordWrap=true};textStyle.normal.textColor=PulseSurface.Paper;
+            smallStyle=new GUIStyle(textStyle){fontSize=17};smallStyle.normal.textColor=PulseSurface.Dim;
             panelCaption=new GUIStyle(smallStyle){fontStyle=FontStyle.Bold,wordWrap=false};
             panelCaption.normal.textColor=accent;
             hintStyle=new GUIStyle(smallStyle){alignment=TextAnchor.MiddleCenter, wordWrap=false};
             statStyle=new GUIStyle(titleStyle){fontSize=42};statStyle.normal.textColor=accent;
             buttonStyle=new GUIStyle(GUI.skin.button){fontSize=19,alignment=TextAnchor.MiddleLeft,wordWrap=true,border=new RectOffset(),padding=new RectOffset(15,12,3,3)};
-            buttonFills[0]=ButtonFill(new Color(.11f,.22f,.26f));
-            buttonFills[1]=ButtonFill(new Color(.16f,.34f,.36f));
-            buttonFills[2]=ButtonFill(new Color(.14f,.42f,.40f));
+            buttonFills[0]=ButtonFill(PulseSurface.Sea);
+            buttonFills[1]=ButtonFill(PulseSurface.RailPick);
+            buttonFills[2]=ButtonFill(PulseSurface.Hairline);
             SetButtonState(buttonStyle.normal,buttonFills[0]);
             SetButtonState(buttonStyle.hover,buttonFills[1]);
             SetButtonState(buttonStyle.focused,buttonFills[1]);
@@ -68,15 +68,18 @@ namespace First180.Practice
         void Panel(Rect rect)
         {
             if (Event.current.type==EventType.Repaint) drawnPanels.Add(rect);
-            Fill(rect,ink);
+            var glass=ink;
+            glass.a=.956f;
+            Fill(rect,glass);
+            Fill(new Rect(rect.x,rect.y,rect.width,1.5f),PulseSurface.Hairline);
         }
         void Sheet(float x,float y,float w,float h)
         {
             Panel(new Rect(x,y,w,h));
-            Fill(new Rect(x,y,w,3),accent);
-            Fill(new Rect(x,y+h-3,w,3),accent);
-            Fill(new Rect(x,y,3,h),accent);
-            Fill(new Rect(x+w-3,y,3,h),accent);
+            Fill(new Rect(x,y,w,2),accent);
+            Fill(new Rect(x,y+h-2,w,2),PulseSurface.Hairline);
+            Fill(new Rect(x,y,2,h),PulseSurface.Hairline);
+            Fill(new Rect(x+w-2,y,2,h),PulseSurface.Hairline);
         }
         void Label(float x,float y,float w,float h,string text,GUIStyle style=null) { GUI.Label(new Rect(x,y,w,h),text,style??textStyle); }
         bool Button(float x,float y,float w,float h,string text,bool available=true)
@@ -116,20 +119,27 @@ namespace First180.Practice
                 DrawOpenGallery(left,width);
                 return;
             }
+            if (Paused && !session.loading)
+            {
+                Fill(new Rect(left,0,width,HudHeight),new Color(0f,.045f,.06f,.40f));
+                DrawPause();
+                return;
+            }
             Panel(new Rect(left,0,width,74));
             GUI.DrawTexture(new Rect(28,12,180,50),pulseWordmark,ScaleMode.ScaleToFit);
             string mode=session.dashboard?"Certification results":scenarioId<0?"Training hub":
                 session.certification?"Certification  ·  case "+(session.round+1)+" of 5":"Training  ·  "+Definition.title;
             Label(254,21,980,35,mode);
-            if(Button(1370,15,200,44,session.muted?"Sound off":"Sound on")) session.ToggleMute();
+            if(Button(1370,15,200,44,session.muted?"Unmute":"Mute")) session.ToggleMute();
 
             bool modal=session.loading || Paused || session.dashboard || result!=null;
             float footer=HudHeight-60;
             Panel(new Rect(left,footer,width,60));
-            string look=desktopPlayer && desktopPlayer.MouseLookActive?"Mouse   Look    Tab   Menu cursor":"Click floor or Tab   Mouse look";
+            string look=desktopPlayer && desktopPlayer.MouseLookActive?"Tab   Free cursor":"Tab   Mouse look";
             string controls=modal?"Personal practice simulation. Times and scores are for this exercise.":
-                look+"     WASD   Move (Shift brisk)     ← →   Turn     I / K   Look up / down     "+
-                (scenarioId<0?"Walk up or E / click   Enter":"E   Inspect / pick up    F   Check / use    H   Ask ROOK    Q   Return")+"     Esc   Pause";
+                look+"      WASD   Walk      Arrows   Walk / turn      "+
+                (scenarioId<0?"Walk up or press E to enter":"E   Inspect / pick up      F   Check / use      Q   Return"+
+                    (session.certification?"":"      H   Ask ROOK"))+"      Esc   Pause";
             Label(28,footer+15,1540,32,controls,smallStyle);
             if(session.loading)
             {
@@ -137,7 +147,6 @@ namespace First180.Practice
                 Label(580,HudHeight*.48f,520,70,scenarioId<0?"Opening the gallery…":"Loading location…",titleStyle);
                 return;
             }
-            if(Paused) { DrawPause();return; }
             if(session.dashboard) { DrawDashboard();return; }
             if(scenarioId<0) DrawHub();
             else
@@ -199,9 +208,9 @@ namespace First180.Practice
 
         void DrawHub()
         {
-            Panel(new Rect(1150,103,430,690));
+            Sheet(1150,103,430,690);
             Label(1173,125,375,45,"Training scenarios",titleStyle);
-            Label(1173,174,375,65,"Choose a case here or walk up to its exhibit in the gallery.");
+            Label(1173,174,375,65,session.GalleryUnavailable?"Gallery unavailable. Choose a case or retry the gallery.":"Choose a case or walk to its window. Your best scores appear below.");
             for(int i=0;i<5;i++)
             {
                 float y=250+i*65;
@@ -212,10 +221,15 @@ namespace First180.Practice
             if(Button(1173,597,383,56,ready?"Start certification":"Certification locked",ready)) session.StartCertification();
             Label(1173,671,378,100,session.CanCertify?"Unlocked. Five cases, random order. No robot or correction hints.":"Earn 100% in all five training cases to unlock certification.");
             Panel(new Rect(28,103,315,76));
-            int mastered = Array.FindAll(session.best, mark => mark == 100).Length;
+            int mastered=0;
+            foreach (int best in session.best) if (best==100) ++mastered;
             Label(48,111,280,31,"Training record",textStyle);
             Label(48,145,275,26,mastered+" of 5 scenarios mastered",smallStyle);
-            if (Stations && Stations.ProgressReady)
+            if (session.GalleryUnavailable)
+            {
+                if (Button(37,196,297,47,"Retry gallery")) session.BackToHub();
+            }
+            else if (Stations && Stations.ProgressReady)
             {
                 Panel(new Rect(28,188,315,63));
                 if (Button(37,196,297,47,"H    Back to gallery")) ToggleGallery();
@@ -320,7 +334,7 @@ namespace First180.Practice
         void DrawResult()
         {
             Sheet(400,200,800,520);
-            Fill(new Rect(400,200,800,56),plate);
+            Fill(new Rect(402,202,796,62),plate);
             Label(424,210,760,36,session.certification?"Case complete":"Training debrief",titleStyle);
             if(!session.certification)
             {
@@ -341,7 +355,7 @@ namespace First180.Practice
             Sheet(80,112,1440,672);
             var totals=ReviewTotals.Read(session.results,session.certification);
             bool passed=totals.practicePass;
-            Fill(new Rect(80,112,1440,64),plate);
+            Fill(new Rect(82,114,1436,62),plate);
             Fill(new Rect(91,124,5,40),passed?accent:new Color(1f,.7f,.39f));
             Label(114,122,1340,44,totals.Title(session.certification)+
                 (session.certification?"  ·  practice assessment":""),titleStyle);
@@ -392,25 +406,31 @@ namespace First180.Practice
         void DrawPause()
         {
             Sheet(96,72,1408,756);
-            Fill(new Rect(96,72,1408,56),plate);
-            Label(120,82,280,36,"Settings",titleStyle);
-            Label(1180,86,292,32,"Paused",panelCaption);
-            Fill(new Rect(360,128,2,680),new Color(.18f,.32f,.34f));
+            Fill(new Rect(98,74,1404,63),plate);
+            GUI.DrawTexture(new Rect(119,82,158,43),pulseWordmark,ScaleMode.ScaleToFit);
+            Label(395,85,510,42,"Settings",titleStyle);
+            Label(1190,91,282,32,session.certification?"Certification   /   Paused":scenarioId<0?"Training hub   /   Paused":"Training   /   Paused",panelCaption);
+            Fill(new Rect(98,137,270,689),PulseSurface.Rail);
+            Fill(new Rect(368,137,1,689),PulseSurface.Line);
             for (int i=0;i<PracticeOptions.Pages;++i)
             {
                 float y=148+i*56;
-                if (i==settingsPage) Fill(new Rect(112,y,256,48),plate);
-                if (Button(120,y,240,48,PracticeOptions.Sections[i])) { CancelPauseDecision(); settingsPage=i; }
-                if (i==settingsPage) Fill(new Rect(112,y,4,48),accent);
+                if (i==settingsPage)
+                {
+                    Fill(new Rect(112,y,244,48),PulseSurface.RailPick);
+                    Fill(new Rect(112,y,4,48),accent);
+                    Label(136,y+11,213,32,PracticeOptions.Sections[i],panelCaption);
+                }
+                else if (Button(116,y,240,48,PracticeOptions.Sections[i])) { CancelPauseDecision(); settingsPage=i; }
             }
             if (Button(120,340,240,50,"Resume")) { TogglePause(); return; }
-            if (Button(120,400,240,50,session.muted?"Sound on":"Sound off")) session.ToggleMute();
+            if (Button(120,400,240,50,session.muted?"Unmute":"Mute")) session.ToggleMute();
             if (Button(120,460,240,50,PauseAction))
             {
                 PressPauseAction();
                 return;
             }
-            if (TrainingHub && !session.testMode)
+            if (TrainingHub && !session.testMode && !session.GalleryUnavailable)
             {
                 if (Button(120,520,240,50,"Rehearse  2:30"))
                 {
@@ -426,15 +446,17 @@ namespace First180.Practice
             {
                 Choice key=PracticeOptions.At(settingsPage,i);
                 int y=204+i*68;
-                Fill(new Rect(384,y,1088,56),plate);
-                Label(404,y,500,56,PracticeOptions.Name(key));
+                Fill(new Rect(394,y+56,1072,1),PulseSurface.Line);
+                Fill(new Rect(1040,y+4,280,48),plate);
+                Label(404,y+13,500,39,PracticeOptions.Name(key));
                 if (Button(980,y+4,52,48,"-")) { CancelPauseDecision(); session.Adjust(key,-1); }
                 Label(1040,y,280,56,session.options.Value(key),hintStyle);
                 if (Button(1328,y+4,52,48,"+")) { CancelPauseDecision(); session.Adjust(key,1); }
             }
             string detail=AskingForConfirmation ? PauseQuestion : PracticeOptions.Details(settingsPage,false);
             Label(392,560,1080,88,detail,smallStyle);
-            Label(392,660,1080,40,"Saved on this device. Esc resumes.",smallStyle);
+            Fill(new Rect(392,716,1074,1),PulseSurface.Line);
+            Label(396,742,1030,40,"Changes save on this device. Press Esc to resume.",smallStyle);
         }
     }
 }

@@ -62,6 +62,23 @@ namespace First180.Practice.Editor
             });
             if (build.summary.result != BuildResult.Succeeded)
                 throw new InvalidOperationException(target + " player build " + build.summary.result + " (" + build.summary.totalErrors + " errors).");
+#if UNITY_EDITOR_OSX
+            // A successful Unity build can still contain a failed post-build signature.
+            if (target == BuildTarget.StandaloneOSX)
+            {
+                var verify = new System.Diagnostics.ProcessStartInfo("/usr/bin/codesign", "--verify --deep --strict .")
+                {
+                    WorkingDirectory = outputPath, UseShellExecute = false, RedirectStandardError = true
+                };
+                using (var process = System.Diagnostics.Process.Start(verify))
+                {
+                    string error = process.StandardError.ReadToEnd();
+                    process.WaitForExit();
+                    if (process.ExitCode != 0)
+                        throw new InvalidOperationException("Mac player signature check failed. " + error);
+                }
+            }
+#endif
             string marker = diagnostic ? "FIRST180_FRAME_BENCHMARK_BUILT=" :
                 target == BuildTarget.StandaloneOSX ? "PULSE_MAC_RELEASE_BUILT=" : "FIRST180_WINDOWS_RELEASE_BUILT=";
             Debug.Log(marker + build.summary.outputPath);

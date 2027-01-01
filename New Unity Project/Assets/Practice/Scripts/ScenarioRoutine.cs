@@ -449,13 +449,21 @@ namespace First180.Practice
                 if (witness == null) continue;
                 Observe(witness, dt);
                 MoveWitness(witness, dt);
-                if (witness.walker.Distance - witness.lastStep >= witness.walker.Height * .39f)
+                // Only a fallback rig needs a distance estimate. The fitted cast
+                // supplies the actual shoe contact later in the same frame.
+                if (!witness.face && witness.walker.Distance - witness.lastStep >= witness.walker.Height * .39f)
                 {
                     witness.lastStep = witness.walker.Distance;
-                    if (!viewer || (witness.walker.Position - viewer.position).sqrMagnitude < 64f)
-                        room.EmitLocalCue("footstep", witness.walker.Position);
+                    SoundStep(witness.walker.Position);
                 }
             }
+        }
+
+        internal void SoundStep(Vector3 point)
+        {
+            if (room.Suspended || room.scenarioId < 0) return;
+            if (!viewer || (point - viewer.position).sqrMagnitude < 64f)
+                room.EmitLocalCue("footstep", point);
         }
 
         void LateUpdate()

@@ -40,6 +40,7 @@ namespace First180.Practice
         }
         public Text Print(string label,string value,float x,float y,float w,float h,int pixels,int tint,
             bool bold=false,TextAnchor align=TextAnchor.MiddleCenter,bool wrap=false)=>new(){ text=value };
+        public void Frame(){}
         public void Strip(string id,float x,float y,float w,float h,int tint){}
         public SpatialButton Press(string id,float x,float y,float w,float h,int tint,Action click)=>new();
     }

@@ -32,6 +32,16 @@ Both shoes were more than 20 mm above the floor in 33.70% of straight-walk frame
 - At 60 Hz, 260 winter contacts matched the boot centres within 5.58 mm and lengths within 2.66 mm. `TryFootfall` is readable after actor update order 420 for that frame alone. It reports a serial, world centre, forward direction, side and length in metres. Pausing, standing turns and the last settling shuffle produce no prints.
 - Two warmed 12,000-update C# runs measured 10.78 and 11.60 µs per moving actor with zero incremental managed allocations. These are fixture timings. Unity and headset profiling remain open.
 
+## Footstep sound
+
+Previously only witnesses requested footsteps, each time the walker covered 39% of its height. On straight 60 Hz walks, 315 of 551 simulated distance ticks fell more than 100 ms from a landing. The comparison excludes the ends of each walk, where no pair of landings brackets the tick.
+
+Now all fitted walkers, including both people running errands, use the same contact in `PulseCastActor.Gait`. A heel can touch before a boot has settled flat enough to leave a snow print. A sharp turn can put the toe down first. In the 12 Hz turn test the contact could be 169 mm from the ankle, so the source moves to the heel or toe according to the rolling shoe profile. `ScenarioRoutine.SoundStep` sends the existing mono cue through the room mixer. Distance remains the fallback for witnesses without a fitted rig.
+
+The [dense replay](../../../scripts/GaitStudy/footstep.py) tested 7,378 step requests against both mesh levels. The landing shoe was within 5.7 mm of the floor and the projected sound position within 58.2 mm horizontally of its lowest sampled vertex. No cue was requested for the gallery, a seated or withdrawn pose, a stationary pivot, a warp, a suspended room, or a source at 8 m. The fallback check exercised a mounted witness and then the same walker on the original rig. The mixer may drop simultaneous footsteps to protect speech and care sounds. These measurements cover requests before playback. They cannot measure speaker latency.
+
+For a live check, follow a Switchback customer and a nearby witness. Capture a step at floor level with **Venue sound → Touch** selected in the Inspector. Check that the source follows the landing and listen for any double hit. Repeat after pausing, at a stationary turn and beside the North Ridge tracks.
+
 ## Reproduce
 
 Run sequentially from the repository root. The first command uses the practice QA .NET 8 setup. The others use Python 3.13 with bpy 5.3.1, NumPy and SciPy. Rendering also uses FFmpeg with drawtext and the fonts configured by `scripts/NeutralFit/panel.py`. Set `PULSE_FFMPEG` and `PULSE_FONTS` if needed.

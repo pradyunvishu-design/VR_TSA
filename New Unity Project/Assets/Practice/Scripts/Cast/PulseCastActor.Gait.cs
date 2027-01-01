@@ -261,7 +261,21 @@ namespace First180.Practice
                 ClearStep(here, yaw);
                 return;
             }
-            awaitingStamp = uniform == Uniform.Cold && !settling && aligned > .75f;
+            // Strike now. A snow print waits for the rest of the sole.
+            bool strike = !settling && aligned > .75f;
+            if (strike && routine)
+            {
+                // Project the rolling contact onto the floor. In a sharp turn
+                // the toe may land first, well ahead of the ankle.
+                float angle = swing.tilt;
+                float radius = angle > 0f ? shape.toe : -shape.heel;
+                float edge = angle > 0f ? shape.tip : shape.rear;
+                float offset = radius * Mathf.Cos(angle) + (edge - swing.rest.y) * Mathf.Sin(angle);
+                var point = swing.shoe.position + swing.heading * Vector3.forward * offset;
+                point.y = here.y;
+                routine.SoundStep(point);
+            }
+            awaitingStamp = uniform == Uniform.Cold && strike;
             var previousSwing = swing;
             swing = stance;
             stance = previousSwing;

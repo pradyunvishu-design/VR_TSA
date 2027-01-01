@@ -92,11 +92,15 @@ internal static class SpeechTests
         Expect(autoEnd.Closed && auto.Stops == 0, "end-of-speech does not double-stop the OS");
 
         string file = Path.Combine(args[0], "Fixture.plist");
-        File.WriteAllText(file, "<plist><dict><key>NSMicrophoneUsageDescription</key>" +
+        File.WriteAllText(file, "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
+            "<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n" +
+            "<plist version=\"1.0\"><dict><key>NSMicrophoneUsageDescription</key>" +
             "<string>Custom message</string><key>CFBundleVersion</key><string>123</string></dict></plist>");
         Expect(PulseSpeechMacBuild.UpdatePlist(file), "add missing privacy message");
         Expect(!PulseSpeechMacBuild.UpdatePlist(file), "repeat build preserves the plist");
-        var doc = new XmlDocument();
+        Expect(File.ReadAllBytes(file)[0] == (byte)'<', "Unity bundle signer accepts XML without a BOM");
+        Expect(!File.ReadAllText(file).Contains("[]>"), "Apple plist has no empty internal subset");
+        var doc = new XmlDocument { XmlResolver = null };
         doc.Load(file);
         Expect(doc.SelectSingleNode("//key[.='NSMicrophoneUsageDescription']/following-sibling::*[1]").InnerText ==
             "Custom message", "existing microphone message preserved");

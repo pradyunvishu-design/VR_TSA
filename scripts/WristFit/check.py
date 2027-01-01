@@ -29,13 +29,12 @@ def fixture():
     public struct Vector3""",
         "public static Vector3 forward =>": """public static Vector3 Scale(Vector3 a, Vector3 b) => new(a.x*b.x,a.y*b.y,a.z*b.z);
         public static Vector3 forward =>""",
-        "public bool activeInHierarchy = true;": """public bool activeInHierarchy = true;
-        public Transform owner;
-        public T AddComponent<T>() where T:MonoBehaviour,new() {
-            T item=new T{transform=owner}; owner.parts.Add(item); return item;
-        }""",
+        "public readonly Transform transform;": "public Transform transform;",
+        "public static float Clamp(": """public static int Clamp(int x,int lo,int hi) => Math.Clamp(x,lo,hi);
+        public static int FloorToInt(float x) => (int)MathF.Floor(x);
+        public static float Clamp(""",
         "public GameObject gameObject = new();": """public GameObject gameObject = new();
-        public Transform(){gameObject.owner=this;}
+        public Transform(){gameObject.transform=this;}
         public Vector3 localScale = new(1f,1f,1f);
         public string label;
         public Transform Find(string name) => parts.OfType<Transform>().FirstOrDefault(t=>t.label==name);
@@ -109,7 +108,9 @@ def run():
             f"-out:{dll}",
             *[f"-r:{r}" for r in refs],
             *runtime,
+            KIT / "WristDisplay.cs",
             HERE / "WristChecks.cs",
+            HERE / "ReadoutChecks.cs",
             fixture_source,
         ],
         env=env,

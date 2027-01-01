@@ -38,7 +38,8 @@ namespace First180.Practice
         bool transitioning;
         internal bool LastLoadComplete { get; private set; }
         internal LobbyConnections loadingHub;
-        public bool loading => transitioning || (loadingHub && !loadingHub.Ready);
+        public bool loading => transitioning || (loadingHub && !loadingHub.Ready && (!loadingHub.Failed || loadingHub.Adding));
+        internal bool GalleryUnavailable => loadingHub && loadingHub.Failed;
         [NonSerialized] public bool testMode;
         // The gallery doorway (or staffed station) the learner last used to start
         // a room. It survives the scene reload so leaving a case returns them to
@@ -60,7 +61,7 @@ namespace First180.Practice
         public string exportStatus="";
         public const string PrefPrefix="First180Practice.v1.training.";
         public const string WingPrefPrefix="First180Practice.v1.wing.";
-        public FieldWingProgress wing=new FieldWingProgress();
+        [NonSerialized] public FieldWingProgress wing=new FieldWingProgress();
         [NonSerialized] public int latestWingNote=-1;
         [NonSerialized] public float wingNoticeUntil;
         public bool WingComplete => wing.Complete;

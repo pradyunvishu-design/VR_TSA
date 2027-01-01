@@ -9,12 +9,13 @@ namespace First180.Practice
         int hoveringHands;
         MaterialPropertyBlock properties;
         Renderer face;
-        UnityEngine.UI.Graphic graphic;
+        UnityEngine.UI.Graphic graphic, edge;
         Color rest;
 
-        internal void BindFace(UnityEngine.UI.Graphic surface, Color normal)
+        internal void BindFace(UnityEngine.UI.Graphic surface, Color normal, UnityEngine.UI.Graphic focus)
         {
             graphic=surface;
+            edge=focus;
             rest=normal;
             Paint();
         }
@@ -40,9 +41,11 @@ namespace First180.Practice
         {
             if (graphic)
             {
-                graphic.color=!Available ? PulseSurface.Sea : hoveringHands==0 ? rest :
-                    rest == PulseSurface.Mint ? Color.Lerp(rest, PulseSurface.Paper, .65f) :
-                    Color.Lerp(rest, PulseSurface.Mint, .34f);
+                bool hover=Available && hoveringHands!=0;
+                if (edge) edge.enabled=hover;
+                graphic.color=!Available ? PulseSurface.Deep : !hover ? rest :
+                    rest == PulseSurface.Mint ? Color.Lerp(rest, PulseSurface.Paper, .55f) :
+                    Color.Lerp(rest, PulseSurface.Mint, .19f);
                 return;
             }
             if (!face) face = GetComponent<Renderer>();

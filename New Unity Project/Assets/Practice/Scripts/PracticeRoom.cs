@@ -11,7 +11,7 @@ namespace First180.Practice
         public string[] patientLabels={"A","B","C"};
         public GameObject incidentRoot;
         public PracticePatient[] patients;
-        public Encounter encounter;
+        [System.NonSerialized] public Encounter encounter;
         [System.NonSerialized] public CaseResult result;
         public float elapsed, calmTime;
         public bool Paused { get; private set; }

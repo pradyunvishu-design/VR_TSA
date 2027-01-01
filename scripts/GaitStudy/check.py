@@ -111,7 +111,16 @@ def build():
             "    internal readonly struct VenueArmPose",
             "    public sealed partial class ScenarioRoutine",
         )
-        + "    public sealed partial class PulseCastActor {\n"
+        + "    public sealed partial class ScenarioRoutine {\n"
+        + "        internal void Fallback(Witness witness) {\n"
+        + trace.fragment(
+            "ScenarioRoutine", "                if (!witness.face && witness.walker.Distance", "\n            }\n"
+        )
+        + "}\n"
+        + trace.fragment(
+            "ScenarioRoutine", "        internal void SoundStep(", "        void LateUpdate()"
+        )
+        + "}\n    public sealed partial class PulseCastActor {\n"
         + trace.fragment(
             "Cast/PulseCastActor",
             "        readonly struct JointLink",

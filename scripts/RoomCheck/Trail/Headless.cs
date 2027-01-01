@@ -124,6 +124,7 @@ namespace UnityEngine
     }
     public struct Quaternion
     {
+        public static Quaternion identity => default;
         public float angle;
         public static Quaternion AngleAxis(float angle, Vector3 axis) => new() { angle = angle };
         public static Quaternion Euler(float x, float y, float z) => new() { angle = z };
@@ -150,6 +151,7 @@ namespace UnityEngine
     public struct RaycastHit { public Collider collider; public float distance; public Vector3 point, normal; }
     public static class Physics
     {
+        public static void SyncTransforms() { } // Injected hits use the current transform immediately.
         public static RaycastHit injected;
         public static Vector3 gravity => Vector3.down;
         public static bool Raycast(Ray ray, out RaycastHit hit, float range, int mask, QueryTriggerInteraction mode)
@@ -201,7 +203,7 @@ namespace UnityEngine
     public static class Time { public static float deltaTime => 1f/60; }
     public sealed class DefaultExecutionOrder : System.Attribute { public DefaultExecutionOrder(int value) { } }
     public static class Application { public static bool isFocused => true; }
-    public enum KeyCode { I,K,R,C,T,Escape, Tab, LeftArrow, RightArrow, A, D, W, UpArrow, S, DownArrow, Q, E, F }
+    public enum KeyCode { I,K,R,C,T,Escape, Tab, LeftArrow, RightArrow, A, D, W, UpArrow, S, DownArrow, Q, E, F, LeftShift, RightShift }
     public enum CursorLockMode { None, Locked }
     public static class Cursor { public static CursorLockMode lockState; public static bool visible; }
     public static class SubsystemManager { public static void GetSubsystems<T>(List<T> items) { } }

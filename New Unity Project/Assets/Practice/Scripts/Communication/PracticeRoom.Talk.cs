@@ -11,9 +11,12 @@ namespace First180.Practice
             {
                 if (Talk.Subtitle(out var heading,out var message))
                 {
-                    Panel(new Rect(479,99,650,123));
-                    Label(501,105,602,30,heading,panelCaption);
-                    Label(501,137,606,78,message,textStyle);
+                    // Keep the patient's face and the aiming area clear, even at arm's length.
+                    float height=Mathf.Ceil(textStyle.CalcHeight(new GUIContent(message),390))+4;
+                    Panel(new Rect(28,260,430,height+56));
+                    Fill(new Rect(28,260,4,height+56),accent);
+                    Label(48,269,390,30,heading,panelCaption);
+                    Label(48,300,390,height,message,textStyle);
                 }
                 Panel(new Rect(28,193,430,59));
                 if (Button(35,200,214,45,"C   Talk    /    Hold V")) Talk.ToggleControls();

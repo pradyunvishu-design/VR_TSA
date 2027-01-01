@@ -50,7 +50,7 @@ def rectangles(s,hint_width):
     boxes={}
     if s.mode=="play":
         centre=height/2
-        boxes.update(task=(1150,103,1580,793), venue=(28,103,458,252), caption=(479,99,1129,222),
+        boxes.update(task=(1150,103,1580,793), venue=(28,103,458,252), caption=(28,260,458,608),
                      top=(left,0,1600-left,74), bottom=(left,height-60,1600-left,height),
                      hint=(800-hint_width/2,centre+24,800+hint_width/2,centre+62))
         if s.item in ("safety","monitor"):

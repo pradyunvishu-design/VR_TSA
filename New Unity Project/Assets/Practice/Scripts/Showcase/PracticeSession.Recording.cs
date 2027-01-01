@@ -18,7 +18,7 @@ namespace First180.Practice
         internal bool ReserveRecording(RecordingRun run)
         {
             if (run==null || run.Started || Presenting || testMode || certification || dashboard ||
-                pendingId>=0 || loading || VRInteractionManager.Active || Time.timeScale!=1f) return false;
+                pendingId>=0 || loading || GalleryUnavailable || VRInteractionManager.Active || Time.timeScale!=1f) return false;
             homeRound=round;
             homeId=pendingId;
             homeRandom=UnityEngine.Random.state;

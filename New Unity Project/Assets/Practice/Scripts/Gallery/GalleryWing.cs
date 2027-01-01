@@ -195,7 +195,7 @@ namespace First180.Practice
             // the roof's north edge inside the wing so it does not overhang the gallery.
             float roofNorth = NorthZ - .25f, roofSouth = SouthZ - .4f;
             Cube("Field Wing Roof", transform, new Vector3(0f, Ceiling + .15f, (roofNorth + roofSouth) * .5f),
-                new Vector3(HalfWidth * 2f + .6f, .3f, roofSouth - roofNorth), p.trim);
+                new Vector3(HalfWidth * 2f + .6f, .3f, roofNorth - roofSouth), p.trim);
             foreach (float x in new[] { -HalfWidth + .06f, HalfWidth - .06f })
                 Cube("Field Wing Skirting", transform, new Vector3(x, .11f, middle),
                     new Vector3(.12f, .22f, length), p.trim, false);

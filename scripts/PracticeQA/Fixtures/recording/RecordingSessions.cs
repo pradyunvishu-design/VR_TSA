@@ -44,6 +44,11 @@ namespace First180.Practice
             session.pendingId=-1;
             session.loadingHub=new LobbyConnections();
             Check(!session.ReserveRecording(run),"No takeover while portals are loading");
+            session.loadingHub.Failed=true;
+            Check(!session.loading && !session.ReserveRecording(run),"Gallery failure allows training but no rehearsal");
+            session.loadingHub.Adding=true;
+            Check(session.loading,"Do not overlap an unfinished additive request");
+            session.loadingHub.Failed=session.loadingHub.Adding=false;
             session.loadingHub.Ready=true;
             session.soloController=session.landingPreview=false;
             session.readyHands=session.talkHands=session.wristHand=0;
@@ -153,6 +158,10 @@ namespace First180.Practice
             Check(!session.RestoreRecordingSession() && session.Presenting,"Missing lobby owner");
             session.loadingHub=new LobbyConnections();
             Check(!session.RestoreRecordingSession() && session.loading,"Additive load is not ready");
+            session.loadingHub.Failed=true;
+            Check(!session.loading && !session.RestoreRecordingSession() && session.Presenting,
+                  "Broken gallery cannot release the rehearsal profile");
+            session.loadingHub.Failed=false;
             session.loadingHub.Ready=true;
             Check(session.RestoreRecordingSession() && !session.Presenting && !session.RestoreRecordingSession(),
                 "Only a confirmed return can restore normal play, once");

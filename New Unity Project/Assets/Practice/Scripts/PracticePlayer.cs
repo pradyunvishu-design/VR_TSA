@@ -57,6 +57,10 @@ namespace First180.Practice
             PracticeInput.Held(KeyCode.S) || PracticeInput.Held(KeyCode.D) ||
             PracticeInput.Held(KeyCode.UpArrow) || PracticeInput.Held(KeyCode.DownArrow) ||
             PracticeInput.Held(KeyCode.LeftArrow) || PracticeInput.Held(KeyCode.RightArrow);
+        // A quick tap can start and end between two Update calls. Keep the
+        // press frame for movement only. Care gestures still require a real hold.
+        static bool MoveKey(KeyCode key) => PracticeInput.Held(key) || PracticeInput.Down(key);
+
         void Update()
         {
             var session=PracticeSession.Get();
@@ -92,10 +96,10 @@ namespace First180.Practice
             bool strafeDrag=PracticeInput.MouseHeld(2) && (MouseLookActive || !room.PointerOverUI(PracticeInput.Pointer));
             var look = PracticeInput.Look;
             float mouseX = look.x;
-            float turn=(PracticeInput.Held(KeyCode.RightArrow)?1:0)-(PracticeInput.Held(KeyCode.LeftArrow)?1:0);
+            float turn=(MoveKey(KeyCode.RightArrow)?1:0)-(MoveKey(KeyCode.LeftArrow)?1:0);
             transform.Rotate(0,turn*90f*Time.deltaTime,0);
             bool mouseAim=!toggle && !strafeDrag && (MouseLookActive || PracticeInput.MouseHeld(1));
-            float tilt=(PracticeInput.Held(KeyCode.K)?1:0)-(PracticeInput.Held(KeyCode.I)?1:0);
+            float tilt=(MoveKey(KeyCode.K)?1:0)-(MoveKey(KeyCode.I)?1:0);
             if (mouseAim || tilt!=0)
             {
                 float sensitivity=2.1f*session.options.LookScale;
@@ -103,8 +107,8 @@ namespace First180.Practice
                 pitch=Mathf.Clamp(pitch+tilt*62f*Time.deltaTime-(mouseAim?look.y*sensitivity:0),-65,82);
                 view.transform.localRotation=Quaternion.Euler(pitch,0,0);
             }
-            Vector3 move=new Vector3((PracticeInput.Held(KeyCode.D)?1:0)-(PracticeInput.Held(KeyCode.A)?1:0),0,
-                (PracticeInput.Held(KeyCode.W)||PracticeInput.Held(KeyCode.UpArrow)?1:0)-(PracticeInput.Held(KeyCode.S)||PracticeInput.Held(KeyCode.DownArrow)?1:0));
+            Vector3 move=new Vector3((MoveKey(KeyCode.D)?1:0)-(MoveKey(KeyCode.A)?1:0),0,
+                (MoveKey(KeyCode.W)||MoveKey(KeyCode.UpArrow)?1:0)-(MoveKey(KeyCode.S)||MoveKey(KeyCode.DownArrow)?1:0));
             if (!body) body=GetComponent<CharacterController>();
             var controller=body;
             vertical=controller.isGrounded?-2f:Mathf.Max(-30,vertical-20*Time.deltaTime);

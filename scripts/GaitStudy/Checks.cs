@@ -10,6 +10,34 @@ using UnityEngine;
 namespace First180.Practice
 {
     enum Uniform { Everyday, Cafe, Work, Cold }
+    public sealed partial class ScenarioRoutine : MonoBehaviour
+    {
+        internal Transform viewer;
+        internal readonly StepRoom room = new();
+
+        internal sealed class Witness
+        {
+            public bool face;
+            public float lastStep;
+            public RoutineWalker walker;
+        }
+    }
+
+    sealed class StepRoom
+    {
+        public int scenarioId;
+        public bool Suspended;
+        public Vector3 heel;
+        public int frame = -1;
+        public void EmitLocalCue(string key, Vector3 point)
+        {
+            if (key != "footstep" || frame == Time.frameCount || Mathf.Abs(point.y) > .00003f)
+                throw new InvalidDataException("Unexpected, duplicate or elevated step");
+            frame = Time.frameCount;
+            heel = point;
+        }
+    }
+
     public sealed partial class PulseCastActor
     {
         // The two optional hooks are the only entry points into the production partial.
@@ -34,7 +62,9 @@ namespace First180.Practice
         static readonly Dictionary<string, Dictionary<string, Transform>> poses = new();
         static readonly string[] keys = { "Thigh_L","Shin_L","Foot_L","Thigh_R","Shin_R","Foot_R",
             "Hips","Spine","Chest","Hand_L","Hand_R","AssessmentTarget" };
-        static StreamWriter steps;
+        readonly ScenarioRoutine routine = new();
+        static string take;
+        static StreamWriter steps, contacts;
         static void Require(bool pass, string message)
         {
             if (!pass) throw new InvalidDataException(message);
@@ -172,6 +202,13 @@ namespace First180.Practice
             int frames = fps * (job == null ? 8 : 16);
             int serialSeen = 0;
             bool direct = source == "Gallery";
+            float previousTick = 0f;
+            var room = routine.room;
+            room.scenarioId = source switch
+            {
+                "Gallery" => -1, "PracticeBoy" => 4, "DiningMan" => 1,
+                "PracticeWorkshopMan" => 3, "PracticeGirl" => 2, _ => 0
+            };
             foreach (string key in keys) Require(rig.ContainsKey(key), key);
             for (int i = 0; i < frames; i++)
             {
@@ -194,6 +231,16 @@ namespace First180.Practice
                 if (!direct) foreach (var link in links) link.Apply();
                 var grip = Grip(this, true);
                 if (fit) FitFeet(dt);
+                bool strike = room.frame == Time.frameCount;
+                if (strike) Require(fit && !direct && (route != "turn" || i < 2*fps ||
+                    i >= 4*fps && i < 7*fps), "cue outside walking period");
+                bool old = !direct && walker.Distance - previousTick >= standingHeight * .39f;
+                if (old) previousTick = walker.Distance;
+                if (fit && (strike || old))
+                {
+                    var at = Parity(room.heel);
+                    contacts.WriteLine($"{take}\t{i}\t{(old?1:0)}\t{(strike?1:0)}\t{at.x:R}\t{at.z:R}\t{(stance == leftFoot ? 0 : 1)}");
+                }
                 Require(grip == Grip(this, true), "changed carry point");
                 job?.AlignGrip(this);
 
@@ -238,6 +285,7 @@ namespace First180.Practice
             walker.Pose(true, null, true);
             void Tick()
             {
+                Time.frameCount++;
                 Anchor.position += Facing * dt;
                 FitFeet(dt);
             }
@@ -267,14 +315,39 @@ namespace First180.Practice
             }
             withdrawn = true; Unchanged(); withdrawn = false;
             seated = true; Unchanged(); seated = false;
+            var room = routine.room;
+            room.Suspended = true;
+            routine.SoundStep(Vector3.zero);
+            room.Suspended = false;
+            routine.viewer = new Transform();
+            routine.SoundStep(Vector3.forward * 8f);
+            Require(room.frame < 0, "seated, withdrawn, paused or distant cue");
 
             // A discontinuous placement cannot drag an old world-space pin.
             Anchor.position += Vector3.forward * 9f;
             FitFeet(dt);
             Require(!walking && !TryFootfall(out _,out _,out _,out _,out _), "warp");
+            Require(room.frame < 0, "warp cue");
             foreach (var f in new[] { leftFoot,rightFoot })
                 Require(Vector3.Distance(f.mark, Anchor.position + Quaternion.LookRotation(Facing)*f.rest) < .004f,
                     "stale mark");
+            routine.SoundStep(Vector3.forward * 7.99f);
+            Require(room.frame == Time.frameCount, "nearby cue missing");
+
+            // Feed the same real walker into the distance branch first mounted,
+            // then unmounted, then stationary after its first fallback cue.
+            Time.frameCount++;
+            routine.viewer = null;
+            var witness = new ScenarioRoutine.Witness { face = true, walker = walker };
+            walker.Walk(Anchor.position + Facing * 4f, 1f, 1f);
+            routine.Fallback(witness);
+            Require(room.frame != Time.frameCount, "mounted witness emitted distance cue");
+            witness.face = false;
+            routine.Fallback(witness);
+            Require(room.frame == Time.frameCount, "missing fallback");
+            Time.frameCount++;
+            routine.Fallback(witness);
+            Require(room.frame != Time.frameCount, "repeat fallback cue");
         }
 
         static void Main()
@@ -282,12 +355,15 @@ namespace First180.Practice
             CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
             Load();
             using var log = new StreamWriter("steps.tsv");
+            using var heelLog = new StreamWriter("contacts.tsv");
+            contacts = heelLog;
             steps = log;
             steps.WriteLine("name\troute\tfps\tframe\tserial\tleft\tx\ty\tz\tdx\tdy\tdz\tlength");
             var seen = new HashSet<string>();
             foreach (var line in File.ReadLines("cases.tsv"))
             {
                 var s = line.Split('\t');
+                take = s[6];
                 var actor = new PulseCastActor(s);
                 using var bin = new BinaryWriter(File.Create(s[6]));
                 actor.Route(bin,s[3],int.Parse(s[4]),float.Parse(s[5]),s[7] == "after");

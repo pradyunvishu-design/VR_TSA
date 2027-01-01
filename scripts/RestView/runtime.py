@@ -70,10 +70,10 @@ def validate():
     expected={
         "PracticeRoom.UI": ("Mathf.Min(Screen.width/1600f,Screen.height/900f)",
             "(Screen.width-1600f*HudScale)*.5f","HudHeight=>Screen.height/HudScale",
-            "newRect(1150,103,430,CaseOpen?690:218)", "newRect(28,103,430,82)",
+            "newRect(1150,103,430,CaseOpen?690:280)", "newRect(28,103,430,82)",
             "newRect(left,0,width,74)","footer=HudHeight-60","Mathf.Min(560,hintStyle.CalcSize",
             "newRect(800-w*.5f,y+24,w,38)","newRect(749,y+13,102,6)"),
-        "Communication/PracticeRoom.Talk": ("newRect(479,99,650,123)", "newRect(28,193,430,59)"),
+        "Communication/PracticeRoom.Talk": ("newRect(28,260,430,height+56)", "newRect(28,193,430,59)"),
         "RookInstructor": ("newVector2(1600,900)","newVector2(28,100)",
             "CanvasScaler.ScreenMatchMode.Expand","rect.pivot=Vector2.zero"),
         "RookLessons/RookInstructor.Lesson": ("newVector2(760,open?192:134)",),
