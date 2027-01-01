@@ -8,7 +8,9 @@ namespace First180.Practice
     {
         void BuildHub()
         {
-            Fit("Entry",session.GalleryUnavailable ? "Gallery unavailable. Select a case or retry the gallery." : "Walk to an exhibit or choose a session. Earn 100% on each case to unlock the assessment.",
+            int mastered=0;
+            foreach (int grade in session.best) if (grade==100) mastered++;
+            Fit("Entry",session.GalleryUnavailable ? "Gallery unavailable. Select a case or retry the gallery." : $"{mastered} of 5 mastered\n"+(mastered==5?"Certification is available.":"Earn 100% in each scenario to qualify."),
                 40,184,599,97,27,Dim);
             Button("CPR practice",659,193,301,78,()=>RhythmDrill.Open(room));
             for(int i=0;i<5;++i)
@@ -17,11 +19,14 @@ namespace First180.Practice
                 float y=296+81*i;
                 string title=ScenarioCatalog.All[i].title;
                 var grade=session.best[i];
-                card.Strip("Best score",756,y,204,68,Deep);
-                Select(title+"   "+grade+"%",title,40,y,704,68,()=>session.StartTraining(id),out var name);
+                card.Strip("Row divider",40,y+72,920,1,Line);
+                var entry=Select(title+"   "+grade+"%",title,40,y,920,68,()=>session.StartTraining(id),out var name);
+                CareFace(entry,Color.clear);
+                name.rectTransform.sizeDelta=new Vector2(670,58);
                 name.alignment=TextAnchor.MiddleLeft;
                 Fit("Best",grade+"%",768,y,174,68,32,grade==100?Mint:Paper,true,TextAnchor.MiddleRight);
-                if (grade>0) card.Strip("Progress",40,y+65,704*grade/100f,3,Mint);
+                card.Strip("Track",768,y+62,174,3,Hairline);
+                if (grade>0) card.Strip("Progress",768,y+62,174*grade/100f,3,Mint);
             }
             bool open=session.CanCertify;
             Button(open?"Start certification":"Certification locked",40,726,553,95,
@@ -32,7 +37,7 @@ namespace First180.Practice
 
         void PatientStrip()
         {
-            patientIdentity=Fit("Patient","",40,190,920,52,28,Mint,true);
+            patientIdentity=Fit("Patient","",40,190,920,52,28,Paper,true);
             body=Fit("Findings","",40,246,920,151,31,Paper,false,TextAnchor.UpperLeft);
         }
 
@@ -45,7 +50,7 @@ namespace First180.Practice
                 float x=40+311*slot;
                 string label="Inspect patient "+room.patientLabels[id];
                 inspectButtons[id]=Select(label,label,x,422,298,91,()=>room.Inspect(id),out recordNames[id]);
-                selected[id]=card.Strip("Selection",x,509,298,4,Mint);
+                selected[id]=card.Strip("Selection",x+107,509,84,4,Mint);
             }
             prioritize=Select("Prioritize inspected patient","",40,537,920,90,
                 ()=>room.ChoosePatient(room.inspected),out priorityLabel,true);
@@ -87,7 +92,7 @@ namespace First180.Practice
             }
             Button("Continue care",506,615,454,88,room.ReturnToCare);
             Button("Change patient",40,754,454,82,room.ReviewPatient);
-            Select("Hide panel","Hide   ·   B / Y to recall",506,754,454,82,()=>flow.Fold(),out _);
+            Select("Hide panel","Hide   ·   B / Y",506,754,454,82,()=>flow.Fold(),out _);
         }
 
         void ToggleCareSize()
@@ -131,7 +136,7 @@ namespace First180.Practice
 
         void BuildCare()
         {
-            patientIdentity=Fit("Patient","",40,186,450,51,28,Mint,true);
+            patientIdentity=Fit("Patient","",40,186,450,51,28,Paper,true);
             taskTitle=Fit("Status","",498,186,462,51,26,Dim,true,TextAnchor.MiddleRight);
             body=Fit("Details","",40,249,920,167,31,Paper,false,TextAnchor.UpperLeft);
             BuildEquipment(40,429);
@@ -148,7 +153,7 @@ namespace First180.Practice
         {
             taskTitle.text=room.Assessment ? $"{room.elapsed:0} s    /    {room.Definition.timeLimit:0} s" :
                 flow.CareDetails ? room.TrainingStepLabel :
-                $"Training    {room.encounter.Step} of {room.encounter.RequiredSteps} steps";
+                $"Training    {room.encounter.Step} of {room.encounter.RequiredSteps} complete";
             body.text=flow.Findings ? room.RecordedFinding : room.Assessment ?
                 string.IsNullOrEmpty(room.feedback)?"Your actions are being recorded.":room.feedback :
                 room.CurrentTrainingInstruction;
@@ -189,17 +194,28 @@ namespace First180.Practice
             bool mastered=attempt.score==100;
             Fit("Score",attempt.score+"%",40,189,244,133,82,mastered?Mint:Brass,true);
             Fit("Result",mastered?"Scenario mastered":"Try again for 100%",313,205,644,65,42,Paper,true);
-            Fit("Stats",$"{attempt.stepsCompleted} / {attempt.stepsRequired} actions     {attempt.mistakes} errors     {attempt.seconds:0.0} s",
+            Fit("Stats",$"{attempt.stepsCompleted} / {attempt.stepsRequired} actions     {attempt.mistakes} {(attempt.mistakes==1?"error":"errors")}     {attempt.seconds:0.0} s",
                 313,274,644,54,30,Dim);
-            string note=attempt.precision>=0 ?
-                (attempt.completed ? "Precision   " : "Partial precision   ")+attempt.precision+"%     /     "+
-                (attempt.completed?attempt.skillStars+" of 3 stars     /     ":"")+"Best streak   "+attempt.cleanStreak+
-                (attempt.skillBest>=0?"     /     Best   "+attempt.skillBest+"%":"") :
-                mastered ? "Your best result is saved in the training hub." : attempt.nextPractice;
+            string note=attempt.nextPractice;
+            if (attempt.precision>=0)
+            {
+                string stars=attempt.completed ? $"   ·   {attempt.skillStars}/3 stars" : "";
+                string best=attempt.skillBest>=0 ? $"   ·   Best {attempt.skillBest}%" : "";
+                note=(attempt.completed?"Precision ":"Partial precision ")+attempt.precision+"%"+stars+
+                    "   ·   Best streak "+attempt.cleanStreak+best;
+            }
+            int next=room.NextPractice;
+            if (mastered)
+            {
+                string route=next>=0 ? "Up next   /   "+ScenarioCatalog.All[next].title :
+                    "All five scenarios mastered. Certification is ready in the hub.";
+                note=attempt.precision>=0 ? note+"\n"+route : route;
+            }
             Fit("Practice",string.IsNullOrEmpty(note)?"Complete each step without an error.":note,
                 40,333,920,105,30,Paper);
-            Button("Retry training",40,463,453,94,()=>session.StartTraining(room.scenarioId),!mastered);
-            Button("Return to hub",507,463,453,94,session.BackToHub,mastered);
+            Button("Retry training",40,463,next>=0?288:453,94,()=>session.StartTraining(room.scenarioId),!mastered);
+            Button("Return to hub",next>=0?342:507,463,next>=0?288:453,94,session.BackToHub,mastered && next<0);
+            if (next>=0) Button("Next scenario",644,463,316,94,room.ContinuePractice,true);
         }
     }
 }

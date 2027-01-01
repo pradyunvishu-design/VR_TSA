@@ -64,7 +64,7 @@ namespace First180.Practice
             if (session.wing==null) return;
             float x=left+28, y=103, w=315, h=270;
             Panel(new Rect(x,y,w,h));
-            Fill(new Rect(x,y,w,3),accent);
+            Fill(new Rect(x+18,y+43,w-36,1),PulseSurface.Line);
             Label(x+18,y+12,190,32,"Field Guide",textStyle);
             string count=session.wing.Logged+" / "+FieldWingProgress.Count;
             Label(x+190,y+13,105,30,count,textStyle);
@@ -75,7 +75,7 @@ namespace First180.Practice
                 float row=y+80+i*26;
                 if (logged) Fill(new Rect(x+14,row+3,3,18),accent);
                 var normal=smallStyle.normal.textColor;
-                smallStyle.normal.textColor=logged ? accent : new Color(.72f,.8f,.84f);
+                smallStyle.normal.textColor=logged ? accent : PulseSurface.Dim;
                 Label(x+26,row,w-42,24,(logged ? "[+]  " : "[ ]  ")+"0"+(i+1)+"   "+FieldWingProgress.Title(i),smallStyle);
                 smallStyle.normal.textColor=normal;
             }

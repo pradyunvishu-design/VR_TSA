@@ -68,6 +68,7 @@ namespace First180.Practice
         Vector3 baseFacing;
         float poseWait, accumulated, localSeconds, phase, blinkRemaining, speakUntil, glanceUntil;
         float faceDetail = 1f, turnLead, balance, kneeDip;
+        float headYawSpeed, headPitchSpeed;
         float glanceYaw, glancePitch, expression, talking, gestureStrength;
         int blinkIndex, talkIndex, concernIndex, gazeLeftIndex, gazeRightIndex;
         Transform lookAt;
@@ -404,8 +405,15 @@ namespace First180.Practice
             up *= attention;
             float sway = SpeechReduced && !distressed ? 0f : Mathf.Sin(localSeconds * 1.39f + phase);
             float speed = 1f - Mathf.Exp(-5.5f * dt);
-            glanceYaw = Mathf.Lerp(glanceYaw, Mathf.Clamp(angle * .68f, -38f, 38f) + 2f * sway, speed);
-            glancePitch = Mathf.Lerp(glancePitch, Mathf.Clamp(up * .6f, -14f, 16f), speed);
+            // Carry head velocity across targets. A nearby passerby can draw
+            // the eyes first without snapping the neck when attention changes.
+            if (dt > 0f)
+            {
+                glanceYaw = Mathf.SmoothDamp(glanceYaw, Mathf.Clamp(angle * .68f, -38f, 38f) + 2f * sway,
+                    ref headYawSpeed, .19f, 148f, dt);
+                glancePitch = Mathf.SmoothDamp(glancePitch, Mathf.Clamp(up * .6f, -14f, 16f),
+                    ref headPitchSpeed, .23f, 95f, dt);
+            }
             var right = Vector3.Cross(Vector3.up, Facing);
             var gaze = Quaternion.AngleAxis(glanceYaw * faceDetail, Vector3.up)
                 * Quaternion.AngleAxis(-glancePitch * faceDetail, right);
@@ -421,7 +429,10 @@ namespace First180.Practice
             }
             blinkRemaining -= dt;
             if (blinkRemaining < 0f) blinkRemaining = Range(2.2f, 6.8f);
-            float blink = blinkRemaining > .19f ? 0f : Mathf.Sin(blinkRemaining / .19f * Mathf.PI);
+            // A quick closure and slower release, with no discontinuity at either end.
+            float blink = blinkRemaining > .20f ? 0f : blinkRemaining > .13f
+                ? Mathf.SmoothStep(1f, 0f, (blinkRemaining - .13f) / .07f)
+                : Mathf.SmoothStep(0f, 1f, blinkRemaining / .13f);
             ApplySpeechFace(dt, distressed, angle, sway, blink);
             expression = Mathf.Lerp(expression, distressed ? 1f : gestureStrength, speed);
             nearView.SetBlendShapeWeight(concernIndex, Mathf.Clamp01(expression) * 94f);

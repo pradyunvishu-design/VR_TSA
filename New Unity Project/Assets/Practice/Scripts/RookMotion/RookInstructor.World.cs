@@ -10,7 +10,7 @@ namespace First180.Practice
         TreatmentManager care;
         RookGesture pending;
         Transform focus;
-        Vector3 perch, stationOrigin;
+        Vector3 perch, stationOrigin, glideVelocity;
         bool pointing, perched, showingResult, talking;
         float nextCheck, hoverClock;
         Quaternion bearing;
@@ -155,7 +155,15 @@ namespace First180.Practice
                 float arc=Mathf.Sin(turns.Remaining*Mathf.Deg2Rad*.5f);
                 hover+=Vector3.up*(arc*.065f);
             }
-            robot.position=reduced ? perch : Vector3.Lerp(robot.position,hover,1f-Mathf.Exp(-7f*dt));
+            // The clearance survey runs at 7 Hz. Carry velocity between its
+            // samples so small changes of station do not produce a sawtooth glide.
+            if (reduced)
+            {
+                glideVelocity=Vector3.zero;
+                robot.position=perch;
+            }
+            else if (dt>0f)
+                robot.position=Vector3.SmoothDamp(robot.position,hover,ref glideVelocity,.16f,4f,dt);
 
             // The rig faces local -Z. Hold a separate neutral bearing so that
             // shortest-path interpolation cannot swallow the full 360° turn.
@@ -212,6 +220,7 @@ namespace First180.Practice
                 stationOrigin=head.position;
                 perched=true;
                 bearing=Quaternion.LookRotation(aim-head.position);
+                glideVelocity=Vector3.zero;
                 robot.SetPositionAndRotation(perch,bearing);
                 if (!robot.gameObject.activeSelf) robot.gameObject.SetActive(true);
                 return true;

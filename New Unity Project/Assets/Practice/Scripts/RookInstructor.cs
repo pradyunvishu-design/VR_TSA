@@ -43,13 +43,8 @@ namespace First180.Practice
             group.interactable = false;
             card = Element("Guidance", root.transform, 0, 0, 760, 134);
             var background = card.gameObject.AddComponent<Image>();
-            background.color = new Color32(24,35,47,249);
+            background.color = PulseSurface.Ink;
             background.raycastTarget = false;
-            var rail = Element("Accent", card, 0, 0, 4, 0);
-            rail.anchorMax = Vector2.up;
-            var line = rail.gameObject.AddComponent<Image>();
-            line.color = new Color32(72,222,222,255);
-            line.raycastTarget = false;
             portrait = Element("Heart robot", card, 8, 5, 124, 124).gameObject.AddComponent<RawImage>();
             portrait.raycastTarget = false;
             var atlas = Resources.Load<Texture2D>("RookAnimation");
@@ -57,7 +52,7 @@ namespace First180.Practice
             portrait.texture = animatedPortrait ? atlas : Resources.Load<Texture2D>("RookInstructor");
             UpdatePortrait();
             title = Label("Instructor", 98, 19, 26);
-            title.color = new Color32(72,222,222,255);
+            title.color = PulseSurface.Mint;
             title.fontStyle = FontStyle.Bold;
             title.text = "ROOK";
             caption = Label("Instruction", 9, 22, 84);
@@ -82,7 +77,7 @@ namespace First180.Practice
             var text = Element(name, card, 142, y, 603, height).gameObject.AddComponent<Text>();
             text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             text.fontSize = size;
-            text.color = Color.white;
+            text.color = PulseSurface.Paper;
             text.resizeTextForBestFit = true;
             text.resizeTextMinSize = 16;
             text.resizeTextMaxSize = size;
@@ -197,12 +192,17 @@ namespace First180.Practice
                 reposition = false;
             }
             elapsed += Time.unscaledDeltaTime;
-            group.alpha = Mathf.Clamp01(Mathf.Min(elapsed / .12f, (duration - elapsed) / .24f));
+            group.alpha = session.reducedMotion ? 1f :
+                Mathf.SmoothStep(0f, 1f, Mathf.Min(elapsed / .12f, (duration - elapsed) / .24f));
             if (portrait.enabled) UpdatePortrait();
         }
 
         void UpdatePortrait()
         {
+            // Continuous lift and settle between the authored atlas frames.
+            float phase = Mathf.Clamp01(elapsed / .84f);
+            float lift = session.reducedMotion ? 0f : Mathf.Sin(phase * Mathf.PI) * (1f - phase);
+            portrait.rectTransform.anchoredPosition = new Vector2(8f, 5f + 7f * lift);
             if (!animatedPortrait) return;
 
             // Gesture once when a caption appears, then hold the looping idle expression.

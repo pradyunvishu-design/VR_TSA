@@ -33,7 +33,7 @@ namespace First180.Practice
         }
         GUIStyle centreButton, actionButton, tabStyle, valueStyle;
         bool overControl;
-        static readonly Color night=new Color32(15,23,33,255);
+        static readonly Color night=PulseSurface.Rail;
 
         void StyleControls()
         {
@@ -42,7 +42,7 @@ namespace First180.Practice
             centreButton=new GUIStyle(buttonStyle){alignment=TextAnchor.MiddleCenter,padding=new RectOffset(4,4,1,1)};
             tabStyle=new GUIStyle(buttonStyle){padding=new RectOffset(52,6,1,1)};
             valueStyle=new GUIStyle(centreButton){fontStyle=FontStyle.Bold};
-            valueStyle.normal.textColor=accent;
+            valueStyle.normal.textColor=PulseSurface.Paper;
             actionButton=new GUIStyle(valueStyle);
             actionButton.normal.textColor=actionButton.hover.textColor=actionButton.active.textColor=actionButton.focused.textColor=night;
         }
@@ -101,9 +101,8 @@ namespace First180.Practice
         {
             bool band=r.width>=1599;
             if(band){ Fill(r,night);return; }
-            Round(new Rect(r.x-2,r.y+6,r.width+4,r.height+2),new Color(0,.025f,.06f,.18f),16);
-            Round(r,new Color(ink.r,ink.g,ink.b,.975f),14);
-            Round(r,new Color(.67f,.8f,.93f,.25f),14,1.2f);
+            Round(r,ink,7);
+            Round(r,PulseSurface.Line,7,1f);
         }
 
         enum Face { Row, Centre, Action, Tab, Quiet, Danger }
@@ -120,10 +119,14 @@ namespace First180.Practice
                 var color=role==Face.Action?accent:role==Face.Danger?new Color(.42f,.22f,.19f):
                     role==Face.Quiet || role==Face.Tab?Color.clear:PulseSurface.Sea;
                 if(!selectable) color=PulseSurface.Deep;
-                else if(hot) color=role==Face.Action?(down?new Color(.19f,.7f,.73f):new Color(.53f,.98f,.96f)):
-                    down?new Color(.075f,.25f,.31f):PulseSurface.RailPick;
-                Round(box,color,8);
-                if (hot) Round(box,accent,8,1.6f);
+                else if(hot) color=role==Face.Action?Color.Lerp(accent,PulseSurface.Paper,down?.8f:.4f):
+                    Color.Lerp(color==Color.clear?ink:color,accent,down?.32f:.14f);
+                Round(box,color,5);
+                if (hot)
+                {
+                    float mark=Mathf.Min(48f,w*.42f);
+                    Round(new Rect(x+(w-mark)*.5f,y+h-4,mark,3),role==Face.Action?night:accent,1.5f);
+                }
                 if (glyph>=0) Symbol(glyph,role==Face.Tab?x+26:x+w*.5f,y+h*.5f,hot?accent:PulseSurface.Paper);
             }
             return role==Face.Action && selectable?actionButton:role==Face.Tab?tabStyle:
@@ -291,7 +294,7 @@ namespace First180.Practice
         {
             float y=(HudHeight-584)*.5f;
             Sheet(315,y,970,584);
-            Round(new Rect(327,y+12,304,560),night,12);
+            Round(new Rect(327,y+12,304,560),night,5);
             Label(351,y+41,254,54,"Training record",titleStyle);
             int mastered=0;
             foreach(int value in session.best) if(value==100) mastered++;
@@ -384,7 +387,7 @@ namespace First180.Practice
                 ?"Elapsed "+elapsed.ToString("0")+" s   /   Limit "+Definition.timeLimit+" s"
                 :"Training   /   "+encounter.Mistakes+(encounter.Mistakes==1?" error":" errors");
             Label(1173,199,375,34,readout,smallStyle);
-            Fill(new Rect(1173,242,382,1),new Color(.2f,.35f,.39f));
+            Fill(new Rect(1173,242,382,1),PulseSurface.Line);
 
             if(SelectingPatient)
             {
@@ -397,7 +400,7 @@ namespace First180.Practice
                     bool saved=!present && CanReview(patient);
                     string label=known?(saved?"Review patient ":"Inspect patient ")+patientLabels[patient]:"No record";
                     if(Button(1173,y,382,42,label,present || saved)) Inspect(patient);
-                    if(inspected==patient) Fill(new Rect(1173,y,4,42),accent);
+                    if(inspected==patient) Fill(new Rect(1336,y+38,56,3),accent);
                 }
                 Label(1173,419,375,30,"Findings",panelCaption);
                 Label(1173,457,380,126,SearchFindings);
@@ -419,7 +422,7 @@ namespace First180.Practice
                 Label(1173,257,375,30,heading,panelCaption);
                 string detail=showingReassessment?RecordedFinding:session.certification?"Your actions are being recorded.":CurrentTrainingInstruction;
                 Label(1173,301,380,130,detail);
-                Fill(new Rect(1173,448,382,1),new Color(.2f,.35f,.39f));
+                Fill(new Rect(1173,448,382,1),PulseSurface.Line);
                 DrawHandRow(GetComponent<TreatmentManager>());
                 if (Button(1173,566,184,40,"Change patient")) ReviewPatient();
                 if (Button(1365,566,190,40,"Condition")) ReviewDiagnosis();
@@ -448,6 +451,31 @@ namespace First180.Practice
         internal string CurrentTrainingInstruction => GuardOutstanding(out var kit) ? kit.InspectionHint :
             encounter.NextAction is "safety" or "monitor" ? ContactInstruction : encounter.NextInstruction;
 
+        // Shared by the desktop debrief and the spatial card. A replay never
+        // demotes existing credit, and the shortcut never starts certification.
+        internal int NextPractice
+        {
+            get
+            {
+                if (session.certification || result==null || result.score!=100 || scenarioId<0) return -1;
+                for (int step=1;step<session.best.Length;++step)
+                {
+                    int id=(scenarioId+step)%session.best.Length;
+                    if (session.best[id]<100) return id;
+                }
+                return -1;
+            }
+        }
+
+        internal void ContinuePractice()
+        {
+            int next=NextPractice;
+            if (next<0 || session.loading || session.Presenting || Paused) return;
+            // No gallery doorway was crossed for the next case.
+            session.hasHubReturn=false;
+            session.StartTraining(next);
+        }
+
         void DrawResult()
         {
             bool exam=session.certification;
@@ -472,9 +500,16 @@ namespace First180.Practice
                     DrawTechniqueResult(y+240);
                     y+=88;
                 }
-                Label(456,y+249,686,57,result.score==100?"Perfect run saved. This case counts toward certification.":"Complete every step without errors to earn 100%.",smallStyle);
-                if(Button(456,y+311,333,55,"Retry this case",true,result.score==100?Face.Centre:Face.Action)) session.StartTraining(scenarioId);
-                if(Button(804,y+311,340,55,"Back to hub",true,result.score==100?Face.Action:Face.Centre)) session.BackToHub();
+                int next=NextPractice;
+                string note=next>=0 ? "Up next   /   "+ScenarioCatalog.All[next].title :
+                    result.score==100 ? "All five scenarios mastered. Certification is ready in the hub." :
+                    string.IsNullOrEmpty(result.nextPractice) ? "Complete every step without errors to earn 100%." : result.nextPractice;
+                Label(456,y+249,686,57,note,smallStyle);
+                if(Button(456,y+311,next>=0?208:333,55,"Retry this case",true,result.score==100?Face.Centre:Face.Action))
+                    session.StartTraining(scenarioId);
+                if(Button(next>=0?676:804,y+311,next>=0?208:340,55,"Back to hub",true,
+                    result.score==100 && next<0?Face.Action:Face.Centre)) session.BackToHub();
+                if(next>=0 && Button(896,y+311,248,55,"Next scenario",true,Face.Action)) ContinuePractice();
             }
             else
             {
@@ -551,7 +586,7 @@ namespace First180.Practice
                 {
                     var tab=new Rect(251,y,248,53);
                     Round(tab,PulseSurface.RailPick);
-                    Round(tab,accent,9,1.3f);
+                    Round(new Rect(303,y+47,48,3),accent,1.5f);
                     Symbol(i,277,y+26,accent);
                     Label(303,y+12,186,32,PracticeOptions.Sections[i],panelCaption);
                 }
@@ -583,7 +618,7 @@ namespace First180.Practice
             {
                 Choice key=PracticeOptions.At(settingsPage,i);
                 float y=top+116+i*76;
-                Round(new Rect(552,y,792,65),PulseSurface.Deep);
+                if(i>0) Fill(new Rect(552,y-5,792,1),PulseSurface.Line);
                 Label(572,y+18,387,35,PracticeOptions.Name(key));
                 if (Button(980,y+8,51,49,"",true,Face.Centre,4)) { CancelPauseDecision();session.Adjust(key,-1); }
                 Label(1035,y+6,241,53,session.options.Value(key),valueStyle);

@@ -79,11 +79,11 @@ namespace First180.Practice
                 int id=i;
                 float y=84+74*i;
                 var data=ScenarioCatalog.All[i];
-                modules[i]=s.Press("Start "+data.location,22,y,980,68,i%2==0?Deep:Sea,
+                modules[i]=s.Press("Start "+data.location,22,y,980,68,Deep,
                     ()=>{ if(Selectable) session.StartTraining(id); });
-                rails[i]=s.Strip("Completion rail",22,y,5,68,Hairline);
+                rails[i]=s.Strip("Completion rail",26,y+22,4,24,Hairline);
                 s.Print("Room number","0"+(i+1),44,y,55,68,25,Dim,true);
-                s.Print("Scenario",data.title,102,y,388,68,28,Paper,true);
+                s.Print("Scenario",data.title,102,y,388,68,28,Paper);
                 s.Print("Location",data.location,493,y,277,68,21,Dim);
                 s.Strip("Maximum",775,y+31,107,6,Hairline);
                 fills[i]=s.Strip("Best result",775,y+31,0,6,Mint);
@@ -91,7 +91,7 @@ namespace First180.Practice
             }
             s.Strip("Footer rule",22,466,980,2,Hairline);
             hint=s.Print("Requirement","",32,476,596,85,23,Dim,false,TextAnchor.MiddleLeft,true);
-            certification=s.Press("Certification access",650,483,352,70, new Color32(14,94,84,255),
+            certification=s.Press("Certification access",650,483,352,70, Mint,
                 ()=>{ if(Selectable && session.CanCertify) session.StartCertification(); });
             begin=s.Print("Certification","",658,483,336,70,25,Paper,true,TextAnchor.MiddleCenter);
         }
@@ -105,13 +105,13 @@ namespace First180.Practice
             kit=care.InstallDemonstrator(hub,counter);
             var s=tools=new PulseSurface(counter,"Kit monitor",new Vector3(.780f,1.229f,.242f),
                 .001f,704,352);
-            s.Print("Lab","EQUIPMENT   /   PRACTICE",25,14,510,40,25,Mint,true);
+            s.Print("Lab","Equipment practice",25,14,510,40,25,Mint,true);
             index=s.Print("Inventory","",530,14,146,40,24,Dim,true,TextAnchor.MiddleRight);
             s.Strip("Rule",25,67,654,2,Hairline);
             itemName=s.Print("Item","",25,76,654,76,46,Paper,true);
             description=s.Print("Purpose","",25,150,654,105,31,Dim,false,TextAnchor.UpperLeft,true);
-            s.Strip("Control rail",0,260,704,92,Sea);
-            controls=s.Print("Action","",25,263,654,84,27,Mint,true,TextAnchor.MiddleLeft,true);
+            s.Strip("Control rail",25,260,654,2,Line);
+            controls=s.Print("Action","",25,263,654,84,27,Paper,false,TextAnchor.MiddleLeft,true);
         }
 
         void Update()
@@ -136,7 +136,7 @@ namespace First180.Practice
                     percentages[i].color=best==100?Mint:Paper;
                 }
                 certification.SetAvailable(marks.Available);
-                begin.color=marks.Available?Paper:Dim;
+                begin.color=marks.Available?Ink:Dim;
                 begin.text=marks.Available?"Start certification":"Certification locked";
                 hint.text=marks.Hint;
             }

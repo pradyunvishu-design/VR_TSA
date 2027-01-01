@@ -12,7 +12,7 @@ namespace First180.Practice
         SpatialButton[] buttons;
         readonly RawImage[] cursors=new RawImage[2];
         Texture2D cursorTexture;
-        static readonly Color ActiveTint=new Color32(72,222,222,255);
+        static readonly Color ActiveTint=PulseSurface.Mint;
         static readonly Color IdleTint=new Color32(226,244,248,208);
 
         // An antialiased contact ring shared by both hands on this panel.
@@ -128,7 +128,34 @@ namespace First180.Practice
 
         internal bool Contains(int index) => isActiveAndEnabled && cursors[index] && cursors[index].gameObject.activeSelf;
         internal void Hide(int index) { if (cursors[index] && cursors[index].gameObject.activeSelf) cursors[index].gameObject.SetActive(false); }
-        void OnDisable() { Hide(0);Hide(1); }
+        // Fade only the ink. The ray plane stays fixed and usable from frame one.
+        CanvasGroup reveal;
+        void OnEnable()
+        {
+            var session=PracticeSession.Instance;
+            if (!session || session.reducedMotion) return;
+            if (!TryGetComponent(out reveal)) reveal=gameObject.AddComponent<CanvasGroup>();
+            StartCoroutine(Reveal());
+        }
+
+        System.Collections.IEnumerator Reveal()
+        {
+            float start=Time.unscaledTime;
+            while (Time.unscaledTime-start<.12f)
+            {
+                reveal.alpha=Mathf.SmoothStep(.64f,1f,(Time.unscaledTime-start)/.12f);
+                yield return null;
+            }
+            reveal.alpha=1f;
+        }
+
+        void OnDisable()
+        {
+            StopAllCoroutines();
+            if (reveal) reveal.alpha=1f;
+            Hide(0);
+            Hide(1);
+        }
         void OnDestroy() { if (ink) Destroy(ink); if (cursorTexture) Destroy(cursorTexture); }
     }
 }

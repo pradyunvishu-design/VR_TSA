@@ -60,7 +60,7 @@ namespace First180.Practice
                     if (main) take=true;
                     else direction=offset;
                 }
-                if (main) Round(new Rect(x-32,y+h-3,64,3),new Color32(140,218,199,255),1.5f);
+                if (main) Round(new Rect(x-32,y+h-3,64,3),PulseSurface.Mint,1.5f);
                 float size=main ? 94+12*focusCare.Reveal : 82;
                 var image=focusCare.Preview(slot);
                 if (image) GUI.DrawTexture(new Rect(x-size*.5f,y+51-size*.5f,size,size),image);

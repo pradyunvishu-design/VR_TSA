@@ -23,10 +23,10 @@ namespace First180.Practice
         float gripPromptUntil;
 
         // Keep colour for focus and keep the same hit targets when the drawer folds.
-        static readonly Color CareInk=new Color32(24,33,40,246);
-        static readonly Color CareKey=new Color32(44,55,64,255);
-        static readonly Color CareRule=new Color32(70,84,92,255);
-        static readonly Color CareMark=new Color32(140,218,199,255);
+        static readonly Color CareInk=Ink;
+        static readonly Color CareKey=Sea;
+        static readonly Color CareRule=Hairline;
+        static readonly Color CareMark=Mint;
 
         static void CareFace(SpatialButton button,Color colour)
         {

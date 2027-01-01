@@ -12,7 +12,8 @@ namespace First180.Practice
         readonly Text[] lines=new Text[7],numbers=new Text[12];
         readonly SpatialButton[] actions=new SpatialButton[7],keys=new SpatialButton[12];
         Text title, change, dialText, line, speaker, phonePrompt, place;
-        SpatialButton more,phoneButton;
+        SpatialButton more,phoneButton,share;
+        Text shareText;
         string lastText,lastTitle;
         static readonly int[] pad={1,2,3,4,5,6,7,8,9,10,0,11};
         internal static int KeyAt(int slot)=>pad[slot];
@@ -21,7 +22,7 @@ namespace First180.Practice
         void BuildMenu()
         {
             menu=new PulseSurface(transform,"Conversation controls",Vector3.zero,.00131f,624,714);
-            menu.Strip("Header",0,0,624,90,Sea);
+            menu.Strip("Actions divider",18,611,588,2,PulseSurface.Line);
             menu.Frame();
             title=menu.Print("Recipient","",24,14,440,62,32,Paper,true);
             Button("Close",478,13,128,64,"Close",CloseControls,out _,accent:true);
@@ -41,20 +42,29 @@ namespace First180.Practice
                 keys[i]=Button("Key "+key,20+196*(i%3),172+108*(i/3),189,100,
                     PadText(key),()=>Keypad(key),out numbers[i],key<10?36:27,accent:key>=10);
             }
+            // Use a separate target for this step so no invisible dial key
+            // remains active behind the location prompt.
+            share=menu.Press("Share location",48,442,528,94,Mint,()=>Keypad(11));
+            shareText=menu.Print("Confirm location","Share location",60,442,504,94,30,Ink,true,TextAnchor.MiddleCenter);
             more=Button("Change channel",18,622,286,70,"",SwitchPage,out change,accent:true);
             phoneButton=Button("Phone",310,622,296,70,"Practice phone",OpenPhone,out _);
             focusPlane=FocusSurface.Mount(menu,true);
             SpatialButton Button(string label,float x,float y,float w,float h,string value,System.Action click,out Text face,
-                int pixels=27,bool bold=true,bool accent=false)
+                int pixels=27,bool bold=false,bool accent=false)
             {
-                var b=menu.Press(label,x,y,w,h,Sea,click);
-                face=menu.Print("Label "+label,value,x+12,y,w-24,h,pixels,accent?Mint:Paper,bold,TextAnchor.MiddleCenter,true);
+                bool reply=label.StartsWith("Message ",System.StringComparison.Ordinal);
+                var b=menu.Press(label,x,y,w,h,reply?Deep:Sea,click);
+                face=menu.Print("Label "+label,value,x+12,y,w-24,h,pixels,accent?Mint:Paper,bold,reply?TextAnchor.MiddleLeft:TextAnchor.MiddleCenter,true);
                 return b;
             }
         }
         void UpdateChoices()
         {
             if (!ControlsOpen || !VRInteractionManager.Active || menu==null) return;
+            RefreshChoices();
+        }
+        void RefreshChoices()
+        {
             bool keypad=dial.Page==PracticeDial.Mode.Keypad;
             bool confirm=dial.Page==PracticeDial.Mode.ShareLocation;
             title.text=dial.Open?"Simulation only":Recipient;
@@ -67,11 +77,12 @@ namespace First180.Practice
             }
             for(int i=0;i<keys.Length;i++)
             {
-                bool visible=keypad || (confirm && i==11);
+                bool visible=keypad;
                 keys[i].gameObject.SetActive(visible);
                 numbers[i].gameObject.SetActive(visible);
-                if (visible && i==11) numbers[i].text=confirm?"Share location":"Dial";
             }
+            share.gameObject.SetActive(confirm);
+            shareText.gameObject.SetActive(confirm);
             dialText.gameObject.SetActive(dial.Open);
             if (dial.Open) dialText.text=confirm?"Practice line":DialLabel;
             phonePrompt.gameObject.SetActive(confirm);
@@ -152,10 +163,15 @@ namespace First180.Practice
                 if (subtitles!=null) subtitles.root.gameObject.SetActive(false);
                 return;
             }
+            ShowTranscript(heading,message);
+        }
+
+        void ShowTranscript(string heading,string message)
+        {
             if (subtitles==null)
             {
                 subtitles=new PulseSurface(transform,"Conversation captions",Vector3.zero,CaptionScale,CaptionWidth,CaptionHeight);
-                subtitles.Strip("Speaker rail",0,0,5,CaptionHeight,Mint);
+                subtitles.Strip("Speaker divider",22,45,696,1,PulseSurface.Line);
                 speaker=subtitles.Print("Speaker","",22,5,696,42,26,Mint,true);
                 line=subtitles.Print("Words","",22,45,696,99,28,Paper,false,TextAnchor.UpperLeft,true);
                 FocusSurface.Mount(subtitles,false);

@@ -7,17 +7,17 @@ namespace First180.Practice
     /// <summary>Fixed world-space lettering shared by the gallery, tabletop and wrist.</summary>
     internal sealed class PulseSurface
     {
-        internal static readonly Color Paper = new Color32(242,247,252,255);
-        internal static readonly Color Dim = new Color32(181,199,216,255);
-        internal static readonly Color Ink = new Color32(24,35,47,255);
-        internal static readonly Color Sea = new Color32(45,61,78,255);
-        internal static readonly Color Deep = new Color32(31,45,60,255);
-        internal static readonly Color Mint = new Color32(72,222,222,255);
+        internal static readonly Color Paper = new Color32(242,246,245,255);
+        internal static readonly Color Dim = new Color32(188,202,207,255);
+        internal static readonly Color Ink = new Color32(24,33,40,246);
+        internal static readonly Color Sea = new Color32(44,55,64,255);
+        internal static readonly Color Deep = new Color32(34,44,51,255);
+        internal static readonly Color Mint = new Color32(140,218,199,255);
         internal static readonly Color Brass = new Color32(248,201,132,255);
-        internal static readonly Color Hairline = new Color32(70,92,110,255);
-        internal static readonly Color Rail = new Color32(17,28,40,255);
-        internal static readonly Color RailPick = new Color32(25,75,88,255);
-        internal static readonly Color Line = new Color32(56,76,94,255);
+        internal static readonly Color Hairline = new Color32(70,84,92,255);
+        internal static readonly Color Rail = new Color32(18,26,32,255);
+        internal static readonly Color RailPick = new Color32(47,78,76,255);
+        internal static readonly Color Line = new Color32(59,73,80,255);
         internal readonly RectTransform root;
         internal readonly Canvas canvas;
         internal readonly Font type;
@@ -97,7 +97,8 @@ namespace First180.Practice
             var button=face.gameObject.AddComponent<SpatialButton>();
             // Keep the focus mark inside its target. The collider and hit
             // rectangle never move, even when both controllers point at it.
-            var edge=Strip("Focus edge",0,0,5,h,tint==Mint?Ink:Mint);
+            float mark=Mathf.Min(64f,w*.42f);
+            var edge=Strip("Focus edge",(w-mark)*.5f,h-4,mark,3,tint==Mint?Ink:Mint);
             edge.rectTransform.SetParent(face.rectTransform,false);
             button.BindFace(face,tint,edge);
             button.action=run;

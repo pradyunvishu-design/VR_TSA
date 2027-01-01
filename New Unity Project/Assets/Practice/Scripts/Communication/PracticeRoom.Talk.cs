@@ -15,7 +15,7 @@ namespace First180.Practice
                     // Keep the patient's face and the aiming area clear, even at arm's length.
                     float height=Mathf.Ceil(textStyle.CalcHeight(new GUIContent(message),390))+4;
                     Panel(new Rect(28,captionY,430,height+56));
-                    Fill(new Rect(28,captionY,4,height+56),accent);
+                    Fill(new Rect(48,captionY+39,390,1),PulseSurface.Line);
                     Label(48,captionY+9,390,30,heading,panelCaption);
                     Label(48,captionY+40,390,height,message,textStyle);
                 }

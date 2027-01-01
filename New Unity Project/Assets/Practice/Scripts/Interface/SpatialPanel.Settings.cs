@@ -77,7 +77,7 @@ namespace First180.Practice
                 int pageIndex=i;
                 float y=166+i*84;
                 tabs[i]=panel.Strip("Selection fill",30,y,260,72,RailPick);
-                panel.Strip("Selection bar",0,0,5,72,Mint).transform.SetParent(tabs[i].transform,false);
+                panel.Strip("Selection bar",24,65,56,3,Mint).transform.SetParent(tabs[i].transform,false);
                 var nav=panel.Press(PracticeOptions.Sections[i],30,y,260,72,Color.clear,()=>
                 {
                     if (selectionFrame==Time.frameCount || !room.Paused || session.loading) return;
@@ -105,11 +105,11 @@ namespace First180.Practice
                 float y=130+i*96;
                 // The stepper and label polygons never overlap. A press near the
                 // edge of the minus control must not advance in the other direction.
-                panel.Strip("Preference row",340,y,904,84,Deep);
+                if (i>0) panel.Strip("Preference divider",340,y-6,904,1,Line);
                 Click("Adjust "+row,340,y,438,84,Color.clear,()=>Change(row,1));
                 keys[i]=panel.Print("Preference","",360,y,412,84,29,Paper);
                 Add("–",784,y+6,80,72,36,()=>Change(row,-1));
-                values[i]=panel.Print("Value","",870,y,276,84,28,Mint,true,TextAnchor.MiddleCenter);
+                values[i]=panel.Print("Value","",870,y,276,84,28,Paper,true,TextAnchor.MiddleCenter);
                 Add("+",1152,y+6,80,72,36,()=>Change(row,1));
             }
             foot=panel.Print("Instructions","",340,608,904,104,25,Dim,false,TextAnchor.MiddleLeft,true);
@@ -122,7 +122,7 @@ namespace First180.Practice
             Text Add(string name,float x,float y,float w,float h,int size,System.Action run,bool accent=false)
             {
                 Click(name,x,y,w,h,accent?Mint:Sea,run);
-                return panel.Print("Control",name,x+8,y,w-16,h,size,accent?Ink:Paper,true,TextAnchor.MiddleCenter);
+                return panel.Print("Control",name,x+8,y,w-16,h,size,accent?Ink:Paper,accent,TextAnchor.MiddleCenter);
             }
 
             void Click(string name,float x,float y,float w,float h,Color tint,System.Action run)
