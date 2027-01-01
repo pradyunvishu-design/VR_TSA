@@ -10,12 +10,15 @@ namespace First180.Practice
         PulseSurface tray, instrument;
         SpatialButton returnRoom, foldTray;
         Text stockState, trayAction, foldTitle, meterTitle, reading, streak;
-        readonly SpatialButton[] stock=new SpatialButton[FocusedCare.SlotCount];
-        readonly Text[] toolNames=new Text[FocusedCare.SlotCount];
+        readonly SpatialButton[] stock=new SpatialButton[3];
+        readonly Text[] toolNames=new Text[3];
         Image needle, targetBand, contactFill;
         TechniqueGraphic diagram;
         string lastCaption;
-        bool compactTray;
+        readonly RawImage[] models=new RawImage[3];
+        readonly int[] shown=new int[3];
+        Image plinth;
+        readonly bool[] stickCaptured=new bool[2], tiltUsed=new bool[2];
         int lastSkill=-1, lastRun=-1;
         float gripPromptUntil;
 
@@ -27,18 +30,32 @@ namespace First180.Practice
             tray=new PulseSurface(content,"Bedside supplies",offset*Vector3.forward*1.57f-
                 Vector3.forward*1.85f-Vector3.up*.22f,.00104f,664,490);
             tray.root.localRotation=offset;
-            tray.Strip("Tray rule",24,81,616,2,Line);
-            stockState=tray.Print("Stock","",24,12,433,64,29,Mint,true);
-            foldTray=TrayButton("Fold tray",468,12,172,64,()=>compactTray=!compactTray,out foldTitle);
-            for(int i=0;i<stock.Length;i++)
+            tray.root.GetChild(0).GetComponent<Image>().color=new Color(.045f,.092f,.143f,.88f);
+            stockState=tray.Print("Stock","",24,12,430,64,28,Mint,true);
+            foldTray=TrayButton("Fold tray",468,12,172,64,()=>
+                room.focusCare.Fold(room.focusCare.Browsing),out foldTitle);
+            for(int i=0;i<3;i++)
             {
-                int slot=i;
-                stock[i]=TrayButton("Supply "+i,24+311*(i%2),94+96*(i/2),304,86,()=>
+                int direction=i-1;
+                bool centre=i==1;
+                float x=332+direction*219, y=centre?94:134;
+                float w=centre?248:172, h=centre?276:210;
+                stock[i]=TrayButton("Supply "+i,x-w/2,y,w,h,()=>
                 {
-                    if(room.focusCare && room.focusCare.CanTake(slot)) gripPromptUntil=Time.unscaledTime+2;
+                    if(direction!=0) room.focusCare.Browse(direction);
+                    else gripPromptUntil=Time.unscaledTime+2;
                 },out toolNames[i]);
-                toolNames[i].text=room.focusCare.Label(i);
+                var plate=stock[i].GetComponent<Image>();
+                stock[i].BindFace(plate,centre?new Color(.09f,.38f,.45f,.42f):new Color(.09f,.25f,.30f,.14f),
+                    plate.transform.GetChild(0).GetComponent<Image>());
+                var label=toolNames[i];
+                label.fontSize=centre?32:26;
+                label.rectTransform.anchoredPosition=new Vector2(x-w/2,-y-h+60);
+                label.rectTransform.sizeDelta=new Vector2(w,56);
+                float size=centre?208:144;
+                models[i]=tray.Picture("Instrument "+i,x-size/2,y+6,size,size,null);
             }
+            plinth=tray.Strip("Selected instrument",230,369,204,4,Mint);
             returnRoom=TrayButton("Switch care view",24,388,616,78,()=>
             {
                 if(room.WorkspaceOpen) room.focusCare.StepBack();
@@ -96,20 +113,45 @@ namespace First180.Practice
             if(tray.root.gameObject.activeSelf!=ready) tray.root.gameObject.SetActive(ready);
             if(!ready) return;
             bool open=focus.Active;
-            bool show=open && !compactTray;
-            stockState.text=Time.unscaledTime<gripPromptUntil && open ? "Grip to take a tool" : focus.Status;
-            foldTitle.text=show ? "Fold" : "Expand";
-            foldTray.gameObject.SetActive(open);
-            foldTitle.gameObject.SetActive(open);
-            for(int i=0;i<stock.Length;i++)
+            bool show=focus.Browsing;
+            stockState.text=show ? (Time.unscaledTime<gripPromptUntil ?
+                "Grip to take a tool" : "Tilt to browse   /   Grip to take") : focus.Status;
+            foldTitle.text=show ? "Fold" : "Equipment";
+            foldTray.gameObject.SetActive(focus.HasSupplies);
+            foldTitle.gameObject.SetActive(focus.HasSupplies);
+            plinth.enabled=show;
+            bool pair=focus.DisplaySlot(-1)<0 && focus.DisplaySlot(1)>=0;
+            float centre=pair?222:332;
+            plinth.rectTransform.anchoredPosition=new Vector2(centre-102,-369);
+            for(int i=0;i<3;i++)
             {
+                int slot=focus.DisplaySlot(i-1);
+                shown[i]=slot;
                 var field=stock[i];
-                bool enabled=show && focus.CanTake(i);
-                field.SetAvailable(enabled);
-                toolNames[i].color=enabled ? Paper : Dim;
-                if(field.gameObject.activeSelf==show) continue;
-                field.gameObject.SetActive(show);
-                toolNames[i].gameObject.SetActive(show);
+                bool visible=slot>=0;
+                field.SetAvailable(visible && focus.CanTake(slot));
+                if (field.gameObject.activeSelf!=visible)
+                {
+                    field.gameObject.SetActive(visible);
+                    toolNames[i].gameObject.SetActive(visible);
+                }
+                var model=models[i];
+                model.texture=visible ? focus.Preview(slot) : null;
+                model.enabled=model.texture;
+                if (!visible) continue;
+                float x=pair?222+(i-1)*256:332+(i-1)*219;
+                float left=x-(i==1?124:86);
+                ((RectTransform)field.transform).anchoredPosition=new Vector2(left,i==1?-94:-134);
+                toolNames[i].rectTransform.anchoredPosition=new Vector2(left,i==1?-310:-284);
+                toolNames[i].text=focus.Label(slot);
+                toolNames[i].color=i==1 ? Mint : Paper;
+                if(i==1)
+                {
+                    float size=184+24*focus.Reveal;
+                    model.rectTransform.sizeDelta=Vector2.one*size;
+                    model.rectTransform.anchoredPosition=new Vector2(centre-size/2,-204+size/2);
+                }
+                else model.rectTransform.anchoredPosition=new Vector2(x-72,-140);
             }
             trayAction.text=open ? "Back to room" : "Focus on care";
             float y=show ? 388 : 92;
@@ -129,15 +171,37 @@ namespace First180.Practice
 
         bool TakeSupply(SpatialButton field, Transform hand)
         {
-            if(!trayPlane || !trayPlane.isActiveAndEnabled || !room.WorkspaceOpen || compactTray) return false;
-            for(int i=0;i<stock.Length;i++)
+            if(!trayPlane || !trayPlane.isActiveAndEnabled || field!=stock[1]) return false;
+            bool taken=room.focusCare.Choose(shown[1],hand);
+            RefreshSupplies();
+            return taken;
+        }
+
+        // Claim one tilt only when it starts on an instrument. Keep it until
+        // neutral so moving the pointer away cannot become a snap turn.
+        internal bool BrowseSupplies(int hand, Transform pointer, Vector2 axis, bool busy)
+        {
+            if (axis.sqrMagnitude<=.18f*.18f)
             {
-                if(stock[i]!=field) continue;
-                bool taken=room.focusCare.Take(i,hand);
-                RefreshSupplies();
-                return taken;
+                stickCaptured[hand]=tiltUsed[hand]=false;
+                return false;
             }
-            return false;
+            if (busy || !pointer || !trayPlane || !trayPlane.isActiveAndEnabled || !room.focusCare.HasSupplies)
+                return stickCaptured[hand];
+            if (!stickCaptured[hand])
+            {
+                if (Mathf.Abs(axis.y)>Mathf.Abs(axis.x)) return false;
+                var hit=trayPlane.MouseTarget(new Ray(pointer.position,pointer.forward));
+                if (!hit || hit!=foldTray && hit!=stock[0] && hit!=stock[1] && hit!=stock[2]) return false;
+                stickCaptured[hand]=true;
+            }
+            if (!tiltUsed[hand] && Mathf.Abs(axis.x)>.57f)
+            {
+                tiltUsed[hand]=true;
+                room.focusCare.Browse(axis.x>0 ? 1 : -1);
+                RefreshSupplies();
+            }
+            return true;
         }
 
         void LateUpdate()

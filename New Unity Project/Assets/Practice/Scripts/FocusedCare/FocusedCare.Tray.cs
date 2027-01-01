@@ -141,7 +141,7 @@ namespace First180.Practice
             }
             if (parked) stored[slot] = null;
             TrackStock(true);
-            StopOverview();
+            Fold(true);
             return true;
         }
     }

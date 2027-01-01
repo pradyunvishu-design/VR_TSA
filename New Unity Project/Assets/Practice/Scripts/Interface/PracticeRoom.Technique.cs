@@ -7,31 +7,71 @@ namespace First180.Practice
     {
         internal FocusedCare focusCare;
         internal bool WorkspaceOpen => focusCare && focusCare.Active;
-        bool suppliesFolded;
+        float nextScroll;
 
         float DrawSupplyTray()
         {
-            if (!focusCare || !focusCare.Ready || Suspended || !CaseOpen) return 260;
+            if (!focusCare || !focusCare.Ready || Suspended || !CaseOpen || Talk && Talk.OwnsInput) return 260;
             if (!WorkspaceOpen)
             {
                 if (Button(28,260,430,45,"Focus on care",true,Face.Centre)) focusCare.Enter();
                 return 313;
             }
-            bool expanded=!suppliesFolded;
-            Panel(new Rect(28,260,430,expanded?164:56));
-            if(Button(37,269,248,38,expanded?"−    "+focusCare.Status:"+    Equipment",true,Face.Row))
-                suppliesFolded=!suppliesFolded;
-            if(Button(292,269,156,38,"Back to room",true,Face.Centre)) focusCare.StepBack();
-            if (!expanded) return 325;
-            for (int i=0;i<FocusedCare.SlotCount;i++)
+            var e = Event.current;
+            bool free = focusCare.HasSupplies && !PracticeInput.Held(KeyCode.F) && !PracticeInput.Held(KeyCode.R);
+            if (free && e.type == EventType.ScrollWheel && Mathf.Abs(e.delta.y) > .001f)
             {
-                float x=38+138*(i%3), y=316+50*(i/3);
-                if (!Button(x,y,133,44,focusCare.Label(i),focusCare.CanTake(i),Face.Centre)) continue;
-                if(Camera.main && !PracticeInput.Held(KeyCode.F) && !PracticeInput.Held(KeyCode.R))
-                    focusCare.Take(i,Camera.main.transform);
-                break;
+                if (Time.unscaledTime >= nextScroll)
+                {
+                    focusCare.Browse(e.delta.y > 0 ? 1 : -1);
+                    nextScroll = Time.unscaledTime + .085f;
+                }
+                e.Use();
             }
-            return 433;
+            bool open = focusCare.Browsing;
+            Panel(new Rect(28,260,430,open ? 251 : 58));
+            if (focusCare.HasSupplies)
+            {
+                if (Button(38,268,242,42,open ? "Fold equipment" : "Equipment",true,Face.Row))
+                    focusCare.Fold(open);
+            }
+            else Label(48,273,229,32,focusCare.Status,smallStyle);
+            if (Button(290,268,158,42,"Back to room",true,Face.Centre)) focusCare.StepBack();
+            if (!open) return 326;
+
+            int centre = focusCare.DisplaySlot(0);
+            bool pair = focusCare.DisplaySlot(-1)<0 && focusCare.DisplaySlot(1)>=0;
+            int direction = 0;
+            bool take = free && e.type==EventType.KeyDown && e.keyCode==KeyCode.Return;
+            if (take) e.Use();
+            for (int offset=-1; offset<=1; offset++)
+            {
+                int slot=focusCare.DisplaySlot(offset);
+                if (slot<0) continue;
+                bool main=offset==0;
+                float w=main?162:110, h=main?154:119;
+                float x=pair?166+offset*172:243+offset*146, y=main?320:339;
+                var rect=new Rect(x-w*.5f,y,w,h);
+                if (Button(rect.x,rect.y,w,h,"",free,main?Face.Tab:Face.Quiet))
+                {
+                    if (main) take=true;
+                    else direction=offset;
+                }
+                if (main)
+                {
+                    Round(rect,new Color(.12f,.70f,.74f,.11f),10);
+                    Round(rect,accent,10,1.5f);
+                }
+                float size=main ? 103+12*focusCare.Reveal : 76;
+                var image=focusCare.Preview(slot);
+                if (image) GUI.DrawTexture(new Rect(x-size*.5f,y+(h-31-size)*.5f,size,size),image);
+                Label(rect.x,y+h-36,w,31,focusCare.Label(slot),main?valueStyle:hintStyle);
+            }
+            Label(39,478,408,27,CursorLocked ? "Scroll to browse    /    Enter to take" :
+                "Scroll to browse    /    Click centre to take",hintStyle);
+            if (direction!=0) focusCare.Browse(direction);
+            else if (take && Camera.main) focusCare.Choose(centre,Camera.main.transform);
+            return 519;
         }
 
         // The skill summary is written after the case outcome has been finalized.

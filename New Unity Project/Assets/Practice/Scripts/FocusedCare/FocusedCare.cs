@@ -47,6 +47,7 @@ namespace First180.Practice
             if (!Ready || Active) return;
             steppedBack = -1;
             focused = Patient;
+            ResetSelection();
             EnsureTray();
             EnsureAudience();
             if (room.Routine) room.Routine.ClearWorkingArea(room.patients[focused].transform.position);
@@ -67,6 +68,7 @@ namespace First180.Practice
         void Exit()
         {
             focused = -1;
+            ResetSelection();
             StopOverview();
         }
 
@@ -88,7 +90,11 @@ namespace First180.Practice
             bool working = Active;
             if (working || carried) TrackStock(working);
             if (room.result != null || session.loading) EmptyTray();
-            if (working) UpdateOverview();
+            if (working)
+            {
+                UpdateOverview();
+                RefreshSelection();
+            }
 
             // Talking is always available. Bring the witnesses back into view when addressing them.
             bool isolate = working && !(room.Talk && room.Talk.OwnsInput);
@@ -97,12 +103,14 @@ namespace First180.Practice
                 Mathf.MoveTowards(blend, target, Time.unscaledDeltaTime * (isolate ? 2.4f : 5f));
             if (sound && blend > 0) sound.SettleVenue(blend);
             UpdateAudience(blend);
+            UpdatePortrait(blend);
         }
 
         void OnDisable()
         {
             Exit();
             blend = 0;
+            ReleasePortrait();
             RestoreAudience();
             EmptyTray();
         }

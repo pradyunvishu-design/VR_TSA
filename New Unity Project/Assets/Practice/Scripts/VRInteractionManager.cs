@@ -280,6 +280,9 @@ namespace First180.Practice
             bool busy=trigger || grip || stick || prior.trigger || prior.grip || prior.stick;
             pointers[index]=rays[index].Resolve(index,hand,origin.Offset,busy);
             if (!pointers[index]) return default;
+            if (panelUI && panelUI.BrowseSupplies(index,pointers[index],axis,
+                busy || menu || upper || lower || !layout.Usable(index) || PanelOnly || inputs.landingPreview))
+                axis=Vector2.zero;
             return new HandInput(true,trigger,grip,lower,upper,menu,stick,axis.x,axis.y);
         }
 

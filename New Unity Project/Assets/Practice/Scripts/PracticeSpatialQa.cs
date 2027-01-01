@@ -230,6 +230,47 @@ namespace First180.Practice
                 item.transform.parent==glove.ToolAnchor;
         }
 
+        public static void CheckCarousel(PracticeRoom room, TreatmentManager care, Action<bool,string> check)
+        {
+            var rig=Object.FindAnyObjectByType<VRInteractionManager>();
+            var panel=room.GetComponent<SpatialPanel>();
+            var focus=room.focusCare;
+            panel.RefreshPanel(true);
+            panel.Recenter();
+            var target=Button(panel,"Supply 1");
+            check(target && target.Available && focus.Browsing, "Spatial carousel has a visible centre slot");
+            var surface=(RectTransform)target.transform;
+            var hand=rig.rightHand;
+            var position=hand.position;
+            var rotation=hand.rotation;
+            try
+            {
+                var centre=surface.TransformPoint(surface.rect.center);
+                hand.SetPositionAndRotation(centre-surface.forward*.52f, surface.rotation);
+                int before=focus.DisplaySlot(0);
+                target.Invoke();
+                check(!care.held, "Trigger over the preview cannot equip a medical tool");
+                check(panel.BrowseSupplies(1,hand,Vector2.right,false),
+                    "A tilt at the preview belongs to the carousel");
+                int after=focus.DisplaySlot(0);
+                check(after>=0 && (focus.DisplaySlot(1)<0 || after!=before) &&
+                    panel.BrowseSupplies(1,hand,Vector2.right,false) && focus.DisplaySlot(0)==after,
+                    "Holding a tilt cannot skip supplies");
+                check(!panel.BrowseSupplies(1,hand,Vector2.zero,false) &&
+                    panel.BrowseSupplies(1,hand,Vector2.left,false) && focus.DisplaySlot(0)==before,
+                    "Neutral rearms the stick and left tilt returns to the first tool");
+                panel.BrowseSupplies(1,hand,Vector2.zero,false);
+                check(panel.GripPose(target, hand) && care.held && !care.held.Desktop &&
+                    !focus.Browsing && !target.gameObject.activeSelf, "A grip transfers the real item and hides supply hits");
+                care.Release();
+            }
+            finally
+            {
+                hand.SetPositionAndRotation(position,rotation);
+                panel.RefreshPanel(VRInteractionManager.Active);
+            }
+        }
+
         public static void CheckHandRow(PracticeRoom room, TreatmentManager care, Action<bool,string> check)
         {
             var rig=Object.FindAnyObjectByType<VRInteractionManager>();
