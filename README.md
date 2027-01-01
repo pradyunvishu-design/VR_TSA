@@ -2,15 +2,15 @@
 
 **First Aid in VR** is a Unity practice simulation with five emergency scenarios. Start in the training lobby, practice with ROOK’s written guidance, and earn 100% in each scenario to unlock an unassisted certification run.
 
-**Practice review branch** · [Start here](Design/PracticeDevelopment/Immersive/StartHere.md) · [Illustrated report](Design/PracticeDevelopment/ScenarioRoutines/PULSE-development-report.pdf) · [Screenshots and evidence](Design/PracticeDevelopment/ExpandedVenues/PULSE-documentation-and-screenshots.zip) · [Current change log](Design/PracticeDevelopment/Immersive/Checkpoints.md)
+**Practice build** · [Unity gameplay review](Design/PracticeDevelopment/Immersive/JudgeWalk/README.md) · [Start here](Design/PracticeDevelopment/Immersive/StartHere.md) · [Illustrated report](Design/PracticeDevelopment/ScenarioRoutines/PULSE-development-report.pdf) · [Screenshots and evidence](Design/PracticeDevelopment/ExpandedVenues/PULSE-documentation-and-screenshots.zip) · [Current change log](Design/PracticeDevelopment/Immersive/Checkpoints.md)
 
 ![The PULSE entrance in a Blender camera study](Design/PracticeDevelopment/Immersive/ShowcaseLens/Blender-hub_approach.jpg)
 
-*Blender inspection of the gallery meshes. The [Mac Blender register](Design/PracticeDevelopment/Immersive/BlenderScreens/README.md) and [earlier Windows Play Mode records](Design/PracticeDevelopment/ScenarioRoutines/README.md) identify how each image was captured. Live Unity and headset validation of this overhaul are pending.*
+*Blender inspection of the gallery meshes. The [Mac Blender register](Design/PracticeDevelopment/Immersive/BlenderScreens/README.md) and [earlier Windows Play Mode records](Design/PracticeDevelopment/ScenarioRoutines/README.md) identify how each image was captured. The desktop walkthrough ran in Unity Play Mode. Headset testing is still pending.*
 
 ## Open the simulation
 
-1. For the overhaul, clone a separate copy using `git clone --branch codex/pulse-immersive-practice https://github.com/pradyunvishu-design/VR_TSA.git PULSE-Practice`. The team’s `main` branch is unchanged.
+1. Save and close Unity. In a clean repository checkout, run `git switch main` and then `git pull --ff-only origin main`. For a first install, run `git clone https://github.com/pradyunvishu-design/VR_TSA.git PULSE-Practice` instead.
 2. In Unity Hub, select **Add → Add project from disk** and choose the [New Unity Project](New%20Unity%20Project) folder inside the clone.
 3. Open it with **Unity 6000.5.10f1**. In the Project window, open [Assets/Practice/Scenes/TrainingHub.unity](New%20Unity%20Project/Assets/Practice/Scenes/TrainingHub.unity) and press **Play**.
 

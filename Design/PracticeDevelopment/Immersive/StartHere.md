@@ -1,21 +1,29 @@
 # PULSE • Start here
 
-**AI-assisted practice branch, 1 January 2027 UTC** · [New map areas and Scout route](CourtReview/README.md) · [Treatment challenges and CPR](SkillReview/README.md) · [Panels and ROOK in motion](PanelReview/README.md) · [16 Mac Unity captures](MacReview/PULSE-Unity-Mac.pdf) · [Latest Play Mode checks](SkillReview/PlayMode.txt) · [Illustrated report](../ScenarioRoutines/PULSE-development-report.pdf) · [Full screenshot archive](../ExpandedVenues/PULSE-documentation-and-screenshots.zip) · [Change log](Checkpoints.md)
+**AI-assisted practice build** · [Gameplay review and 17 Unity captures](JudgeWalk/README.md) · [New map areas and Scout route](CourtReview/README.md) · [Treatment challenges and CPR](SkillReview/README.md) · [Panels and ROOK in motion](PanelReview/README.md) · [16 Mac Unity captures](MacReview/PULSE-Unity-Mac.pdf) · [Skill drill checks](SkillReview/PlayMode.txt) · [Illustrated report](../ScenarioRoutines/PULSE-development-report.pdf) · [Full screenshot archive](../ExpandedVenues/PULSE-documentation-and-screenshots.zip) · [Change log](Checkpoints.md)
 
 The first challenge is noticing when an everyday activity turns into an emergency. Pick a location in the gallery, follow a customer or worker and look for a change. In Training, ROOK travels with you, then offers one step at a time when the incident is visible. In Certification, a sound can draw attention from outside your view. The robot stays out of the scene.
 
-## Open a clean review copy
+## Open the team project
 
-The overhaul is on `codex/pulse-immersive-practice`. Keep your current work intact by cloning into a new directory from a parent folder outside your other project. Anyone on the team with repository access can use the same command in Terminal or PowerShell.
+**Already have the repository?** Save and close Unity. Open Terminal or PowerShell in the repository folder and run `git status -sb`. If you have local edits, save them in a commit or stash before switching branches. With a clean checkout, run
 
 ```sh
-git clone --branch codex/pulse-immersive-practice https://github.com/pradyunvishu-design/VR_TSA.git PULSE-Practice
+git switch main
+git pull --ff-only origin main
 ```
 
-1. Use Unity Hub to add the **New Unity Project** folder inside **PULSE-Practice**. It contains `Assets`, `Packages` and `ProjectSettings`. Use the pinned **Unity 6000.5.10f1** Editor. Keep each computer’s Library local.
+If Git reports diverging branches, keep your commits and review them with the team before continuing.
+
+**First install?** Run this once from the folder where you want to keep the project.
+
+```sh
+git clone https://github.com/pradyunvishu-design/VR_TSA.git PULSE-Practice
+```
+
+1. Use Unity Hub to add the **New Unity Project** folder inside the repository. It contains `Assets`, `Packages` and `ProjectSettings`. Use the pinned **Unity 6000.5.10f1** Editor. Keep each computer’s Library local.
 2. After the first import, check the Console. Open **Assets/Practice/Scenes/TrainingHub.unity** and press Play. The rig and controls start here. The separate **FIRST180_Lobby** scene contains the additive artwork.
 3. Walk toward the Switchback window or select it. Open the pause panel to adjust comfort, display and interaction options. Return to the gallery to try a different place.
-4. To refresh this separate review copy later, save and close the Editor. Run `git status -sb` in PULSE-Practice. Confirm the branch name and that your edits are safe before `git pull --ff-only`. Stop for review if branches have diverged. There is no need to commit machine-specific changes or copy another laptop’s Library.
 
 The repository includes the models Unity needs to import. Blender source archives, optional development voices, API keys and other devices’ caches are unnecessary. A successful GitHub Actions check verifies the project link only. Each machine imports the project locally.
 
