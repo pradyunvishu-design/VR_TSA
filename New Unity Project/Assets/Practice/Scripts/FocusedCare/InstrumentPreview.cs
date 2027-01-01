@@ -48,7 +48,7 @@ namespace First180.Practice
                 };
             if (tile.phase == phase && tile.texture.IsCreated()) return;
             tile.phase = phase;
-            var spin = Quaternion.Euler(-53, -43 + phase * 2, 11);
+            var spin = Quaternion.Euler(-58, -28 + phase * 1.5f, 5);
             var pose = Matrix4x4.Rotate(spin) * tool.Art.transform.worldToLocalMatrix;
             var bounds = new Bounds();
             bool started = false;
@@ -71,7 +71,6 @@ namespace First180.Practice
             draw.Clear();
             draw.SetRenderTarget(tile.texture);
             draw.ClearRenderTarget(true, true, Color.clear);
-            draw.DrawProcedural(Matrix4x4.identity, finish, 1, MeshTopology.Triangles, 3);
             foreach (var part in tile.parts)
             {
                 var material = part.GetComponent<MeshRenderer>().sharedMaterial;

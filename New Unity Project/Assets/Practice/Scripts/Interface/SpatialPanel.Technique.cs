@@ -9,7 +9,7 @@ namespace First180.Practice
         FocusSurface trayPlane;
         PulseSurface tray, instrument;
         SpatialButton returnRoom, foldTray;
-        Text stockState, trayAction, foldTitle, meterTitle, reading, streak;
+        Text stockState, trayAction, foldTitle, stockHint, meterTitle, reading, streak;
         readonly SpatialButton[] stock=new SpatialButton[3];
         readonly Text[] toolNames=new Text[3];
         Image needle, targetBand, contactFill;
@@ -22,45 +22,62 @@ namespace First180.Practice
         int lastSkill=-1, lastRun=-1;
         float gripPromptUntil;
 
+        // Keep colour for focus and keep the same hit targets when the drawer folds.
+        static readonly Color CareInk=new Color32(24,33,40,246);
+        static readonly Color CareKey=new Color32(44,55,64,255);
+        static readonly Color CareRule=new Color32(70,84,92,255);
+        static readonly Color CareMark=new Color32(140,218,199,255);
+
+        static void CareFace(SpatialButton button,Color colour)
+        {
+            var face=button.GetComponent<Image>();
+            var edge=face.transform.GetChild(0).GetComponent<Image>();
+            edge.color=CareMark;
+            button.BindFace(face,colour,edge);
+        }
+
         void BuildCareTools()
         {
             // Keep this plane anchored opposite the case record. Recenter moves
             // both together, and folding the decision panel hides both hit planes.
             var offset=Quaternion.Euler(0,-54f,0);
             tray=new PulseSurface(content,"Bedside supplies",offset*Vector3.forward*1.57f-
-                Vector3.forward*1.85f-Vector3.up*.22f,.00104f,664,490);
+                Vector3.forward*1.85f-Vector3.up*.09f,.00104f,664,390);
             tray.root.localRotation=offset;
-            tray.root.GetChild(0).GetComponent<Image>().color=new Color(.045f,.092f,.143f,.88f);
-            stockState=tray.Print("Stock","",24,12,430,64,28,Mint,true);
-            foldTray=TrayButton("Fold tray",468,12,172,64,()=>
+            tray.root.GetChild(0).GetComponent<Image>().color=CareInk;
+            stockState=tray.Print("Stock","",26,10,278,64,30,Paper,true);
+            foldTray=TrayButton("Fold tray",310,10,146,64,()=>
                 room.focusCare.Fold(room.focusCare.Browsing),out foldTitle);
-            for(int i=0;i<3;i++)
-            {
-                int direction=i-1;
-                bool centre=i==1;
-                float x=332+direction*219, y=centre?94:134;
-                float w=centre?248:172, h=centre?276:210;
-                stock[i]=TrayButton("Supply "+i,x-w/2,y,w,h,()=>
-                {
-                    if(direction!=0) room.focusCare.Browse(direction);
-                    else gripPromptUntil=Time.unscaledTime+2;
-                },out toolNames[i]);
-                var plate=stock[i].GetComponent<Image>();
-                stock[i].BindFace(plate,centre?new Color(.09f,.38f,.45f,.42f):new Color(.09f,.25f,.30f,.14f),
-                    plate.transform.GetChild(0).GetComponent<Image>());
-                var label=toolNames[i];
-                label.fontSize=centre?32:26;
-                label.rectTransform.anchoredPosition=new Vector2(x-w/2,-y-h+60);
-                label.rectTransform.sizeDelta=new Vector2(w,56);
-                float size=centre?208:144;
-                models[i]=tray.Picture("Instrument "+i,x-size/2,y+6,size,size,null);
-            }
-            plinth=tray.Strip("Selected instrument",230,369,204,4,Mint);
-            returnRoom=TrayButton("Switch care view",24,388,616,78,()=>
+            returnRoom=TrayButton("Switch care view",466,10,180,64,()=>
             {
                 if(room.WorkspaceOpen) room.focusCare.StepBack();
                 else room.focusCare.Enter();
             },out trayAction);
+            tray.Strip("Divider",23,83,618,2,CareRule);
+            for(int i=0;i<3;i++)
+            {
+                int direction=i-1;
+                bool centre=i==1;
+                float w=centre?236:185;
+                stock[i]=TrayButton("Supply "+i,0,91,w,226,()=>
+                {
+                    if(direction!=0) room.focusCare.Browse(direction);
+                    else gripPromptUntil=Time.unscaledTime+2;
+                },out toolNames[i]);
+                CareFace(stock[i],Color.clear);
+                // The cursor already marks the contact point. Keep the focus
+                // edge local to the label instead of drawing a full-height bar.
+                var line=(RectTransform)stock[i].transform.GetChild(0);
+                line.sizeDelta=new Vector2(centre?100:70,4);
+                line.anchoredPosition=new Vector2((w-line.sizeDelta.x)*.5f,-225);
+                var label=toolNames[i];
+                label.fontSize=centre?32:27;
+                label.fontStyle=centre?FontStyle.Bold:FontStyle.Normal;
+                label.rectTransform.sizeDelta=new Vector2(w,52);
+                models[i]=tray.Picture("Instrument "+i,0,0,132,132,null);
+            }
+            plinth=tray.Strip("Selected instrument",0,316,100,4,CareMark);
+            stockHint=tray.Print("Tool controls","",22,327,620,50,26,Dim,false,TextAnchor.MiddleCenter);
             trayPlane=FocusSurface.Mount(tray,true);
 
             // This instrument is display-only. It cannot eat a grip, trigger or ray.
@@ -94,14 +111,14 @@ namespace First180.Practice
 
         SpatialButton TrayButton(string text,float x,float y,float w,float h,System.Action action,out Text label)
         {
-            var field=tray.Press(text,x,y,w,h,Sea,()=>
+            var field=tray.Press(text,x,y,w,h,CareKey,()=>
             {
                 if(room.Suspended || session.loading || room.Talk && room.Talk.OwnsInput) return;
                 action();
                 RefreshSupplies();
             });
             field.GetComponent<Collider>().enabled=false;
-            label=tray.Print(text+" label",text,x+5,y+3,w-10,h-6,29,Paper,true,TextAnchor.MiddleCenter);
+            label=tray.Print(text+" label",text,x+5,y+3,w-10,h-6,26,Paper,false,TextAnchor.MiddleCenter);
             return field;
         }
 
@@ -114,15 +131,18 @@ namespace First180.Practice
             if(!ready) return;
             bool open=focus.Active;
             bool show=focus.Browsing;
-            stockState.text=show ? (Time.unscaledTime<gripPromptUntil ?
-                "Grip to take a tool" : "Tilt to browse   /   Grip to take") : focus.Status;
-            foldTitle.text=show ? "Fold" : "Equipment";
+            stockState.text=focus.HasSupplies ? "Equipment" : focus.Status;
+            foldTitle.text=show ? "Close" : "Open";
             foldTray.gameObject.SetActive(focus.HasSupplies);
             foldTitle.gameObject.SetActive(focus.HasSupplies);
-            plinth.enabled=show;
-            bool pair=focus.DisplaySlot(-1)<0 && focus.DisplaySlot(1)>=0;
-            float centre=pair?222:332;
-            plinth.rectTransform.anchoredPosition=new Vector2(centre-102,-369);
+            trayAction.text=open ? "Step back" : "Focus";
+            stockHint.enabled=plinth.enabled=show;
+            bool multiple=focus.DisplaySlot(1)>=0;
+            bool pair=focus.DisplaySlot(-1)<0 && multiple;
+            stockHint.text=Time.unscaledTime<gripPromptUntil || !multiple ?
+                "Grip to pick up" : "Tilt to browse    ·    Grip to pick up";
+            float centre=pair?201:332;
+            plinth.rectTransform.anchoredPosition=new Vector2(centre-50,-316);
             for(int i=0;i<3;i++)
             {
                 int slot=focus.DisplaySlot(i-1);
@@ -139,33 +159,25 @@ namespace First180.Practice
                 model.texture=visible ? focus.Preview(slot) : null;
                 model.enabled=model.texture;
                 if (!visible) continue;
-                float x=pair?222+(i-1)*256:332+(i-1)*219;
-                float left=x-(i==1?124:86);
-                ((RectTransform)field.transform).anchoredPosition=new Vector2(left,i==1?-94:-134);
-                toolNames[i].rectTransform.anchoredPosition=new Vector2(left,i==1?-310:-284);
+                bool main=i==1;
+                float x=centre+(i-1)*(pair?262:217);
+                var target=(RectTransform)field.transform;
+                float left=x-target.sizeDelta.x/2;
+                target.anchoredPosition=new Vector2(left,-91);
+                toolNames[i].rectTransform.anchoredPosition=new Vector2(left,-259);
                 toolNames[i].text=focus.Label(slot);
-                toolNames[i].color=i==1 ? Mint : Paper;
-                if(i==1)
-                {
-                    float size=184+24*focus.Reveal;
-                    model.rectTransform.sizeDelta=Vector2.one*size;
-                    model.rectTransform.anchoredPosition=new Vector2(centre-size/2,-204+size/2);
-                }
-                else model.rectTransform.anchoredPosition=new Vector2(x-72,-140);
+                toolNames[i].color=main ? Paper : Dim;
+                float size=main ? 158+22*focus.Reveal : 132;
+                model.rectTransform.sizeDelta=Vector2.one*size;
+                model.rectTransform.anchoredPosition=new Vector2(x-size/2,-178+size/2);
+                model.color=main ? Color.white : new Color(1,1,1,.85f);
             }
-            trayAction.text=open ? "Back to room" : "Focus on care";
-            float y=show ? 388 : 92;
-            var button=(RectTransform)returnRoom.transform;
-            if (Mathf.Abs(button.anchoredPosition.y+y)>.01f)
+            // Resizing the canvas also shrinks the ray boundary. No invisible controls.
+            float height=show ? 390 : 86;
+            if (tray.root.sizeDelta.y!=height)
             {
-                button.anchoredPosition=new Vector2(24,-y);
-                trayAction.rectTransform.anchoredPosition=new Vector2(29,-y-3);
-                // Keep the same root and collider plane. Shrinking the plate
-                // also shrinks the ray boundary, exposing the world below it.
-                float h=show ? 490 : 194;
-                tray.root.sizeDelta=new Vector2(664,h);
-                var plate=(RectTransform)tray.root.GetChild(0);
-                plate.sizeDelta=tray.root.sizeDelta;
+                tray.root.sizeDelta=new Vector2(664,height);
+                ((RectTransform)tray.root.GetChild(0)).sizeDelta=tray.root.sizeDelta;
             }
         }
 

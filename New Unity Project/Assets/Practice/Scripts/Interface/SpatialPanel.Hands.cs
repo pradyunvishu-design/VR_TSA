@@ -17,11 +17,18 @@ namespace First180.Practice
         void BuildEquipment(float x,float y)
         {
             trayWidth=card.width-2*x;
-            card.Strip("Equipment tray",x,y,trayWidth,116,Deep);
+            card.Strip("Equipment tray",x,y,trayWidth,116,flow.CareDetails?Deep:CareInk);
             equipment=Fit("Equipment","",x+20,y+3,trayWidth-40,105,28,Paper);
             fill=card.Strip("Contact time",x,y+110,1,6,Mint);
             choosingHands = false;
             choose = Select("Hand poses","Hand poses",x+trayWidth-246,y+13,232,84,() => choosingHands = true,out chooseTitle);
+            if(!flow.CareDetails)
+            {
+                CareFace(choose,CareKey);
+                chooseTitle.fontStyle=FontStyle.Normal;
+                chooseTitle.resizeTextMaxSize=28;
+                equipment.color=Dim;
+            }
             const float gap=8;
             float step=(trayWidth+gap)/(poses.Length+1);
             leave = Select("Close poses","Back",x+step*poses.Length,y+37,step-gap,72,() => choosingHands = false,out leaveTitle);

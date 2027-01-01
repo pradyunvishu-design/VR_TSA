@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 using static First180.Practice.PulseSurface;
 
 namespace First180.Practice
@@ -100,20 +101,32 @@ namespace First180.Practice
 
         void BuildCompactCare()
         {
-            card=new PulseSurface(content,"Patient care",Vector3.zero,.00114f,900,478);
-            card.RailStrip("Header",0,0,900,78);
-            card.Frame();
-            patientIdentity=Fit("Patient","",28,12,382,54,30,Mint,true);
-            taskTitle=Fit("Status","",418,12,454,54,26,Paper,false,TextAnchor.MiddleRight);
-            body=Fit("Details","",28,86,844,134,30,Paper);
-            BuildEquipment(28,228);
-            Select("Care details","Details",28,366,142,86,ToggleCareSize,out _,true);
-            Select("Review condition","Condition",180,366,172,86,room.ReviewDiagnosis,out _);
-            Select("Talk or use phone","Talk / phone",362,366,152,86,()=>room.Talk?.ToggleControls(),out _);
+            card=new PulseSurface(content,"Patient care",Vector3.down*.10f,.00109f,900,424);
+            card.root.GetChild(0).GetComponent<Image>().color=CareInk;
+            patientIdentity=Fit("Patient","",30,12,388,55,32,Paper,true);
+            taskTitle=Fit("Status","",426,12,444,55,26,Dim,false,TextAnchor.MiddleRight);
+            card.Strip("Divider",30,77,840,2,CareRule);
+            body=Fit("Details","",30,88,840,112,32,Paper);
+            BuildEquipment(24,206);
+            card.Strip("Actions",24,332,852,2,CareRule);
+
+            void ActionKey(string name,string label,float x,float width,System.Action action)
+            {
+                var key=Select(name,label,x,339,width,76,action,out var caption);
+                CareFace(key,Color.clear);
+                caption.fontStyle=FontStyle.Normal;
+                caption.resizeTextMaxSize=28;
+                caption.horizontalOverflow=HorizontalWrapMode.Overflow;
+                if(x>14) card.Strip("Separator",x,359,2,36,CareRule);
+            }
+
+            ActionKey("Care details","Details",14,152,ToggleCareSize);
+            ActionKey("Review condition","Condition",166,170,room.ReviewDiagnosis);
+            ActionKey("Talk or use phone","Talk or call",336,182,()=>room.Talk?.ToggleControls());
             if (room.Assessment)
-                Select("Finish case and hand over",room.HandoffLabel,524,366,216,86,room.RequestHandoff,out handoffLabel);
-            else Button("Ask ROOK",524,366,216,86,room.AskRook);
-            Select("Hide panel","Hide\nB / Y",750,366,122,86,()=>flow.Fold(),out _);
+                Select("Finish case and hand over",room.HandoffLabel,518,339,226,76,room.RequestHandoff,out handoffLabel);
+            else ActionKey("Ask ROOK","Ask ROOK",518,184,room.AskRook);
+            ActionKey("Hide panel","Hide B/Y",room.Assessment?744:702,room.Assessment?142:184,()=>flow.Fold());
         }
 
         void BuildCare()
@@ -133,7 +146,9 @@ namespace First180.Practice
 
         void RefreshCare()
         {
-            taskTitle.text=room.Assessment ? $"{room.elapsed:0} s    /    {room.Definition.timeLimit:0} s" : room.TrainingStepLabel;
+            taskTitle.text=room.Assessment ? $"{room.elapsed:0} s    /    {room.Definition.timeLimit:0} s" :
+                flow.CareDetails ? room.TrainingStepLabel :
+                $"Training    {room.encounter.Step} of {room.encounter.RequiredSteps} steps";
             body.text=flow.Findings ? room.RecordedFinding : room.Assessment ?
                 string.IsNullOrEmpty(room.feedback)?"Your actions are being recorded.":room.feedback :
                 room.CurrentTrainingInstruction;
@@ -145,7 +160,8 @@ namespace First180.Practice
             RefreshHandRow(item.Length!=0 || checking);
             if (checking && item.Length==0) equipment.text="Checking patient";
             else if (item.Length==0)
-                equipment.text=room.CoachHands ? "Choose Hand poses and grip a pose." :
+                equipment.text=room.CoachHands ? "Grip a hand pose to begin." :
+                    room.focusCare && room.focusCare.Browsing ? "Hands free" :
                     "Grip to pick up. Trigger to use.";
             else
             {

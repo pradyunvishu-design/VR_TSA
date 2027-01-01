@@ -29,18 +29,21 @@ namespace First180.Practice
                 e.Use();
             }
             bool open = focusCare.Browsing;
-            Panel(new Rect(28,260,430,open ? 251 : 58));
+            Panel(new Rect(28,260,430,open ? 238 : 58));
             if (focusCare.HasSupplies)
             {
-                if (Button(38,268,242,42,open ? "Fold equipment" : "Equipment",true,Face.Row))
+                Label(46,272,170,33,"Equipment",textStyle);
+                if (Button(226,268,93,42,open ? "Close" : "Open",true,Face.Centre))
                     focusCare.Fold(open);
             }
-            else Label(48,273,229,32,focusCare.Status,smallStyle);
-            if (Button(290,268,158,42,"Back to room",true,Face.Centre)) focusCare.StepBack();
+            else Label(46,273,267,32,focusCare.Status,smallStyle);
+            if (Button(326,268,122,42,"Step back",true,Face.Centre)) focusCare.StepBack();
             if (!open) return 326;
+            Fill(new Rect(46,318,394,1),Line);
 
             int centre = focusCare.DisplaySlot(0);
-            bool pair = focusCare.DisplaySlot(-1)<0 && focusCare.DisplaySlot(1)>=0;
+            bool multiple=focusCare.DisplaySlot(1)>=0;
+            bool pair=focusCare.DisplaySlot(-1)<0 && multiple;
             int direction = 0;
             bool take = free && e.type==EventType.KeyDown && e.keyCode==KeyCode.Return;
             if (take) e.Use();
@@ -49,29 +52,25 @@ namespace First180.Practice
                 int slot=focusCare.DisplaySlot(offset);
                 if (slot<0) continue;
                 bool main=offset==0;
-                float w=main?162:110, h=main?154:119;
-                float x=pair?166+offset*172:243+offset*146, y=main?320:339;
+                float w=main?152:113, h=138;
+                float x=pair?154+offset*178:243+offset*138, y=324;
                 var rect=new Rect(x-w*.5f,y,w,h);
-                if (Button(rect.x,rect.y,w,h,"",free,main?Face.Tab:Face.Quiet))
+                if (Button(rect.x,rect.y,w,h,"",free,Face.Quiet))
                 {
                     if (main) take=true;
                     else direction=offset;
                 }
-                if (main)
-                {
-                    Round(rect,new Color(.12f,.70f,.74f,.11f),10);
-                    Round(rect,accent,10,1.5f);
-                }
-                float size=main ? 103+12*focusCare.Reveal : 76;
+                if (main) Round(new Rect(x-32,y+h-3,64,3),new Color32(140,218,199,255),1.5f);
+                float size=main ? 94+12*focusCare.Reveal : 82;
                 var image=focusCare.Preview(slot);
-                if (image) GUI.DrawTexture(new Rect(x-size*.5f,y+(h-31-size)*.5f,size,size),image);
-                Label(rect.x,y+h-36,w,31,focusCare.Label(slot),main?valueStyle:hintStyle);
+                if (image) GUI.DrawTexture(new Rect(x-size*.5f,y+51-size*.5f,size,size),image);
+                Label(rect.x,y+h-39,w,31,focusCare.Label(slot),main?centreButton:hintStyle);
             }
-            Label(39,478,408,27,CursorLocked ? "Scroll to browse    /    Enter to take" :
-                "Scroll to browse    /    Click centre to take",hintStyle);
+            string takeHint=CursorLocked ? "Enter to pick up" : "Click to pick up";
+            Label(39,465,408,27,multiple ? "Scroll to browse    ·    "+takeHint : takeHint,hintStyle);
             if (direction!=0) focusCare.Browse(direction);
             else if (take && Camera.main) focusCare.Choose(centre,Camera.main.transform);
-            return 519;
+            return 506;
         }
 
         // The skill summary is written after the case outcome has been finalized.
