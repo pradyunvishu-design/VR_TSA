@@ -71,6 +71,7 @@ static partial class WorkshopTests
         if (route == 2) Tracked(true, .65f);
         Check(!grip.enabled && !prop.Use(.6f), "Single activation across hands");
         layer.Step(.28f);
+        Check(!((WorkshopActivity)layer).IntroDone, "Warm-up waits for a seated bracket");
         Check(Math.Abs(hardware.Hinge.localRotation.pitch - 38) < .01f, "Half stroke");
         PracticeSession.Get().loading = true;
         layer.Step(5);
@@ -80,6 +81,7 @@ static partial class WorkshopTests
         room.Paused = false;
         Check(layer.Age == .28f && sounds.Count == 0, "Frozen in transit");
         for (int i = 0; i < fps; i++) layer.Step(1f/fps);
+        Check(((WorkshopActivity)layer).IntroDone, "Seated bracket completes warm-up");
         Check(hardware.Hinge.localRotation.pitch == 0 && prop.Prompt == "Lift bracket", "Seated");
         Check(grip.enabled && sounds.SequenceEqual(new[] { "workshop.bracket_seat" }), "Single seat sound");
         Tracked(true, .6f);

@@ -15,6 +15,7 @@ namespace First180.Practice.Editor
         public static void Run()
         {
             assertions=0;
+            PracticeSession.VerifyLedger(Check);
             Check(!PracticeRules.CanCertify(new[]{100,100,100,100,99}),"99 must not unlock certification");
             Check(!PracticeRules.CanCertify(new[]{100}),"Incomplete mastery array rejected");
             Check(PracticeRules.CanCertify(new[]{100,100,100,100,100}),"Five perfect cases unlock");

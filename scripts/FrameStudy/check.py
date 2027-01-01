@@ -43,10 +43,13 @@ def source():
         check(fragment in player, "runtime guard " + fragment)
     session = "".join((SCRIPTS / "PracticeSession.cs").read_text().split())
     settings = "".join((SCRIPTS / "Interface/PracticeSession.Options.cs").read_text().split())
-    for guard in ("if(!testMode){PlayerPrefs.SetInt(", "if(Presenting||testMode)return;",
-                  "if(!testMode)PlayerPrefs.DeleteKey(", "if(!testMode)PlayerPrefs.Save();"):
+    ledger = "".join((SCRIPTS / "PracticeSession.Profiles.cs").read_text().split())
+    for guard in ("WriteStat(PrefPrefix+", "if(Presenting||testMode||Guest)return;",
+                  "if(!testMode&&!Guest)PlayerPrefs.DeleteKey(", "if(!testMode&&!Guest)PlayerPrefs.Save();"):
         check(guard in session, "review learner isolation in PracticeSession " + guard)
-    check("if(testMode)return;PlayerPrefs.SetInt(" in settings, "review preferences isolation")
+    check("WriteStat(SettingPrefix+key,value);" in settings and
+          "if(Guest||testMode||Presenting)return;PlayerPrefs.SetInt(" in ledger,
+          "review preferences isolation")
     check("testMode = true;" in player and "testMode = false;" not in player and
           player.index("session.BeginFrameStudy();") < player.index("steps = Traverse();"),
           "profile write protection must precede navigation and last through process exit")

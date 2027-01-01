@@ -12,6 +12,8 @@ namespace First180.Practice
         ScenarioProp handle;
         BoxCollider grip;
         bool seated, moving, tripped;
+        internal ScenarioProp IntroControl => handle;
+        internal bool IntroDone { get; private set; }
         float moveStart, tripStart;
         Transform droppedTool;
 
@@ -81,6 +83,7 @@ namespace First180.Practice
             if (t < 1f) return;
 
             seated = !seated;
+            if (seated) IntroDone = true;
             moving = false;
             handle.Prompt = seated ? "Lift bracket" : "Seat bracket on pins";
             handle.enabled = grip.enabled = true;

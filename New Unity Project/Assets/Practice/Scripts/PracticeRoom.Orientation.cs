@@ -45,10 +45,10 @@ namespace First180.Practice
         }
 
         internal bool ShowingWalk => !string.IsNullOrEmpty(loopNote) && string.IsNullOrEmpty(observation);
-        internal string OrientationLabel => Scouting ? routeLabel : AtEntrance ? "FIRST MOVE" : ShowingWalk ? "VISITOR LOOP" :
+        internal string OrientationLabel => Scouting ? routeLabel : AtEntrance ? "FIRST MOVE" : HasIntroBrief ? "OPTIONAL WARM-UP" : ShowingWalk ? "VISITOR LOOP" :
             observationLeft > 0 ? "OBSERVATION" : "LOCATION BRIEF";
         public string LocationBrief => Scouting ? routeHint : AtEntrance ? entranceHint : !string.IsNullOrEmpty(observation) ? observation :
-            ShowingWalk ? loopNote : Definition.normal;
+            HasIntroBrief ? introBrief : ShowingWalk ? loopNote : Definition.normal;
 
         public bool ArrivalNeedsSight => Visit == null || Visit.RequiresSight(session && session.CanHearIncident &&
             audioSystem && audioSystem.isActiveAndEnabled && !AudioListener.pause && AudioListener.volume > 0);
@@ -74,6 +74,11 @@ namespace First180.Practice
             if (EmergencyActive) return;
             calmTime -= dt;
             if (!routine || routine.ReadyForIncident) readySeconds += dt;
+            if (!session.certification && StepIntro(camera, dt))
+            {
+                opportunity = default;
+                return;
+            }
             if (calmTime > 0 || readySeconds < ActivityCadence.MinimumActivity(scenarioId, Visit.reactionSeconds)) return;
 
             bool needsSight = ArrivalNeedsSight;
@@ -87,7 +92,7 @@ namespace First180.Practice
                 BeginEmergency();
                 return;
             }
-            if (instructor && !distracted && !promptedToLook && (observationWait += dt) > 5)
+            if (instructor && !distracted && !introActive && !promptedToLook && (observationWait += dt) > 5)
             {
                 instructor.Present("Walk the visitor loop. Turn to look at both ends and watch how people move.");
                 promptedToLook = true;

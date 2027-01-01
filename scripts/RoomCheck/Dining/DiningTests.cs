@@ -98,6 +98,7 @@ namespace First180.Practice
             PracticeSession.Get().loading = false;
             Check(room.audio.Count == 0 && layer.Age == 0, "blocked while paused/loading");
 
+            Check(!layer.IntroDone && layer.IntroControl != null, "No credit while paused");
             var hotStart = hot.transform.position;
             Dispatch.Desktop((hot,1), true, null);
             Dispatch.Hand(hot, 1, true);
@@ -105,6 +106,7 @@ namespace First180.Practice
             Dispatch.Desktop((grill,1), false, null);
             PracticeInput.pressed = false;
             if (seed % 2 == 0) Dispatch.Hand(trayReturn, 1, true);
+            Check(layer.IntroDone, "Serving a roll completes the warm-up");
             Check(room.audio.Count(s => s == "dining.paper") == 2, "click/E and double select");
             Step(.16f);
             var mid = hot.transform.position;

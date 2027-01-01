@@ -135,9 +135,11 @@ namespace First180.Practice
             PracticeInput.click = true;
             room.overPanel = true;
             Invoke(desktop, "Update");
+            Require(!((TrailActivity)layer).IntroDone, "No warm-up credit through panel");
             Require(clicks == 0, "Mouse hit through panel");
             room.overPanel = false;
             Invoke(desktop, "Update");
+            Require(((TrailActivity)layer).IntroDone, "Resetting the peak completes the warm-up");
             Require(clicks == 1 && desktop.targetLabel.Contains("Reset peak wind"), "Mouse route");
             PracticeInput.click = false;
             PracticeInput.press = true;

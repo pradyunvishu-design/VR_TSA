@@ -68,11 +68,7 @@ namespace First180.Practice
         public bool CollectWingNote(int id)
         {
             if (Presenting || !wing.Collect(id)) return false;
-            if (!testMode)
-            {
-                PlayerPrefs.SetInt(WingPrefPrefix+id,1);
-                PlayerPrefs.Save();
-            }
+            WriteStat(WingPrefPrefix+id,1);
             latestWingNote=id;
             wingNoticeUntil=Time.realtimeSinceStartup+7f;
             return true;
@@ -89,16 +85,15 @@ namespace First180.Practice
             if(Instance!=null && Instance!=this) { Destroy(gameObject);return; }
             Instance=this;
             DontDestroyOnLoad(gameObject);
-            LoadSettings();
-            for(int i=0;i<5;i++) best[i]=Mathf.Clamp(PlayerPrefs.GetInt(PrefPrefix+i,0),0,100);
-            int notes=0;
-            for(int i=0;i<FieldWingProgress.Count;i++) if(PlayerPrefs.GetInt(WingPrefPrefix+i,0)==1) notes|=1<<i;
-            wing.Restore(notes);
+            LoadProfiles();
         }
         public bool CanCertify => !Presenting && PracticeRules.CanCertify(best);
-        public void StartTraining(int id)
+        public void StartTraining(int id) => BeginTraining(id,0);
+        void BeginTraining(int id,int variant)
         {
             if(Presenting || loading || id<0 || id>=5) return;
+            story=variant>0?id:-1;challenge=variant==2;
+            runId=Guid.NewGuid().ToString("N");Earned="";
             certification=false;dashboard=false;results.Clear();exportStatus="";pendingId=id;
             hubReturnLatched=false;
             CaptureGalleryEntrance(id);
@@ -107,6 +102,7 @@ namespace First180.Practice
         public bool StartCertification()
         {
             if(!CanCertify || loading) return false;
+            runId=Guid.NewGuid().ToString("N");story=-1;challenge=false;Earned="";
             certification=true;dashboard=false;results.Clear();exportStatus="";round=0;
             order=PracticeRules.ShuffledOrder(new System.Random());pendingId=order[round];
             hubReturnLatched=false;
@@ -172,7 +168,7 @@ namespace First180.Practice
             player.Teleport(position, hubReturnYaw);
             hubReturnLatched = hubReturnScenario >= 0;
         }
-        public void Record(CaseResult result)
+        public void Record(CaseResult result,bool found=false)
         {
             if (Presenting)
             {
@@ -190,8 +186,9 @@ namespace First180.Practice
                 int earned = result.completed && result.patientStabilized && result.mistakes == 0 ?
                     result.score : Math.Min(99, result.score);
                 best[result.scenario] = Mathf.Clamp(Math.Max(best[result.scenario], earned), 0, 100);
-                if(!testMode){PlayerPrefs.SetInt(PrefPrefix+result.scenario,best[result.scenario]);PlayerPrefs.Save();}
+                WriteStat(PrefPrefix+result.scenario,best[result.scenario]);
             }
+            SettleProgress(result,found);
             Export();
         }
         public void Next()
@@ -239,10 +236,10 @@ namespace First180.Practice
         }
         public void Export()
         {
-            if(Presenting || testMode)return;
+            if(Presenting || testMode || Guest)return;
             try
             {
-                string path=Path.Combine(Application.persistentDataPath,"First180Practice");
+                string path=Path.Combine(Application.persistentDataPath,"First180Practice","Player-"+Slot);
                 exportStatus=WriteReport(path);
             }
             catch(Exception error) { exportStatus="Export failed: "+error.Message;Debug.LogWarning(exportStatus); }
@@ -269,8 +266,8 @@ namespace First180.Practice
         public void ResetTraining()
         {
             if (Presenting) return;
-            for(int i=0;i<5;i++) { best[i]=0; if (!testMode) PlayerPrefs.DeleteKey(PrefPrefix+i); }
-            if (!testMode) PlayerPrefs.Save();
+            for(int i=0;i<5;i++) { best[i]=0; if (!testMode && !Guest) PlayerPrefs.DeleteKey(Key(PrefPrefix+i)); }
+            if (!testMode && !Guest) PlayerPrefs.Save();
         }
     }
 }

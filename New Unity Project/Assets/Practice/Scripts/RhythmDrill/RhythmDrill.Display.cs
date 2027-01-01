@@ -139,7 +139,7 @@ namespace First180.Practice
                 "Tap Space or click with the pulse. Use the same input all round.";
             if (done)
             {
-                int best = session.testMode || input == Source.None ? round.Longest : PlayerPrefs.GetInt(BestKey, 0);
+                int best = session.testMode || input == Source.None ? round.Longest : session.ReadStat(BestKey, 0);
                 string result = round.Count == 0 ? "No intervals recorded. Try a new round with at least two taps." :
                     round.Matched + " of " + round.Count + " intervals on pace.    " +
                     (session.testMode ? "Practice preview" : input + " best streak    " + best);

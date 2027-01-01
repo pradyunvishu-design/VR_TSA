@@ -131,9 +131,13 @@ namespace First180.Practice
             if (ribbons.Count == 0) ribbon.gameObject.SetActive(false);
         }
 
+        internal ScenarioProp IntroControl => reset;
+        internal bool IntroDone { get; private set; }
+
         void ResetPeak()
         {
             wind.Reset(Age);
+            IntroDone = true;
             Cue("trail.peak_reset", plunger.position);
         }
 

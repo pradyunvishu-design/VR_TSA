@@ -35,6 +35,8 @@ partial class OrientationChecks
     static class ActivityCadence { public static float MinimumActivity(int id,float r)=>0; }
     int scenarioId,events;
     bool EmergencyActive,contacted,promptedToLook,ArrivalNeedsSight;
+    bool introActive => false;
+    bool StepIntro(Camera camera,float dt)=>throw new Exception("Tutorial started in assessment");
     bool CaseOpen=>EmergencyActive && contacted;
     bool LeadInView(Camera camera)=>false;
     void BeginEmergency() { events++; EmergencyActive=true; elapsed=0; }
@@ -46,6 +48,20 @@ partial class OrientationChecks
 
     internal static void Verify()
     {
+        foreach (int hz in new[]{15,30,60,72,90,120,144})
+        {
+            var pace = new TutorialPace();
+            float dt = 1f/hz;
+            for (int i=0;i<hz*4;i++)
+                if (pace.Step(48f+(i%2)*.08f,dt)) throw new Exception("Head jitter held the opening");
+            if (!pace.Step(46f,dt) || pace.Step(48f,dt)) throw new Exception("Wrong approach direction");
+            for (int i=0;i<hz*3;i++) pace.Step(46f,dt);
+            if (pace.Step(46f,dt)) throw new Exception("Stationary player blocked onset");
+            if (!pace.Step(45f,dt)) throw new Exception("Cannot resume approach");
+            for (int i=0;i<hz*18;i++) pace.Step(45f-i*dt,dt);
+            if (!pace.Expired || pace.Step(15f,dt)) throw new Exception("Warm-up exceeded the time limit");
+        }
+        Console.WriteLine("PASS adaptive warm-up timing at 7 frame rates including jitter, reversals and expiration");
         int trials=0;
         foreach(int id in new[]{0,1,2,3,4})
         foreach(int hz in new[]{15,30,60,72,90,120,144})

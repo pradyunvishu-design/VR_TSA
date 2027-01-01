@@ -8,11 +8,13 @@ namespace First180.Practice
     {
         void BuildHub()
         {
+            if(room.shelf!=PracticeRoom.Shelf.Cases){BuildShelf();return;}
             int mastered=0;
             foreach (int grade in session.best) if (grade==100) mastered++;
             Fit("Entry",session.GalleryUnavailable ? "Gallery unavailable. Select a case or retry the gallery." : $"{mastered} of 5 mastered\n"+(mastered==5?"Certification is available.":"Earn 100% in each scenario to qualify."),
-                40,184,599,97,27,Dim);
-            Button("CPR practice",659,193,301,78,()=>RhythmDrill.Open(room));
+                40,180,375,107,26,Dim);
+            Button("Player / ROOK",430,193,259,78,()=>room.OpenShelf(PracticeRoom.Shelf.People));
+            Button("CPR practice",701,193,259,78,()=>RhythmDrill.Open(room));
             for(int i=0;i<5;++i)
             {
                 int id=i;
@@ -213,9 +215,17 @@ namespace First180.Practice
             }
             Fit("Practice",string.IsNullOrEmpty(note)?"Complete each step without an error.":note,
                 40,333,920,105,30,Paper);
-            Button("Retry training",40,463,next>=0?288:453,94,()=>session.StartTraining(room.scenarioId),!mastered);
-            Button("Return to hub",next>=0?342:507,463,next>=0?288:453,94,session.BackToHub,mastered && next<0);
-            if (next>=0) Button("Next scenario",644,463,316,94,room.ContinuePractice,true);
+            Fit("Milestones",session.Earned,40,441,920,68,30,Mint,true);
+            if(room.CanRehearse && next<0)
+            {
+                Button("Practice this action",40,539,360,94,room.BeginRehearsal,true);
+                Button("New full case",416,539,260,94,()=>session.StartTraining(room.scenarioId));
+                Button("Return to hub",692,539,268,94,session.BackToHub);
+                return;
+            }
+            Button("Retry training",40,539,next>=0?288:453,94,()=>session.StartTraining(room.scenarioId),!mastered);
+            Button("Return to hub",next>=0?342:507,539,next>=0?288:453,94,session.BackToHub,mastered && next<0);
+            if (next>=0) Button("Next scenario",644,539,316,94,room.ContinuePractice,true);
         }
     }
 }

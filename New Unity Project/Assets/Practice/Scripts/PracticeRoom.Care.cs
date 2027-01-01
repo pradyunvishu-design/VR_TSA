@@ -258,7 +258,7 @@ namespace First180.Practice
                 instructor.Present(result.score == 100 ? "You mastered this scenario." : result.nextPractice,
                     result.score==100 ? RookGesture.Celebrate : RookGesture.Explain);
             RecordTechnique(result);
-            session.Record(result);
+            session.Record(result,session.ChallengeActive(scenarioId) && StoryObserved);
         }
     }
 }

@@ -18,6 +18,8 @@ namespace First180.Practice
         PanelMode stage;
         PanelFlow flow;
         Text routeTitle,body,patientIdentity,equipment,taskTitle,priorityLabel,handoffLabel,recordToggle;
+        bool introButton;
+        Text arrivalGoal;
         Image fill;
         SpatialButton prioritize;
         readonly SpatialButton[] inspectButtons = new SpatialButton[3];
@@ -91,11 +93,19 @@ namespace First180.Practice
                 if (visible) Recenter();
             }
             if (!visible) return;
-            if (stage!=flow.Current)
+            if (stage!=flow.Current || (stage==PanelMode.Hub && shelfVersion!=room.panelRevision) ||
+                (stage==PanelMode.Recorded && showingRepeat!=room.Rehearsing) || stage==PanelMode.Arrive && introButton!=room.CanSkipTutorial)
             {
+                bool changedStage=stage!=flow.Current;
                 stage=flow.Current;
-                Recenter();
+                if (changedStage) Recenter();
                 Build();
+            }
+            if (stage==PanelMode.Hub && previewIcon) previewIcon.uvRect=room.PreviewUV;
+            if (stage==PanelMode.Recorded && room.Rehearsing && exercisePrompt)
+            {
+                exercisePrompt.text=room.RehearsalPrompt;
+                exerciseBar.rectTransform.sizeDelta=new Vector2(870*room.RehearsalProgress,12);
             }
             if (stage==PanelMode.Paused)
             {
@@ -108,6 +118,7 @@ namespace First180.Practice
             {
                 body.text=room.LocationBrief;
                 if (routeTitle) routeTitle.text=room.RouteAction;
+                if (arrivalGoal) arrivalGoal.text="Optional   ·   "+room.ArrivalObjective;
             }
             if (stage==PanelMode.Triage) RefreshPatients();
             if (stage==PanelMode.Decide) body.text=room.SearchFindings;
@@ -121,6 +132,9 @@ namespace First180.Practice
                 child.gameObject.SetActive(false);
                 Destroy(child.gameObject);
             }
+            shelfVersion=room.panelRevision;
+            showingRepeat=room.Rehearsing;
+            exercisePrompt=null;previewIcon=null;
             overlay=null;
             trayPlane=null;
             tray=instrument=null;
@@ -137,17 +151,21 @@ namespace First180.Practice
                 overlay=FocusSurface.Mount(card,true);
                 return;
             }
-            string chapter=stage==PanelMode.Hub ? "Training hub" :
+            string chapter=stage==PanelMode.Hub ? room.ProfileLabel :
                 room.Assessment ? "Certification  ·  "+(session.round+1)+" of 5" : "Training";
             string title=stage switch {
-                PanelMode.Hub=>"Your training record",
+                PanelMode.Hub=>room.ShelfTitle,
+                PanelMode.Recorded when showingRepeat=>room.RehearsalTitle,
                 PanelMode.Arrive=>room.Definition.location,
                 PanelMode.Triage=>"Assess patients",
                 PanelMode.Decide=>"Identify the condition",
                 PanelMode.Care=>"Patient care",
                 _=>room.Assessment?"Case recorded":"Training debrief"
             };
-            float height=stage==PanelMode.Arrive?(room.CanScout?566:472):stage==PanelMode.Recorded?600:876;
+            string objective = stage==PanelMode.Arrive ? room.ArrivalObjective : "";
+            float extra = string.IsNullOrEmpty(objective) ? 0 : 86;
+            introButton=stage==PanelMode.Arrive && room.CanSkipTutorial;
+            float height=stage==PanelMode.Arrive?(room.CanScout||introButton?566:472)+extra:stage==PanelMode.Recorded?(room.Assessment?600:700):876;
             card=new PulseSurface(content,title,Vector3.zero,flow.Personal?.0013f:.00114f,1000,height);
             card.Strip("Header",40,88,920,2,Line);
             card.Frame();
@@ -165,14 +183,16 @@ namespace First180.Practice
                 case PanelMode.Hub: BuildHub(); break;
                 case PanelMode.Arrive:
                     body=Fit("Location",room.LocationBrief,40,185,920,144,31,Paper);
+                    arrivalGoal=extra>0 ? Fit("Optional goal","Optional   ·   "+objective,40,327,920,76,28,Mint) : null;
                     if (room.CanScout)
-                        Select("Scout route",room.RouteAction,40,335,920,78,room.ToggleScout,out routeTitle,true);
-                    ContactRow(room.CanScout?445:355);
+                        Select("Scout route",room.RouteAction,40,335+extra,introButton?570:920,78,room.ToggleScout,out routeTitle,true);
+                    if (introButton) Button("Skip warm-up",room.CanScout?624:40,335+extra,room.CanScout?336:920,78,room.SkipTutorial);
+                    ContactRow((room.CanScout||introButton?445:355)+extra);
                     break;
                 case PanelMode.Triage: BuildPatients();break;
                 case PanelMode.Decide: BuildDecision();break;
                 case PanelMode.Care: BuildCare();BuildCareTools();break;
-                case PanelMode.Recorded: BuildRecord();break;
+                case PanelMode.Recorded: if(showingRepeat) BuildRepeat(); else BuildRecord();break;
             }
             overlay=FocusSurface.Mount(card,true);
         }

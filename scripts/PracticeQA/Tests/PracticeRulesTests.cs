@@ -14,6 +14,7 @@ static partial class PulseTests
 
     static void Main(string[] args)
     {
+        Progression();
         Navigation(args[0]);
         Cast();
         Gallery();

@@ -158,6 +158,8 @@ static class ParcelChecks
         v.Tick(.2f);
         Check((v.cards[first].position-before).sqrMagnitude > .001f,"mismatch should move");
         v.Tick(.21f);
+        var intro = (ParcelActivity)v.room.Layer;
+        Check(intro.IntroMismatch && !intro.IntroDone, "A mismatched slip cannot complete the warm-up");
         Check((v.cards[first].position-before).sqrMagnitude < 1e-10f, "wrong pocket consumed a slip");
         v.Select(first,input);
         v.Select(1-first,Input.Right);
@@ -172,6 +174,7 @@ static class ParcelChecks
         PracticeSession.Get().loading = false;
         Check((v.cards[first].position-mid).sqrMagnitude == 0, "paper drifted while suspended");
         for (int i=0; i<fps; i++) v.Tick(1f/fps);
+        Check(!intro.IntroMismatch && intro.IntroDone, "Matched slip acknowledged after seating");
         Check(v.cues.Last() == "parcel.paper_seat", "first slip");
         v.Select(1-first,input);
         v.Tick(2f);

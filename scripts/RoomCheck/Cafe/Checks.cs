@@ -78,6 +78,8 @@ namespace First180.Practice
             PracticeSession.Get().loading = false;
             Check(half == ticket.transform.position && layer.Age < .32f,"pause and loading");
             Advance(.4f);
+            var intro = (CafeActivity)layer;
+            Check(intro.IntroControl == ticket.GetComponent<ScenarioProp>() && !intro.IntroDone, "Ticket available, not yet taken");
             Check(ticket.enabled && key.transform.position == start,"ready and key returned");
             room.Paused = true;
             Dispatch.Hand(ticket,.8f,true);
@@ -87,6 +89,7 @@ namespace First180.Practice
             else Dispatch.Hand(ticket,.6f,true);
             Advance(.7f);
             Check(events.Count == 2 && events[1].id == "cafe_ticket_tear" && !ticket.enabled,"tear");
+            Check(intro.IntroDone,"Only taking the ticket completes the warm-up");
             Check(Math.Abs(ticket.transform.position.y - 1.152f) < .0001f, "paper resting on stone");
             staff.transform.position = new Vector3(-6.55f,0,6.71f);
             staff.IsTalking = true;

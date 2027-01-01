@@ -102,6 +102,7 @@ namespace First180.Practice
                 {
                     feedback = RookBrief.Opening(scenarioId);
                     instructor = gameObject.AddComponent<RookInstructor>();
+                    FitRook();
                     instructor.Present(feedback,RookGesture.Attend);
                 }
                 PlacePatients();
@@ -120,6 +121,7 @@ namespace First180.Practice
                 VenueWayfinding.Apply(this);
                 InstrumentDeck.Install(this);
                 ArrivalCourt.Install(this, session);
+                StartStory();
                 Talk=gameObject.AddComponent<RoomTalk>();
                 Talk.Install(this);
                 if (session.Presenting) Talk.UseScriptedControls();
@@ -131,8 +133,16 @@ namespace First180.Practice
         void Update()
         {
             if (RhythmDrill.BlockInput) return;
+            if (scenarioId>=0)
+            {
+                bool wasRehearsing=Rehearsing;
+                TickRehearsal();
+                if (wasRehearsing || Rehearsing) return;
+                if (!session.loading && !Paused && !session.Presenting && !session.certification && result==null) TickStory();
+            }
+            else if (!Paused && !session.Presenting) ShowCelebration();
             if (!session.Presenting && scenarioId<0 && !Paused && !session.dashboard && !session.loading &&
-                PracticeInput.Down(KeyCode.H)) ToggleGallery();
+                !EditingName && PracticeInput.Down(KeyCode.H)) ToggleGallery();
             if (!session.Presenting && PracticeInput.Down(KeyCode.Escape) && !session.loading)
             {
                 if (Talk && Talk.ControlsOpen) Talk.CloseControls();

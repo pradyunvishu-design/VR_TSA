@@ -92,7 +92,7 @@ namespace UnityEngine
         public Vector3 TransformDirection(Vector3 direction) => direction;
     }
 
-    public struct Vector2 { public float x, y; }
+    public struct Vector2 { public float x, y; public static Vector2 zero => default; }
     public struct Vector3
     {
         public float x, y, z;
@@ -310,6 +310,8 @@ namespace First180.Practice
     }
     public class SpatialPanel : Component
     {
+        // No clinical tool carousel is present in the pre-incident prop fixture.
+        public bool BrowseSupplies(int hand, Transform pointer, Vector2 axis, bool busy) => false;
         public void Recenter() { }
         public void RefreshPanel(bool force) { }
         public bool OwnsSurface(Collider hit) => false;

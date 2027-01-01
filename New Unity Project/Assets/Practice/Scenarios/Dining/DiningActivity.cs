@@ -16,6 +16,8 @@ namespace First180.Practice
         }
 
         readonly List<ScenarioProp> controls = new List<ScenarioProp>(3);
+        internal ScenarioProp IntroControl { get; private set; }
+        internal bool IntroDone { get; private set; }
         readonly List<Transfer> transfers = new List<Transfer>(8);
         readonly List<(Transform tray, Transform roll)> carried = new List<(Transform, Transform)>(2);
         readonly List<Lunch> orders = new List<Lunch>(2);
@@ -109,8 +111,12 @@ namespace First180.Practice
                 prop.enabled = false;
                 shape.enabled = false;
                 use();
+                IntroDone = true;
             }, 1.65f);
             controls.Add(prop);
+            // Prefer the south food pass near arrival. A different serving
+            // counter or the tray return demonstrates the same input.
+            if (!IntroControl || item.position.z < IntroControl.transform.position.z) IntroControl = prop;
         }
 
         Transform FoodPass(Vector3 at, float yaw)

@@ -19,6 +19,7 @@ namespace First180.Practice
         {
             if (!Stations || !Stations.ProgressReady || Suspended) return;
             galleryMenu=!galleryMenu;
+            OpenShelf(Shelf.Cases);
             if (galleryMenu && !VRInteractionManager.Active)
             {
                 if (!desktopPlayer) desktopPlayer=FindAnyObjectByType<PracticePlayer>();
@@ -35,9 +36,11 @@ namespace First180.Practice
             Panel(new Rect(left+24,24,205,61));
             GUI.DrawTexture(new Rect(left+35,29,183,51),pulseWordmark,ScaleMode.ScaleToFit);
             float side=left+width-246;
-            Panel(new Rect(side,24,222,124));
+            Panel(new Rect(side,24,222,173));
             if (Button(side+7,31,208,47,"H    Training record")) ToggleGallery();
             if (Button(side+7,94,208,47,fieldGuideOpen?"Close map":"Map & field guide")) fieldGuideOpen=!fieldGuideOpen;
+            if(Button(side+7,147,208,42,session.PlayerName+"   /   "+session.Player.XP+" XP",true,Face.Centre))
+            {ToggleGallery();OpenShelf(Shelf.People);}
             if (fieldGuideOpen) { DrawFieldGuide(left); DrawCampusMap(left); }
             else if (!equipment && !captured && session.wing!=null && session.wing.Logged==0 &&
                 session.best[0]+session.best[1]+session.best[2]+session.best[3]+session.best[4]==0)

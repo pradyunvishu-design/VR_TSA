@@ -17,6 +17,10 @@ namespace First180.Practice
 
         readonly Transform[] slips = new Transform[2];
         readonly GameObject[] pockets = new GameObject[2];
+        readonly ScenarioProp[] fileControls = new ScenarioProp[2];
+        internal ScenarioProp IntroControl => fileControls[currentBay];
+        internal bool IntroDone { get; private set; }
+        internal bool IntroMismatch { get; private set; }
         readonly List<Transfer> transfers = new List<Transfer>(13);
         Transform routeIndex, trolley, spindle;
         float lastCartX, jostledAt = -1f;
@@ -116,7 +120,7 @@ namespace First180.Practice
                 var shape = pocket.AddComponent<BoxCollider>();
                 shape.size = new Vector3(.222f, .108f, .012f);
                 shape.isTrigger = true;
-                Interactable(shape, "File slip in 0" + (i + 1), () => FileSlip(bay), 2.1f);
+                fileControls[i] = Interactable(shape, "File slip in 0" + (i + 1), () => FileSlip(bay), 2.1f);
                 pockets[i] = pocket;
             }
         }
@@ -164,8 +168,10 @@ namespace First180.Practice
             slips[currentBay].position = slipOrigin + RackRotation * offset;
             if (t < 1f) return;
             slipMoving = false;
+            IntroMismatch = !match;
             if (match)
             {
+                IntroDone = true;
                 --slipsLeft;
                 currentBay = 1 - currentBay;
                 if (!Emergency) Cue("parcel.paper_seat", pockets[selectedBay].transform.position);

@@ -23,16 +23,14 @@ namespace First180.Practice
             for (int i=0;i<PracticeOptions.Count;++i)
             {
                 Choice k=(Choice)i;
-                options.Restore(k,PlayerPrefs.GetInt(SettingPrefix+k,-1));
+                options.Restore(k,ReadStat(SettingPrefix+k,-1));
             }
-            muted=PlayerPrefs.GetInt(SettingPrefix+"Mute",0)==1;
+            muted=ReadStat(SettingPrefix+"Mute",0)==1;
         }
 
         void SaveSetting(string key,int value)
         {
-            if (testMode) return;
-            PlayerPrefs.SetInt(SettingPrefix+key,value);
-            PlayerPrefs.Save();
+            WriteStat(SettingPrefix+key,value);
         }
 
         internal void Adjust(Choice key,int direction)

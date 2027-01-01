@@ -1,0 +1,172 @@
+PULSE / Progression / Selected automated checks
+Unity 6000.5.10f1 on macOS, isolated saves and scripted outcomes.
+Local paths omitted. Editor Search produced an indexing exception during startup.
+Headset controls, listening and target frame rates remain unverified.
+
+base.log
+PRACTICE_ASSERTIONS_PASSED=3353
+
+verify.log
+PRACTICE_ASSERTIONS_PASSED=3358
+PATIENT_MARKS_PASS=Cafe_Anaphylaxis / eight verified marks per patient
+LOCATION_ROUTES_PASS=Cafe_Anaphylaxis / 10 tools, three patients, return portal
+PATIENT_MARKS_PASS=Dining_ObstructedAirways / eight verified marks per patient
+LOCATION_ROUTES_PASS=Dining_ObstructedAirways / 12 tools, three patients, return portal
+PATIENT_MARKS_PASS=Road_Hemorrhaging / eight verified marks per patient
+LOCATION_ROUTES_PASS=Road_Hemorrhaging / 14 tools, three patients, return portal
+PATIENT_MARKS_PASS=Workshop_LostLimb / eight verified marks per patient
+LOCATION_ROUTES_PASS=Workshop_LostLimb / 16 tools, three patients, return portal
+PATIENT_MARKS_PASS=Trail_Frostbite / eight verified marks per patient
+LOCATION_ROUTES_PASS=Trail_Frostbite / 14 tools, three patients, return portal
+
+finalcompile.log
+Checking mac code paths (New Unity Project)
+PASS Assembly-CSharp (273 C# sources)
+Checking mac-new code paths (New Unity Project)
+PASS Assembly-CSharp (273 C# sources)
+Checking win code paths (New Unity Project)
+PASS Assembly-CSharp (273 C# sources)
+Checking quest code paths (New Unity Project)
+PASS Assembly-CSharp (273 C# sources)
+Checking editor code paths (New Unity Project)
+PASS Assembly-CSharp (273 C# sources)
+PASS Assembly-CSharp-Editor (29 C# sources)
+Checking editor-win code paths (New Unity Project)
+PASS Assembly-CSharp (273 C# sources)
+PASS Assembly-CSharp-Editor (29 C# sources)
+
+finalchecks.log
+PASS 5 serialized room projections • 45 lanes • 20 helper-to-door paths • 40 discovery marks • 474/480 approaches • at least 9 per mark
+PASS guided recovery, mastery and all 120 certification orders
+PASS 3,040,796 assertions on the production C# rules. No Unity engine was run.
+PASS 696 desktop panel clicks, including phone/talk frame, closing frame and disabled parent
+PASS adaptive warm-up timing at 7 frame rates including jitter, reversals and expiration
+PASS 7 enabled scenes and 798 distinct asset GUIDs. Serialized checks only.
+PASS 515 portable checks including synthetic timing gates. No hardware timings.
+
+finalCafe.log
+PASS 10562 assertions • 384 simulated café runs + interruptions and fallback
+
+finalDining.log
+PASS injected click, E and trigger hits, pause/loading/result, queues, stack, impact and missing rigs
+
+finalParcel.log
+PASS 1983 checks across 96 desktop/XR input runs, 12 interruptions, three 100 s transfer loops and fallback cases. Simulated devices, rays and scene.
+
+finalWorkshop.log
+PASS 1739 Workshop assertions, 7 leads, 8 marks, click / E / trigger prop branches with synthetic hits. No Unity runtime.
+
+finalTrail.log
+PASS refuge quiet, busy reader, absent rig, early handoff and absent art • headless doubles, injected hits
+
+branchplay.log
+CHECK empty guest
+CHECK guest did not teach profile
+TICKET RESULT True True
+CHECK tutorial stops on onset
+CHECK corrected earns story only
+CHECK exercise
+CHECK exercise
+CHECK practice retains result
+CHECK profile isolated
+CHECK profile restore
+CHECK morning rush
+CHECK perfect replay
+CHECK practice 1
+CHECK practice 2
+CHECK practice 3
+CHECK four insufficient
+CHECK practice 4
+CHECK five clean cases
+CHECK story 0
+OBSERVED 0 True
+CHECK story 1
+OBSERVED 1 True
+CHECK story 2
+OBSERVED 2 True
+CHECK story 3
+OBSERVED 3 True
+CHECK story 4
+OBSERVED 4 True
+CHECK cert start
+CHECK no assist 0
+CHECK no practice
+CHECK no assist 1
+CHECK no practice
+CHECK no assist 2
+CHECK no practice
+CHECK no assist 3
+CHECK no practice
+CHECK no assist 4
+CHECK no practice
+CHECK full report
+ASSESS 0 False
+CHECK cert start
+CHECK no assist 0
+CHECK no practice
+CHECK no assist 1
+CHECK no practice
+CHECK no assist 2
+CHECK no practice
+CHECK no assist 3
+CHECK no practice
+CHECK no assist 4
+CHECK no practice
+CHECK full report
+ASSESS 1 True
+PROGRESS PASS
+
+The fast placement test logged GLOVE False. See handverify for the paced retry.
+
+handverify.log
+RESTORE Riley 1000
+CHECK restore after restart
+CHECK VR profiles
+CHECK VR visits
+CHECK VR finishes
+CHECK VR back
+GLOVE True
+CLEARED True
+CHECK VR exercise in
+CHECK VR exercise out
+CHECK guest left original intact
+PROGRESS PASS
+
+standalone.log
+ROUNDTRIP True ready to switch
+ROUNDTRIP True sandbox
+ROUNDTRIP True partial transfer did not affect player 2
+ROUNDTRIP True resumed, source retained
+ROUNDTRIP True no duplicate
+ROUNDTRIP True guest fresh
+ROUNDTRIP True CPR open
+ROUNDTRIP True CPR exit
+ROUNDTRIP True enter 0
+ROUNDTRIP True hub 0
+ROUNDTRIP True enter 1
+ROUNDTRIP True hub 1
+ROUNDTRIP True enter 2
+ROUNDTRIP True hub 2
+ROUNDTRIP True enter 3
+ROUNDTRIP True hub 3
+ROUNDTRIP True enter 4
+ROUNDTRIP True hub 4
+ROUNDTRIP True survived guest
+ROUNDTRIPS PASS
+
+finalroutine.log
+ROUTINE PASS Loaded routine 0 visit 0
+ROUTINE PASS Loaded routine 0 visit 1
+ROUTINE PASS Loaded routine 0 visit 2
+ROUTINE PASS Loaded routine 1 visit 0
+ROUTINE PASS Loaded routine 1 visit 1
+ROUTINE PASS Loaded routine 2 visit 0
+ROUTINE PASS Loaded routine 2 visit 1
+ROUTINE PASS Loaded routine 3 visit 0
+ROUTINE PASS Loaded routine 3 visit 1
+ROUTINE PASS Loaded routine 4 visit 0
+ROUTINE PASS Loaded routine 4 visit 1
+PULSE_ROUTINES_PASS
+
+Routine pass lines counted = 2043
+Mac release build marker present = True

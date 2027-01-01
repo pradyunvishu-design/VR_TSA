@@ -74,7 +74,7 @@ namespace First180.Practice
         void BuildReview()
         {
             review ??= new ReviewBoard(session.VisibleResults, session.certification, session.Presenting);
-            string notice = string.IsNullOrEmpty(session.exportStatus) ? "" :
+            string notice = session.Guest ? "Guest results end when you leave." : string.IsNullOrEmpty(session.exportStatus) ? "" :
                 session.exportStatus.StartsWith("Export failed", System.StringComparison.Ordinal) ?
                 "Report unavailable. Try saving again." : "Report saved on this device.";
             review.Compose(notice);
@@ -92,6 +92,7 @@ namespace First180.Practice
                         card.Picture(item.name, item.x, item.y, item.w, item.h, pulseWordmark);
                         break;
                     case BoardFace.Action:
+                        if (session.Guest && item.command==BoardTap.Save) break;
                         string caption = item.command == BoardTap.Save && savedNotice.Length > 0 ? savedNotice : item.value;
                         var hit = Select(item.name, caption, item.x, item.y, item.w, item.h, () =>
                             HandleReview(item.command, item.index), out var text, item.Primary);
@@ -115,6 +116,7 @@ namespace First180.Practice
             if (command == BoardTap.Exit) { session.BackToHub(); return; }
             if (command == BoardTap.Save)
             {
+                if (session.Guest) return;
                 session.Export();
                 savedNotice = session.testMode ? "Test mode" : session.exportStatus.StartsWith("Export failed",
                     System.StringComparison.Ordinal) ? "Save failed" : "Saved locally";

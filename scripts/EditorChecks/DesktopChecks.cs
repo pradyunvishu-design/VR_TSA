@@ -60,7 +60,8 @@ partial class DesktopChecks
     const string OrientationLabel="",LocationBrief="",PatientPanelIdentity="",SearchFindings="",
         observation="",RecordedFinding="",TrainingStepLabel="",CurrentTrainingInstruction="",feedback="",HandoffLabel="Hand off";
     bool SelectingPatient,SelectingCondition,showingReassessment;
-    bool CaseOpen=>true;
+    bool arrival;
+    bool CaseOpen=>!arrival;
     bool RevisingPriority=>true;
     readonly int inspected=0;
     readonly float elapsed=1;
@@ -80,6 +81,9 @@ partial class DesktopChecks
     void RequestHandoff()=>calls++;
     void RepeatInstruction()=>calls++;
     bool CanScout => false;
+    bool CanSkipTutorial => arrival && !session.certification;
+    string ArrivalObjective => "";
+    void SkipTutorial() => calls++;
     string RouteAction => "";
     void ToggleScout() => calls++;
     void AskRook()=>calls++;
@@ -102,10 +106,10 @@ partial class DesktopChecks
         foreach(bool prior in new[]{false,true})
         foreach(bool exam in new[]{false,true})
         foreach(int channel in new[]{0,1,2})
-        foreach(int page in new[]{0,1,2,3})
+        foreach(int page in new[]{0,1,2,3,4})
         foreach(bool synthetic in new[]{false,true})
         {
-            var ui=new DesktopChecks {SelectingPatient=page==0, SelectingCondition=page==1, careDetails=page==3, session=(exam,0)};
+            var ui=new DesktopChecks {SelectingPatient=page==0, SelectingCondition=page==1, careDetails=page==3, arrival=page==4,session=(exam,0)};
             ui.Talk.open=channel==1;
             ui.Talk.closing=channel==2;
             GUI.enabled=prior;
@@ -113,6 +117,8 @@ partial class DesktopChecks
             GUI.states.Clear();
             GUI.click=null;
             ui.Paint();
+            if (GUI.states.Any(b=>b.Item1=="Skip warm-up") != (page==4 && !exam))
+                throw new Exception("Unexpected warm-up button visibility");
             foreach(var (button,state) in GUI.states.ToArray())
             {
                 bool allowed=prior && (button=="Talk command" || channel==0 && button!="No record");

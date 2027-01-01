@@ -43,6 +43,11 @@ public partial class PracticeSession : Handle
     public static readonly PracticeSession Live=new PracticeSession();
     public static PracticeSession Instance=Live;
     public bool testMode, certification, dashboard, muted, loading;
+    bool Guest => false;
+    int Slot => 1;
+    string Key(string key)=>key;
+    void SettleProgress(CaseResult r,bool found) { }
+    void WriteStat(string key,int value){ if(!testMode && !Guest) { Storage.SetInt(key,value); Storage.Save(); } }
     public bool Presenting { get; set; }
     public int pendingId=-1, round;
     public string exportStatus="prior";

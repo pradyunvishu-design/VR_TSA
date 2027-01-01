@@ -31,6 +31,8 @@ namespace First180.Practice
         BoxCollider keyFace, slipFace;
         float printAt = float.PositiveInfinity, tearAt = float.PositiveInfinity;
         bool fed, filed;
+        internal ScenarioProp IntroControl => fed ? tear : order;
+        internal bool IntroDone => tearAt < float.PositiveInfinity;
 
         protected override void OnSetup()
         {

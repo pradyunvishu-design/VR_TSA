@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PULSE · Play Mode log</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:4vw;max-width:1380px;background:#10191f;color:#ecf3f6;font:17px/1.55 system-ui,sans-serif}
+header{margin-bottom:36px}small,nav a,b{color:#93e1d1}small{font:600 14px ui-monospace,monospace;letter-spacing:.12em}
+h1{font-size:clamp(36px,5vw,68px);line-height:1.12;letter-spacing:-.04em;margin:.4em 0}
+p{max-width:65ch;color:#b8c8cf}nav{display:flex;gap:.5em 1.3em;flex-wrap:wrap}a{color:inherit;text-underline-offset:.25em}
+h2{font-size:1.55em;padding-top:1em;border-top:1px solid #39515b;letter-spacing:-.02em}h2 a{float:right;font-size:.63em;font-weight:400}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(450px,100%),1fr));gap:28px;margin-bottom:4em}
+figure{margin:0;break-inside:avoid}img{display:block;width:100%;border-radius:6px;background:#20313c}
+figcaption{padding:.8em 0;color:#b8c8cf}strong{display:block;color:#fff;font-size:1.12em}
+a:focus-visible,img:hover{outline:2px solid #93e1d1;outline-offset:4px}
+@media print{body,strong,b,figcaption,p,small{background:white;color:black}nav,h2 a{display:none}section{display:block}figure{margin-bottom:1em}}
+</style>
+<header id="top"><small>PULSE &nbsp; / &nbsp; UNITY 6000.5.10f1 &nbsp; / &nbsp; MAC</small><h1>Training and replay</h1>
+<p>36 Unity Editor Game views across nine checkpoints. Scripted inputs, camera positions and test scores illustrate the practice build. Select any image for its original size.</p><nav>
+<a href="#p1">01 Baseline</a>
+<a href="#p2">02 Arrival</a>
+<a href="#p3">03 Players</a>
+<a href="#p4">04 Correction</a>
+<a href="#p5">05 Rehearsal</a>
+<a href="#p6">06 Rewards</a>
+<a href="#p7">07 Replay shifts</a>
+<a href="#p8">08 Assessment</a>
+<a href="#p9">09 Return</a>
+<a href="Checks.txt">Test log</a></nav></header>
+<h2 id="p1"><a href="#top">Back to top ↑</a><b>01</b> &nbsp;Baseline</h2>
+<section>
+<figure><a href="captures/01-hub.jpg"><img loading="lazy" src="captures/01-hub.jpg" alt="Original gallery"></a><figcaption><strong>Original gallery</strong>The starting gallery before player profiles and story selection.</figcaption></figure>
+<figure><a href="captures/01-cafe.jpg"><img loading="lazy" src="captures/01-cafe.jpg" alt="First café visit"></a><figcaption><strong>First café visit</strong>Baseline view after entering Switchback Coffee.</figcaption></figure>
+</section>
+<h2 id="p2"><a href="#top">Back to top ↑</a><b>02</b> &nbsp;Arrival</h2>
+<section>
+<figure><a href="captures/02-warmup.jpg"><img loading="lazy" src="captures/02-warmup.jpg" alt="An optional first move"></a><figcaption><strong>An optional first move</strong>The arrival panel offers a warm-up and a way to skip it.</figcaption></figure>
+<figure><a href="captures/02-ticket.jpg"><img loading="lazy" src="captures/02-ticket.jpg" alt="Print a ticket"></a><figcaption><strong>Print a ticket</strong>The chevron follows the till. The hint changes when it comes within reach.</figcaption></figure>
+<figure><a href="captures/02-incident.jpg"><img loading="lazy" src="captures/02-incident.jpg" alt="The interruption"></a><figcaption><strong>The interruption</strong>The assessment replaces the ticket prompt. The player is still facing the counter.</figcaption></figure>
+</section>
+<h2 id="p3"><a href="#top">Back to top ↑</a><b>03</b> &nbsp;Players</h2>
+<section>
+<figure><a href="captures/03-profiles.jpg"><img loading="lazy" src="captures/03-profiles.jpg" alt="Riley’s profile"></a><figcaption><strong>Riley’s profile</strong>Select a saved slot, start a guest session or review previous device scores.</figcaption></figure>
+<figure><a href="captures/03-guest.jpg"><img loading="lazy" src="captures/03-guest.jpg" alt="Guest session"></a><figcaption><strong>Guest session</strong>A fresh temporary record starts at zero XP.</figcaption></figure>
+<figure><a href="captures/03-other.jpg"><img loading="lazy" src="captures/03-other.jpg" alt="A second learner"></a><figcaption><strong>A second learner</strong>Kai has no mastered rooms, even though Riley has already rescued a patient.</figcaption></figure>
+</section>
+<h2 id="p4"><a href="#top">Back to top ↑</a><b>04</b> &nbsp;Correction</h2>
+<section>
+<figure><a href="captures/04-placement.jpg"><img loading="lazy" src="captures/04-placement.jpg" alt="A missed placement"></a><figcaption><strong>A missed placement</strong>ROOK points out the error and the translucent glove indicates the practice target.</figcaption></figure>
+<figure><a href="captures/04-retry.jpg"><img loading="lazy" src="captures/04-retry.jpg" alt="The target clears"></a><figcaption><strong>The target clears</strong>The accepted step advances the count. The scripted retry bypasses the normal feedback update.</figcaption></figure>
+</section>
+<h2 id="p5"><a href="#top">Back to top ↑</a><b>05</b> &nbsp;Rehearsal</h2>
+<section>
+<figure><a href="captures/05-debrief.jpg"><img loading="lazy" src="captures/05-debrief.jpg" alt="A corrected rescue"></a><figcaption><strong>A corrected rescue</strong>The café result earns a story and leaves the error on the record.</figcaption></figure>
+<figure><a href="captures/05-practice.jpg"><img loading="lazy" src="captures/05-practice.jpg" alt="An isolated repeat"></a><figcaption><strong>An isolated repeat</strong>The injector trainer uses a private copy of the skill. Release before the first input.</figcaption></figure>
+<figure><a href="captures/05-return.jpg"><img loading="lazy" src="captures/05-return.jpg" alt="Back to the same result"></a><figcaption><strong>Back to the same result</strong>The score remains at 86% after two trips into practice.</figcaption></figure>
+</section>
+<h2 id="p6"><a href="#top">Back to top ↑</a><b>06</b> &nbsp;Rewards</h2>
+<section>
+<figure><a href="captures/06-field-record.jpg"><img loading="lazy" src="captures/06-field-record.jpg" alt="A new shift"></a><figcaption><strong>A new shift</strong>Morning Rush becomes playable after the first successful rescue.</figcaption></figure>
+<figure><a href="captures/06-morning.jpg"><img loading="lazy" src="captures/06-morning.jpg" alt="Morning Rush"></a><figcaption><strong>Morning Rush</strong>Order boards appear at the familiar café entrance.</figcaption></figure>
+<figure><a href="captures/06-rook.jpg"><img loading="lazy" src="captures/06-rook.jpg" alt="Copper"></a><figcaption><strong>Copper</strong>A clean second run unlocks the first ROOK finish. The profile now has 200 XP.</figcaption></figure>
+</section>
+<h2 id="p7"><a href="#top">Back to top ↑</a><b>07</b> &nbsp;Replay shifts</h2>
+<section>
+<figure><a href="captures/07-signal-0.jpg"><img loading="lazy" src="captures/07-signal-0.jpg" alt="Coffee is ready"></a><figcaption><strong>Coffee is ready</strong>The order display changes and the optional observation registers.</figcaption></figure>
+<figure><a href="captures/07-intro-1.jpg"><img loading="lazy" src="captures/07-intro-1.jpg" alt="Relay Hall"></a><figcaption><strong>Relay Hall</strong>Enter from the lunch concourse and look toward the tables.</figcaption></figure>
+<figure><a href="captures/07-signal-1.jpg"><img loading="lazy" src="captures/07-signal-1.jpg" alt="Lunch Rush"></a><figcaption><strong>Lunch Rush</strong>A pickup display changes above the dining entrance.</figcaption></figure>
+<figure><a href="captures/07-skill-1.jpg"><img loading="lazy" src="captures/07-skill-1.jpg" alt="Airway rehearsal"></a><figcaption><strong>Airway rehearsal</strong>The diagram shows the movement for the selected exercise.</figcaption></figure>
+<figure><a href="captures/07-intro-2.jpg"><img loading="lazy" src="captures/07-intro-2.jpg" alt="Parcel Exchange"></a><figcaption><strong>Parcel Exchange</strong>The initial view looks along the marked dispatch lane.</figcaption></figure>
+<figure><a href="captures/07-signal-2.jpg"><img loading="lazy" src="captures/07-signal-2.jpg" alt="Shift Change"></a><figcaption><strong>Shift Change</strong>The loading sign changes at one of the bays.</figcaption></figure>
+<figure><a href="captures/07-skill-2.jpg"><img loading="lazy" src="captures/07-skill-2.jpg" alt="Tourniquet trainer"></a><figcaption><strong>Tourniquet trainer</strong>The rehearsal panel shows the virtual band and its placement diagram.</figcaption></figure>
+<figure><a href="captures/07-intro-3.jpg"><img loading="lazy" src="captures/07-intro-3.jpg" alt="Fabrication Workshop"></a><figcaption><strong>Fabrication Workshop</strong>The player approaches the work area between the prototype displays.</figcaption></figure>
+<figure><a href="captures/07-signal-3.jpg"><img loading="lazy" src="captures/07-signal-3.jpg" alt="Handover"></a><figcaption><strong>Handover</strong>The crew sign changes at one of the benches.</figcaption></figure>
+<figure><a href="captures/07-skill-3.jpg"><img loading="lazy" src="captures/07-skill-3.jpg" alt="Recovery carrier"></a><figcaption><strong>Recovery carrier</strong>The chosen exercise opens with a carrier diagram and independent restart control.</figcaption></figure>
+<figure><a href="captures/07-intro-4.jpg"><img loading="lazy" src="captures/07-intro-4.jpg" alt="North Ridge"></a><figcaption><strong>North Ridge</strong>Snow, open sky and route markers frame the outdoor starting position.</figcaption></figure>
+<figure><a href="captures/07-signal-4.jpg"><img loading="lazy" src="captures/07-signal-4.jpg" alt="Whiteout"></a><figcaption><strong>Whiteout</strong>One of the trail signs registers a gust before the incident.</figcaption></figure>
+<figure><a href="captures/07-skill-4.jpg"><img loading="lazy" src="captures/07-skill-4.jpg" alt="Hand protection"></a><figcaption><strong>Hand protection</strong>The isolated exercise illustrates how the virtual cover unfolds.</figcaption></figure>
+</section>
+<h2 id="p8"><a href="#top">Back to top ↑</a><b>08</b> &nbsp;Assessment</h2>
+<section>
+<figure><a href="captures/08-locked.jpg"><img loading="lazy" src="captures/08-locked.jpg" alt="Four rooms mastered"></a><figcaption><strong>Four rooms mastered</strong>Lead rank alone cannot unlock the assessment.</figcaption></figure>
+<figure><a href="captures/08-unlocked.jpg"><img loading="lazy" src="captures/08-unlocked.jpg" alt="Five rooms mastered"></a><figcaption><strong>Five rooms mastered</strong>The fifth perfect score enables Start certification.</figcaption></figure>
+<figure><a href="captures/08-assessment.jpg"><img loading="lazy" src="captures/08-assessment.jpg" alt="On your own"></a><figcaption><strong>On your own</strong>The practice assessment opens with a location brief and no ROOK hints.</figcaption></figure>
+<figure><a href="captures/08-fail.jpg"><img loading="lazy" src="captures/08-fail.jpg" alt="A missed rescue"></a><figcaption><strong>A missed rescue</strong>A scripted timeout leaves four people stabilized and a failed result.</figcaption></figure>
+<figure><a href="captures/08-pass.jpg"><img loading="lazy" src="captures/08-pass.jpg" alt="Five stabilized"></a><figcaption><strong>Five stabilized</strong>The successful fixture displays prioritization, diagnosis, quality and efficiency.</figcaption></figure>
+</section>
+<h2 id="p9"><a href="#top">Back to top ↑</a><b>09</b> &nbsp;Return</h2>
+<section>
+<figure><a href="captures/09-return.jpg"><img loading="lazy" src="captures/09-return.jpg" alt="Back to ROOK studio"></a><figcaption><strong>Back to ROOK studio</strong>The profile has unlocked a victory preview.</figcaption></figure>
+<figure><a href="captures/09-training.jpg"><img loading="lazy" src="captures/09-training.jpg" alt="The final record"></a><figcaption><strong>The final record</strong>All five scores, 1,000 XP and the independent CPR shortcut appear together.</figcaption></figure>
+</section>
+<p>Practice build only. See README.md for methods, limitations and references.</p></html>

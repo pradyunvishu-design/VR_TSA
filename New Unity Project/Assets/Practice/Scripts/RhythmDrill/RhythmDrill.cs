@@ -198,9 +198,8 @@ namespace First180.Practice
         string BestKey => "Pulse.Local.Rhythm.1." + input;
         void SaveBest()
         {
-            if (session.testMode || round.Count == 0 || round.Longest <= PlayerPrefs.GetInt(BestKey, 0)) return;
-            PlayerPrefs.SetInt(BestKey, round.Longest);
-            PlayerPrefs.Save();
+            if (session.testMode || round.Count == 0 || round.Longest <= session.ReadStat(BestKey, 0)) return;
+            session.WriteStat(BestKey, round.Longest);
         }
 
         void LostTracking()

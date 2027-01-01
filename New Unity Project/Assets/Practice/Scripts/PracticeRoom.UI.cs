@@ -296,9 +296,11 @@ namespace First180.Practice
         void DrawHub()
         {
             float y=(HudHeight-584)*.5f;
+            if(shelf!=Shelf.Cases){DrawShelf(y);return;}
             Sheet(315,y,970,584);
             Round(new Rect(327,y+12,304,560),night,17);
-            Label(351,y+41,254,54,"Training record",titleStyle);
+            Label(351,y+26,254,42,session.PlayerName,titleStyle);
+            Label(351,y+72,254,32,session.RankLine,panelCaption);
             int mastered=0;
             foreach(int value in session.best) if(value==100) mastered++;
             Label(351,y+122,250,58,mastered+" / 5",statStyle);
@@ -306,8 +308,9 @@ namespace First180.Practice
             for(int i=0;i<5;i++) Round(new Rect(351+i*51,y+226,43,6),session.best[i]==100?accent:PulseSurface.Line,3);
             if(session.wing!=null)
             {
-                Label(351,y+286,250,30,"Field guide   "+session.wing.Logged+" / "+FieldWingProgress.Count,panelCaption);
-                Label(351,y+323,246,86,session.wing.NextHint,smallStyle);
+                Label(351,y+304,250,30,"Field guide   "+session.wing.Logged+" / "+FieldWingProgress.Count,panelCaption);
+                if(Button(349,y+340,258,55,"Stories & records"))OpenShelf(Shelf.Visits);
+                if(Button(349,y+248,258,55,"Players & ROOK"))OpenShelf(Shelf.People);
             }
             if(Button(349,y+424,258,55,"CPR practice",true,Face.Centre))
             {
@@ -370,14 +373,20 @@ namespace First180.Practice
             Label(48,114,389,34,Definition.location,titleStyle);
             Label(48,152,389,27,CaseOpen?"Patient records" : "Observation",smallStyle);
             if (CaseOpen && !SelectingPatient && !SelectingCondition && !careDetails) { CompactCare();return; }
-            Panel(new Rect(1150,103,430,CaseOpen?690:CanScout?280:217));
+            string goal = CaseOpen ? "" : ArrivalObjective;
+            bool hasGoal = !string.IsNullOrEmpty(goal);
+            Panel(new Rect(1150,103,430,CaseOpen?690:(CanScout?280:217)+(hasGoal?72:0)));
 
             if(!CaseOpen)
             {
                 Label(1173,120,375,31,OrientationLabel,panelCaption);
                 Label(1173,156,375,92,LocationBrief);
-                if (!session.certification && Button(1173,256,382,48,"H    Ask ROOK")) AskRook();
-                if (CanScout && Button(1173,315,382,48,"M    "+RouteAction,true,Face.Centre)) ToggleScout();
+                float y = hasGoal ? 328 : 256;
+                if (hasGoal) Label(1173,246,382,74,"Optional   ·   "+goal,smallStyle);
+                bool skip = CanSkipTutorial;
+                if (!session.certification && Button(1173,y,skip?182:382,48,"H    Ask ROOK")) AskRook();
+                if (skip && Button(1365,y,190,48,"Skip warm-up",true,Face.Centre)) SkipTutorial();
+                if (CanScout && Button(1173,y+59,382,48,"M    "+RouteAction,true,Face.Centre)) ToggleScout();
                 return;
             }
 
@@ -479,10 +488,24 @@ namespace First180.Practice
             session.StartTraining(next);
         }
 
+        void DrawRepeat()
+        {
+            float y=(HudHeight-523)*.5f;
+            Sheet(420,y,760,523);
+            Label(456,y+25,678,36,"ROOK    /    Unscored practice",panelCaption);
+            Label(456,y+68,676,54,RehearsalTitle,titleStyle);
+            DrawMotion(480,y+126);
+            Label(456,y+282,680,84,RehearsalPrompt,textStyle);
+            Round(new Rect(456,y+382,688,9),PulseSurface.Line,4);
+            Round(new Rect(456,y+382,688*RehearsalProgress,9),accent,4);
+            if(Button(456,y+428,336,58,"Back to result",true,Face.Action))EndRehearsal();
+            if(Button(808,y+428,336,58,"Restart exercise",true,Face.Centre))BeginRehearsal();
+        }
         void DrawResult()
         {
+            if(Rehearsing){DrawRepeat();return;}
             bool exam=session.certification;
-            float height=!exam && result.precision>=0?488:400;
+            float height=exam?400:result.precision>=0?548:460;
             float y=(HudHeight-height)*.5f;
             Sheet(420,y,760,height);
             Label(456,y+28,657,34,exam?"Certification   /   Case "+(session.round+1)+" of 5":"Training   /   "+Definition.title,panelCaption);
@@ -508,6 +531,15 @@ namespace First180.Practice
                     result.score==100 ? "All five scenarios mastered. Certification is ready in the hub." :
                     string.IsNullOrEmpty(result.nextPractice) ? "Complete every step without errors to earn 100%." : result.nextPractice;
                 Label(456,y+249,686,57,note,smallStyle);
+                Label(456,y+311,688,43,session.Earned,panelCaption);
+                y+=60;
+                if(CanRehearse && next<0)
+                {
+                    if(Button(456,y+311,248,55,"Practice this action",true,Face.Action))BeginRehearsal();
+                    if(Button(716,y+311,210,55,"New full case",true,Face.Centre))session.StartTraining(scenarioId);
+                    if(Button(938,y+311,206,55,"Back to hub",true,Face.Centre))session.BackToHub();
+                    return;
+                }
                 if(Button(456,y+311,next>=0?208:333,55,"Retry this case",true,result.score==100?Face.Centre:Face.Action))
                     session.StartTraining(scenarioId);
                 if(Button(next>=0?676:804,y+311,next>=0?208:340,55,"Back to hub",true,
@@ -568,7 +600,7 @@ namespace First180.Practice
                 passed?"You completed all five cases and met the practice criteria.":
                 "Use the priority, diagnosis and quality columns to pick a case to practice again.",smallStyle);
             if(Button(114,694,330,50,"Back to hub")) session.BackToHub();
-            if(Button(465,694,330,50,"Export JSON")) session.Export();
+            if(!session.Guest && Button(465,694,330,50,"Export JSON")) session.Export();
             Label(820,687,650,67,session.exportStatus,smallStyle);
         }
         internal int settingsPage;

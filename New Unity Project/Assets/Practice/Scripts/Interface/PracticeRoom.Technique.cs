@@ -85,15 +85,11 @@ namespace First180.Practice
             outcome.cleanStreak=skill.BestStreak;
             outcome.controlMethod=skill.ControlMethod;
             string key="Pulse.Technique.v1."+outcome.scenario+"."+outcome.controlMethod+(Assessment?".exam":".training");
-            int best=session.testMode ? -1 : PlayerPrefs.GetInt(key,-1);
+            int best=session.ReadStat(key,-1);
             if (outcome.completed && !outcome.escalated && !outcome.timedOut && outcome.precision>best)
             {
                 best=outcome.precision;
-                if(!session.testMode)
-                {
-                    PlayerPrefs.SetInt(key,best);
-                    PlayerPrefs.Save();
-                }
+                session.WriteStat(key,best);
             }
             outcome.skillBest=best;
         }
