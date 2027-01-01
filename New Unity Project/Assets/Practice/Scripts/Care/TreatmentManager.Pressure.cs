@@ -13,6 +13,8 @@ namespace First180.Practice
 
         void UsePressure(in ToolFrame frame, bool altDown)
         {
+            ShowAim(frame, "Pad contact", Centering(frame), pressure.Progress, .5f);
+            skill.SamplePad(frame.pressed,frame.dt);
             if (PressureTransferred) return;
             var site = frame.target;
             var selected = room.encounter.SelectedPatient;
@@ -42,6 +44,13 @@ namespace First180.Practice
                 frame.secondary && Vector3.Distance(frame.support,site.transform.position) < .22f;
             var signal = pressure.Sample(frame.pressed,person,against,support,frame.dt);
             progress = pressure.Progress;
+            skill.Advance(progress);
+            if (signal == SignalPad.Started || pressure.Maintained)
+            {
+                // Ignore the mechanism's brief contact-loss grace interval.
+                if (against && frame.pressed) skill.Hold("pressure", frame.dt, skill.InZone);
+                if (signal == SignalPad.Relieved) skill.FinishHold("pressure", true);
+            }
             PressureResponse(signal,frame.assisted);
         }
 
@@ -91,6 +100,8 @@ namespace First180.Practice
                     break;
                 case SignalPad.Interrupted:
                 case SignalPad.Lost:
+                    if (signal == SignalPad.Lost) skill.FinishHold("pressure", false);
+                    else skill.CancelHold();
                     transferRequest = false;
                     room.Primary?.Course?.DirectContact(false);
                     if (signal == SignalPad.Lost)

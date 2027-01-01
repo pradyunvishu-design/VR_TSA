@@ -163,6 +163,22 @@ namespace First180.Practice
             var right=InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
             var firstHand=ReadHand(left,leftHand,0);
             var secondHand=ReadHand(right,rightHand,1);
+            if (RhythmDrill.BlockInput)
+            {
+                SetRayLayer(leftRay,true);
+                SetRayLayer(rightRay,true);
+                RhythmDrill.Track(0,firstHand,pointers[0],leftHand,leftRay);
+                RhythmDrill.Track(1,secondHand,pointers[1],rightHand,rightRay);
+                if (firstHand.tracked) gloves.Pose(0,left,null,firstHand.grip,firstHand.trigger,true,null);
+                if (secondHand.tracked) gloves.Pose(1,right,null,secondHand.grip,secondHand.trigger,true,null);
+                oldTriggerL=firstHand.trigger;
+                oldTriggerR=secondHand.trigger;
+                oldGripL=firstHand.grip;
+                oldGripR=secondHand.grip;
+                layout.Reset();
+                landing.Cancel();
+                return;
+            }
             menuFrame=room.Talk && room.Talk.OwnsInput && !PanelOnly;
             var options=session.options;
             layout.Poll(firstHand,secondHand,Time.deltaTime,menuFrame || PanelOnly,

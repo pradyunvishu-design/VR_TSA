@@ -104,6 +104,14 @@ namespace First180.Practice
 
         void UseInjector(in ToolFrame frame, bool alternateDown)
         {
+            float alignment = Centering(frame);
+            if (!frame.assisted && frame.target)
+            {
+                float facing = Vector3.Dot(frame.axis, -Outward(frame.target));
+                alignment = Mathf.Min(alignment, Mathf.Clamp01((facing - .85f) / .15f));
+            }
+            ShowAim(frame, "Alignment", alignment,
+                injector.Covered ? injector.Stroke / InjectorPractice.CapTravel : injector.Held / InjectorPractice.Seconds, .5f);
             // Closing a menu while the trigger is still held cannot finish an
             // approach that was interrupted before the simulated click.
             if (!held.Desktop || !frame.pressed) cancelReach = false;
@@ -154,6 +162,7 @@ namespace First180.Practice
                 Vector3 travel = held.transform.InverseTransformPoint(frame.pinch) - capOrigin;
                 bool pinch = frame.secondary && frame.secondaryVisible;
                 var result = injector.Pull(-travel.z, Mathf.Sqrt(travel.x * travel.x + travel.y * travel.y), pinch, frame.dt);
+                skill.Advance(injector.Stroke / InjectorPractice.CapTravel);
                 SeatTrainer();
                 HandleSignal(result, frame);
                 if (injector.Covered) return;
@@ -202,8 +211,11 @@ namespace First180.Practice
             }
             if (!frame.pressed) latched = false;
             if (latched || inTransit) return;
+            float before = injector.Held;
             var signal = injector.Sample(frame.pressed, close, thigh, dot, clear, frame.dt);
             progress = injector.Held / InjectorPractice.Seconds;
+            if (injector.Held > before) skill.Hold("epinephrine", injector.Held - before, skill.InZone);
+            if (!injector.Covered) skill.Advance(progress);
             if (signal != Signal.None) HandleSignal(signal, frame);
         }
 
@@ -256,6 +268,7 @@ namespace First180.Practice
                     Report("Keep the trainer steady for three full seconds from the click.");
                     break;
                 case Signal.Lift:
+                    skill.FinishHold("epinephrine", true);
                     // The simulated dose has been delivered. The patient can start responding
                     // while the learner withdraws, checks the guard and arranges the handoff.
                     Commit("epinephrine");
@@ -263,6 +276,7 @@ namespace First180.Practice
                     if (!room.Assessment) Pulse(.21f);
                     break;
                 case Signal.Incomplete:
+                    skill.FinishHold("epinephrine", false);
                     retryDrill = true;
                     progress = 0;
                     SeatTrainer();
@@ -288,6 +302,7 @@ namespace First180.Practice
 
         void PutDownInjector(bool interrupted)
         {
+            if (interrupted) skill.CancelHold();
             if (interrupted && trainerApproach && injector.State == Phase.Ready) cancelReach = true;
             trainerApproach = null;
             if (injector.State == Phase.Guard && !interrupted)

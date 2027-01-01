@@ -95,6 +95,7 @@ namespace First180.Practice
         void UseLayer(in ToolFrame frame)
         {
             string action = held.actionId;
+            ShowAim(frame, "Placement", Centering(frame), trail.Fraction, .5f);
             if (room.encounter.Has(action)) return;
             bool drape = action == "shelter";
             var contact = frame.target;
@@ -133,6 +134,19 @@ namespace First180.Practice
             var response = trail.Touch(drape,frame.assisted,frame.pressed,frame.secondary,near,onTarget,support,
                 span,frame.dt);
             progress = trail.Fraction;
+            if (trail.HoldingEdge || response == TrailSignal.Spread)
+            {
+                float width = response == TrailSignal.Spread ? 1f : trail.Fraction;
+                skill.Display(action, "Wrap spread", width, width, .95f);
+            }
+            if (response is TrailSignal.Spread or TrailSignal.Insulated or TrailSignal.Separate or TrailSignal.Cover)
+            {
+                skill.Advance(1f);
+                skill.Motion(action, skill.InZone);
+            }
+            else if (response is TrailSignal.Slipped or TrailSignal.WrongSite or TrailSignal.UnfoldFirst)
+                skill.Motion(action, false);
+            else skill.Advance(trail.Fraction);
             switch (response)
             {
                 case TrailSignal.Edge:

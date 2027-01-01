@@ -42,7 +42,7 @@ namespace First180.Practice
         public string BandStage => band.Phase.ToString();
         Vector3 strapStart;
         Quaternion lastTurn;
-        float badBand;
+        float badBand, reverseTravel;
         public float ApplicationTime => band.LockedAt;
 
         bool BandGrip => held && held.actionId == "tourniquet" && band.Attached;
@@ -83,6 +83,7 @@ namespace First180.Practice
         void UseBand(in ToolFrame frame)
         {
             var action = held.actionId;
+            ShowAim(frame, "Alignment", Centering(frame), 0f, .5f);
             var attempt = room.encounter;
             if (attempt.Has(action)) return;
             var t = frame.target;
@@ -128,10 +129,33 @@ namespace First180.Practice
                 status = "Second controller lost. Reconnect or use one-hand controls.";
                 return;
             }
+            var before = band.Phase;
+            float rotation = band.Rotation;
             var signal = band.Input(frame.assisted,frame.pressed,frame.secondary,person,placed,atTab,reach,atClip,
                 draw,delta,frame.dt,room.elapsed,room.Visit.story);
             lastTurn = frame.orientation;
             progress = band.Phase == BandStep.Pull ? band.Stroke : 0;
+            // Keep the applied rod's raw rotation independent of the hidden
+            // load. Its goal and remaining travel belong to Training only.
+            if (before == BandStep.Pull)
+            {
+                float pullAmount = signal == BandSignal.Taut ? 1f : band.Stroke;
+                skill.Display(action, "Strap travel", pullAmount, pullAmount, .95f);
+            }
+            else if (before == BandStep.Turn)
+            {
+                reverseTravel += Mathf.Max(0f, rotation - band.Rotation);
+                skill.Display(action, "Rod rotation", band.Rotation / 180f, band.Tension,
+                    band.Tension > 0f ? band.Rotation / band.Tension / 180f : 1f);
+            }
+            if (signal == BandSignal.Enough)
+                skill.Motion(action, reverseTravel <= 8f);
+            else if (signal is BandSignal.Taut or BandSignal.Clipped or BandSignal.Timed)
+                skill.Motion(action, true);
+            else if (signal == BandSignal.Buckled)
+                skill.Motion(action, skill.InZone);
+            else if (signal is BandSignal.Misplaced or BandSignal.EarlyClip or BandSignal.Lost)
+                skill.Motion(action, false);
             switch (signal)
             {
                 case BandSignal.Misplaced:

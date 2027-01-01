@@ -225,6 +225,8 @@ namespace First180.Practice
             PresentInstruction(RookGesture.Correct);
         }
 
+        partial void RecordTechnique(CaseResult outcome);
+
         public void Complete(bool timeout = false)
         {
             if (result != null || encounter == null || !EmergencyActive) return;
@@ -255,6 +257,7 @@ namespace First180.Practice
             if (instructor)
                 instructor.Present(result.score == 100 ? "You mastered this scenario." : result.nextPractice,
                     result.score==100 ? RookGesture.Celebrate : RookGesture.Explain);
+            RecordTechnique(result);
             session.Record(result);
         }
     }

@@ -181,19 +181,21 @@ namespace First180.Practice
             Meter("Treatment quality", t.quality, 924, 294, 439);
             Meter("Efficiency", t.efficiency, 1414, 294, 358);
 
-            Write("Case list heading", "OPEN A CASE", 48, 405, 477, 42, 28, Muted, true);
-            Write("Case status heading", "OUTCOME", 571, 405, 220, 42, 28, Muted, true);
-            Write("Score heading", "SCORE", 801, 405, 132, 42, 28, Muted, true, BoardFace.Right);
+            Write("Case list heading", "OPEN A CASE", 48, 405, 418, 42, 28, Muted, true);
+            Write("Case status heading", "OUTCOME", 494, 405, 194, 42, 28, Muted, true);
+            Write("Skill heading", "SKILL", 698, 405, 108, 42, 28, Muted, true, BoardFace.Right);
+            Write("Score heading", "SCORE", 816, 405, 117, 42, 28, Muted, true, BoardFace.Right);
             for (int i = 0; i < cases.Count; ++i)
             {
                 var r = cases[i];
                 int y = 460 + i * 91;
                 Key(i == 0 ? "Review first case" : "Review case " + (i + 1), ScenarioCatalog.All[r.scenario].title,
-                    48, y, 487, 79, BoardTap.Case, i + 1);
-                Write("Outcome " + i, Outcome(r), 571, y, 221, 79, 32,
+                    48, y, 429, 79, BoardTap.Case, i + 1);
+                Write("Outcome " + i, Outcome(r), 494, y, 194, 79, 30,
                     r.completed && r.mistakes == 0 ? Accent : Attention, true);
-                Write("Case score " + i, r.score + "%", 801, y, 132, 79, 35, Text, true, BoardFace.Right);
-                if (i < cases.Count - 1) Block("Case rule " + i, 562, y + 84, 371, 2, Fine);
+                Write("Skill " + i, r.precision < 0 ? "—" : r.precision + "%", 698, y, 108, 79, 31, Muted, true, BoardFace.Right);
+                Write("Case score " + i, r.score + "%", 816, y, 117, 79, 35, Text, true, BoardFace.Right);
+                if (i < cases.Count - 1) Block("Case rule " + i, 490, y + 84, 443, 2, Fine);
             }
             if (cases.Count == 0) Write("Empty", "No cases recorded.", 48, 462, 843, 90, 42, Text, true);
 

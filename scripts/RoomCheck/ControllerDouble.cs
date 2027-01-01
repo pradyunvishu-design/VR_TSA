@@ -4,6 +4,12 @@ using UnityEngine.XR;
 
 namespace First180.Practice
 {
+    internal static class RhythmDrill
+    {
+        public static bool BlockInput => false;
+        internal static void Track(int index,HandInput sample,Transform aim,Transform hand,LineRenderer line) { }
+    }
+
     internal static class EquipmentDouble
     {
         internal static void Point(this TreatmentManager care, Ray ray, Collider hit, bool pressed, float dt) { }

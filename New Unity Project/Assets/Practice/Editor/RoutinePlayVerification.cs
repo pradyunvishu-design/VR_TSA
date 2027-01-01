@@ -420,6 +420,7 @@ namespace First180.Practice.Editor
                     room.Diagnose(id);
                     var care = room.GetComponent<TreatmentManager>();
                     PracticeSpatialQa.CheckHandRow(room,care,Check);
+                    yield return FocusedCareVerification.Exercise(room,care,Check);
                     foreach (var action in room.Definition.actions)
                     {
                         if (action=="epinephrine")

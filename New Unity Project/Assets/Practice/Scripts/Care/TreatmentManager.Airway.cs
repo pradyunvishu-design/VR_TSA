@@ -67,6 +67,9 @@ namespace First180.Practice
             string action = held.actionId;
             bool abdominal = action == "thrusts";
             var drill = abdominal ? thrusts : blows;
+            // No count or countdown. Each release re-arms an individual arc.
+            ShowAim(frame, room.Assessment ? "Movement" : held.actionId=="backblows" ? "Back blow" : "Thrust", Centering(frame),
+                !drill.Released && frame.pressed ? skill.Progress : drill.Fraction, .45f);
             var run = room.encounter;
             int chosen = run.SelectedPatient;
             var site = SiteFor(chosen,action);
@@ -211,6 +214,15 @@ namespace First180.Practice
             var signal = drill.Step(abdominal,frame.assisted,frame.pressed,near,proper,stance,
                 SupportEngaged,depth,height,across,frame.dt);
             progress = drill.Fraction;
+            if (signal == GestureResult.Contact)
+            {
+                skill.Advance(1f);
+                skill.Motion(action, skill.InZone);
+            }
+            else if (signal is GestureResult.Stance or GestureResult.Site or GestureResult.Support)
+                skill.Motion(action, false);
+            else if (drill.Released || !frame.pressed)
+                skill.Advance(drill.Fraction);
             switch (signal)
             {
                 case GestureResult.Prime:

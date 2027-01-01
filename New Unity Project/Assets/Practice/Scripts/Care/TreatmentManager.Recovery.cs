@@ -10,6 +10,7 @@ namespace First180.Practice
         RecoveryArt worktop;
         Vector3 pickup, restingParcel;
         float recoveryError;
+        bool recordedOpening;
         bool HeldRecovery => held && held.StationGrip && held.actionId=="preserve";
         public bool RecoveryPacked => recovery.Packed;
         public bool RecoveryReady => recovery.Complete;
@@ -117,6 +118,8 @@ namespace First180.Practice
 
         void UseRecovery(in ToolFrame frame)
         {
+            SkillInput(frame);
+            skill.Display("preserve", "Handling", recovery.Progress, recovery.Progress, .95f);
             if (room.encounter.Has("preserve")) return;
             if (room.encounter.Evaluate("preserve")!=CareDecision.Recorded)
             {
@@ -142,6 +145,15 @@ namespace First180.Practice
             bool above=Mathf.Abs(local.x-dry.x)<.123f && Mathf.Abs(local.z-dry.z)<.112f && local.y>dry.y-.024f;
             var signal=recovery.Sample(part,frame.pressed,frame.assisted,angle,offset.y,offset.x,above,frame.dt);
             progress=recovery.Progress;
+            // Reopening an already visited case cannot farm additional streaks.
+            bool completed = signal is Package.Wrapped or Package.Sealed or Package.Packed or Package.Cooling or Package.Finished ||
+                signal == Package.Opened && !recordedOpening;
+            if (signal == Package.Opened) recordedOpening = true;
+            if (completed) skill.Motion("preserve", true);
+            else if (signal is Package.NeedCloth or Package.NeedSeal or Package.NeedOpen or Package.Return)
+                skill.Motion("preserve", false);
+            float travel = completed ? 1f : recovery.Carrying ? recovery.Travel : progress;
+            skill.Display("preserve", "Handling", travel, travel, .95f);
             if (signal!=Package.None || recovery.HoldingLid || recovery.Carrying) RenderRecovery();
             switch(signal)
             {

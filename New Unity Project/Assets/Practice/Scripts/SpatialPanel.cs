@@ -76,6 +76,11 @@ namespace First180.Practice
         internal void RefreshPanel(bool visible)
         {
             if (!content) return;
+            if (RhythmDrill.BlockInput)
+            {
+                if (content.gameObject.activeSelf) content.gameObject.SetActive(false);
+                return;
+            }
             bool dashboard=session.dashboard && room.scenarioId<0 && !session.loading;
             visible=flow.Show(visible || (dashboard && !room.Paused),room.Paused,dashboard,room.result!=null,room.scenarioId<0,
                 room.GalleryVisible,room.CaseOpen,room.SelectingPatient,room.SelectingCondition,
@@ -102,7 +107,7 @@ namespace First180.Practice
             if (stage==PanelMode.Arrive && body) body.text=room.LocationBrief;
             if (stage==PanelMode.Triage) RefreshPatients();
             if (stage==PanelMode.Decide) body.text=room.SearchFindings;
-            if (stage==PanelMode.Care) RefreshCare();
+            if (stage==PanelMode.Care) { RefreshCare();RefreshSupplies(); }
         }
 
         void Build()
@@ -113,6 +118,8 @@ namespace First180.Practice
                 Destroy(child.gameObject);
             }
             overlay=null;
+            trayPlane=null;
+            tray=instrument=null;
             card=null;
             prioritize=null;
             patientIdentity=body=equipment=taskTitle=priorityLabel=handoffLabel=recordToggle=null;
@@ -122,6 +129,7 @@ namespace First180.Practice
             if (stage==PanelMode.Care && !flow.CareDetails)
             {
                 BuildCompactCare();
+                BuildCareTools();
                 overlay=FocusSurface.Mount(card,true);
                 return;
             }
@@ -157,7 +165,7 @@ namespace First180.Practice
                     break;
                 case PanelMode.Triage: BuildPatients();break;
                 case PanelMode.Decide: BuildDecision();break;
-                case PanelMode.Care: BuildCare();break;
+                case PanelMode.Care: BuildCare();BuildCareTools();break;
                 case PanelMode.Recorded: BuildRecord();break;
             }
             overlay=FocusSurface.Mount(card,true);

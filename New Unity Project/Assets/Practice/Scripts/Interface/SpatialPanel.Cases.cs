@@ -8,7 +8,8 @@ namespace First180.Practice
         void BuildHub()
         {
             Fit("Entry",session.GalleryUnavailable ? "Gallery unavailable. Select a case or retry the gallery." : "Walk to an exhibit or choose a session. Earn 100% on each case to unlock the assessment.",
-                40,184,920,97,30,Dim);
+                40,184,599,97,27,Dim);
+            Button("CPR practice",659,193,301,78,()=>RhythmDrill.Open(room));
             for(int i=0;i<5;++i)
             {
                 int id=i;
@@ -174,7 +175,11 @@ namespace First180.Practice
             Fit("Result",mastered?"Scenario mastered":"Try again for 100%",313,205,644,65,42,Paper,true);
             Fit("Stats",$"{attempt.stepsCompleted} / {attempt.stepsRequired} actions     {attempt.mistakes} errors     {attempt.seconds:0.0} s",
                 313,274,644,54,30,Dim);
-            string note=mastered ? "Your best result is saved in the training hub." : attempt.nextPractice;
+            string note=attempt.precision>=0 ?
+                (attempt.completed ? "Precision   " : "Partial precision   ")+attempt.precision+"%     /     "+
+                (attempt.completed?attempt.skillStars+" of 3 stars     /     ":"")+"Best streak   "+attempt.cleanStreak+
+                (attempt.skillBest>=0?"     /     Best   "+attempt.skillBest+"%":"") :
+                mastered ? "Your best result is saved in the training hub." : attempt.nextPractice;
             Fit("Practice",string.IsNullOrEmpty(note)?"Complete each step without an error.":note,
                 40,333,920,105,30,Paper);
             Button("Retry training",40,463,453,94,()=>session.StartTraining(room.scenarioId),!mastered);

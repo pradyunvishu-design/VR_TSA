@@ -80,7 +80,7 @@ namespace First180.Practice
             bool pressed=hot && hit.Pressed;
             float diameter=pressed ? 17f : hot ? 25f : 19f;
             var t=cursor.rectTransform;
-            t.anchoredPosition=new Vector2(at.X+face.width*.5f,at.Y-face.height*.5f);
+            t.anchoredPosition=new Vector2(at.X+face.width*.5f,at.Y-face.root.rect.height*.5f);
             if (t.sizeDelta.x!=diameter) t.sizeDelta=new Vector2(diameter,diameter);
             cursor.color=pressed ? Color.white : hot ? ActiveTint : IdleTint;
             if (!cursor.gameObject.activeSelf) cursor.gameObject.SetActive(true);
@@ -102,7 +102,7 @@ namespace First180.Practice
             var from=root.InverseTransformPoint(ray.origin);
             var dir=root.InverseTransformVector(ray.direction);
             if (!PanelPoint.Hit(new Point3(from.x,from.y,from.z),new Point3(dir.x,dir.y,dir.z),
-                face.width,face.height,out at)) return false;
+                face.width,root.rect.height,out at)) return false;
             end=root.TransformPoint(new Vector3(at.X,at.Y,0));
             for(int i=buttons.Length-1;i>=0;i--)
             {

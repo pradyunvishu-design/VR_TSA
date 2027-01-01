@@ -1,6 +1,6 @@
 # PULSE • Start here
 
-**AI-assisted practice branch, 1 January 2027 UTC** · [New panels and ROOK in motion](PanelReview/README.md) · [16 Mac Unity captures](MacReview/PULSE-Unity-Mac.pdf) · [Latest Play Mode checks](PanelReview/PlayMode.txt) · [Illustrated report](../ScenarioRoutines/PULSE-development-report.pdf) · [Full screenshot archive](../ExpandedVenues/PULSE-documentation-and-screenshots.zip) · [Change log](Checkpoints.md)
+**AI-assisted practice branch, 1 January 2027 UTC** · [Treatment challenges and CPR](SkillReview/README.md) · [Panels and ROOK in motion](PanelReview/README.md) · [16 Mac Unity captures](MacReview/PULSE-Unity-Mac.pdf) · [Latest Play Mode checks](SkillReview/PlayMode.txt) · [Illustrated report](../ScenarioRoutines/PULSE-development-report.pdf) · [Full screenshot archive](../ExpandedVenues/PULSE-documentation-and-screenshots.zip) · [Change log](Checkpoints.md)
 
 The first challenge is noticing when an everyday activity turns into an emergency. Pick a location in the gallery, follow a customer or worker and look for a change. In Training, ROOK travels with you, then offers one step at a time when the incident is visible. In Certification, a sound can draw attention from outside your view. The robot stays out of the scene.
 
@@ -25,6 +25,9 @@ The repository includes the models Unity needs to import. Blender source archive
 | --- | --- |
 | Move and aim | WASD to move. Click the floor or press Tab for mouse look. Press Tab to use the cursor. Left and right arrows turn. I and K aim up and down. |
 | Use the menus | Press Esc for Movement, Access and Sound. Use Reduce motion under Movement to skip ROOK's turns. In the gallery, H opens the training record. |
+| Practice CPR rhythm | Press H in the gallery and choose CPR practice. Start a 30-second round with Space or click. This separate timing exercise gives no case credit. |
+| Focus on a patient | Move close after choosing a patient. Use the left tray, fold it or select Back to room. A personal device stays with its owner. During Certification, retrieve equipment or ask a helper for a kit and open it. |
+| Review technique | Look for the white marker and the bracket on the Training meter. Each case has an independent precision score. Only five perfect care results unlock Certification. |
 | Manage the care panel | Choose Details for the patient record and additional controls. Collapse restores the compact view. A controller ray highlights the active control. Press the trigger to select. |
 | Choose a location | Approach an entrance, use E or select the corresponding window. The five Training topics are available in any order. |
 | Look for a change | Explore freely or follow the optional route. Watch for changes in motion and breathing. Try again muted to compare the visual cues. |

@@ -32,8 +32,18 @@ namespace First180.Practice
             button=null;
             if (!overlay || !overlay.isActiveAndEnabled || flow.Personal || room.Suspended || session.dashboard ||
                 session.landingPreview || room.Talk && room.Talk.OwnsInput) return false;
-            button=overlay.Point(index,ray,out point);
-            if (!overlay.Contains(index)) return false;
+            var surface=overlay;
+            if(trayPlane && trayPlane.isActiveAndEnabled)
+            {
+                button=trayPlane.Point(index,ray,out point);
+                if(trayPlane.Contains(index))
+                {
+                    overlay.Hide(index);
+                    surface=trayPlane;
+                }
+            }
+            if(surface==overlay) button=overlay.Point(index,ray,out point);
+            if (!surface.Contains(index)) return false;
             if (Physics.Raycast(ray,out var hit,1.25f,~0,QueryTriggerInteraction.Collide) &&
                 (hit.collider.GetComponentInParent<PracticePatient>() ||
                  hit.collider.GetComponentInParent<CrowdBystander>() ||
@@ -46,13 +56,13 @@ namespace First180.Practice
                 if (PanelPoint.PreferReach(Axis(eye.forward),Axis(hit.point-eye.position),Axis(point-eye.position)))
                 {
                     button=null;
-                    overlay.Hide(index);
+                    surface.Hide(index);
                     return false;
                 }
             }
             return true;
         }
-        internal void HideCursor(int index) { if (overlay) overlay.Hide(index); }
+        internal void HideCursor(int index) { if (overlay) overlay.Hide(index); if(trayPlane) trayPlane.Hide(index); }
 
         void BuildSettings()
         {

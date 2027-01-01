@@ -169,7 +169,7 @@ namespace First180.Practice
         }
         void OnGUI()
         {
-            if(session==null || session.Presenting || VRInteractionManager.Active) return;
+            if(session==null || session.Presenting || VRInteractionManager.Active || RhythmDrill.BlockInput) return;
             if(session.dashboard && TryGetComponent<SpatialPanel>(out var world) && world.DesktopReport) return;
             Styles();
             if(Event.current.type==EventType.Repaint) { drawnPanels.Clear();overControl=false; }
@@ -236,6 +236,7 @@ namespace First180.Practice
                 finally { GUI.enabled=prior; }
                 DrawConversation();
             }
+            DrawTechnique();
             if(!modal) DrawInteractionHint();
         }
         void DrawInteractionHint()
@@ -301,6 +302,11 @@ namespace First180.Practice
             {
                 Label(351,y+286,250,30,"Field guide   "+session.wing.Logged+" / "+FieldWingProgress.Count,panelCaption);
                 Label(351,y+323,246,86,session.wing.NextHint,smallStyle);
+            }
+            if(Button(349,y+424,258,55,"CPR practice",true,Face.Centre))
+            {
+                RhythmDrill.Open(this);
+                return;
             }
             if(session.GalleryUnavailable)
             {
@@ -443,9 +449,10 @@ namespace First180.Practice
 
         void DrawResult()
         {
-            float y=(HudHeight-400)*.5f;
             bool exam=session.certification;
-            Sheet(420,y,760,400);
+            float height=!exam && result.precision>=0?488:400;
+            float y=(HudHeight-height)*.5f;
+            Sheet(420,y,760,height);
             Label(456,y+28,657,34,exam?"Certification   /   Case "+(session.round+1)+" of 5":"Training   /   "+Definition.title,panelCaption);
             Label(456,y+79,558,54,exam?"Case complete":result.score==100?"Scenario mastered":"Training debrief",titleStyle);
             if (!exam)
@@ -458,6 +465,11 @@ namespace First180.Practice
                 {
                     Label(456+i*231,y+163,221,30,names[i],smallStyle);
                     Label(456+i*231,y+195,221,36,totals[i]);
+                }
+                if(result.precision>=0)
+                {
+                    DrawTechniqueResult(y+240);
+                    y+=88;
                 }
                 Label(456,y+249,686,57,result.score==100?"Perfect run saved. This case counts toward certification.":"Complete every step without errors to earn 100%.",smallStyle);
                 if(Button(456,y+311,333,55,"Retry this case",true,result.score==100?Face.Centre:Face.Action)) session.StartTraining(scenarioId);

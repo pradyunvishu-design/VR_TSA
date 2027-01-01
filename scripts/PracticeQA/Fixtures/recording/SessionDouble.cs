@@ -149,6 +149,7 @@ namespace UnityEngine.SceneManagement
 
 namespace First180.Practice
 {
+    internal static class RhythmDrill { public static bool BlockInput => false; }
     // The recording fixture never raises trigger callbacks; it only needs the
     // type so PracticePortal can look for an existing walk-in volume.
     public class PortalEntryTrigger:UnityEngine.MonoBehaviour { public PracticePortal portal; }

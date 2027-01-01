@@ -15,7 +15,8 @@ namespace First180.Practice
             string subject = string.IsNullOrWhiteSpace(r.patientLetter) ? "" : "    /    Patient " + r.patientLetter;
             Write("Location", scenario.location + subject, 50, 211, 1080, 50, 33, Muted);
             Write("Completion", r.ending, 1172, 137, 600, 58, 39, clean ? Accent : Attention, true, BoardFace.Right);
-            Write("Score", "Case score   " + r.score + "%", 1172, 207, 600, 56, 36, Text, true, BoardFace.Right);
+            string skill = r.precision < 0 ? "" : "Skill   " + r.precision + "%     /     ";
+            Write("Score", skill + "Case score   " + r.score + "%", 1172, 207, 600, 56, 33, Text, true, BoardFace.Right);
 
             Meter("Prioritization", r.priority, 48, 289, 394);
             Meter("Diagnosis", r.diagnosis, 494, 289, 378);

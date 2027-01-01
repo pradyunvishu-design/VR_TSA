@@ -111,7 +111,7 @@ namespace First180.Practice
             }
 
             bool finished=room.result!=null;
-            bool conversation=room.Talk && room.Talk.ControlsOpen;
+            bool conversation=room.Talk && room.Talk.ControlsOpen || room.WorkspaceOpen;
             bool changed=finished!=showingResult || conversation!=talking;
             showingResult=finished;
             talking=conversation;

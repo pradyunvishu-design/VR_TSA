@@ -7,6 +7,7 @@ Shader "PULSE/Cast/Cloth and skin"
         _ArmLimit ("Sleeve limit", Float) = 2
         _Cold ("Hand pallor", Range(0,1)) = 0
         _OuterLayer ("Work and winter cover", Vector) = (0,0,0,0)
+        [HideInInspector] _FocusFade ("Care focus", Range(0,1)) = 0
         _Reaction ("Facial reaction", Range(0,1)) = 0
         _Tint ("Material color", Color) = (1,1,1,1)
         _Jacket ("Upper fabric variation", Color) = (1,1,1,0)
@@ -25,8 +26,16 @@ Shader "PULSE/Cast/Cloth and skin"
         #include "UnityCG.cginc"
         sampler2D _MainTex;
         half _Cutoff, _ArmLimit, _Cold;
-        half _Reaction, _Woven, _Stain;
+        half _Reaction, _Woven, _Stain, _FocusFade;
         half4 _Bounce, _Tint, _Jacket, _OuterLayer;
+
+        // Short opaque dither transition for spectators only. Both eyes, mesh
+        // levels and the shadow pass use the same fade value.
+        inline void FocusCoverage(float2 pixel)
+        {
+            if (_FocusFade > 0)
+                clip(frac(52.982 * frac(dot(floor(pixel), float2(.06711056, .00583715)))) - _FocusFade);
+        }
 
         // Both mesh levels use the same UV layout. UV1 is authored with the original
         // clothing weights so the treatment masks move with the actual arm and fingers.
@@ -89,6 +98,7 @@ Shader "PULSE/Cast/Cloth and skin"
             half4 frag(Varying i, half front : VFACE) : SV_Target
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
+                FocusCoverage(i.pos.xy);
                 half3 color = ReadAtlas(i.uv, i.conceal).rgb * _Tint.rgb;
                 // Only the upper-garment quadrant is eligible for a colourway change.
                 // Never recolour skin, shoes, eyes or treatment cues.
@@ -164,6 +174,7 @@ Shader "PULSE/Cast/Cloth and skin"
             float4 fragShadow(ShadowOut i) : SV_Target
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
+                FocusCoverage(i.pos.xy);
                 ReadAtlas(i.uv, i.conceal);
                 SHADOW_CASTER_FRAGMENT(i)
             }

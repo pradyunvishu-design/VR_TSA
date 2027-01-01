@@ -31,6 +31,9 @@ namespace First180.Practice
     {
         public int scenario, mistakes, stepsCompleted, stepsRequired, diagnosis, priority, quality, efficiency, score;
         public int correctActions, incorrectActions, criticalMistakes;
+        // Optional practice feedback. Neither medical scoring nor the pass decision reads these.
+        public int precision = -1, skillStars, cleanStreak, skillBest = -1;
+        public string controlMethod = "";
         public int firstPriority = -1, firstDiagnosis = -1, finalPriority = -1, finalDiagnosis = -1;
         public float seconds, firstActionSeconds = -1f, recognitionSeconds = -1f, diagnosisSeconds = -1f;
         public float firstInterventionSeconds = -1f, treatmentSeconds = -1f, callSeconds = -1f;

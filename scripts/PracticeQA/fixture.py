@@ -38,6 +38,7 @@ FIXTURES = {
              "Showcase/RecordingShots","Showcase/RecordingShots.Marks",
              "Communication/CommandGrammar","Communication/PracticeDial","Communication/Exchange",
              "Incidents/WitnessResponse","Interface/PanelMode",
+             "Care/TreatmentSkill", "Care/TreatmentManager.Skill",
              "Care/TreatmentManager.Contacts", "Care/InjectorPractice", "Care/TreatmentManager.Injector",
              "Care/VisualCheck", "Care/TreatmentManager.Observation", "Care/PracticeRoom.TrainingFinish",
              "Care/PracticeProcedureQa", "Incidents/EmergencyDirector", "Cast/CastRoster",

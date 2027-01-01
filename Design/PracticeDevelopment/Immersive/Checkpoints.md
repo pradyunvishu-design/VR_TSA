@@ -1159,3 +1159,39 @@ The care card opens compactly after assessment. Details expands the record and C
 Offline checks passed for 648 desktop click cases, 543 layout states, 42,768 panel rays and 34,939 sampled robot poses. The parcel and trail test doubles now support the panel beam material and render order. Layout uses proxy font metrics. The smallest estimated type at 720p is 13.6 pixels. Start at 1600 × 900 or higher for a desktop review.
 
 Verified the Mac archive and the extracted app signature. The local player opened the gallery with all five entrances. This Mac had no OpenXR runtime. Use a headset to test both hands, depth, legibility and comfort during turns. The screenshot sequence uses simulated input. The clip is an Editor frame sequence and does not measure performance. No build, private voices, credentials or capture helper belong in Git.
+
+## 144 • 2027-01-01 UTC | Café and action measurements
+
+[Game views 01–04](SkillReview/README.md) compare the old café at c0d945e with the alignment meter and separate precision result. The baseline and new scripted runs both scored 100% with zero errors. A deliberately offset ray lowered precision to 75%. The recorder in Scripts/Care/TreatmentSkill.cs reads accepted motions and contact time. It has no patient, encounter or unlock reference. The case result gets a copy only after the care outcome is settled.
+
+## 145 • 2027-01-01 UTC | Focus, equipment and hand controls
+
+[Game views 05–11](SkillReview/README.md) show both tray layouts, the wider room and a live helper delivery. Scripts/FocusedCare and PulseCastSurface.shader soften the crowd, keep assigned helpers available and restore inspection when the player steps away. Other potential patients remain available. The optional desktop overview skips obstructions. It does not move the headset. The supply panel borrows existing tools, with separate access checks for a delivered case, the personal pouch and the workbench.
+
+The initial mixed input recording stalled before the café observation. Replaying the same simulated supply ray, right grip, return and desktop trainer with frame logging completed with 100% care and 75% precision. No root cause was established. Monitor controller switches and application focus during headset tests. [Recorded hold](SkillReview/Steady.mp4) contains 61 Game view frames from the repeat. The clip illustrates the motion. It cannot measure rendering performance.
+
+## 146 • 2027-01-01 UTC | Relay Hall
+
+[Game views 12–15](SkillReview/README.md) show a stance correction, two motion directions and the independent display. TreatmentManager.Airway observes discrete motions. The movement indicator resets on release. An airway set that resolves early does not need a second type of motion.
+
+## 147 • 2027-01-01 UTC | Parcel Exchange
+
+[Game views 16–19](SkillReview/README.md) show the pad trace, an interruption, rod rotation and the independent readout. TreatmentManager.Pressure and TreatmentManager.Band use equipment state. The trace samples accepted contact at 25 Hz with fixed storage. Deliberately releasing before transfer produced one care mistake. A controller disconnect cancels the pending sample.
+
+## 148 • 2027-01-01 UTC | Fabrication Workshop
+
+[Game views 20–23](SkillReview/README.md) show an incorrect first action, a partly packed case, the resulting debrief and the independent view. TreatmentManager.Recovery feeds the workbench stages into the diagram. An early seal produced 89% care despite 95% precision. Cases with no recovery task exclude it from the average.
+
+## 149 • 2027-01-01 UTC | North Ridge
+
+[Game views 24–28](SkillReview/README.md) keep the exercise on the outdoor route. TreatmentManager.Trail updates the layers through the four existing stages. A slipped edge and successful retry produced 83% precision while preserving the perfect care score.
+
+## 150 • 2027-01-01 UTC | Separate CPR drill
+
+[Game views 29–33](SkillReview/README.md) show entry, setup, graph, summary and return to the same record. Scripts/RhythmDrill isolates the practice session from case scores. The click is generated locally. Tests cover 90–130 inputs per minute, repeated presses, missed tracking, breaks and empty rounds. The interval target follows [AHA adult basic life support guidance](https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-basic-life-support). The timer, stars and streaks are game settings.
+
+## 151 • 2027-01-01 UTC | Integration review
+
+[Game views 34–36](SkillReview/README.md) show the training correction and both assessment outcomes. ReviewBoard displays Skill separately from Score. The individual Certification captures were restarted for each room. The separate [Play Mode log](SkillReview/PlayMode.txt) covers the linked flow with 635 checks. Unity passed 3,353 logic assertions and 1,943 routine checks. The offline suites passed 30,065 skill checks and 23,109 timing and input checks. Managed compilation included Mac, Windows, Quest and Editor paths. The Mac archive passed unpacking and signature checks.
+
+Unity Search reported an indexing exception in isolated Editor sessions. Unity Connect returned HTTP 403 during refresh. These services are separate from the local player and GitHub. Review headset tracking, left and right reach, comfort, haptics, saved bests after relaunch and performance on the final hardware. No headset or Windows device was tested. A qualified instructor should review the practice cases and confirm the exact trainer instructions before anyone teaches with them. Reference points include [AHA and Red Cross first aid guidelines](https://cpr.heart.org/en/resuscitation-science/2024-first-aid-guidelines) and [MedlinePlus on limb preservation](https://medlineplus.gov/ency/imagepages/8722.htm). This AI-assisted practice version is separate from competition work.

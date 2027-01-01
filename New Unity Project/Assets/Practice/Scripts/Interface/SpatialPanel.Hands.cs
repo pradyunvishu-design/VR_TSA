@@ -59,8 +59,10 @@ namespace First180.Practice
 
         internal bool GripPose(SpatialButton face, Transform physicalHand)
         {
-            if (!face || !face.isActiveAndEnabled || !face.Available || !choosingHands ||
+            if (!face || !face.isActiveAndEnabled || !face.Available ||
                 stage != PanelMode.Care || !treatment) return false;
+            if (TakeSupply(face,physicalHand)) return true;
+            if (!choosingHands) return false;
             for (int i=0;i<poses.Length;++i)
             {
                 if (face != poses[i]) continue;

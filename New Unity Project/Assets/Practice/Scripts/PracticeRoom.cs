@@ -33,7 +33,7 @@ namespace First180.Practice
         // Leaving a window or headset cannot spend the learner's response time.
         internal void HoldForFocus()
         {
-            if (!session || session.testMode || session.Presenting || session.loading || Paused || result!=null || session.dashboard) return;
+            if (RhythmDrill.Active || !session || session.testMode || session.Presenting || session.loading || Paused || result!=null || session.dashboard) return;
             TogglePause();
         }
         void OnApplicationFocus(bool active) { if (!active) HoldForFocus(); }
@@ -122,11 +122,13 @@ namespace First180.Practice
                 Talk.Install(this);
                 if (session.Presenting) Talk.UseScriptedControls();
                 if (audioSystem) audioSystem.Connect(Talk);
+                focusCare=gameObject.AddComponent<FocusedCare>();
             }
             if(incidentRoot) incidentRoot.SetActive(false);
         }
         void Update()
         {
+            if (RhythmDrill.BlockInput) return;
             if (!session.Presenting && scenarioId<0 && !Paused && !session.dashboard && !session.loading &&
                 PracticeInput.Down(KeyCode.H)) ToggleGallery();
             if (!session.Presenting && PracticeInput.Down(KeyCode.Escape) && !session.loading)

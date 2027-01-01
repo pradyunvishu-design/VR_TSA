@@ -31,7 +31,7 @@ namespace First180.Practice
         {
             var session=PracticeSession.Get();
             var room=FindAnyObjectByType<PracticeRoom>();
-            if(session.loading || session.Presenting || session.dashboard || (room && room.Paused)) return;
+            if(RhythmDrill.BlockInput || session.loading || session.Presenting || session.dashboard || (room && room.Paused)) return;
             if(returnToHub)
             {
                 // In training the labelled return door still leaves after the
