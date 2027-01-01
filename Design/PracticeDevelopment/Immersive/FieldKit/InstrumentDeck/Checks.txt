@@ -1,0 +1,35 @@
+Selected lines from the Unity Editor Play Mode report
+UTC: 2027-01-01T06:27:59.6592200Z
+PASS Complete field equipment pack
+PASS Both independent lids settled
+PASS Both response kits have matching reachable stock 0
+PASS Both response kits have matching reachable stock 1
+PASS Both response kits have matching reachable stock 2
+PASS Both response kits have matching reachable stock 3
+PASS Both response kits have matching reachable stock 4
+PASS Both response kits have matching reachable stock 5
+PASS A removed dressing locks only its own lid
+PASS Dressing returns to its own slot
+PASS Closed cases can be sent and cannot be selected through their lids
+PASS Instrument surface leaves grabs clear 0 / 0 training
+PASS Instrument surface leaves grabs clear 0 / 1 training
+PASS Instrument surface leaves grabs clear 1 / 0 training
+PASS Instrument surface leaves grabs clear 1 / 1 training
+PASS Instrument surface leaves grabs clear 2 / 0 training
+PASS Instrument surface leaves grabs clear 2 / 1 training
+PASS Instrument surface leaves grabs clear 3 / 0 training
+PASS Instrument surface leaves grabs clear 3 / 1 training
+PASS Instrument surface leaves grabs clear 4 / 0 training
+PASS Instrument surface leaves grabs clear 4 / 1 training
+PASS Instrument surface leaves grabs clear 4 / 0 certification
+PASS Instrument surface leaves grabs clear 4 / 1 certification
+PASS Instrument surface leaves grabs clear 0 / 0 certification
+PASS Instrument surface leaves grabs clear 0 / 1 certification
+PASS Instrument surface leaves grabs clear 1 / 0 certification
+PASS Instrument surface leaves grabs clear 1 / 1 certification
+PASS Instrument surface leaves grabs clear 3 / 0 certification
+PASS Instrument surface leaves grabs clear 3 / 1 certification
+PASS Instrument surface leaves grabs clear 2 / 0 certification
+PASS Instrument surface leaves grabs clear 2 / 1 certification
+PASS Returning to lobby remains stable without movement
+PRACTICE_RUNTIME_SMOKE=PASS

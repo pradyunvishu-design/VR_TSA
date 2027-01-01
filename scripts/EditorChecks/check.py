@@ -75,7 +75,8 @@ def methods():
         between(smoke, "static string TemporaryReport(", "void CheckReport(PracticeSession"),
         between(smoke, "IEnumerator WaitForLoad(", "IEnumerator LoadFinished("),
         between(spatial, "public static TreatmentTool RequiredRecoveryTool(", "public static void AtRecoveryTable("),
-        between(spatial, "static bool AttachedTo(", "public static void CheckHandRow("),
+        # Stop at the next method. The carousel test needs live Unity components.
+        between(spatial, "static bool AttachedTo(", "public static void CheckCarousel("),
         "}"
     ])
 

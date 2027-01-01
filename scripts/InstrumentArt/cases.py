@@ -98,16 +98,25 @@ def case():
     with a.at(parent='Lid'):
         shell(a,668,421,41,16,76,91,'ink',3)
         shell(a,661,414,38,16,87,139,'ivory',5)
-        shell(a,663,416,39,5,96,101,'grey',1.6)
+        shell(a,663,416,39,5,96,101,'sea',1.6)
     with a.at((0,0,25),parent='Lid'):
         a.box((0,0,121),(657,410,23),'ivory',37,9.8,seg=5,soft=2)
-        a.box((0,0,131.6),(579,337,5.4),'pale',31,2.3,seg=5)
+        a.box((0,0,131.6),(579,337,5.4),'ice',31,2.3,seg=5)
+        # Reinforcing flutes terminate before the hinged spine and the grip.
+        for side in (-1,1):
+            x=side*219
+            a.box((x,0,136),(20,290,8),'sea',8,3,seg=2)
+            a.box((x,0,140),(11,268,5),'gunmetal',4,1.9,seg=2)
+            for y in (-104,104):
+                a.box((x,y,143),(11,24,2),'amber',1,.6,seg=1)
+            a.box((side*106,98,136),(173,12,6),'ivory',5,2.4,seg=2)
+        a.box((0,7,135.1),(384,136,3.5),'rubber',20,1.2,seg=3)
         for x in (-259,259):
             for y in (-103,103):
-                a.box((x,y,135.2),(30,104,4.2),'ivory',12,2.03)
+                a.box((x,y,135.2),(30,104,4.2),'rubber',12,2.03)
                 a.disc((x,y,137.7),4.3,1.6,'metal',n=10)
-        a.box((0,7,134.6),(371,122,4),'sea',19,1.48)
-        a.panel((0,7,136.77),(344,78.6),'brand')
+        a.box((0,7,136.6),(371,122,4),'sea',19,1.48)
+        a.panel((0,7,138.77),(344,78.6),'brand')
         handle(a,-167,164)
         # The inner working face has an inset equipment index panel and shallow elastic pockets.
         a.box((0,0,107),(614,367,8),'ink',26,2.5,seg=5)
@@ -116,9 +125,11 @@ def case():
         a.panel((0,-63,94.87),(416,90.2),'case',INSIDE)
         for x in (-202,0,202):
             a.box((x,95,100),(161,92,11),'sea',11,4.5)
-            a.box((x,88,96),(157,63,12),'teal',9,4)
+            a.box((x,88,96),(157,63,12),'flap',9,4)
+            a.box((x,96,89.6),(114,2,1.5),'stitch')
+            a.box((x,59,87.1),(55,18,1.9),'rubber',3,.7,seg=2)
             a.box((x,59,89.4),(157,11,3),'web',4,1.25)
-            a.box((x,59,87.1),(46,14,2.7),'mint',3.6,.8)
+            a.box((x,59,86.9),(46,14,2.7),'amber' if x==0 else 'mint',3.6,.8)
             for i in (-1,1):
                 a.disc((x+i*65,59,87),2.65,3,'metal',n=10)
     return a

@@ -151,10 +151,13 @@ def artwork():
         add('live' if connected else 'phone', phone, .26, .40)
 
     head = Label(700, 160, 'sea')
-    head.wave(30,13,146,'mint').type('PULSE',199,34,461,91,'pale',1.5,3.1)
+    head.wave(18,11,134,'mint').type('PULSE',194,30,351,72,'white',1.53,2.73)
+    head.type('FIELD  KIT',195,117,346,22,'ice',1.15,3.2)
+    for x in (581,610,639):
+        head.line([(x,113),(x+30,43)],'amber' if x==639 else 'mint',13)
     add('brand',head)
     inner = Label(719,156,'ink').wave(24,19,123,'mint')
-    inner.type('FIELD KIT',181,23,493,62,'pale',1.36,2.9,'left')
+    inner.type('FIELD KIT',181,20,493,66,'white',1.52,2.35,'left')
     inner.type('PULSE   /   SIMULATION',183,108,468,26,'mint',.98,2.4,'left')
     add('case',inner)
     for code, primary, secondary, hue in (
@@ -170,8 +173,10 @@ def artwork():
             ('loose', 'PRACTICE', 'HAND CONTACT','carbon'),
             ('tqc', 'TOURNIQUET','PRACTICE','rust'),
             ('record', 'CHECK', 'OBSERVATIONS','sea')):
-        t = Label(352,126,'pale').rect(0,0,23,126,hue)
-        t.type(primary,43,20,291,39,'ink',1.25,1.85,'left')
+        t = Label(352,126,'white').rect(0,0,23,126,hue)
+        for y in (21,38,55):
+            t.rect(7,y,9,8,'white')
+        t.type(primary,42,14,297,46,'night',1.46,1.72,'left')
         t.rect(44,70,274,3,hue).type(secondary,45,87,282,21,hue,1.1,2.28,'left')
         add(code,t,.76 if code!='bag' else .52)
     tab = Label(310,120,'pale').type('TIME',18,12,260,33,'ink',1.27,2.7)
@@ -210,11 +215,11 @@ def atlas():
         tint = np.ones((size,size))
         if cloth:
             y,x = np.mgrid[0:size,0:size]
-            tint += rng.normal(0,.029 if cloth!='grain' else .036,(size,size))
+            tint += rng.normal(0,.024 if cloth!='grain' else .014,(size,size))
             if cloth=='web':
-                tint += .07*np.sin(x*2.09) + .037*np.cos(y*1.26 + x*1.53)
+                tint += .113*np.sin(x*2.09) + .063*np.cos(y*1.26 + x*1.53)
             if cloth=='gauze':
-                tint += .047*np.sin(x*1.57) + .045*np.sin(y*1.57)
+                tint += .078*np.sin(x*1.57) + .064*np.sin(y*1.57)
         pixels = np.clip(tint[:,:,None]*np.array(color(hue)),0,255).astype('uint8')
         panels[key] = (Image.fromarray(pixels),rough,0)
 

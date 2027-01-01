@@ -338,6 +338,7 @@ namespace First180.Practice
                 var examRoom=FindAnyObjectByType<PracticeRoom>();
                 Check(Enumerable.Range(0,3).All(slot => examRoom.patientLabels[examRoom.PatientInSlot(slot)] == ((char)('A'+slot)).ToString()),
                     "Triage button slots follow visible patient letters in case " + id);
+                CheckInstrumentDecks(examRoom);
                 examRoom.ToggleScout();
                 Check(!examRoom.CanScout && !examRoom.Scouting, "No walk available during certification "+id);
                 examRoom.BeginEmergency();
@@ -741,11 +742,28 @@ namespace First180.Practice
             yield return WaitForLoad(PracticeSession.Get());
             yield return new WaitForSeconds(.3f);
         }
+        void CheckInstrumentDecks(PracticeRoom room)
+        {
+            var manager=room.GetComponent<TreatmentManager>();
+            for (int index=0;index<2;index++)
+            {
+                var kit=manager.Kit(index);
+                var cart=kit ? kit.transform.parent : null;
+                var deck=cart ? cart.Find("Printed instrument deck") : null;
+                Check(deck && deck.GetComponent<MeshRenderer>().sharedMaterial &&
+                    deck.GetComponent<MeshFilter>().sharedMesh.subMeshCount==1 &&
+                    !deck.GetComponentInChildren<Collider>(true) && kit.Handle.GetComponent<Collider>().enabled,
+                    "Instrument surface leaves grabs clear "+room.scenarioId+" / "+index+
+                    (room.Assessment ? " certification" : " training"));
+            }
+        }
+
         IEnumerator ScoutWalk(int id)
         {
             var room=FindAnyObjectByType<PracticeRoom>();
             var player=FindAnyObjectByType<PracticePlayer>();
             Require(room && room.court && room.CanScout && player,"Walk available on arrival "+id);
+            CheckInstrumentDecks(room);
             var start=player.transform.position;
             var body=player.GetComponent<CharacterController>();
             room.ToggleScout();

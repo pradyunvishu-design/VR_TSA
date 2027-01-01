@@ -118,6 +118,7 @@ namespace First180.Practice
                         Debug.LogWarning("PULSE retained the original cart setup. Review stock before assessment.", this);
                 }
                 VenueWayfinding.Apply(this);
+                InstrumentDeck.Install(this);
                 ArrivalCourt.Install(this, session);
                 Talk=gameObject.AddComponent<RoomTalk>();
                 Talk.Install(this);

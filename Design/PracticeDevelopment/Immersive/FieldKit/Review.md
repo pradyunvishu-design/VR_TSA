@@ -1,5 +1,7 @@
 # PULSE field equipment review
 
+[Updated equipment stations and portable case • Unity before and after](InstrumentDeck/README.md)
+
 **Practice build · Blender 5.3.1 · Unity import and headset testing pending**
 
 These are Blender studio renders made by reopening the actual FBX files from the Unity project. Lighting, texture compression and draw order can differ on the headset. No Unity Editor screenshot was captured for this pass.

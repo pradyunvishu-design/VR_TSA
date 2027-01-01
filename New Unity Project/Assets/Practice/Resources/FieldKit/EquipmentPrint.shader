@@ -67,8 +67,19 @@ Shader "PULSE/Field equipment"
                 half highlight = pow(max(glossAngle,.001h), 7 + 102*gloss*gloss);
                 half rim = 1 - saturate(dot(eye,n));
                 half spec = highlight * gloss * gloss * .35h;
-                half3 paint = colour * (bounce + sun * direct * .79h);
-                paint += spec * sun + rim * rim * gloss * .084h;
+                // Broad overhead strip reflections follow the view on moulded
+                // and brushed surfaces. Woven materials keep a soft grazing sheen.
+                half3 refl = reflect(-eye,n);
+                half strip = saturate(1 - abs(refl.y - .56h) * (3 + 5 * gloss));
+                half brdf = gloss * gloss;
+                half3 studio = half3(.81h,.93h,1) * (.032h + strip*strip*.21h);
+                half3 diffuse = bounce + sun * direct * .75h;
+                // Compress the top of the lighting range so the print survives in snow.
+                half3 excess = max(0, diffuse - .91h);
+                diffuse -= excess * (.74h * excess / (.14h + excess));
+                half3 paint = colour * diffuse;
+                paint += spec * min(sun,1.3h) + studio * brdf;
+                paint += rim * rim * (gloss * .098h + rough * rough * colour * .17h);
                 // Only the practice phone screen has a modest self-lit contribution.
                 half4 result = half4(lerp(paint,colour,saturate(i.uv.w)),1);
                 UNITY_APPLY_FOG(i.fogCoord,result);
